@@ -1,0 +1,8 @@
+{
+  "sizes": [32, 64, 128, 256],
+  "seed": 4090,
+  "repetitions": 7,
+  "frames": 4,
+  "quantum": 2,
+  "contextSwitchOverhead": 0.25
+}

@@ -9,10 +9,10 @@ participant "PlaybackController<T>" as Playback
 
 Student -> VM: Nhập cấu hình / chọn thuật toán
 VM -> Catalog: Create...Session(input)
-Catalog -> Module: Validate(input)
-Module --> Catalog: ValidationResult
+Catalog -> Module: CreateSession(input)
+Module -> Module: Validate(input)
 alt hợp lệ
-  Catalog -> Module: CreateSession(input)
+  Module -> Module: Dựng trace hoặc transition
   Module --> Catalog: SimulationCreationResult(session)
   Catalog --> VM: Session thành công
   VM -> Playback: Attach(session, commandFactory?)
@@ -24,7 +24,7 @@ alt hợp lệ
   Playback --> VM: SnapshotUpdated
   VM --> Student: Chiếu snapshot lên giao diện
 else đầu vào không hợp lệ
-  Module --> Catalog: Lỗi có kiểu
+  Module --> Catalog: SimulationCreationResult(errors)
   Catalog --> VM: SimulationCreationResult(errors)
   VM --> Student: Hiển thị lỗi, giữ phiên hiện tại
 end

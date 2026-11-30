@@ -16,6 +16,7 @@ package "Views" {
   [CpuSchedulerView] as CpuView
   [SynchronizationView] as SyncView
   [VirtualMemoryView] as MemView
+  [CpuMemoryView] as StudyView
   [BankerView] as BankerView
   [PlaybackControls] as PlaybackView
 }
@@ -23,6 +24,8 @@ package "Module ViewModels" {
   [CpuSchedulerViewModel] as CpuVm
   [SynchronizationViewModel] as SyncVm
   [VirtualMemoryViewModel] as MemVm
+  [CpuMemoryViewModel] as StudyVm
+  [CpuMemoryOverview / CpuMemoryGantt / CpuMemoryKpiTable] as StudyProjection
   [BankerViewModel] as BankerVm
   [PlaybackController<T>] as PlaybackVm
 }
@@ -45,6 +48,7 @@ MainVm *-- NavigationItems : owns
 MainVm --> ContentHost : ActiveViewModel
 AppBar ..> MainVm : lab shell context
 ContentHost --> CpuView : DataTemplate by VM type
+ContentHost --> StudyView : DataTemplate by VM type
 ContentHost --> SyncView : DataTemplate by VM type
 ContentHost --> MemView : DataTemplate by VM type
 ContentHost --> BankerView : DataTemplate by VM type
@@ -57,6 +61,11 @@ CpuView --> PlaybackView
 SyncView --> PlaybackView
 MemView --> PlaybackView
 BankerView --> PlaybackView
+StudyView --> PlaybackView
+StudyView --> StudyVm : preset, JSON, export and benchmark
+StudyView --> StudyProjection : Gantt and KPI
+StudyVm --> StudyProjection : CpuMemoryOverviewModel
+StudyVm --> PlaybackVm : SnapshotUpdated → overview and log
 PlaybackView --> PlaybackVm
 CpuVm --> CpuProjection : CpuSimulationSnapshot
 SyncVm --> SyncProjection : SynchronizationSnapshot

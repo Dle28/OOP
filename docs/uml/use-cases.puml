@@ -13,6 +13,12 @@ rectangle "OS Simulation Studio" {
   usecase "Test resource request" as Request
   usecase "Configure context-switch overhead" as Overhead
   usecase "Inspect swap-in / swap-out" as Swap
+  usecase "Load one-click CPU–memory preset" as Preset
+  usecase "Open or edit JSON workload" as Json
+  usecase "Compare FCFS/RR × FIFO/LRU" as Compare
+  usecase "Seek to same access index" as Seek
+  usecase "Export current CSV / PNG / JSON" as Export
+  usecase "Benchmark four sizes and export CSV" as Benchmark
 }
 Student --> Configure
 Student --> Choose
@@ -25,6 +31,12 @@ Student --> Banker
 Student --> Request
 Student --> Overhead
 Student --> Swap
+Student --> Preset
+Student --> Json
+Student --> Compare
+Student --> Seek
+Student --> Export
+Student --> Benchmark
 Choose .> Configure : <<include>>
 Inspect .> Step : <<extend>>
 @enduml

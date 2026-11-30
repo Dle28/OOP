@@ -1,0 +1,141 @@
+
+\subsection{Các gói và chiều phụ thuộc}
+\begin{center}
+\begin{tikzpicture}[pkg/.style={draw=teal,fill=mist,rounded corners=2pt,minimum width=11.2cm,minimum height=1.08cm,align=center},>=Stealth]
+\node[pkg] (w) {\textbf{OsSim.Wpf}\\\small Views · ViewModels · Playback · App.OnStartup};
+\node[pkg,below=8mm of w] (a) {\textbf{OsSim.Application}\\\small SimulationCatalog · CpuMemoryStudy · CpuMemoryFiles};
+\node[pkg,below=8mm of a,minimum height=1.65cm] (d) {\textbf{OsSim.Domain}\\\small CpuMemory → Cpu, Memory, Simulation\\\small Cpu, Memory, Synchronization, ResourceAllocation → Simulation};
+\draw[dashed,->] (w)--(a);
+\draw[dashed,->] (a)--(d);
+\draw[dashed,->] (w.east) -- ++(.30,0) |- (d.east) node[pos=.26,right,font=\scriptsize]{\shortstack[l]{kiểu qua\\tham chiếu\\bắc cầu}};
+\end{tikzpicture}
+\end{center}
+\figtitle{fig:package}{Ba tầng và phụ thuộc giữa các gói.}
+
+\code{OsSim.Wpf.csproj} khai báo reference trực tiếp Application. ViewModel và playback vẫn dùng các kiểu Domain qua reference bắc cầu. \code{OsSim.Application.csproj} khai báo reference Domain. Domain có thể chạy headless và giữ thuật toán, không gọi WPF. Gói tích hợp phụ thuộc hợp đồng CPU và Memory, cả hai gói con vẫn độc lập với tích hợp. Việc đưa orchestration vào Domain cho phép kiểm bất biến và dùng lại engine từ Console. Đổi WPF sang Console cần chỗ lắp ráp và trình bày mới, với cùng module và test miền.
+
+\subsection{Tổng thể lớp và vai trò}
+Hình \ref{fig:classes} có 27 lớp hành vi, tính cả lớp abstract. Cạnh liên kết từ Study biểu diễn đối tượng module thực tế được lắp ráp qua interface. Năm interface và bản ghi \code{SimulationFrame} hỗ trợ đọc quan hệ, ngoài số lớp. Tên generic được rút gọn ở kiểu đối số. Diagram chỉ giữ các cạnh cần để đọc trách nhiệm và vòng đời.
+
+\begin{landscape}
+\thispagestyle{plain}
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm,
+  c/.style={draw=navy,fill=mist,rounded corners=1pt,minimum height=.64cm,minimum width=3.75cm,inner sep=3pt,font=\scriptsize\ttfamily},
+  i/.style={c,fill=white,dashed},
+  uses/.style={dashed,-{Stealth[open]}},
+  assoc/.style={-{Stealth[open]}},
+  realizes/.style={dashed,-{Triangle[open,length=2.5mm]}},
+  extends/.style={-{Triangle[open,length=2.5mm]}},
+  owns/.style={{Diamond[length=2.8mm]}-},
+  shares/.style={{Diamond[open,length=2.8mm]}-}]
+\node[c] (studyvm) at (9.3,0) {CpuMemoryViewModel};
+\node[c] (files) at (13.95,0) {CpuMemoryFiles};
+\node[c] (main) at (3.6,0) {MainWindowViewModel};
+\node[c] (cv) at (0,-1.2) {CpuSchedulerViewModel};
+\node[c] (mv) at (4.65,-1.2) {VirtualMemoryViewModel};
+\node[c] (sv) at (9.30,-1.2) {SynchronizationViewModel};
+\node[c] (bv) at (13.95,-1.2) {BankerViewModel};
+\node[c] (play) at (4.65,-2.4) {PlaybackController<T>};
+\node[c] (nar) at (9.30,-2.4) {SimulationActionNarrator};
+\node[c] (proj) at (13.95,-2.4) {BankerRagProjector};
+\node[i] (ib) at (0,-5.95) {IBankerModule};
+\node[c] (cat) at (0,-3.6) {SimulationCatalog};
+\node[c] (study) at (4.65,-3.6) {CpuMemoryStudy};
+\node[i] (sess) at (13.95,-3.6) {ISimulationSession<T>};
+\node[c,font=\fontsize{7}{9}\selectfont\ttfamily] (time) at (9.30,-4.8) {TimelineSimulationSession<T>};
+\node[c,font=\fontsize{7}{9}\selectfont\ttfamily] (replay) at (13.95,-4.8) {ReplayableSimulationSession<T>};
+\node[c] (sync) at (18.60,-4.8) {SynchronizationModule};
+\node[c] (join) at (4.65,-4.8) {CpuMemoryModule};
+\node[c] (bank) at (0,-4.8) {BankerModule};
+\node[c,fill=white] (frame) at (9.30,-6) {SimulationFrame<T>};
+\node[c] (ad) at (4.65,-6) {CpuPageTraceAdapter};
+\node[c] (cpu) at (0,-7.25) {CpuSchedulingModule};
+\node[c] (mem) at (13.95,-7.25) {VirtualMemoryModule};
+\node[i] (mod) at (4.65,-7.25) {ISimulationModule<TInput,T>};
+\node[i] (cp) at (0,-8.45) {ICpuSchedulingPolicy};
+\node[i] (mp) at (13.95,-8.45) {IPageReplacementPolicy};
+\node[c] (abs) at (0,-9.65) {CpuSchedulingPolicy};
+\node[c] (fc) at (-0.25,-10.85) {FcfsSchedulingPolicy};
+\node[c] (rr) at (4.40,-10.85) {RoundRobinSchedulingPolicy};
+\node[c] (srtf) at (4.65,-9.65) {SrtfSchedulingPolicy};
+\node[c] (fifo) at (9.30,-9.65) {FifoPageReplacementPolicy};
+\node[c] (lru) at (13.95,-9.65) {LruPageReplacementPolicy};
+\node[c] (clock) at (18.60,-9.65) {ClockPageReplacementPolicy};
+
+\draw[owns] (main.south) -- ++(0,-.45) coordinate (branch);
+\draw (branch) -| (cv.north);
+\draw (branch) -| (mv.north);
+\draw (branch) -| (sv.north);
+\draw (branch) -| (bv.north);
+\draw[assoc] (cv.south) -- (cat.north);
+\draw[owns] (mv.south) -- (play.north);
+\draw[uses] (sv.south) -- (nar.north);
+\draw[uses] (bv.south) -- (proj.north);
+\draw[uses] (play.east) -- ++(.36,0) |- (sess.north west);
+\draw[assoc] (cat.west) -- ++(-.31,0) |- (ib.west);
+\draw[realizes] (bank.south) -- (ib.north);
+\draw[owns] (main.east) -- (studyvm.west);
+\draw[uses] (studyvm.east) -- (files.west);
+\draw[assoc] (study.south) -- (join.north);
+\draw[uses] (join.south) -- (ad.north);
+\draw[assoc] (join.south west) -- ++(-.27,0) |- (mod.north west);
+\draw[uses] (join.east) -- (time.west);
+\draw[uses] (sync.west) -- (replay.east);
+\draw[realizes] (time.north) -- ++(0,.26) -| (sess.south west);
+\draw[realizes] (replay.north) -- (sess.south);
+\draw[shares] (time.south) -- (frame.north);
+\draw[realizes] (cpu.east) -- (mod.west);
+\draw[realizes] (mem.west) -- (mod.east);
+\draw[assoc] (cpu.south) -- (cp.north);
+\draw[assoc] (mem.south) -- (mp.north);
+\draw[realizes] (abs.north) -- (cp.south);
+\draw[extends] (fc.north) -- (abs.south);
+\draw[extends] (rr.north west) -- ++(0,.15) -| (abs.south east);
+\draw[extends] (srtf.west) -- (abs.east);
+\draw[realizes] (fifo.north) -- ++(0,.2) -| (mp.south west);
+\draw[realizes] (lru.north) -- (mp.south);
+\draw[realizes] (clock.north) -- ++(0,.2) -| (mp.south east);
+
+\node[align=left,font=\small,anchor=west] at (11.9,-10.85) {Lõi CPU ở trái · bộ nhớ ở phải\\Phối hợp ở giữa · lớp bổ trợ bên trên};
+\end{tikzpicture}
+\end{center}
+\figtitle{fig:classes}{Sơ đồ lớp tổng thể của OS Simulation Studio.}
+\end{landscape}
+
+\begin{longtable}{@{}P{.21\linewidth}P{.73\linewidth}@{}}
+\toprule
+Quan hệ UML & Cách kiểm trên mã và vòng đời\\\midrule
+\endhead
+Generalization & \code{FcfsSchedulingPolicy : CpuSchedulingPolicy}. Lớp cơ sở cài cấu hình và một phần hành vi chung.\\
+Realization & \code{TimelineSimulationSession<T>} thực hiện \code{ISimulationSession<T>}. Dùng F12 để kiểm các thao tác tiến, lùi và đặt lại.\\
+Association & \code{CpuMemoryStudy} giữ module qua constructor interface. Các bộ lập lịch và thay trang giữ policy theo khóa đã đăng ký.\\
+Dependency & \code{CpuMemoryModule.CreateSession} tạo và dùng \code{CpuPageTraceAdapter} cục bộ trong một lần dựng trace.\\
+Composition & \code{MainWindowViewModel} tạo và giữ các ViewModel con riêng theo shell. \code{VirtualMemoryViewModel} tạo controller của chính nó.\\
+Shared aggregation & \code{TimelineSimulationSession<T>} nhận danh sách \code{SimulationFrame<T>} do caller tạo và giữ reference. Hai session có thể đọc chung cùng chuỗi frame, giữ cursor riêng. Nó không tự sao chép list. Caller phải truyền view chỉ đọc hoặc bản sao không bị sửa bên ngoài.\\
+\bottomrule
+\end{longtable}
+
+Kiểm ngược ba điểm tối thiểu. Mở \code{CpuSchedulingPolicies.cs} để đối chiếu kế thừa lớp và khóa chọn. Mở \code{CpuMemoryModule.cs} để đọc vòng đời adapter và hai interface được tiêm. Mở \code{TimelineSimulationSession.cs} để phân biệt cursor thuộc session và frame nhập vào. Chỉ tiêu riêng 13 kiểu miền dùng chung cần kiểm kê theo hành vi và bất biến của từng kiểu. Sơ đồ có đủ lớp hành vi toàn dự án, song các record chỉ chứa dữ liệu và kiểu hỗ trợ kiểm thử không được tính để bù chỉ tiêu miền.
+
+\subsection{SOLID và ba mẫu thiết kế}
+\begin{longtable}{@{}P{.13\linewidth}P{.81\linewidth}@{}}
+\toprule
+Nguyên tắc & Cách hiện thực và phép thử thiết kế\\\midrule
+\endhead
+SRP & Scheduler quyết định chạy ai. Memory giữ frame và thay trang. Adapter đổi biểu diễn danh tính trang. Study phối hợp các tổ hợp và benchmark. Playback giữ cursor, timer và phát thông báo cho ViewModel.\\
+OCP & Strategy cho phép thay thuật toán qua \code{ICpuSchedulingPolicy} và \code{IPageReplacementPolicy}. Đăng ký policy tại điểm lắp ráp qua constructor. Muốn policy mới hiện lên UI, cần kiểm thêm cơ chế chọn khóa ở màn hình. Bài live do mỗi thành viên thực hiện.\\
+LSP & Cả scheduler và memory được thay thế qua module generic. Stub hợp lệ phải giữ thứ tự tick, kết thúc và quy tắc phân loại. Test bất biến phải phát hiện implementation trả tick hoặc kết quả lệch. Hai session cùng giữ hợp đồng điều hướng, có khả năng khác nhau thể hiện qua \code{StepCount}: trace tương tác chưa biết số bước cuối.\\
+ISP & Hợp đồng chọn victim tách khỏi quản lý TLB. Hợp đồng chọn tiến trình tách khỏi timer. \code{IBankerModule} mở rộng hợp đồng chung cho request, các mô-đun khác không cần hàm đó.\\
+DIP & Ghép nối qua hai interface được truyền vào \code{CpuMemoryModule}. Hai engine không nhập lớp nội bộ của nhau. \code{CpuMemoryStudy} cũng nhận module qua interface.\\
+\bottomrule
+\end{longtable}
+
+\textbf{Strategy (hành vi).} Context CPU gọi \code{SelectNext}/\code{ShouldPreempt} và context memory gọi \code{SelectVictim}; các lớp FCFS/RR và FIFO/LRU là chiến lược cụ thể. Cái giá là contract phải kiểm khóa, điều kiện áp dụng, trạng thái đầu vào và policy trùng ID.
+
+\textbf{Adapter (cấu trúc, cầu nối).} \code{CpuPageTraceAdapter} nhận phiên CPU, chuyển tick thành chuỗi địa chỉ tổng hợp để dùng lại engine dịch trang một không gian địa chỉ. Việc ánh xạ giải quyết xung đột hai VPN giống nhau ở hai process. Adapter phải giữ bảng mã và giải mã trong cùng lần chạy, với chi phí thêm \(O(U)\) trạng thái.
+
+\textbf{Observer (hành vi).} \code{PlaybackController<T>} phát \code{SnapshotUpdated}. ViewModel đăng ký handler, chiếu trạng thái và thông báo binding. UI được cập nhật sau khi snapshot thay đổi. Subscriber đồng bộ có thể làm chậm dispatcher, và publisher sống lâu hơn subscriber cần hủy đăng ký để tránh giữ tham chiếu. Trong shell hiện tại, controller đi cùng ViewModel, còn \code{Dispose} gỡ hook của timer.
+
+\subsection{Luồng chạy và các máy trạng thái}
+\input{behavior.tex}

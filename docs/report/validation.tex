@@ -1,0 +1,70 @@
+
+\subsection{Ca tính tay và sáu preset}
+P01 có hai tiến trình đến tại \(0\), mỗi tiến trình tham chiếu \([0,0]\), \(F=1\), \(q=1\), \(\delta=0\). Đặt \(A=(P1,0)\) và \(B=(P2,0)\). Hai khóa trang phân biệt dù cùng VPN. H là page-table hit và F là page fault.
+\begin{center}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+CPU & \(t=0\) & \(t=1\) & \(t=2\) & \(t=3\) & Fault & Chờ TB\\\midrule
+FCFS & \(A\)/F & \(A\)/H & \(B\)/F & \(B\)/H & 2 & 1\\
+RR & \(A\)/F & \(B\)/F & \(A\)/F & \(B\)/F & 4 & 1,5\\\bottomrule
+\end{tabular}
+\end{center}
+FCFS hoàn tất ở \(C=(2,4)\), nên \(W=(0,2)\). RR hoàn tất ở \(C=(3,4)\), nên \(W=(1,2)\). Response đổi từ \((0,2)\) sang \((0,1)\), giúp P2 bắt đầu sớm hơn trên workload này. Một frame khiến FIFO và LRU luôn chọn cùng victim. P02 dùng chuỗi \(0,1,0,2,0,1\) và hai frame. Tại trang 2, FIFO thay 0 theo thứ tự nạp, LRU thay 1 theo thứ tự truy cập. Dãy outcome lần lượt là F,F,H,F,F,F và F,F,H,F,H,F.
+
+\begin{longtable}{@{}P{.24\linewidth}P{.51\linewidth}P{.19\linewidth}@{}}
+\toprule
+Preset JSON & Căn cứ tính độc lập & Fault kỳ vọng\\\midrule
+\endhead
+\code{01-control} & Hai VPN bằng nhau khác PID. Ca tính tay ở trên. & (2,2,4,4)\\
+\code{02-locality} & Một tiến trình để cô lập quy tắc chọn victim. & (5,4,5,4)\\
+\code{03-idle} & P1 đến ở 3, P2 ở 8, burst đều 2. Hai khoảng rỗi [0,3), [5,8). Cuối ở 10, hai fault, zero context switch. & (2,2,2,2)\\
+\code{04-overhead} & \(\delta=0{,}25\), burst (2,1). FCFS bắt đầu tick tại \(0;\,1;\,2{,}25\). RR bắt đầu tick tại \(0;\,1{,}25;\,2{,}50\). & (2,2,3,3)\\
+\code{05-capacity} & Ba khóa trang phân biệt vừa đúng ba frame. Ba lần nạp mới và zero replacement. & (3,3,3,3)\\
+\code{06-stress} & Hai process 128 tick, một trang mỗi process, một frame, \(q=4\). FCFS có 2 lượt, RR có 64 lượt. & (2,2,64,64)\\\bottomrule
+\end{longtable}
+Thứ tự kết quả là FCFS/FIFO, FCFS/LRU, RR/FIFO, RR/LRU. Nguồn là \code{assets/presets/}. Các phép đếm dựa trên thời điểm đến, quantum và sức chứa.
+
+\subsection{Truy vết từ use case tới hàm và kiểm thử}
+\small
+\begin{longtable}{@{}P{.20\linewidth}P{.33\linewidth}P{.41\linewidth}@{}}
+\toprule
+Use case & Điểm vào và trách nhiệm & Oracle và phép kiểm\\\midrule
+\endhead
+UC01 Chọn preset & \code{LoadPreset} → \code{ApplyScenario} → \code{Compare} & P01--P06 so cả 24 expected fault. UI kiểm tên, trạng thái và cursor.\\
+UC02 Mở JSON & \code{OpenScenario} → \code{CpuMemoryFiles.ParseScenario} & TC-06 round-trip và dấu phân cách CSV. Bổ sung schema sai, JSON thiếu và hủy hộp thoại.\\
+UC03 Áp cấu hình & \code{ApplyScenario} → \code{CpuMemoryModule} & TC-04 frame 0 trả InvalidInput và giữ phiên. BVA cần thêm 1, giới hạn 1024 tick và 1025 tick.\\
+UC04 So sánh bốn tổ hợp & \code{CpuMemoryStudy.Compare} → \code{Translate} của adapter & TC-01 bốn hàng đối chứng, TC-02 clock, TC-03 FIFO/LRU.\\
+UC05 Phát/tạm dừng & \code{Play/Pause} của playback, \code{OnTimerTick} & Thử WPF, pause giữ vị trí trong hai chu kỳ timer. Đổi nhịp không đổi trace.\\
+UC06 Step, Back, Reset & \code{CreatePlayback}; \code{TimelineSimulationSession} & TC-05 so snapshot và cursor. Lùi ở đầu giữ nguyên snapshot.\\
+UC07 Đọc Gantt, KPI, log & \code{RefreshSnapshot} của ViewModel & P01 đối chiếu bước 1--4, P04 kiểm khác thời gian giữa các thẻ. Kiểm vẽ cần ảnh demo.\\
+UC08 Xuất phiên & \code{ExportScenario} → \code{TraceCsv}, \code{SummaryCsv}, \code{SerializeScenario}, render PNG & TC-06 CSV khớp nạp lại JSON. Mở PNG và đối chiếu nhãn/đơn vị cùng bước.\\
+UC09 Chạy benchmark & \code{RunBenchmark} → \code{CpuMemoryStudy.Benchmark} & Bốn cỡ, bốn tổ hợp, tách thời gian ảo và thời gian thực. Chạy lặp cùng seed.\\
+UC10 Xuất benchmark & \code{ExportBenchmark} → \code{CpuMemoryFiles.BenchmarkCsv} & Kiểm 16 hàng, tiêu đề, seed lưu ở cấu hình và giá trị có thể đọc lại.\\\bottomrule
+\end{longtable}
+
+\begin{longtable}{@{}P{.10\linewidth}P{.41\linewidth}P{.43\linewidth}@{}}
+\toprule
+Test & Điểm định vị trong \code{CpuMemoryStudyTests.cs} & Bằng chứng\\\midrule
+\endhead
+TC-01 & \code{Two\_process\_ground\_truth} & 4 hàng theory. Thứ tự PID, VPN, fault và thời gian.\\
+TC-02 & \code{Idle\_and\_fractional\_overhead\ldots} & Idle/CS làm dời thời điểm, lượt truy cập giữ nguyên.\\
+TC-03 & \code{Fifo\_and\_lru\_evict\_different\ldots} & Victim cụ thể và tổng 5 so với 4.\\
+TC-04 & \code{Invalid\_configuration\_preserves\ldots} & Lỗi đầu vào, giữ snapshot và cursor phiên đang mở.\\
+TC-05 & \code{Playback\_rewind\_reset\ldots} & Lùi về snapshot cũ, reset, bước sai ở biên.\\
+TC-06 & \code{Identical\_json\_reruns\ldots} & Nạp lại JSON, so CSV khoa học theo từng byte.\\
+TC-07 & \code{Input\_mutation\_cannot\_rewrite\ldots} & Sửa mảng nguồn sau build, snapshot giữ khóa gốc.\\
+TC-08 & \code{Fault\_injection\_with\_recency\ldots} & Policy lỗi cho 4 thay vì 5. Bài tiêm lỗi live phải quan sát test oracle đỏ.\\
+TC-09 & \code{New\_policy\_key\_runs\ldots} & Đăng ký policy mới và kiểm trang bị thay.\\
+TC-10 & \code{Packaged\_preset\_matches\ldots} & Sáu hàng theory, kiểm fault và bảo toàn lượt truy cập.\\
+TC-11 & \code{Seeded\_benchmark\_repeats\ldots} & Hai lần đo bốn cỡ nhỏ, so trường khoa học ở 16 hàng.\\\bottomrule
+\end{longtable}
+\normalsize
+
+Ca rời rạc dùng equality cho tick nguyên, thời gian decimal biểu diễn chính xác, và chuỗi có thứ tự. Dùng dung sai cho KPI số thực. Không dùng thống kê thời gian máy làm expected cứng. Kiểm năm cổng test bằng mã truy vết, Arrange–Act–Assert, oracle độc lập, chạy headless cô lập bằng fake/stub và một đột biến làm test đích đỏ. Hai ca stub đề xuất ở biên là adapter nhận tick sai thứ tự và module memory trả ID trang sai. Hai thành viên cần tự cài các stub chia theo công việc thực.
+
+\subsection{Cấu hình benchmark và cách đọc}
+Cấu hình \code{assets/config/benchmark.json} dùng \(N\in\{32,64,128,256\}\) với \(N\) là tổng tick/tham chiếu. Hai tiến trình đến tại 0 và chia đều workload. Mỗi cỡ sinh lại từ seed 4090, VPN thuộc \(0\) đến \(5\) mỗi tiến trình, bốn frame, \(q=2\), \(\delta=0{,}25\). Mỗi tổ hợp có một warm-up và bảy lần lấy mẫu. \code{Stopwatch} đo \code{CreateSession}, gồm dựng trace và snapshot. Thời gian này loại trừ render WPF, đọc/ghi tệp và trích frame sau khi tạo session. Trung vị tính riêng theo cỡ và tổ hợp.
+
+Cùng một cỡ dùng đúng workload cho cả bốn tổ hợp. So fault, thời gian ảo và thời gian dựng thực. Có thể lặp cùng runtime từ cấu hình này. Để tái lập workload giữa runtime khác nhau, lưu dãy VPN đã sinh. Thứ tự tổ hợp hiện cố định nên có thể chịu ảnh hưởng cache, GC và JIT. Cần luân phiên thứ tự chạy và ghi thêm allocation nếu muốn tách các chi phí đó. Đối với nhánh C, ca chuẩn và bất biến thay cho đo hội tụ khi giảm bước tích phân.
+
+\input{measurements.tex}

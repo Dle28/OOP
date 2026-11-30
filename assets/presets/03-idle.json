@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "name": "CPU rỗi và đến muộn",
+  "workload": {
+    "frameCount": 1,
+    "timeQuantum": 1,
+    "contextSwitchOverhead": 0.5,
+    "processes": [
+      {
+        "id": "P1",
+        "arrivalTime": 3,
+        "pages": [0, 0]
+      },
+      {
+        "id": "P2",
+        "arrivalTime": 8,
+        "pages": [0, 0]
+      }
+    ]
+  },
+  "expectedFaults": [
+    2,
+    2,
+    2,
+    2
+  ],
+  "reference": "Tính tay. Hai khoảng rỗi [0,3) và [5,8). Mỗi tiến trình fault ở lần đầu rồi hit. Kết thúc t=10, không cộng overhead sau rỗi."
+}

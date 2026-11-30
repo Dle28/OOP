@@ -12,6 +12,9 @@
         WindowStartupLocation="CenterScreen"
         UseLayoutRounding="True">
     <Window.Resources>
+        <DataTemplate DataType="{x:Type viewModels:CpuMemoryViewModel}">
+            <views:CpuMemoryView />
+        </DataTemplate>
         <DataTemplate DataType="{x:Type viewModels:CpuSchedulerViewModel}">
             <views:CpuSchedulerView />
         </DataTemplate>

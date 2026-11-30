@@ -124,6 +124,23 @@ enum BankerRequestDisposition {
   WouldBeUnsafe
 }
 class SimulationCatalog
+class CpuExecutionTick
+class ProcessWorkload
+class CpuMemoryWorkload
+class CpuMemoryInput
+class ProcessPage
+class ScheduledPageAccess
+class CpuMemoryAccess
+class CpuMemorySnapshot
+class CpuMemoryModule
+class CpuPageTraceAdapter
+class CpuMemoryStudy
+class CpuMemoryComparison
+class CpuMemoryComparisonStep
+class CpuMemoryRun
+class CpuMemoryFiles
+class CpuMemoryScenario
+class CpuMemoryBenchmark
 
 package "WPF presentation" {
   class MainWindow
@@ -160,6 +177,11 @@ package "WPF presentation" {
     -Seek(position: int)
   }
   class CpuSchedulerViewModel
+  class CpuMemoryViewModel
+  class CpuMemoryView
+  class CpuMemoryOverview
+  class CpuMemoryGantt
+  class CpuMemoryKpiTable
   class SynchronizationViewModel
   class VirtualMemoryViewModel
   class BankerViewModel
@@ -301,7 +323,7 @@ MainWindowViewModel *-- CpuSchedulerViewModel
 MainWindowViewModel *-- SynchronizationViewModel
 MainWindowViewModel *-- VirtualMemoryViewModel
 MainWindowViewModel *-- BankerViewModel
-MainWindowViewModel "1" *-- "4" SimulationNavigationItem : owns
+MainWindowViewModel "1" *-- "5" SimulationNavigationItem : owns
 MainWindowViewModel ..> SimulationCatalog : constructor parameter
 MainWindowViewModel ..> SimulationArea
 SimulationNavigationItem ..> SimulationArea
@@ -349,6 +371,35 @@ BankerRagGraphVisual "1" *-- "0..*" BankerGraphEdgeVisual
 BankerViewModel ..> BankerSnapshot : projects
 BankerViewModel ..> BankerRequestResult : request display
 PlaybackController ..> ISimulationSession : calls
+CpuSimulationSnapshot o-- CpuExecutionTick : zero or one
+CpuMemoryInput --> CpuMemoryWorkload
+CpuMemoryWorkload o-- ProcessWorkload
+ISimulationModule <|.. CpuMemoryModule
+CpuMemoryModule --> ISimulationModule : injected CPU and memory
+CpuMemoryModule ..> CpuPageTraceAdapter : per creation
+CpuPageTraceAdapter ..> ScheduledPageAccess : translates
+ScheduledPageAccess o-- CpuExecutionTick
+ScheduledPageAccess o-- ProcessPage
+CpuMemorySnapshot o-- CpuMemoryAccess
+CpuMemorySnapshot o-- CpuSimulationSnapshot
+CpuMemorySnapshot o-- MemoryMetrics
+CpuMemoryAccess o-- ScheduledPageAccess
+CpuMemoryStudy --> ISimulationModule : experiment runner
+CpuMemoryStudy ..> CpuMemoryBenchmark
+CpuMemoryStudy ..> CpuMemoryComparison
+CpuMemoryComparison o-- CpuMemoryRun
+CpuMemoryComparison ..> CpuMemoryComparisonStep
+CpuMemoryComparisonStep o-- CpuMemorySnapshot
+CpuMemoryFiles ..> CpuMemoryScenario
+MainWindowViewModel *-- CpuMemoryViewModel
+ISimulationAreaViewModel <|.. CpuMemoryViewModel
+CpuMemoryView --> CpuMemoryViewModel : bindings
+CpuMemoryView *-- CpuMemoryOverview
+CpuMemoryOverview *-- CpuMemoryGantt
+CpuMemoryOverview *-- CpuMemoryKpiTable
+CpuMemoryViewModel --> CpuMemoryStudy
+CpuMemoryViewModel ..> CpuMemoryFiles
+CpuMemoryViewModel "1" *-- "1" PlaybackController : CpuMemoryComparisonStep
 CpuProcessVisual ..> PulseAnimation : PulseVersion
 GanttSegmentVisual ..> PulseAnimation : PulseVersion
 SynchronizationActorDisplay ..> PulseAnimation : PulseVersion

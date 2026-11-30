@@ -1,0 +1,64 @@
+
+\subsection{Hợp đồng dữ liệu và đồng hồ ảo}
+Cho danh sách tiến trình theo thứ tự nhập. Mỗi tiến trình \(i\) có mã duy nhất \(p_i\), thời điểm đến \(a_i\ge0\) (đơn vị thời gian ảo) và dãy VPN \(R_i=(v_{i,0},\ldots,v_{i,b_i-1})\). Độ dài \(b_i=|R_i|>0\) là CPU burst tính theo tick. Một tick thực thi chiếm đúng một đơn vị thời gian ảo. Khi dùng RR, \(q\) là số tick mỗi lượt, \(q>0\). Chi phí chuyển trực tiếp giữa hai tiến trình là \(\delta\ge0\) (decimal, cùng đơn vị thời gian với \(a_i\)). \(F\ge1\) là số khung vật lý dùng chung cho toàn workload. Bộ nhớ ban đầu rỗng.
+
+Tham chiếu thứ \(k\) của CPU mang \((k,\ p_i,\ j,\ t,\ v_{i,j})\). \(k\) đếm từ 1 trên toàn trace, \(j\) đếm từ 0 riêng cho \(p_i\), \(t\) là lúc bắt đầu tick, snapshot CPU của tick chốt ở \(t+1\). Khoảng rỗi và chuyển ngữ cảnh tăng đồng hồ khi có thời lượng, với zero lượt truy cập. Tiến trình đến đúng biên kết thúc quantum vào ready queue trước tiến trình hết lượt. Phase chuyển ngữ cảnh giữ tiến trình đã được chọn cho lần chạy đó. Thời gian phát WPF đo bằng mili giây thật trên mỗi bước. Thời gian chạy benchmark cũng dùng mili giây thật, đo riêng qua đồng hồ đơn điệu.
+
+\begin{tabularx}{\linewidth}{@{}P{.29\linewidth}X@{}}
+\toprule
+Biên & Dữ liệu và trách nhiệm\\\midrule
+Workload → CPU & \code{ProcessWorkload} cung cấp ID, thời điểm đến và dãy VPN. \code{CpuMemoryModule} suy ra burst từ số phần tử và gọi module CPU qua \code{ISimulationModule}.\\
+CPU → Adapter & \code{CpuExecutionTick} mang \code{ProcessId}, \code{ProcessTick}, \code{StartTime}. \code{CpuPageTraceAdapter.Translate} bỏ qua snapshot thiếu tick và kiểm tra thứ tự, tiến trình, thời điểm và số tick.\\
+Adapter → Memory & Khóa trang là \((p_i,v_{i,j})\). Adapter gán mỗi khóa một ID tổng hợp theo lần xuất hiện đầu tiên, lưu ánh xạ ngược. Chế độ thí nghiệm dùng trang kích thước 1, địa chỉ 64 bit và TLB tắt. ID tổng hợp nội bộ không mang ý nghĩa địa chỉ ảo của tiến trình.\\
+Memory → Timeline & Bộ nhớ trả phân loại, khung và metric. Module ghép kết quả với snapshot CPU theo chỉ số, kiểm tra ID trang, giải mã khung và trang bị thay về khóa gốc, rồi công bố timeline.\\
+\bottomrule
+\end{tabularx}
+
+Mô hình có tác động một chiều. Page fault góp vào thống kê và thay đổi nội dung khung, với độ trễ CPU bằng 0 trong thí nghiệm này. Nếu thêm độ trễ, cần đưa Blocked/Wake và hàng đợi I/O vào bộ lập lịch rồi tính lại trace. Khi đó dựng lịch trước và chạy bộ nhớ sau sẽ cho kết quả sai. Tính xác định của workload tường minh đến từ thứ tự nhập, chính sách hòa và cấu hình. Seed chỉ áp dụng khi sinh workload bằng bộ sinh được mô tả trong thực nghiệm.
+
+\subsection{Bất biến và điều kiện dừng}
+\begin{enumerate}
+\item Tại mọi bước, \(0\le c_i\le b_i\), trong đó \(c_i\) là số tick đã tiêu thụ của \(i\). Luôn có \(k=\sum_i c_i\) sau \(k\) lượt. Tick mới của \(i\) dùng \(j=c_i\), thời điểm \(t\ge a_i\), và \(t\) không nhỏ hơn kết thúc tick trước.
+\item \((p,v)=(p',v')\) khi và chỉ khi \(p=p'\) và \(v=v'\). Trang chỉ được cư trú trong tối đa một frame. Page table và frame trỏ qua lại cùng khóa. TLB trong mô-đun độc lập chỉ chứa ánh xạ còn hiệu lực. Khi thay trang, xóa ánh xạ cũ ở cả page table lẫn TLB.
+\item Sau \(k\) lượt, \(H_{\rm TLB}+H_{\rm PT}+M_{\rm page}=k\). Số replacement không vượt số fault. Hit giữ nguyên tập trang cư trú. Fault vào frame trống tăng số trang cư trú một. Fault khi đầy loại đúng một trang rồi thêm đúng một trang. Trong tích hợp TLB tắt nên \(H_{\rm TLB}=0\).
+\item Gantt phủ các đoạn liên tiếp từ \(0\) đến \(C_{\max}\). Tổng độ dài đoạn Execution bằng \(B=\sum_i b_i\). Thứ tự của các segment Idle/CS và tick CPU xuất hiện nhất quán trên timeline đã ghép. Bước lùi chỉ dịch con trỏ của trace cố định.
+\item Dừng khi CPU hoàn tất mọi tiến trình và memory tiêu thụ đúng \(B\) lượt. Tạo phiên kiểm tra đầu vào và dựng kết quả trước khi attach. Dữ liệu sai dùng \code{SimulationError} có kiểu. Kết quả mâu thuẫn do một module vi phạm interface là lỗi bất biến nội bộ, được ném ở version tích hợp kiểm toán.
+\end{enumerate}
+
+Địa chỉ ảo \(x\) trong mô-đun độc lập có \(v=\lfloor x/P\rfloor\), \(o=x\bmod P\) và sau dịch \(x_{\rm phys}=fP+o\), với \(P\) tính theo byte. Trong thí nghiệm chỉ dùng VPN, không so sánh độ trễ của TLB hoặc I/O. Với tiến trình \(i\), \(T_i=C_i-a_i\), \(W_i=T_i-b_i\), \(R_i^{\rm resp}=S_i-a_i\), trong đó \(S_i,C_i\) là lúc bắt đầu chạy lần đầu và lúc hoàn tất. \(W_i\) gồm cả thời gian trước khi nhận CPU trong chuyển ngữ cảnh. Tỷ lệ bận của baseline CPU là \(100(B+t_{\rm CS})/C_{\max}\) khi \(C_{\max}>0\). Tỷ lệ lỗi trang là \(M_{\rm page}/B\) khi \(B>0\).
+
+\subsection{Giả mã bốn chính sách và bộ điều phối}
+\begin{longtable}{@{}P{.15\linewidth}P{.79\linewidth}@{}}
+\toprule
+Chính sách & Chọn và cập nhật\\\midrule
+\endhead
+FCFS & Nạp tiến trình đến. Khi CPU rảnh, lấy ready có cặp (đến, thứ tự nhập) nhỏ nhất. Chạy đến hết burst. Nếu ready rỗng, nhảy tới thời điểm đến tiếp theo.\\
+RR & Nạp tiến trình đến vào đuôi hàng đợi. Lấy đầu hàng và chạy tối đa \(q\) tick. Khi hết quantum và burst còn dương, nạp các tiến trình vừa đến rồi đưa tiến trình hiện tại về đuôi.\\
+FIFO & Khi fault và hết frame trống, chọn khung có thứ tự nạp nhỏ nhất. Hit không đổi thứ tự nạp.\\
+LRU & Khi fault và hết frame trống, chọn khung có thứ tự truy cập gần nhất nhỏ nhất. Cập nhật thứ tự truy cập của khung ở mỗi hit và khi nạp trang.\\\bottomrule
+\end{longtable}
+
+\begin{verbatim}
+validate(workload, scheduling, replacement)
+cpu = create_cpu_session(burst = pages.Count for each process)
+for each cpu snapshot after a successful step:
+    if snapshot has no execution tick: continue
+    check local tick index and clock
+    key = (tick.process_id, pages[tick.process_index])
+    append (sequence, tick, key, intern(key), cpu_snapshot)
+assert all B execution ticks were recorded
+memory = create_memory_session(addresses = interned keys in trace order)
+for each trace entry:
+    result = memory.step()
+    check result sequence, page ID and frame bounds
+    decode frame keys and append combined snapshot
+assert memory is exhausted
+return timeline built from combined snapshots
+\end{verbatim}
+
+\subsection{Độ phức tạp theo cách cài đặt}
+Đặt \(n\) là số tiến trình, \(B\) số tick thực thi, \(S\) số snapshot CPU có cả Idle/CS, \(F\) số khung, \(L\) sức chứa TLB, \(U\) số trang đã xuất hiện. FCFS quét/chọn trên danh sách ready qua LINQ, cận an toàn \(O(n\log n)\) cho một quyết định. RR đọc phần tử đầu \(O(1)\), nhưng cơ chế runner còn tìm/xóa phần tử trong ready và xét tiến trình mới. Việc dựng snapshot CPU sao chép danh sách tiến trình, Gantt và sự kiện tích lũy, cho cận \(O(S(n\log n+S))\) thời gian và \(O(S(n+S))\) bộ nhớ trace. Chi phí càng rõ khi RR đổi tiến trình thường xuyên.
+
+FIFO/LRU chọn victim trong \(O(F)\). Dựng snapshot memory chứa frame, page table đã sắp thứ tự, TLB, swap và nhật ký tích lũy. Ở mã có dựng bản sao hậu tố truy cập cho cả FIFO/LRU khi cần thay trang, công việc phát sinh ở lượt \(k\) có thể thêm \(O(B-k)\). Với TLB tắt, cận dựng trace cho FIFO/LRU là \(O(B(F\log(F+1)+U+B))\) và không gian \(O(B(F+U+B))\). TLB bật bổ sung quét và sắp tới \(L\log(L+1)\) mỗi bước. OPT còn quét tương lai cho từng khung, \(O(F(B-k))\) tại lần thay ở lượt \(k\). Clock xóa bit tham chiếu khi quét và có thêm chi phí tạo ánh xạ khung, tính kích thước vòng và sắp danh sách bit bị xóa trong bản cài hiện tại.
+
+Adapter đọc \(S\) bước, dùng bảng băm với tra cứu trung bình \(O(1)\), do đó trung bình \(O(S+B+n)\) thời gian và \(O(B+U+n)\) bộ nhớ phụ, tính các tham chiếu snapshot thay vì sao chép snapshot CPU. Dựng timeline ghép thêm \(O(BF)\) để giải mã các khung. Chi phí dựng trace và chi phí Step/Reset sau dựng cần được ghi riêng khi đo.
