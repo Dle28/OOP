@@ -6,7 +6,7 @@ Tài liệu này mô tả cách áp dụng baseline vào giao diện WPF. `docs/
 
 | Khu vực | Quy ước |
 |---|---|
-| Khung ứng dụng | Sidebar điều hướng bốn mô-đun, app bar thấp, workspace cuộn theo chiều dọc. `MainWindowViewModel` chọn DataTemplate đang hiển thị. |
+| Khung ứng dụng | Sidebar điều hướng năm màn hình, app bar thấp, workspace cuộn theo chiều dọc. `MainWindowViewModel` chọn DataTemplate đang hiển thị. |
 | Nền và bề mặt | Nền tím xám nhạt; primary indigo; xanh lá cho hit/hoạt động, đỏ cho fault/deadlock, cam cho chờ; bề mặt phẳng, Border/GroupBox bo nhẹ. |
 | Nút chính | Một nút tạo mô phỏng trong nhóm cấu hình. Điều khiển còn lại dùng kiểu secondary. |
 | Chữ | Segoe UI; tiêu đề module, mô tả ngắn, label; thuật ngữ CPU/TLB/FIFO giữ nguyên để thống nhất môn học. |
@@ -79,6 +79,8 @@ Chỉ trình bày số liệu có trong hợp đồng hiện tại. Banker dùng
 - Playback timeline phản ánh cursor của session: trace dựng sẵn cho phép tua theo bước; trace tương tác không giả định trước số bước và giữ slider ở trạng thái không tua được.
 
 ## Sơ đồ liên quan
+
+Màn hình **CPU → Bộ nhớ** có sáu nút preset, cấu hình JSON thu gọn, playback chung và lệnh xuất cạnh playback. Gantt có bốn hàng trên cùng trục tick ảo, chú giải theo PID, idle và chuyển ngữ cảnh; bảng KPI phản ánh đúng cursor theo thứ tự tổ hợp. Nhật ký hiển thị bước mới trước, PID/VPN, thời điểm bắt đầu, hit/fault, frame và trang bị thay. Bảng benchmark ở vùng thu gọn, tách cột thời gian ảo và trung vị thực. PNG render phần tổng quan Gantt và KPI cùng bước đang xem.
 
 - `docs/uml/ui-hierarchy.puml`: phân cấp cửa sổ và trách nhiệm các view.
 - `docs/uml/ui-animation-sequence.puml`: luồng snapshot tới pulse presentation.

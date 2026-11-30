@@ -10,4 +10,5 @@ TestResults/
 .build-validation-video/
 $build/
 output/
+outputs/
 texput.log

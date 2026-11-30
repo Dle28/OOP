@@ -9,9 +9,9 @@ public sealed class CpuSchedulingModule : ISimulationModule<CpuSchedulingInput, 
     private const long MaxArrivalTime = 1_000_000;
     private readonly IReadOnlyDictionary<CpuAlgorithm, ICpuSchedulingPolicy> _policies;
 
-    public CpuSchedulingModule()
+    public CpuSchedulingModule(IEnumerable<ICpuSchedulingPolicy>? additionalPolicies = null)
     {
-        _policies = new Dictionary<CpuAlgorithm, ICpuSchedulingPolicy>
+        var policies = new Dictionary<CpuAlgorithm, ICpuSchedulingPolicy>
         {
             [CpuAlgorithm.Fcfs] = new FcfsSchedulingPolicy(),
             [CpuAlgorithm.Sjf] = new SjfSchedulingPolicy(),
@@ -20,6 +20,12 @@ public sealed class CpuSchedulingModule : ISimulationModule<CpuSchedulingInput, 
             [CpuAlgorithm.PreemptivePriority] = new PrioritySchedulingPolicy(preemptive: true),
             [CpuAlgorithm.RoundRobin] = new RoundRobinSchedulingPolicy()
         };
+        foreach (var policy in additionalPolicies ?? [])
+        {
+            policies[policy.Algorithm] = policy;
+        }
+
+        _policies = policies;
     }
 
     public ValidationResult Validate(CpuSchedulingInput input)
@@ -86,7 +92,7 @@ public sealed class CpuSchedulingModule : ISimulationModule<CpuSchedulingInput, 
             errors.Add(Invalid($"Tổng CPU burst không được vượt quá {MaxTotalBurst} đơn vị thời gian."));
         }
 
-        if (input.Algorithm == CpuAlgorithm.RoundRobin && input.TimeQuantum <= 0)
+        if (_policies.TryGetValue(input.Algorithm, out var policy) && policy.UsesRoundRobinQueue && input.TimeQuantum <= 0)
         {
             errors.Add(Invalid("Round Robin cần quantum lớn hơn 0."));
         }
@@ -241,6 +247,7 @@ public sealed class CpuSchedulingModule : ISimulationModule<CpuSchedulingInput, 
             }
 
             var start = now;
+            var tick = new CpuExecutionTick(running.Id, running.BurstTime - running.RemainingTime, start);
             running.RemainingTime--;
             now += 1m;
             quantumUsed++;
@@ -263,7 +270,7 @@ public sealed class CpuSchedulingModule : ISimulationModule<CpuSchedulingInput, 
             var eventForFrame = events[^1];
             frames.Add(new SimulationFrame<CpuSimulationSnapshot>(
                 CreateSnapshot(now, states, ready, running, gantt, events,
-                    contextSwitchCount, contextSwitchTime, dispatchingProcessId: null), eventForFrame));
+                    contextSwitchCount, contextSwitchTime, dispatchingProcessId: null) with { ExecutionTick = tick }, eventForFrame));
         }
 
         return (initial, Array.AsReadOnly(frames.ToArray()));

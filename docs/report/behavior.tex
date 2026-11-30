@@ -1,0 +1,97 @@
+
+\newcommand{\lane}[4]{\node[draw=teal,fill=mist,align=center,font=\footnotesize,minimum width=2.5cm] at (#1,0) {#2};\draw[densely dashed,gray] (#1,-.23)--(#1,#3);\coordinate (#4) at (#1,0);}
+\newcommand{\call}[4]{\draw[-{Stealth},teal,thick] (#1,#2)--(#3,#2) node[midway,above,font=\scriptsize,align=center,fill=white,inner sep=1pt]{#4};}
+\newcommand{\ret}[4]{\draw[->,dashed,gray] (#1,#2)--(#3,#2) node[midway,above,font=\scriptsize,align=center,text=black,fill=white,inner sep=1pt]{#4};}
+\begin{center}
+\begin{tikzpicture}
+\lane{0}{CPU ViewModel}{-3.8}{vm}
+\lane{3.6}{SimulationCatalog}{-3.8}{cat}
+\lane{7.2}{CpuScheduling\\Module}{-3.8}{mod}
+\lane{10.8}{ICpuScheduling\\Policy}{-3.8}{pol}
+\call{0}{-.95}{3.6}{CreateCpuSession}
+\call{3.6}{-1.25}{7.2}{CreateSession}
+\draw[-{Stealth},teal] (7.2,-1.60)--(8.3,-1.60)--(8.3,-2.05)--(7.2,-2.05) node[pos=.34,above,font=\scriptsize]{Validate};
+\call{7.2}{-2.50}{10.8}{BuildTrace → SelectNext}
+\ret{10.8}{-2.90}{7.2}{ứng viên chạy}
+\ret{7.2}{-3.35}{3.6}{session hoặc errors}
+\ret{3.6}{-3.72}{0}{kết quả tạo phiên}
+\end{tikzpicture}
+\end{center}
+\figtitle{fig:cpu-seq}{Sequence CPU. Dòng chọn policy chỉ chạy khi input hợp lệ.}
+
+\begin{center}
+\begin{tikzpicture}[state/.style={draw=teal,fill=mist,rounded corners=2pt,minimum width=1.65cm,minimum height=.55cm},>=Stealth,font=\small]
+\node[state] (new) at (0,0) {New};
+\node[state] (ready) at (3.8,0) {Ready};
+\node[state] (run) at (8,0) {Running};
+\node[state] (done) at (12.1,0) {Terminated};
+\node[state] (cs) at (6,1.42) {ContextSwitching};
+\draw[->] (new)--(ready) node[midway,above]{đã đến};
+\draw[->] (ready)--(run) node[midway,above]{dispatch trực tiếp};
+\draw[->] (ready)--(cs) node[midway,above left,font=\scriptsize]{overhead \(>0\)};
+\draw[->] (cs)--(run) node[midway,above right,font=\scriptsize]{hết overhead};
+\draw[->] (run)--(done) node[midway,above]{burst còn 0};
+\draw[->] (run) to[bend left=27] node[below,font=\scriptsize]{ngắt / hết quantum, burst còn dương} (ready);
+\end{tikzpicture}
+\end{center}
+\figtitle{fig:cpu-state}{State machine của một tiến trình trong scheduler.}
+
+\begin{center}
+\begin{tikzpicture}
+\lane{0}{Memory ViewModel}{-3.65}{vm}
+\lane{3.6}{SimulationCatalog}{-3.65}{cat}
+\lane{7.2}{VirtualMemory\\Module}{-3.65}{mod}
+\lane{10.8}{IPageReplacement\\Policy}{-3.65}{pol}
+\call{0}{-.95}{3.6}{CreateVirtualMemorySession}
+\call{3.6}{-1.22}{7.2}{CreateSession}
+\draw[-{Stealth},teal] (7.2,-1.54)--(8.3,-1.54)--(8.3,-1.96)--(7.2,-1.96) node[pos=.34,above,font=\scriptsize]{Validate};
+\call{7.2}{-2.36}{10.8}{BuildTrace → SelectVictim}
+\ret{10.8}{-2.77}{7.2}{victim và cập nhật policy}
+\ret{7.2}{-3.20}{3.6}{session hoặc errors}
+\ret{3.6}{-3.58}{0}{kết quả tạo phiên}
+\end{tikzpicture}
+\end{center}
+\figtitle{fig:mem-seq}{Sequence bộ nhớ ảo. Chỉ gọi SelectVictim khi fault và đầy khung.}
+
+\begin{center}
+\begin{tikzpicture}[state/.style={draw=teal,fill=mist,rounded corners=2pt,minimum width=2.4cm,minimum height=.55cm},>=Stealth,font=\small]
+\node[state] (lookup) at (0,0) {Tra trang};
+\node[state] (hit) at (4.3,.92) {Hit};
+\node[state] (fault) at (4.3,-.92) {Fault};
+\node[state] (free) at (8.5,-.72) {Nạp vào khung trống};
+\node[state] (evict) at (8.5,-2.04) {Loại victim và nạp};
+\node[state] (end) at (12.5,0) {Chốt snapshot};
+\draw[->] (lookup)--(hit) node[midway,above,sloped]{có ánh xạ};
+\draw[->] (lookup)--(fault) node[midway,below,sloped]{thiếu ánh xạ};
+\draw[->] (hit)--(end) node[midway,above,font=\scriptsize]{cập nhật thứ tự truy cập};
+\draw[->] (fault)--(free) node[midway,above,font=\scriptsize]{còn khung};
+\draw[->] (fault)--(evict) node[midway,below,sloped,font=\scriptsize]{đã đầy};
+\draw[->] (free)--(end);
+\draw[->] (evict)-|(end);
+\end{tikzpicture}
+\end{center}
+\figtitle{fig:mem-state}{Các nhánh của một lượt truy cập. Hit gộp TLB và page table ở mô-đun độc lập.}
+
+\begin{center}
+\begin{tikzpicture}
+\lane{0}{CpuMemory\\Study}{-5.55}{study}
+\lane{3.3}{CpuMemory\\Module}{-5.55}{join}
+\lane{6.6}{CPU /\\CPU session}{-5.55}{cpu}
+\lane{9.9}{CpuPageTrace\\Adapter}{-5.55}{adapter}
+\lane{13.2}{Memory /\\memory session}{-5.55}{mem}
+\call{0}{-.99}{3.3}{CreateSession}
+\call{3.3}{-1.25}{6.6}{CreateSession}
+\ret{6.6}{-1.65}{3.3}{CPU session}
+\call{3.3}{-2.12}{9.9}{Translate(cpuSession, processes)}
+\call{9.9}{-2.62}{6.6}{StepForward lặp}
+\ret{6.6}{-3.08}{9.9}{CPU snapshot / ExecutionTick}
+\ret{9.9}{-3.55}{3.3}{chuỗi đã mã hóa}
+\call{3.3}{-4.00}{13.2}{CreateSession với địa chỉ theo thứ tự CPU}
+\call{3.3}{-4.46}{13.2}{StepForward theo chuỗi}
+\ret{13.2}{-4.89}{3.3}{snapshot memory trả theo chỉ số}
+\ret{3.3}{-5.42}{0}{timeline ghép CPU–memory}
+\end{tikzpicture}
+\end{center}
+\figtitle{fig:cross}{Sequence xuyên phân hệ từ tick CPU tới lỗi trang. Các mũi tên trả về đã lược bớt.}
+
+Các lifeline CPU và Memory ở hình \ref{fig:cross} lần lượt gộp module tạo phiên và đối tượng session. Trong Debugger, dừng ở \code{CpuSchedulingModule.BuildTrace} cho thấy stack đi qua \code{CpuMemoryModule.CreateSession}. Sau khi CPU dựng xong, dừng ở \code{Translate} của adapter để xem \code{tick.ProcessId}, \code{tick.ProcessTick}, \code{tick.StartTime} và \code{lastEnd}. Frame CPU trước đó đã trả stack. Dừng ở \code{VirtualMemoryModule.BuildTrace} để kiểm \code{accessIndex}, trang và khung. Mốc ghép kết quả cuối nằm ở vòng \code{foreach} của \code{CpuMemoryModule.CreateSession}. Dừng ở \code{SnapshotUpdated} của playback sau khi attach để kiểm đường tới binding.

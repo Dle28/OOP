@@ -7,14 +7,24 @@ public sealed class VirtualMemoryModule : ISimulationModule<VirtualMemoryInput, 
     private const int MaxFrameCount = 1024;
     private const int MaxReferenceCount = 5_000;
     private const int MaxTlbCapacity = 4_096;
-    private readonly IReadOnlyDictionary<PageReplacementAlgorithm, IPageReplacementPolicy> _policies =
-        new Dictionary<PageReplacementAlgorithm, IPageReplacementPolicy>
+    private readonly IReadOnlyDictionary<PageReplacementAlgorithm, IPageReplacementPolicy> _policies;
+
+    public VirtualMemoryModule(IEnumerable<IPageReplacementPolicy>? additionalPolicies = null)
+    {
+        var policies = new Dictionary<PageReplacementAlgorithm, IPageReplacementPolicy>
         {
             [PageReplacementAlgorithm.Fifo] = new FifoPageReplacementPolicy(),
             [PageReplacementAlgorithm.Lru] = new LruPageReplacementPolicy(),
             [PageReplacementAlgorithm.Optimal] = new OptimalPageReplacementPolicy(),
             [PageReplacementAlgorithm.Clock] = new ClockPageReplacementPolicy()
         };
+        foreach (var policy in additionalPolicies ?? [])
+        {
+            policies[policy.Algorithm] = policy;
+        }
+
+        _policies = policies;
+    }
 
     public ValidationResult Validate(VirtualMemoryInput input)
     {

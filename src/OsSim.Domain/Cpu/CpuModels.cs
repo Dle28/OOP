@@ -75,6 +75,8 @@ public sealed record CpuProcessMetrics(
     decimal WaitingTime,
     decimal ResponseTime);
 
+public sealed record CpuExecutionTick(string ProcessId, long ProcessTick, decimal StartTime);
+
 public sealed record CpuMetrics(
     IReadOnlyList<CpuProcessMetrics> Processes,
     double AverageTurnaroundTime,
@@ -95,4 +97,7 @@ public sealed record CpuSimulationSnapshot(
     CpuMetrics? Metrics,
     int ContextSwitchCount = 0,
     decimal ContextSwitchTime = 0m,
-    string? DispatchingProcessId = null);
+    string? DispatchingProcessId = null)
+{
+    public CpuExecutionTick? ExecutionTick { get; init; }
+}

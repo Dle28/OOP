@@ -1,0 +1,34 @@
+
+\subsection{Kết quả chạy trên checkout phát triển}
+Ngày 20/11/2026, .NET SDK 10.0.404, Release, Windows 11 Home build 26200, AMD Ryzen 7 H 260. Build solution vào thư mục tạm hoàn tất với 0 warning và 0 error. Runner headless đạt 24/24 ca Domain và 21/21 ca Application. WPF khởi động tới input-idle. Phép thử này xác nhận khởi động, còn luồng click, export PNG và tương tác khi tính ở tải lớn cần kiểm trên màn hình chấm.
+
+Một chương trình headless gọi \code{CpuMemoryStudy.Compare} cho sáu tệp JSON. Cả 24 lần đối chiếu tổng fault khớp bảng preset. Tại mọi prefix của các run đã kiểm, đếm hit và fault cộng đúng tổng truy cập. Hai lượt gọi \code{Benchmark} cùng cấu hình khớp 16/16 hàng theo cỡ, thuật toán, thời gian ảo và số lỗi trang. Trung vị thời gian thực dưới đây trích từ lượt đo đầu.
+
+\begin{center}
+\small
+\begin{tabular}{@{}rlrrr@{}}
+\toprule
+\(N\) & Chính sách & Thời gian ảo & Fault & Trung vị (ms)\\\midrule
+32 & FCFS/FIFO & 32,25 & 14 & 0,367\\
+32 & FCFS/LRU & 32,25 & 16 & 0,331\\
+32 & RR/FIFO & 35,75 & 24 & 0,420\\
+32 & RR/LRU & 35,75 & 24 & 0,475\\\addlinespace
+64 & FCFS/FIFO & 64,25 & 25 & 0,678\\
+64 & FCFS/LRU & 64,25 & 25 & 0,558\\
+64 & RR/FIFO & 71,75 & 44 & 1,027\\
+64 & RR/LRU & 71,75 & 42 & 0,827\\\addlinespace
+128 & FCFS/FIFO & 128,25 & 52 & 1,806\\
+128 & FCFS/LRU & 128,25 & 49 & 1,176\\
+128 & RR/FIFO & 143,75 & 88 & 2,056\\
+128 & RR/LRU & 143,75 & 87 & 2,170\\\addlinespace
+256 & FCFS/FIFO & 256,25 & 89 & 5,270\\
+256 & FCFS/LRU & 256,25 & 98 & 3,204\\
+256 & RR/FIFO & 287,75 & 183 & 6,477\\
+256 & RR/LRU & 287,75 & 181 & 14,281\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Với FCFS, hai tiến trình luôn đổi một lần. Với RR, \(N/2-1\) lần đổi cho \(q=2\) và hai burst bằng nhau. Tại \(N=256\), chênh lệch thời gian ảo là \(126\times0{,}25=31{,}5\), khớp số đo. Trên workload này RR tạo nhiều fault hơn FCFS vì các lượt ngắn xen kẽ hai tập trang cạnh tranh bốn khung. LRU ít hơn FIFO ở một số hàng và nhiều hơn ở cặp FCFS \(N=32,256\). Với một lượt benchmark, độ chênh thời gian thực chưa đủ để xếp hạng hiệu năng tổng quát hoặc quy riêng cho thao tác chọn victim.
+
+\textbf{Đối chiếu với bản sản phẩm.} Nhật ký \code{output/validation/cpu-memory/} của đợt triển khai cho thấy bản sao nguồn sạch build Release trong 5,75 giây wall-clock trên máy có SDK và NuGet, với 45/45 test xanh. Thử đột biến FIFO dùng thứ tự truy cập thay thứ tự nạp làm TC-03 đỏ vì nhận victim \((A,1)\) trong khi expected là \((A,0)\). Sau hoàn nguyên, TC-03 xanh. Đây là chứng cứ kỹ thuật của đợt triển khai. Rubric còn yêu cầu hai thành viên tự thực hiện live và giải thích sự lan truyền của lỗi.
