@@ -33,3 +33,7 @@ For presentation hierarchy, visual style, and animation behavior, see [`docs/01-
 ## Architecture diagrams
 
 PlantUML sources live in [`docs/uml/`](docs/uml/). Update them with the baseline whenever a contract, class relationship, or user flow changes.
+
+## Report bundle
+
+The 40-slide presentation, first self-evaluation checklist, and the deck-generation source are in [`docs/report/`](docs/report/).
