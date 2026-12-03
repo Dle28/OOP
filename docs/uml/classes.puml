@@ -175,8 +175,12 @@ package "WPF presentation" {
     +IntervalMilliseconds: int
     +IntervalLabel: string
     -Seek(position: int)
+    ~SeekToValue(selector: Func<TSnapshot, decimal>, target: decimal)
   }
-  class CpuSchedulerViewModel
+  class CpuSchedulerViewModel {
+    +LoadPresetCommand(preset: string)
+    +SeekGanttSegmentCommand(segment: GanttSegmentVisual)
+  }
   class CpuMemoryViewModel
   class CpuMemoryView
   class CpuMemoryOverview
@@ -184,9 +188,22 @@ package "WPF presentation" {
   class CpuMemoryKpiTable
   class SynchronizationViewModel
   class VirtualMemoryViewModel
-  class BankerViewModel
-  class CpuProcessVisual
-  class GanttSegmentVisual
+  class BankerViewModel {
+    +ShowAllocationEdges: bool
+    +ShowNeedEdges: bool
+    +ResourceGraph: BankerRagGraphVisual
+  }
+  class CpuProcessVisual {
+    +PaletteIndex: int
+    +QueuePosition: int
+  }
+  class GanttSegmentVisual {
+    +Start: decimal
+    +End: decimal
+    +PaletteIndex: int
+    +IsAtCursor: bool
+    +Details: string
+  }
   class SynchronizationActorDisplay
   class SynchronizationResourceDisplay
   class BufferSlotVisual
@@ -236,7 +253,7 @@ package "WPF presentation" {
   }
   class BankerProcessVisual
   class BankerRagProjector <<static>> {
-    +Project(snapshot?: BankerSnapshot): BankerRagGraphVisual
+    +Project(snapshot?: BankerSnapshot, showAllocationEdges: bool, showNeedEdges: bool): BankerRagGraphVisual
   }
   class BankerRagGraphVisual {
     +CanvasWidth: double
@@ -252,7 +269,12 @@ package "WPF presentation" {
     +IsFinished: bool
     +Left: double
     +Top: double
+    +Width: double
+    +Height: double
     +PulseVersion: long
+    +PulseDelayMilliseconds: double
+    +InstanceDots: IReadOnlyList<int>
+    +InstanceDotsOverflow: string
   }
   class BankerGraphEdgeVisual {
     +FromLabel: string
@@ -261,10 +283,29 @@ package "WPF presentation" {
     +IsAllocation: bool
     +Start: Point
     +End: Point
+    +RouteGeometry: PathGeometry
+    +LabelX: double
+    +LabelY: double
+    +LabelWidth: double
+    +LabelHeight: double
     +ArrowPoints: PointCollection
+    +IsReleased: bool
+    +IsFlowing: bool
+    +IsReverseFlow: bool
+    +MotionVersion: long
+    +FlowDelayMilliseconds: double
+    +FlowDurationMilliseconds: double
   }
   class PulseAnimation <<attached property>> {
     +PulseVersion: long
+    +DelayMilliseconds: double
+  }
+  class EdgeTravelAnimation <<attached property>> {
+    +RouteGeometry: PathGeometry
+    +MotionVersion: long
+    +ReverseFlow: bool
+    +DelayMilliseconds: double
+    +DurationMilliseconds: double
   }
   class ProgressValueAnimation <<attached property>> {
     +TargetValue: double
@@ -344,6 +385,7 @@ BankerViewModel ..> SimulationActionNarrator : CurrentAction
 SynchronizationSnapshot "1" o-- "0..*" WaitForEdge : wait graph
 WaitGraphEdgeVisual ..> WaitForEdge : presentation projection
 CpuSchedulerViewModel "1" *-- "1" PlaybackController : CpuSimulationSnapshot
+CpuSchedulerViewModel --> PlaybackController : SeekToValue(segment.End)
 SynchronizationViewModel "1" *-- "1" PlaybackController : SynchronizationSnapshot
 VirtualMemoryViewModel "1" *-- "1" PlaybackController : VirtualMemorySnapshot
 BankerViewModel "1" *-- "1" PlaybackController : BankerSnapshot
@@ -368,6 +410,8 @@ BankerRagProjector ..> BankerSnapshot : reads
 BankerRagProjector --> BankerRagGraphVisual : creates
 BankerRagGraphVisual "1" *-- "0..*" BankerRagNodeVisual
 BankerRagGraphVisual "1" *-- "0..*" BankerGraphEdgeVisual
+BankerGraphEdgeVisual ..> EdgeTravelAnimation : route + motion phase
+BankerRagNodeVisual ..> PulseAnimation : delayed completion pulse
 BankerViewModel ..> BankerSnapshot : projects
 BankerViewModel ..> BankerRequestResult : request display
 PlaybackController ..> ISimulationSession : calls
@@ -412,6 +456,10 @@ CpuProcessVisual ..> ProgressValueAnimation : progress value
 note right of PulseAnimation
   Presentation only.
   Does not update a simulation session.
+end note
+note right of EdgeTravelAnimation
+  Moves a presentation marker on a projected path.
+  Does not allocate resources or update a simulation session.
 end note
 @enduml
 

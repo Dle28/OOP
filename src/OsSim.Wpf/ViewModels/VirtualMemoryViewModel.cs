@@ -200,6 +200,13 @@ public partial class VirtualMemoryViewModel : ObservableObject, ISimulationAreaV
           $"Swap in/out: {Snapshot.Metrics.SwapIns}/{Snapshot.Metrics.SwapOuts}";
 
     [RelayCommand]
+    private void SelectReference(MemoryReferenceVisual reference)
+    {
+        Playback.PauseCommand.Execute(null);
+        Playback.CurrentStepPosition = Math.Clamp(reference.Position, 0, Playback.TimelineMaximum);
+    }
+
+    [RelayCommand]
     private void CreateSimulation()
     {
         if (!TryParseAddresses(out var addresses, out var error))

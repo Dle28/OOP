@@ -39,6 +39,18 @@
         <SolidColorBrush x:Key="SuccessBrush" Color="{StaticResource SuccessColor}" />
         <SolidColorBrush x:Key="WarningBrush" Color="{StaticResource WarningColor}" />
         <SolidColorBrush x:Key="DangerBrush" Color="{StaticResource DangerColor}" />
+        <SolidColorBrush x:Key="CpuProcess1Brush" Color="#5148D8" />
+        <SolidColorBrush x:Key="CpuProcess1SoftBrush" Color="#EEEDFF" />
+        <SolidColorBrush x:Key="CpuProcess2Brush" Color="#006D77" />
+        <SolidColorBrush x:Key="CpuProcess2SoftBrush" Color="#E4F4F5" />
+        <SolidColorBrush x:Key="CpuProcess3Brush" Color="#955196" />
+        <SolidColorBrush x:Key="CpuProcess3SoftBrush" Color="#F5EBF5" />
+        <SolidColorBrush x:Key="CpuProcess4Brush" Color="#A85A12" />
+        <SolidColorBrush x:Key="CpuProcess4SoftBrush" Color="#FFF1E6" />
+        <SolidColorBrush x:Key="CpuProcess5Brush" Color="#346B48" />
+        <SolidColorBrush x:Key="CpuProcess5SoftBrush" Color="#E9F3EC" />
+        <SolidColorBrush x:Key="CpuProcess6Brush" Color="#315F9B" />
+        <SolidColorBrush x:Key="CpuProcess6SoftBrush" Color="#EAF1F9" />
 
         <Style TargetType="{x:Type TextBlock}">
             <Setter Property="FontFamily" Value="Segoe UI" />
@@ -91,6 +103,80 @@
             <Setter Property="Foreground" Value="{StaticResource TextBrush}" />
             <Setter Property="Background" Value="{StaticResource SurfaceBrush}" />
             <Setter Property="BorderBrush" Value="{StaticResource BorderBrushSoft}" />
+        </Style>
+
+        <Style x:Key="CpuProcessCardStyle" TargetType="{x:Type Border}">
+            <Setter Property="Background" Value="{StaticResource CpuProcess1SoftBrush}" />
+            <Setter Property="BorderBrush" Value="{StaticResource CpuProcess1Brush}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding PaletteIndex}" Value="1">
+                    <Setter Property="Background" Value="{StaticResource CpuProcess2SoftBrush}" />
+                    <Setter Property="BorderBrush" Value="{StaticResource CpuProcess2Brush}" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding PaletteIndex}" Value="2">
+                    <Setter Property="Background" Value="{StaticResource CpuProcess3SoftBrush}" />
+                    <Setter Property="BorderBrush" Value="{StaticResource CpuProcess3Brush}" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding PaletteIndex}" Value="3">
+                    <Setter Property="Background" Value="{StaticResource CpuProcess4SoftBrush}" />
+                    <Setter Property="BorderBrush" Value="{StaticResource CpuProcess4Brush}" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding PaletteIndex}" Value="4">
+                    <Setter Property="Background" Value="{StaticResource CpuProcess5SoftBrush}" />
+                    <Setter Property="BorderBrush" Value="{StaticResource CpuProcess5Brush}" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding PaletteIndex}" Value="5">
+                    <Setter Property="Background" Value="{StaticResource CpuProcess6SoftBrush}" />
+                    <Setter Property="BorderBrush" Value="{StaticResource CpuProcess6Brush}" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding IsRunning}" Value="True">
+                    <Setter Property="BorderThickness" Value="2" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="CpuReadyQueueBadgeStyle" TargetType="{x:Type Border}"
+               BasedOn="{StaticResource CpuProcessCardStyle}" />
+
+        <Style x:Key="CpuGanttSegmentStyle" TargetType="{x:Type Border}">
+            <Setter Property="Background" Value="{StaticResource CpuProcess1Brush}" />
+            <Setter Property="BorderBrush" Value="{StaticResource CpuProcess1Brush}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding PaletteIndex}" Value="1">
+                    <Setter Property="Background" Value="{StaticResource CpuProcess2Brush}" />
+                    <Setter Property="BorderBrush" Value="{StaticResource CpuProcess2Brush}" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding PaletteIndex}" Value="2">
+                    <Setter Property="Background" Value="{StaticResource CpuProcess3Brush}" />
+                    <Setter Property="BorderBrush" Value="{StaticResource CpuProcess3Brush}" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding PaletteIndex}" Value="3">
+                    <Setter Property="Background" Value="{StaticResource CpuProcess4Brush}" />
+                    <Setter Property="BorderBrush" Value="{StaticResource CpuProcess4Brush}" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding PaletteIndex}" Value="4">
+                    <Setter Property="Background" Value="{StaticResource CpuProcess5Brush}" />
+                    <Setter Property="BorderBrush" Value="{StaticResource CpuProcess5Brush}" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding PaletteIndex}" Value="5">
+                    <Setter Property="Background" Value="{StaticResource CpuProcess6Brush}" />
+                    <Setter Property="BorderBrush" Value="{StaticResource CpuProcess6Brush}" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding IsIdle}" Value="True">
+                    <Setter Property="Background" Value="#E8EDF2" />
+                    <Setter Property="BorderBrush" Value="{StaticResource BorderBrushSoft}" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding IsContextSwitch}" Value="True">
+                    <Setter Property="Background" Value="{StaticResource WarningSoftBrush}" />
+                    <Setter Property="BorderBrush" Value="{StaticResource WarningBrush}" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding IsAtCursor}" Value="True">
+                    <Setter Property="BorderBrush" Value="White" />
+                    <Setter Property="BorderThickness" Value="2" />
+                </DataTrigger>
+            </Style.Triggers>
         </Style>
 
         <Style x:Key="NavigationButtonStyle" TargetType="{x:Type Button}">
@@ -223,7 +309,7 @@
         <DataTemplate DataType="{x:Type viewModels:BankerRagGraphVisual}">
             <StackPanel>
                 <TextBlock Text="{Binding Summary}" FontSize="11" Foreground="{StaticResource MutedBrush}"
-                           Margin="3,0,3,5" />
+                           TextWrapping="Wrap" Margin="3,0,3,5" />
                 <WrapPanel Margin="3,0,3,7">
                     <StackPanel Orientation="Horizontal" Margin="0,0,12,3">
                         <Ellipse Width="12" Height="12" Fill="{StaticResource PrimarySoftBrush}"
@@ -233,14 +319,14 @@
                     <StackPanel Orientation="Horizontal" Margin="0,0,12,3">
                         <Rectangle Width="12" Height="12" Fill="{StaticResource SuccessSoftBrush}"
                                    Stroke="{StaticResource SuccessBrush}" StrokeThickness="1" />
-                        <TextBlock Text="Tài nguyên · Work / tổng" FontSize="10" Margin="4,0,0,0" />
+                        <TextBlock Text="Tài nguyên · chấm = instance · Work / tổng" FontSize="10" Margin="4,0,0,0" />
                     </StackPanel>
                     <StackPanel Orientation="Horizontal" Margin="0,0,12,3">
                         <Canvas Width="25" Height="12">
                             <Line X1="1" Y1="6" X2="23" Y2="6" Stroke="{StaticResource SuccessBrush}" StrokeThickness="2" />
-                            <Polygon Points="23,6 17,2 17,10" Fill="{StaticResource SuccessBrush}" />
+                            <Polygon Points="1,6 7,2 7,10" Fill="{StaticResource SuccessBrush}" />
                         </Canvas>
-                        <TextBlock Text="Allocation · R → P" FontSize="10" Margin="3,0,0,0" />
+                        <TextBlock Text="A · Allocation (R → P)" FontSize="10" Margin="3,0,0,0" />
                     </StackPanel>
                     <StackPanel Orientation="Horizontal" Margin="0,0,12,3">
                         <Canvas Width="25" Height="12">
@@ -248,13 +334,21 @@
                                   StrokeThickness="2" StrokeDashArray="3,2" />
                             <Polygon Points="23,6 17,2 17,10" Fill="{StaticResource WarningBrush}" />
                         </Canvas>
-                        <TextBlock Text="Need / claim · P → R" FontSize="10" Margin="3,0,0,0" />
+                        <TextBlock Text="N · Need claim (P → R)" FontSize="10" Margin="3,0,0,0" />
                     </StackPanel>
                 </WrapPanel>
 
                 <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto"
-                              MaxHeight="410">
+                              MaxHeight="520">
                     <Grid Width="{Binding CanvasWidth}" Height="{Binding CanvasHeight}">
+                        <Canvas Width="{Binding CanvasWidth}" Height="{Binding CanvasHeight}"
+                                IsHitTestVisible="False">
+                            <TextBlock Text="PROCESS" Canvas.Left="16" Canvas.Top="14" FontSize="9"
+                                       FontWeight="Bold" Foreground="{StaticResource MutedBrush}" />
+                            <TextBlock Text="RESOURCE" Canvas.Left="592" Canvas.Top="14" FontSize="9"
+                                       FontWeight="Bold" Foreground="{StaticResource MutedBrush}" />
+                        </Canvas>
+
                         <ItemsControl ItemsSource="{Binding Edges}" Width="{Binding CanvasWidth}"
                                       Height="{Binding CanvasHeight}">
                             <ItemsControl.ItemsPanel>
@@ -264,22 +358,34 @@
                                 <DataTemplate>
                                     <Canvas Width="{Binding DataContext.CanvasWidth, RelativeSource={RelativeSource AncestorType={x:Type ItemsControl}}}"
                                             Height="{Binding DataContext.CanvasHeight, RelativeSource={RelativeSource AncestorType={x:Type ItemsControl}}}">
-                                        <Line X1="{Binding StartX}" Y1="{Binding StartY}"
-                                              X2="{Binding EndX}" Y2="{Binding EndY}" StrokeThickness="2"
-                                              ToolTip="{Binding Details}">
-                                            <Line.Style>
-                                                <Style TargetType="{x:Type Line}">
+                                        <Path x:Name="EdgeHitPath" Data="{Binding RouteGeometry}"
+                                              Stroke="Transparent" StrokeThickness="12" Fill="Transparent"
+                                              Cursor="Hand" ToolTip="{Binding Details}" />
+                                        <Path Data="{Binding RouteGeometry}" Fill="Transparent"
+                                              IsHitTestVisible="False" ToolTip="{Binding Details}">
+                                            <Path.Style>
+                                                <Style TargetType="{x:Type Path}">
                                                     <Setter Property="Stroke" Value="{StaticResource SuccessBrush}" />
+                                                    <Setter Property="StrokeThickness" Value="1.5" />
+                                                    <Setter Property="Opacity" Value="0.88" />
                                                     <Style.Triggers>
                                                         <DataTrigger Binding="{Binding IsAllocation}" Value="False">
                                                             <Setter Property="Stroke" Value="{StaticResource WarningBrush}" />
                                                             <Setter Property="StrokeDashArray" Value="4,3" />
                                                         </DataTrigger>
+                                                        <DataTrigger Binding="{Binding IsReleased}" Value="True">
+                                                            <Setter Property="Opacity" Value="0.4" />
+                                                        </DataTrigger>
+                                                        <DataTrigger Binding="{Binding IsMouseOver, ElementName=EdgeHitPath}" Value="True">
+                                                            <Setter Property="StrokeThickness" Value="3" />
+                                                            <Setter Property="Opacity" Value="1" />
+                                                        </DataTrigger>
                                                     </Style.Triggers>
                                                 </Style>
-                                            </Line.Style>
-                                        </Line>
-                                        <Polygon Points="{Binding ArrowPoints}" ToolTip="{Binding Details}">
+                                            </Path.Style>
+                                        </Path>
+                                        <Polygon Points="{Binding ArrowPoints}" IsHitTestVisible="False"
+                                                 ToolTip="{Binding Details}">
                                             <Polygon.Style>
                                                 <Style TargetType="{x:Type Polygon}">
                                                     <Setter Property="Fill" Value="{StaticResource SuccessBrush}" />
@@ -291,10 +397,45 @@
                                                 </Style>
                                             </Polygon.Style>
                                         </Polygon>
+                                        <Ellipse Width="9" Height="9" Stroke="White" StrokeThickness="1"
+                                                 IsHitTestVisible="False" ToolTip="{Binding Details}"
+                                                 animations:EdgeTravelAnimation.RouteGeometry="{Binding RouteGeometry}"
+                                                 animations:EdgeTravelAnimation.ReverseFlow="{Binding IsReverseFlow}"
+                                                 animations:EdgeTravelAnimation.DelayMilliseconds="{Binding FlowDelayMilliseconds}"
+                                                 animations:EdgeTravelAnimation.DurationMilliseconds="{Binding FlowDurationMilliseconds}"
+                                                 animations:EdgeTravelAnimation.MotionVersion="{Binding MotionVersion}">
+                                            <Ellipse.Style>
+                                                <Style TargetType="{x:Type Ellipse}">
+                                                    <Setter Property="Fill" Value="{StaticResource SuccessBrush}" />
+                                                    <Setter Property="Visibility" Value="Collapsed" />
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding IsAllocation}" Value="False">
+                                                            <Setter Property="Fill" Value="{StaticResource WarningBrush}" />
+                                                        </DataTrigger>
+                                                        <DataTrigger Binding="{Binding IsFlowing}" Value="True">
+                                                            <Setter Property="Visibility" Value="Visible" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </Ellipse.Style>
+                                        </Ellipse>
                                         <Border Canvas.Left="{Binding LabelX}" Canvas.Top="{Binding LabelY}"
+                                                Width="{Binding LabelWidth}" Height="{Binding LabelHeight}"
                                                 Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource BorderBrushSoft}"
-                                                BorderThickness="1" CornerRadius="4" Padding="3,1" ToolTip="{Binding Details}">
-                                            <TextBlock Text="{Binding EdgeLabel}" FontSize="9" FontWeight="SemiBold">
+                                                BorderThickness="1" CornerRadius="5" Padding="2,0" ToolTip="{Binding Details}"
+                                                IsHitTestVisible="False">
+                                            <Border.Style>
+                                                <Style TargetType="{x:Type Border}">
+                                                    <Setter Property="Visibility" Value="Collapsed" />
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding IsMouseOver, ElementName=EdgeHitPath}" Value="True">
+                                                            <Setter Property="Visibility" Value="Visible" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </Border.Style>
+                                            <TextBlock Text="{Binding EdgeLabel}" FontSize="9" FontWeight="SemiBold"
+                                                       VerticalAlignment="Center" TextAlignment="Center">
                                                 <TextBlock.Style>
                                                     <Style TargetType="{x:Type TextBlock}">
                                                         <Setter Property="Foreground" Value="{StaticResource SuccessBrush}" />
@@ -323,20 +464,21 @@
                                             Height="{Binding DataContext.CanvasHeight, RelativeSource={RelativeSource AncestorType={x:Type ItemsControl}}}">
                                         <Border Canvas.Left="{Binding Left}" Canvas.Top="{Binding Top}"
                                                 Width="{Binding Width}" Height="{Binding Height}"
-                                                BorderThickness="1.5"
-                                                ToolTip="{Binding Details}" RenderTransformOrigin="0.5,0.5"
+                                                BorderThickness="1.5" ToolTip="{Binding Details}"
+                                                RenderTransformOrigin="0.5,0.5"
+                                                animations:PulseAnimation.DelayMilliseconds="{Binding PulseDelayMilliseconds}"
                                                 animations:PulseAnimation.PulseVersion="{Binding PulseVersion}">
                                             <Border.RenderTransform><ScaleTransform /></Border.RenderTransform>
                                             <Border.Style>
                                                 <Style TargetType="{x:Type Border}">
                                                     <Setter Property="Background" Value="{StaticResource PrimarySoftBrush}" />
                                                     <Setter Property="BorderBrush" Value="{StaticResource PrimaryBrush}" />
-                                                    <Setter Property="CornerRadius" Value="32" />
+                                                    <Setter Property="CornerRadius" Value="1000" />
                                                     <Style.Triggers>
                                                         <DataTrigger Binding="{Binding IsResource}" Value="True">
                                                             <Setter Property="Background" Value="{StaticResource SuccessSoftBrush}" />
                                                             <Setter Property="BorderBrush" Value="{StaticResource SuccessBrush}" />
-                                                            <Setter Property="CornerRadius" Value="8" />
+                                                            <Setter Property="CornerRadius" Value="6" />
                                                         </DataTrigger>
                                                         <DataTrigger Binding="{Binding IsFinished}" Value="True">
                                                             <Setter Property="Background" Value="{StaticResource SuccessSoftBrush}" />
@@ -345,13 +487,55 @@
                                                     </Style.Triggers>
                                                 </Style>
                                             </Border.Style>
-                                            <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
-                                                <TextBlock Text="{Binding Label}" FontWeight="Bold" FontSize="13"
-                                                           HorizontalAlignment="Center" />
-                                                <TextBlock Text="{Binding SubLabel}" FontSize="8.5"
+                                            <Grid Margin="3">
+                                                <Grid.RowDefinitions>
+                                                    <RowDefinition Height="Auto" />
+                                                    <RowDefinition Height="*" />
+                                                    <RowDefinition Height="Auto" />
+                                                    <RowDefinition Height="Auto" />
+                                                </Grid.RowDefinitions>
+                                                <TextBlock Text="{Binding Label}" Grid.Row="0" FontWeight="Bold" FontSize="13"
+                                                           HorizontalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                                                <ItemsControl ItemsSource="{Binding InstanceDots}" Grid.Row="1"
+                                                              HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                              Margin="1,1,1,0">
+                                                    <ItemsControl.Style>
+                                                        <Style TargetType="{x:Type ItemsControl}">
+                                                            <Setter Property="Visibility" Value="Collapsed" />
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding IsResource}" Value="True">
+                                                                    <Setter Property="Visibility" Value="Visible" />
+                                                                </DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </ItemsControl.Style>
+                                                    <ItemsControl.ItemsPanel>
+                                                        <ItemsPanelTemplate><UniformGrid Columns="8" /></ItemsPanelTemplate>
+                                                    </ItemsControl.ItemsPanel>
+                                                    <ItemsControl.ItemTemplate>
+                                                        <DataTemplate>
+                                                            <Ellipse Width="6" Height="6" Margin="1.5"
+                                                                     Fill="{StaticResource TextBrush}" />
+                                                        </DataTemplate>
+                                                    </ItemsControl.ItemTemplate>
+                                                </ItemsControl>
+                                                <TextBlock Text="{Binding InstanceDotsOverflow}" Grid.Row="2" FontSize="8"
+                                                           HorizontalAlignment="Center" Foreground="{StaticResource MutedBrush}">
+                                                    <TextBlock.Style>
+                                                        <Style TargetType="{x:Type TextBlock}">
+                                                            <Setter Property="Visibility" Value="Collapsed" />
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding IsResource}" Value="True">
+                                                                    <Setter Property="Visibility" Value="Visible" />
+                                                                </DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </TextBlock.Style>
+                                                </TextBlock>
+                                                <TextBlock Text="{Binding SubLabel}" Grid.Row="3" FontSize="9"
                                                            HorizontalAlignment="Center" Foreground="{StaticResource MutedBrush}"
-                                                           TextTrimming="CharacterEllipsis" />
-                                            </StackPanel>
+                                                           TextTrimming="CharacterEllipsis" TextWrapping="Wrap" TextAlignment="Center" />
+                                            </Grid>
                                         </Border>
                                     </Canvas>
                                 </DataTemplate>
@@ -361,7 +545,6 @@
                 </ScrollViewer>
             </StackPanel>
         </DataTemplate>
-
         <Style TargetType="{x:Type TextBox}">
             <Setter Property="Padding" Value="8,6" />
             <Setter Property="Margin" Value="3" />

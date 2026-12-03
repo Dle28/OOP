@@ -11,6 +11,7 @@ namespace OsSim.Wpf.ViewModels;
 
 public partial class CpuSchedulerViewModel : ObservableObject, ISimulationAreaViewModel
 {
+    private const int ProcessPaletteCount = 6;
     private readonly SimulationCatalog _catalog;
 
     [ObservableProperty]
@@ -52,14 +53,17 @@ public partial class CpuSchedulerViewModel : ObservableObject, ISimulationAreaVi
 
     public CpuSimulationSnapshot? Snapshot => Playback.CurrentSnapshot;
 
+    public bool IsTimeQuantumEnabled => SelectedAlgorithm == CpuAlgorithm.RoundRobin;
+
     public SimulationActionVisual CurrentAction =>
         SimulationActionNarrator.Describe(Area, Snapshot?.Events.LastOrDefault());
 
     public ObservableCollection<CpuProcessVisual> ProcessStates { get; } = [];
 
-    public IReadOnlyList<string> ReadyQueue => Snapshot?.ReadyQueue
-        .Select((id, index) => $"{index + 1}. {id}")
-        .ToArray() ?? Array.Empty<string>();
+    public IReadOnlyList<CpuProcessVisual> ReadyQueue => ProcessStates
+        .Where(process => process.QueuePosition > 0)
+        .OrderBy(process => process.QueuePosition)
+        .ToArray();
 
     public string ReadyQueueStatus => Snapshot is null
         ? "Chưa tạo mô phỏng."
@@ -70,15 +74,22 @@ public partial class CpuSchedulerViewModel : ObservableObject, ISimulationAreaVi
         get
         {
             var metrics = Snapshot?.Metrics;
-            var pending = "Hiện khi mô phỏng hoàn tất";
+            if (metrics is null)
+            {
+                return Snapshot is null
+                    ? Array.Empty<MetricCardVisual>()
+                    : [new MetricCardVisual("CHUYỂN NGỮ CẢNH", Snapshot.ContextSwitchCount.ToString(),
+                        $"overhead {Snapshot.ContextSwitchTime:F1} đơn vị", MetricTone.Warning)];
+            }
+
             return
             [
-                new MetricCardVisual("THỜI GIAN CHỜ TB", metrics?.AverageWaitingTime.ToString("F2") ?? "—",
-                    metrics is null ? pending : "đơn vị thời gian", MetricTone.Primary),
-                new MetricCardVisual("MỨC SỬ DỤNG CPU", metrics is null ? "—" : $"{metrics.CpuUtilizationPercent:F1}%",
-                    metrics is null ? pending : "trên tổng thời gian mô phỏng", MetricTone.Success),
-                new MetricCardVisual("LƯỢT CHUYỂN NGỮ CẢNH", Snapshot?.ContextSwitchCount.ToString() ?? "—",
-                    Snapshot is null ? pending : $"overhead {Snapshot.ContextSwitchTime:F1} đơn vị", MetricTone.Warning)
+                new MetricCardVisual("THỜI GIAN CHỜ TB", metrics.AverageWaitingTime.ToString("F2"),
+                    "đơn vị thời gian", MetricTone.Primary),
+                new MetricCardVisual("MỨC SỬ DỤNG CPU", $"{metrics.CpuUtilizationPercent:F1}%",
+                    "trên tổng thời gian mô phỏng", MetricTone.Success),
+                new MetricCardVisual("LƯỢT CHUYỂN NGỮ CẢNH", Snapshot!.ContextSwitchCount.ToString(),
+                    $"overhead {Snapshot.ContextSwitchTime:F1} đơn vị", MetricTone.Warning)
             ];
         }
     }
@@ -108,12 +119,13 @@ public partial class CpuSchedulerViewModel : ObservableObject, ISimulationAreaVi
                         segment.Start,
                         segment.End,
                         segment.IsContextSwitch ? "CS"
-                            : segment.IsIdle ? "CPU rỗi" : segment.ProcessId!,
-                        segment.IsContextSwitch
-                            ? Math.Clamp(28 + (double)segment.Duration * 20, 32, 120)
-                            : Math.Clamp(40 + (double)segment.Duration * 12, 58, 180),
+                            : segment.IsIdle ? "Rỗi" : segment.ProcessId!,
+                        Math.Clamp((double)segment.Duration * 44d,
+                            segment.IsContextSwitch ? 32d : 42d, 360d),
                         segment.IsIdle,
                         segment.IsContextSwitch,
+                        segment.ProcessId is null ? -1 : GetProcessPaletteIndex(Snapshot, segment.ProcessId),
+                        segment.End == Snapshot.Time,
                         active ? decimal.ToInt64(Snapshot.Time * 1_000m) : -1);
                 })
                 .ToArray();
@@ -123,13 +135,8 @@ public partial class CpuSchedulerViewModel : ObservableObject, ISimulationAreaVi
     public string GanttCaption => Snapshot is null
         ? "Các đoạn thực thi sẽ hiện ra sau khi tạo mô phỏng."
         : Snapshot.GanttSegments.Count > 64
-            ? $"Đang hiển thị 64 đoạn gần nhất trên tổng {Snapshot.GanttSegments.Count} đoạn."
-            : "Khối cam CS là overhead chuyển ngữ cảnh; khối xám biểu diễn CPU rỗi.";
-
-    public string MetricsText => Snapshot?.Metrics is not { } metrics
-        ? "Số liệu xuất hiện khi các tiến trình hoàn tất."
-        : $"Đáp ứng TB {metrics.AverageResponseTime:F2} · quay vòng TB {metrics.AverageTurnaroundTime:F2} · " +
-          $"chi phí chuyển ngữ cảnh {metrics.ContextSwitchTime:F1} đơn vị.";
+            ? $"64 đoạn gần nhất · màu theo PID · bấm đoạn để tua; tổng {Snapshot.GanttSegments.Count}. CS màu cam, CPU rỗi màu xám."
+            : "Màu theo PID · bấm đoạn để tua đến cuối khoảng; CS màu cam, CPU rỗi màu xám.";
 
     public IReadOnlyList<CpuProcessMetrics> ProcessMetrics => Snapshot?.Metrics?.Processes ?? Array.Empty<CpuProcessMetrics>();
 
@@ -145,7 +152,9 @@ public partial class CpuSchedulerViewModel : ObservableObject, ISimulationAreaVi
             return;
         }
 
-        if (!long.TryParse(TimeQuantum, NumberStyles.Integer, CultureInfo.InvariantCulture, out var quantum))
+        var quantum = 1L;
+        if (IsTimeQuantumEnabled &&
+            !long.TryParse(TimeQuantum, NumberStyles.Integer, CultureInfo.InvariantCulture, out quantum))
         {
             StatusText = InvalidInput("Quantum phải là số nguyên.").Message;
             return;
@@ -170,6 +179,42 @@ public partial class CpuSchedulerViewModel : ObservableObject, ISimulationAreaVi
         var algorithmLabel = Algorithms.Single(option => option.Value == SelectedAlgorithm).Label;
         StatusText = $"Đã tạo mô phỏng {algorithmLabel} với {processes!.Count} tiến trình.";
         NotifySnapshotProperties();
+    }
+
+    [RelayCommand]
+    private void LoadPreset(string preset)
+    {
+        switch (preset)
+        {
+            case "basic":
+                SelectedAlgorithm = CpuAlgorithm.Fcfs;
+                ProcessInput = "P1, 0, 7, 2\nP2, 2, 4, 1\nP3, 4, 1, 0";
+                TimeQuantum = "2";
+                ContextSwitchOverhead = "0.5";
+                break;
+            case "idle":
+                SelectedAlgorithm = CpuAlgorithm.Fcfs;
+                ProcessInput = "P1, 0, 3, 1\nP2, 7, 2, 0";
+                TimeQuantum = "2";
+                ContextSwitchOverhead = "0.5";
+                break;
+            case "round-robin":
+                SelectedAlgorithm = CpuAlgorithm.RoundRobin;
+                ProcessInput = "P1, 0, 5, 1\nP2, 0, 3, 2\nP3, 1, 4, 0";
+                TimeQuantum = "2";
+                ContextSwitchOverhead = "0.5";
+                break;
+            default:
+                return;
+        }
+
+        CreateSimulation();
+    }
+
+    [RelayCommand]
+    private void SeekGanttSegment(GanttSegmentVisual segment)
+    {
+        Playback.SeekToValue(snapshot => snapshot.Time, segment.End);
     }
 
     private bool TryParseInput(out IReadOnlyList<CpuProcessInput>? processes, out SimulationError? error)
@@ -214,6 +259,10 @@ public partial class CpuSchedulerViewModel : ObservableObject, ISimulationAreaVi
     private void RefreshProcessStates()
     {
         var snapshot = Snapshot;
+        var queuePositions = snapshot?.ReadyQueue
+            .Select((id, index) => (id, position: index + 1))
+            .ToDictionary(item => item.id, item => item.position, StringComparer.Ordinal)
+            ?? new Dictionary<string, int>(StringComparer.Ordinal);
         var next = snapshot?.Processes
             .Select(process => new CpuProcessVisual(
                 process.Id,
@@ -224,7 +273,9 @@ public partial class CpuSchedulerViewModel : ObservableObject, ISimulationAreaVi
                 process.State == CpuProcessState.Running,
                 process.State is CpuProcessState.Running or CpuProcessState.ContextSwitching
                     ? decimal.ToInt64(snapshot!.Time * 1_000m)
-                    : -1))
+                    : -1,
+                process.InputOrder % ProcessPaletteCount,
+                queuePositions.GetValueOrDefault(process.Id)))
             .ToArray() ?? Array.Empty<CpuProcessVisual>();
 
         if (!ProcessStates.Select(process => process.Id).SequenceEqual(next.Select(process => process.Id), StringComparer.Ordinal))
@@ -250,15 +301,18 @@ public partial class CpuSchedulerViewModel : ObservableObject, ISimulationAreaVi
         OnPropertyChanged(nameof(CurrentAction));
         OnPropertyChanged(nameof(ReadyQueue));
         OnPropertyChanged(nameof(ReadyQueueStatus));
+        OnPropertyChanged(nameof(IsTimeQuantumEnabled));
         OnPropertyChanged(nameof(MetricCards));
         OnPropertyChanged(nameof(RunningProcessStatus));
         OnPropertyChanged(nameof(CpuPulseVersion));
         OnPropertyChanged(nameof(GanttSegments));
         OnPropertyChanged(nameof(GanttCaption));
-        OnPropertyChanged(nameof(MetricsText));
         OnPropertyChanged(nameof(ProcessMetrics));
         OnPropertyChanged(nameof(Events));
     }
+
+    partial void OnSelectedAlgorithmChanged(CpuAlgorithm value) =>
+        OnPropertyChanged(nameof(IsTimeQuantumEnabled));
 
     private static string ProcessStateLabel(CpuProcessState state) => state switch
     {
@@ -269,6 +323,10 @@ public partial class CpuSchedulerViewModel : ObservableObject, ISimulationAreaVi
         CpuProcessState.Terminated => "Hoàn tất",
         _ => state.ToString()
     };
+
+    private static int GetProcessPaletteIndex(CpuSimulationSnapshot snapshot, string processId) =>
+        (snapshot.Processes.FirstOrDefault(process =>
+            StringComparer.Ordinal.Equals(process.Id, processId))?.InputOrder ?? 0) % ProcessPaletteCount;
 
     private static SimulationError InvalidInput(string message) => new(SimulationErrorCode.InvalidInput, message);
 }
@@ -282,7 +340,9 @@ public sealed partial class CpuProcessVisual : ObservableObject
         int priority,
         double progressPercent,
         bool isRunning,
-        long pulseVersion)
+        long pulseVersion,
+        int paletteIndex,
+        int queuePosition)
     {
         this.id = id;
         this.stateLabel = stateLabel;
@@ -291,6 +351,8 @@ public sealed partial class CpuProcessVisual : ObservableObject
         this.progressPercent = progressPercent;
         this.isRunning = isRunning;
         this.pulseVersion = pulseVersion;
+        this.paletteIndex = paletteIndex;
+        this.queuePosition = queuePosition;
     }
 
     [ObservableProperty]
@@ -314,6 +376,12 @@ public sealed partial class CpuProcessVisual : ObservableObject
     [ObservableProperty]
     private long pulseVersion;
 
+    [ObservableProperty]
+    private int paletteIndex;
+
+    [ObservableProperty]
+    private int queuePosition;
+
     public string RemainingLabel => $"CPU còn lại: {RemainingTime}";
 
     public void Update(CpuProcessVisual next)
@@ -325,6 +393,8 @@ public sealed partial class CpuProcessVisual : ObservableObject
         ProgressPercent = next.ProgressPercent;
         IsRunning = next.IsRunning;
         PulseVersion = next.PulseVersion;
+        PaletteIndex = next.PaletteIndex;
+        QueuePosition = next.QueuePosition;
     }
 
     partial void OnRemainingTimeChanged(long value) => OnPropertyChanged(nameof(RemainingLabel));
@@ -337,4 +407,19 @@ public sealed record GanttSegmentVisual(
     double Width,
     bool IsIdle,
     bool IsContextSwitch,
-    long PulseVersion);
+    int PaletteIndex,
+    bool IsAtCursor,
+    long PulseVersion)
+{
+    public string Details
+    {
+        get
+        {
+            var start = Start.ToString("0.##", CultureInfo.InvariantCulture);
+            var end = End.ToString("0.##", CultureInfo.InvariantCulture);
+            var duration = (End - Start).ToString("0.##", CultureInfo.InvariantCulture);
+            var subject = IsIdle ? "CPU rỗi" : IsContextSwitch ? "Chuyển ngữ cảnh" : $"Tiến trình {Label}";
+            return $"{subject} · [{start}, {end}) · {duration} đơn vị. Bấm để tua đến {end}.";
+        }
+    }
+}

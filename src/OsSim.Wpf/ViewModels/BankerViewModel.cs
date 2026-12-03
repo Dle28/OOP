@@ -42,6 +42,12 @@ public partial class BankerViewModel : ObservableObject, ISimulationAreaViewMode
     [ObservableProperty]
     private string requestSafeSequence = string.Empty;
 
+    [ObservableProperty]
+    private bool showAllocationEdges = true;
+
+    [ObservableProperty]
+    private bool showNeedEdges = true;
+
     public BankerViewModel(SimulationCatalog catalog)
     {
         _catalog = catalog;
@@ -103,7 +109,8 @@ public partial class BankerViewModel : ObservableObject, ISimulationAreaViewMode
             process.Id == Snapshot!.LastCompletedProcessId ? Snapshot.StepNumber : -1))
         .ToArray() ?? Array.Empty<BankerProcessVisual>();
 
-    public BankerRagGraphVisual ResourceGraph => BankerRagProjector.Project(Snapshot);
+    public BankerRagGraphVisual ResourceGraph =>
+        BankerRagProjector.Project(Snapshot, ShowAllocationEdges, ShowNeedEdges);
 
     public IReadOnlyList<SimulationEvent> Events => Snapshot?.Events.Reverse().ToArray() ?? Array.Empty<SimulationEvent>();
 
@@ -265,6 +272,10 @@ public partial class BankerViewModel : ObservableObject, ISimulationAreaViewMode
         StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
 
     private void OnSnapshotUpdated() => NotifySnapshotProperties();
+
+    partial void OnShowAllocationEdgesChanged(bool value) => OnPropertyChanged(nameof(ResourceGraph));
+
+    partial void OnShowNeedEdgesChanged(bool value) => OnPropertyChanged(nameof(ResourceGraph));
 
     private void NotifySnapshotProperties()
     {

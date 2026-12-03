@@ -2,29 +2,29 @@
 \subsection{Kết quả chạy trên checkout phát triển}
 Ngày 20/11/2026, .NET SDK 10.0.404, Release, Windows 11 Home build 26200, AMD Ryzen 7 H 260. Build solution vào thư mục tạm hoàn tất với 0 warning và 0 error. Runner headless đạt 24/24 ca Domain và 21/21 ca Application. WPF khởi động tới input-idle. Phép thử này xác nhận khởi động, còn luồng click, export PNG và tương tác khi tính ở tải lớn cần kiểm trên màn hình chấm.
 
-Một chương trình headless gọi \code{CpuMemoryStudy.Compare} cho sáu tệp JSON. Cả 24 lần đối chiếu tổng fault khớp bảng preset. Tại mọi prefix của các run đã kiểm, đếm hit và fault cộng đúng tổng truy cập. Hai lượt gọi \code{Benchmark} cùng cấu hình khớp 16/16 hàng theo cỡ, thuật toán, thời gian ảo và số lỗi trang. Trung vị thời gian thực dưới đây trích từ lượt đo đầu.
+Một chương trình headless gọi \code{CpuMemoryStudy.Compare} cho sáu tệp JSON. Cả 24 lần đối chiếu tổng fault khớp bảng preset. Tại mọi prefix của các run đã kiểm, đếm hit và fault cộng đúng tổng truy cập. Hai lượt gọi \code{Benchmark} cùng cấu hình khớp 16/16 hàng theo cỡ, thuật toán, thời gian ảo và số lỗi trang. Trung vị dưới đây khớp CSV nghiệm thu lưu tại \code{output/validation/cpu-memory/benchmark.csv}; các thời gian thực là quan sát của lần chạy đó.
 
 \begin{center}
 \small
 \begin{tabular}{@{}rlrrr@{}}
 \toprule
 \(N\) & Chính sách & Thời gian ảo & Fault & Trung vị (ms)\\\midrule
-32 & FCFS/FIFO & 32,25 & 14 & 0,367\\
-32 & FCFS/LRU & 32,25 & 16 & 0,331\\
-32 & RR/FIFO & 35,75 & 24 & 0,420\\
-32 & RR/LRU & 35,75 & 24 & 0,475\\\addlinespace
-64 & FCFS/FIFO & 64,25 & 25 & 0,678\\
-64 & FCFS/LRU & 64,25 & 25 & 0,558\\
-64 & RR/FIFO & 71,75 & 44 & 1,027\\
-64 & RR/LRU & 71,75 & 42 & 0,827\\\addlinespace
-128 & FCFS/FIFO & 128,25 & 52 & 1,806\\
-128 & FCFS/LRU & 128,25 & 49 & 1,176\\
-128 & RR/FIFO & 143,75 & 88 & 2,056\\
-128 & RR/LRU & 143,75 & 87 & 2,170\\\addlinespace
-256 & FCFS/FIFO & 256,25 & 89 & 5,270\\
-256 & FCFS/LRU & 256,25 & 98 & 3,204\\
-256 & RR/FIFO & 287,75 & 183 & 6,477\\
-256 & RR/LRU & 287,75 & 181 & 14,281\\
+32 & FCFS/FIFO & 32,25 & 14 & 0,420\\
+32 & FCFS/LRU & 32,25 & 16 & 0,524\\
+32 & RR/FIFO & 35,75 & 24 & 0,653\\
+32 & RR/LRU & 35,75 & 24 & 0,621\\\addlinespace
+64 & FCFS/FIFO & 64,25 & 25 & 0,689\\
+64 & FCFS/LRU & 64,25 & 25 & 0,687\\
+64 & RR/FIFO & 71,75 & 44 & 0,817\\
+64 & RR/LRU & 71,75 & 42 & 0,885\\\addlinespace
+128 & FCFS/FIFO & 128,25 & 52 & 1,974\\
+128 & FCFS/LRU & 128,25 & 49 & 1,650\\
+128 & RR/FIFO & 143,75 & 88 & 1,859\\
+128 & RR/LRU & 143,75 & 87 & 2,130\\\addlinespace
+256 & FCFS/FIFO & 256,25 & 89 & 4,348\\
+256 & FCFS/LRU & 256,25 & 98 & 3,719\\
+256 & RR/FIFO & 287,75 & 183 & 17,047\\
+256 & RR/LRU & 287,75 & 181 & 5,874\\
 \bottomrule
 \end{tabular}
 \end{center}

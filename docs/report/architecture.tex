@@ -73,6 +73,7 @@ Hình \ref{fig:classes} có 27 lớp hành vi, tính cả lớp abstract. Cạnh
 \draw[uses] (sv.south) -- (nar.north);
 \draw[uses] (bv.south) -- (proj.north);
 \draw[uses] (play.east) -- ++(.36,0) |- (sess.north west);
+\draw[owns] (studyvm.south west) -- ++(-.35,-.4) |- (play.east);
 \draw[assoc] (cat.west) -- ++(-.31,0) |- (ib.west);
 \draw[realizes] (bank.south) -- (ib.north);
 \draw[owns] (main.east) -- (studyvm.west);
@@ -111,7 +112,7 @@ Generalization & \code{FcfsSchedulingPolicy : CpuSchedulingPolicy}. Lớp cơ s�
 Realization & \code{TimelineSimulationSession<T>} thực hiện \code{ISimulationSession<T>}. Dùng F12 để kiểm các thao tác tiến, lùi và đặt lại.\\
 Association & \code{CpuMemoryStudy} giữ module qua constructor interface. Các bộ lập lịch và thay trang giữ policy theo khóa đã đăng ký.\\
 Dependency & \code{CpuMemoryModule.CreateSession} tạo và dùng \code{CpuPageTraceAdapter} cục bộ trong một lần dựng trace.\\
-Composition & \code{MainWindowViewModel} tạo và giữ các ViewModel con riêng theo shell. \code{VirtualMemoryViewModel} tạo controller của chính nó.\\
+Composition & \code{MainWindowViewModel} tạo và giữ các ViewModel con riêng theo shell. \code{VirtualMemoryViewModel} và \code{CpuMemoryViewModel} đều giữ controller playback riêng.\\
 Shared aggregation & \code{TimelineSimulationSession<T>} nhận danh sách \code{SimulationFrame<T>} do caller tạo và giữ reference. Hai session có thể đọc chung cùng chuỗi frame, giữ cursor riêng. Nó không tự sao chép list. Caller phải truyền view chỉ đọc hoặc bản sao không bị sửa bên ngoài.\\
 \bottomrule
 \end{longtable}

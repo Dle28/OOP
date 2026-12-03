@@ -3,8 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:views="clr-namespace:OsSim.Wpf.Views"
              xmlns:animations="clr-namespace:OsSim.Wpf.Animations">
-    <ScrollViewer VerticalScrollBarVisibility="Auto">
-        <Grid Margin="9">
+    <Grid Margin="9">
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto" />
                 <RowDefinition Height="Auto" />
@@ -85,24 +84,9 @@
 
             <views:PlaybackControls Grid.Row="2" DataContext="{Binding Playback}" />
 
-            <StackPanel Grid.Row="3">
-                <ContentControl Content="{Binding CurrentAction}" />
-                <Expander Header="Số liệu tổng hợp" IsExpanded="False" Margin="3,0,3,5">
-                    <ItemsControl ItemsSource="{Binding MetricCards}">
-                        <ItemsControl.ItemsPanel>
-                            <ItemsPanelTemplate><UniformGrid Columns="3" /></ItemsPanelTemplate>
-                        </ItemsControl.ItemsPanel>
-                    </ItemsControl>
-                </Expander>
-            </StackPanel>
-
-            <Grid Grid.Row="4" Margin="0,0,0,5">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="1.2*" />
-                    <ColumnDefinition Width="0.8*" />
-                </Grid.ColumnDefinitions>
+            <Expander Grid.Row="3" Header="Ma trận Allocation · Max · Need" IsExpanded="False" Margin="3">
                 <GroupBox Header="Ma trận Banker" Margin="3">
-                    <DataGrid ItemsSource="{Binding ProcessRows}" MinHeight="230" MaxHeight="370">
+                    <DataGrid ItemsSource="{Binding ProcessRows}" MinHeight="190" MaxHeight="320">
                         <DataGrid.Columns>
                             <DataGridTextColumn Header="Tiến trình" Binding="{Binding Id}" Width="0.8*" />
                             <DataGridTextColumn Header="Đang giữ · Allocation" Binding="{Binding AllocationText}" Width="1.5*" />
@@ -112,11 +96,26 @@
                         </DataGrid.Columns>
                     </DataGrid>
                 </GroupBox>
+            </Expander>
 
-                <GroupBox Grid.Column="1" Header="Đồ thị cấp phát tài nguyên · RAG" Margin="3">
+            <GroupBox Grid.Row="4" Margin="3">
+                <GroupBox.Header>
+                    <DockPanel LastChildFill="False">
+                        <TextBlock Text="Đồ thị cấp phát tài nguyên · RAG" VerticalAlignment="Center" />
+                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Margin="14,0,0,0">
+                            <CheckBox Content="A · Allocation" IsChecked="{Binding ShowAllocationEdges, Mode=TwoWay}"
+                                      ToolTip="Ẩn/hiện các cạnh tài nguyên đã cấp cho tiến trình"
+                                      FontSize="10" VerticalAlignment="Center" Margin="0,0,10,0" />
+                            <CheckBox Content="N · Need" IsChecked="{Binding ShowNeedEdges, Mode=TwoWay}"
+                                      ToolTip="Ẩn/hiện các cạnh tiến trình còn cần tài nguyên"
+                                      FontSize="10" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </DockPanel>
+                </GroupBox.Header>
+                <Grid>
                     <ContentControl Content="{Binding ResourceGraph}" />
-                </GroupBox>
-            </Grid>
+                </Grid>
+            </GroupBox>
 
             <Expander Grid.Row="5" Header="Kiểm tra request và nhật ký bước" IsExpanded="False" Margin="3">
                 <Grid Margin="0,0,0,5">
@@ -159,5 +158,4 @@
                 </Grid>
             </Expander>
         </Grid>
-    </ScrollViewer>
 </UserControl>
