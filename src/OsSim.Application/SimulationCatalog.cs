@@ -14,20 +14,29 @@ public sealed class SimulationCatalog
     private readonly IBankerModule _banker;
 
     public SimulationCatalog()
-        : this(new CpuSchedulingModule(), new SynchronizationModule(), new VirtualMemoryModule())
+        : this(new DefaultSimulationModuleFactory())
     {
+    }
+
+    public SimulationCatalog(ISimulationModuleFactory moduleFactory)
+    {
+        ArgumentNullException.ThrowIfNull(moduleFactory);
+        _cpu = moduleFactory.CreateCpuModule();
+        _synchronization = moduleFactory.CreateSynchronizationModule();
+        _banker = moduleFactory.CreateBankerModule();
+        _memory = moduleFactory.CreateVirtualMemoryModule();
     }
 
     public SimulationCatalog(
         ISimulationModule<CpuSchedulingInput, CpuSimulationSnapshot> cpu,
         ISimulationModule<SynchronizationInput, SynchronizationSnapshot> synchronization,
         ISimulationModule<VirtualMemoryInput, VirtualMemorySnapshot> memory,
-        IBankerModule? banker = null)
+        IBankerModule banker)
     {
-        _cpu = cpu;
-        _synchronization = synchronization;
-        _memory = memory;
-        _banker = banker ?? new BankerModule();
+        _cpu = cpu ?? throw new ArgumentNullException(nameof(cpu));
+        _synchronization = synchronization ?? throw new ArgumentNullException(nameof(synchronization));
+        _memory = memory ?? throw new ArgumentNullException(nameof(memory));
+        _banker = banker ?? throw new ArgumentNullException(nameof(banker));
     }
 
     public SimulationCreationResult<CpuSimulationSnapshot> CreateCpuSession(CpuSchedulingInput input) =>

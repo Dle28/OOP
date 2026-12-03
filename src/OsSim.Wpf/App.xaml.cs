@@ -9,7 +9,7 @@ public partial class App : System.Windows.Application
     protected override void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
-        var catalog = new SimulationCatalog();
+        var catalog = new SimulationCatalog(new DefaultSimulationModuleFactory());
         var window = new MainWindow(new MainWindowViewModel(catalog));
         MainWindow = window;
         window.Show();

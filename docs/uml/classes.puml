@@ -123,7 +123,20 @@ enum BankerRequestDisposition {
   WaitForResources
   WouldBeUnsafe
 }
+interface ISimulationModuleFactory {
+  +CreateCpuModule(): ISimulationModule<CpuSchedulingInput, CpuSimulationSnapshot>
+  +CreateSynchronizationModule(): ISimulationModule<SynchronizationInput, SynchronizationSnapshot>
+  +CreateBankerModule(): IBankerModule
+  +CreateVirtualMemoryModule(): ISimulationModule<VirtualMemoryInput, VirtualMemorySnapshot>
+}
+class DefaultSimulationModuleFactory
 class SimulationCatalog
+DefaultSimulationModuleFactory ..|> ISimulationModuleFactory
+SimulationCatalog --> ISimulationModuleFactory : constructor
+ISimulationModuleFactory ..> CpuSchedulingModule : creates
+ISimulationModuleFactory ..> SynchronizationModule : creates
+ISimulationModuleFactory ..> BankerModule : creates
+ISimulationModuleFactory ..> VirtualMemoryModule : creates
 
 package "WPF presentation" {
   class MainWindow

@@ -1,4 +1,4 @@
-# OS Simulation Studio — Baseline v1.2
+# OS Simulation Studio — Baseline v1.3 (2026-12-03)
 
 >Tài liệu này là nguồn chuẩn duy nhất về phạm vi, kiến trúc, quy tắc nghiệp vụ, hợp đồng và quyền sở hữu class/API. Đọc file này trước khi sửa mã. Tài liệu và UML phải được cập nhật trong cùng thay đổi với mã làm thay đổi hợp đồng hoặc hành vi.
 
@@ -38,6 +38,7 @@ OsSim.slnx
 │   ├── ResourceAllocation                   # Banker safety algorithm và kiểm tra request
 │   └── Memory                               # Dịch địa chỉ, page table, TLB, thay trang
 ├── src/OsSim.Application                    # Ranh giới use case
+│   ├── ISimulationModuleFactory / DefaultSimulationModuleFactory
 │   └── SimulationCatalog
 ├── src/OsSim.Wpf                            # Composition root, UI, MVVM
 │   ├── Views                                # MainWindow shell và 4 màn hình mô phỏng
@@ -119,6 +120,7 @@ Các API bên dưới là hợp đồng nội bộ ổn định của v1. API c�
 | `VirtualMemoryModule`, `IPageReplacementPolicy` | Domain/Memory | Validate/tạo trace truy cập; chọn victim trang; theo dõi swap-in/out | Implemented |
 | `MemoryMetrics`, `VirtualMemorySnapshot` | Domain/Memory | Đếm swap-in/out và công khai danh sách trang hiện đang ở swap disk | Implemented |
 | `SimulationCatalog` | Application | Tạo session theo module và gọi Banker request test; constructor cho composition/injection | Implemented |
+| `ISimulationModuleFactory`, `DefaultSimulationModuleFactory` | Application | Tạo bộ bốn module Domain cho composition root; có thể thay factory để cung cấp module khác | Implemented |
 | `PlaybackController<T>` | Wpf/Playback | Điều khiển timer, đồng bộ timeline của trace cố định, hiển thị vị trí luồng tương tác và phát snapshot cuối sau thao tác tua | Implemented |
 | `MainWindowViewModel`, `SimulationArea`, `SimulationNavigationItem`, `ISimulationAreaViewModel` | Wpf/ViewModels | Composition bốn ViewModel mô-đun; chọn vùng đang xem; interface xác định vùng cho DataTemplate | Implemented |
 | `MetricCardVisual`, `MetricTone` | Wpf/ViewModels | Projection chung cho một KPI có nhãn, giá trị, ghi chú và sắc thái hiển thị | Implemented |
@@ -150,6 +152,8 @@ Không có API `Deprecated` trong v1. Nếu API bị thay, giữ dòng registry 
 | `VirtualMemoryModule` | Tách địa chỉ, page table/frame/TLB/swap, metrics và trace truy cập | Dùng `IPageReplacementPolicy`; tạo timeline và theo dõi các trang page-out/page-in | Implemented |
 | `FifoPageReplacementPolicy`, `LruPageReplacementPolicy`, `OptimalPageReplacementPolicy`, `ClockPageReplacementPolicy` | Chọn frame nạn nhân | `SelectVictim`; không quản lý page table/TLB | Implemented |
 | `SimulationCatalog` | Điểm vào Application cho UI | Tạo bốn loại session; `TestBankerRequest` | Implemented |
+| `ISimulationModuleFactory` | Hợp đồng tạo module | Tạo CPU, đồng bộ, Banker và bộ nhớ ảo qua các contract Domain | Implemented |
+| `DefaultSimulationModuleFactory` | Factory mặc định | Tạo implementation chuẩn cho bốn module mô phỏng | Implemented |
 | `PlaybackController<T>` | Timer, play/pause, forward/back/reset, tua trace cố định, nhịp phát và nhãn timeline | Gọi `ISimulationSession<T>`; tua theo cursor rồi chỉ phát snapshot cuối cho ViewModel; UI dùng một implementation chung | Implemented |
 | `MainWindowViewModel` | Điều hướng và composition bốn ViewModel mô-đun | Đổi `SelectedArea`, cung cấp `ISimulationAreaViewModel` cho DataTemplate; không tạo hoặc sửa session mô phỏng | Implemented |
 | `ISimulationAreaViewModel` | Hợp đồng viewmodel của một mô-đun ở lớp WPF | Cung cấp `Area`; các module ViewModel thực thi để MainWindow chọn đúng DataTemplate | Implemented |
@@ -168,6 +172,7 @@ DTO đầu vào/đầu ra là immutable record: `CpuSchedulingInput`/`CpuSimulat
 ```text
 Sidebar button → MainWindowViewModel.SelectedArea → ContentControl DataTemplate → ViewModel mô-đun
 Form → Module ViewModel → SimulationCatalog → ISimulationModule → ISimulationSession
+Composition Root → DefaultSimulationModuleFactory → SimulationCatalog → module contracts
 Banker request → BankerViewModel → SimulationCatalog → IBankerModule.TestRequest → immutable tentative state → safety result
 Khi ViewModel được tạo, nó nạp kịch bản mẫu xác định trước; người học bấm playback để tiến/lùi hoặc phát.
 Playback button/timer/timeline → PlaybackController → ISimulationSession.StepForward/StepBackward/Reset
@@ -236,6 +241,7 @@ Persistence, import/export, plug-in và chạy tiến trình hệ điều hành 
 | Kết hợp đối tượng | `Wpf/ViewModels/MainWindowViewModel.cs`, `Application/SimulationCatalog.cs`, `Wpf/App.xaml.cs`, `Wpf/Playback/PlaybackController.cs` | Shell composition bốn ViewModel mô-đun; Catalog nhận module qua constructor; composition root dựng ứng dụng; playback điều khiển mọi phiên qua `ISimulationSession<TSnapshot>`. |
 | Trách nhiệm và phụ thuộc | Các project `OsSim.Domain`, `OsSim.Application`, `OsSim.Wpf` | Domain xử lý mô phỏng, Application tạo phiên, WPF nhận input/chiếu snapshot/điều khiển timer; phụ thuộc đi theo `Wpf → Application → Domain`. |
 | Kế thừa | `Wpf/ViewModels` | ViewModel kế thừa `ObservableObject` để hỗ trợ binding; Domain không thêm cây lớp cơ sở để chia sẻ thuật toán, mà dùng interface và composition. |
+| Design patterns | `Domain/Cpu`, `Domain/Memory`, `Application`, `Wpf/ViewModels` | Strategy: policy CPU/thay trang; Abstract Factory: `ISimulationModuleFactory` tạo nhóm module theo contract; Command: command MVVM; Observer: thông báo property/event cho binding. MVVM là kiến trúc trình bày, không tính là GoF pattern. |
 
 Sơ đồ `docs/uml/classes.puml` cho quan hệ contract–module–policy–session; `docs/uml/components.puml` cho hướng phụ thuộc giữa project. Bảng class ownership tại mục 8 vẫn là chuẩn khi cần xác định nơi sửa một trách nhiệm cụ thể.
 
