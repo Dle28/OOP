@@ -11,9 +11,9 @@ namespace OsSim.Wpf.ViewModels;
 public static class BankerRagProjector
 {
     private const double MinimumCanvasWidth = 760;
-    private const double ProcessLeft = 16;
-    private const double ProcessSize = 88;
-    private const double ResourceLeft = 592;
+    private const double OuterPadding = 16;
+    private const double MinimumColumnGap = 70;
+    private const double HeaderWidth = 88;
     private const double TopPadding = 48;
     private const double BottomPadding = 32;
     private const double MinimumCanvasHeight = 340;
@@ -43,15 +43,17 @@ public static class BankerRagProjector
                 MinimumCanvasWidth,
                 MinimumCanvasHeight,
                 "Đồ thị sẽ xuất hiện khi có snapshot Banker.",
+                OuterPadding,
+                (MinimumCanvasWidth - HeaderWidth) / 2,
+                MinimumCanvasWidth - OuterPadding - HeaderWidth,
                 Array.Empty<BankerRagNodeVisual>(),
                 Array.Empty<BankerGraphEdgeVisual>());
         }
 
         var processHeight = GetProcessNodeHeight(snapshot);
         var resourceSize = GetResourceNodeSize(snapshot);
-        var layout = OptimizeNodeOrder(snapshot);
-        var contentHeight = GetCanvasHeight(snapshot, processHeight, resourceSize);
-        var canvasWidth = Math.Max(MinimumCanvasWidth, ResourceLeft + resourceSize + 16);
+        var layout = OptimizeNodeOrder(snapshot, processHeight, resourceSize);
+        var contentHeight = GetCanvasHeight(snapshot, layout, processHeight, resourceSize);
         var edgeSummary = (showAllocationEdges, showNeedEdges) switch
         {
             (true, true) => "Đang xem Allocation và Need.",
@@ -65,9 +67,12 @@ public static class BankerRagProjector
         var animationSummary = GetAnimationSummary(snapshot, showNeedEdges);
 
         return new BankerRagGraphVisual(
-            canvasWidth,
+            layout.CanvasWidth,
             canvasHeight,
-            $"Nút tròn là tiến trình; ô vuông và chấm là tài nguyên/instance. Allocation cong lên; Need claim cong xuống; nhãn hiện khi rê lên cạnh. {edgeSummary} {animationSummary}",
+            $"Ba dải: tài nguyên chia đều hai bên, tiến trình ở giữa. Nét liền là Allocation; nét đứt là Need claim. Nhãn hiện khi rê lên cạnh. {edgeSummary} {animationSummary}",
+            layout.LeftResourceLeft + (resourceSize - HeaderWidth) / 2,
+            layout.ProcessLeft + (processHeight - HeaderWidth) / 2,
+            layout.RightResourceLeft + (resourceSize - HeaderWidth) / 2,
             BuildNodes(snapshot, layout, canvasHeight, processHeight, resourceSize, showNeedEdges),
             BuildEdges(snapshot, layout, canvasHeight, processHeight, resourceSize,
                 showAllocationEdges, showNeedEdges));
@@ -120,18 +125,23 @@ public static class BankerRagProjector
 
     private static double GetCanvasHeight(
         BankerSnapshot snapshot,
+        BankerRagLayout layout,
         double processHeight,
         double resourceSize)
     {
         var processSpan = Math.Max(0, snapshot.Processes.Count - 1) *
                           Math.Max(LayoutRowSpacing, processHeight + NodeVerticalGap);
-        var resourceSpan = Math.Max(0, snapshot.ResourceNames.Count - 1) *
+        var resourceSideCount = Math.Max(layout.LeftResourceOrder.Length, layout.RightResourceOrder.Length);
+        var resourceSpan = Math.Max(0, resourceSideCount - 1) *
                            Math.Max(LayoutRowSpacing, resourceSize + NodeVerticalGap);
         return TopPadding + Math.Max(processSpan, resourceSpan) +
                Math.Max(processHeight, resourceSize) + BottomPadding;
     }
 
-    private static BankerRagLayout OptimizeNodeOrder(BankerSnapshot snapshot)
+    private static BankerRagLayout OptimizeNodeOrder(
+        BankerSnapshot snapshot,
+        double processHeight,
+        double resourceSize)
     {
         var processCount = snapshot.Processes.Count;
         var resourceCount = snapshot.ResourceNames.Count;
@@ -170,7 +180,27 @@ public static class BankerRagProjector
         }
 
         ImproveWithAdjacentSwaps(bestProcessOrder, bestResourceOrder, weights);
-        return new BankerRagLayout(bestProcessOrder, bestResourceOrder);
+
+        // Interleave the optimized resource order between the two outer columns.
+        // This balances the graph while keeping nearby resource relationships apart.
+        var leftResources = bestResourceOrder.Where((_, position) => position % 2 == 0).ToArray();
+        var rightResources = bestResourceOrder.Where((_, position) => position % 2 != 0).ToArray();
+        var columnGap = Math.Max(
+            MinimumColumnGap,
+            (MinimumCanvasWidth - 2 * OuterPadding - 2 * resourceSize - processHeight) / 2);
+        var leftResourceLeft = OuterPadding;
+        var processLeft = leftResourceLeft + resourceSize + columnGap;
+        var rightResourceLeft = processLeft + processHeight + columnGap;
+        var canvasWidth = Math.Max(MinimumCanvasWidth, rightResourceLeft + resourceSize + OuterPadding);
+
+        return new BankerRagLayout(
+            bestProcessOrder,
+            leftResources,
+            rightResources,
+            leftResourceLeft,
+            processLeft,
+            rightResourceLeft,
+            canvasWidth);
     }
 
     private static int[] OrderByBarycenter(
@@ -336,12 +366,12 @@ public static class BankerRagProjector
             nodes.Add(new BankerRagNodeVisual(
                 process.Id,
                 process.IsFinished
-                    ? sequencePosition > 0 ? $"XONG · BƯỚC {sequencePosition}" : "XONG"
-                    : "CHƯA HOÀN TẤT",
+                    ? sequencePosition > 0 ? $"XONG · {sequencePosition}" : "XONG"
+                    : "CHƯA XONG",
                 $"{process.Id} · {(process.IsFinished ? "đã hoàn tất" : "chưa hoàn tất")}\nAllocation: {allocation}\nNeed: {need}",
                 IsResource: false,
                 IsFinished: process.IsFinished,
-                Left: ProcessLeft,
+                Left: layout.ProcessLeft,
                 Top: NodeTop(position, layout.ProcessOrder.Length, processHeight, canvasHeight),
                 Width: processHeight,
                 Height: processHeight,
@@ -351,28 +381,35 @@ public static class BankerRagProjector
                 InstanceDotsOverflow: string.Empty));
         }
 
-        for (var position = 0; position < layout.ResourceOrder.Length; position++)
+        foreach (var resourceColumn in new[]
+                 {
+                     (Order: layout.LeftResourceOrder, Left: layout.LeftResourceLeft),
+                     (Order: layout.RightResourceOrder, Left: layout.RightResourceLeft)
+                 })
         {
-            var resourceIndex = layout.ResourceOrder[position];
-            var total = snapshot.Available[resourceIndex] +
-                        snapshot.Processes.Sum(process => process.Allocation[resourceIndex]);
-            var shownDots = Math.Min(total, MaximumResourceDots);
-            nodes.Add(new BankerRagNodeVisual(
-                snapshot.ResourceNames[resourceIndex],
-                $"Work {snapshot.Work[resourceIndex]} / Σ {total}",
-                $"Tài nguyên {snapshot.ResourceNames[resourceIndex]} · Work hiện tại {snapshot.Work[resourceIndex]} / tổng {total}; mỗi chấm tương ứng một instance",
-                IsResource: true,
-                IsFinished: false,
-                Left: ResourceLeft,
-                Top: NodeTop(position, layout.ResourceOrder.Length, resourceSize, canvasHeight),
-                Width: resourceSize,
-                Height: resourceSize,
-                PulseVersion: -1,
-                PulseDelayMilliseconds: 0,
-                InstanceDots: Enumerable.Range(0, shownDots).ToArray(),
-                InstanceDotsOverflow: total > MaximumResourceDots
-                    ? $"+{total - MaximumResourceDots} instance"
-                    : string.Empty));
+            for (var position = 0; position < resourceColumn.Order.Length; position++)
+            {
+                var resourceIndex = resourceColumn.Order[position];
+                var total = snapshot.Available[resourceIndex] +
+                            snapshot.Processes.Sum(process => process.Allocation[resourceIndex]);
+                var shownDots = Math.Min(total, MaximumResourceDots);
+                nodes.Add(new BankerRagNodeVisual(
+                    snapshot.ResourceNames[resourceIndex],
+                    $"Work {snapshot.Work[resourceIndex]} / Σ {total}",
+                    $"Tài nguyên {snapshot.ResourceNames[resourceIndex]} · Work hiện tại {snapshot.Work[resourceIndex]} / tổng {total}; mỗi chấm tương ứng một instance",
+                    IsResource: true,
+                    IsFinished: false,
+                    Left: resourceColumn.Left,
+                    Top: NodeTop(position, resourceColumn.Order.Length, resourceSize, canvasHeight),
+                    Width: resourceSize,
+                    Height: resourceSize,
+                    PulseVersion: -1,
+                    PulseDelayMilliseconds: 0,
+                    InstanceDots: Enumerable.Range(0, shownDots).ToArray(),
+                    InstanceDotsOverflow: total > MaximumResourceDots
+                        ? $"+{total - MaximumResourceDots} instance"
+                        : string.Empty));
+            }
         }
 
         return Array.AsReadOnly(nodes.ToArray());
@@ -388,9 +425,12 @@ public static class BankerRagProjector
         bool showNeedEdges)
     {
         var processRanks = BuildRanks(layout.ProcessOrder, snapshot.Processes.Count);
-        var resourceRanks = BuildRanks(layout.ResourceOrder, snapshot.ResourceNames.Count);
-        var (processPortRanks, processPortCounts) = BuildProcessPortRanks(snapshot, layout.ResourceOrder);
+        var leftResourceRanks = BuildRanks(layout.LeftResourceOrder, snapshot.ResourceNames.Count);
+        var rightResourceRanks = BuildRanks(layout.RightResourceOrder, snapshot.ResourceNames.Count);
+        var (leftProcessPortRanks, leftProcessPortCounts) = BuildProcessPortRanks(snapshot, layout.LeftResourceOrder);
+        var (rightProcessPortRanks, rightProcessPortCounts) = BuildProcessPortRanks(snapshot, layout.RightResourceOrder);
         var (resourcePortRanks, resourcePortCounts) = BuildResourcePortRanks(snapshot, layout.ProcessOrder);
+        var leftResourceSet = layout.LeftResourceOrder.ToHashSet();
         var edges = new List<BankerGraphEdgeVisual>();
         var labelBounds = new List<Rect>();
         var labelIndex = 0;
@@ -415,23 +455,31 @@ public static class BankerRagProjector
                 processHeight, canvasHeight);
             foreach (var resourceIndex in layout.ResourceOrder)
             {
+                var isLeftResource = leftResourceSet.Contains(resourceIndex);
+                var sideOrder = isLeftResource ? layout.LeftResourceOrder : layout.RightResourceOrder;
+                var sideResourceRanks = isLeftResource ? leftResourceRanks : rightResourceRanks;
+                var sideProcessPortRanks = isLeftResource ? leftProcessPortRanks : rightProcessPortRanks;
+                var sideProcessPortCounts = isLeftResource ? leftProcessPortCounts : rightProcessPortCounts;
+                var resourceLeft = isLeftResource ? layout.LeftResourceLeft : layout.RightResourceLeft;
                 var allocated = process.Allocation[resourceIndex];
                 var needed = process.Need[resourceIndex];
-                var processPortRank = processPortRanks[processIndex][resourceIndex];
+                var processPortRank = sideProcessPortRanks[processIndex][resourceIndex];
                 var resourcePortRank = resourcePortRanks[resourceIndex][processIndex];
-                var resourceTop = NodeTop(resourceRanks[resourceIndex], layout.ResourceOrder.Length,
+                var resourceTop = NodeTop(sideResourceRanks[resourceIndex], sideOrder.Length,
                     resourceSize, canvasHeight);
+                var resourcePortX = isLeftResource ? resourceLeft + resourceSize : resourceLeft;
                 var parallelOffset = allocated > 0 && needed > 0 ? ParallelPortOffset : 0;
 
                 if (allocated > 0 && showAllocationEdges)
                 {
-                    var processPort = CircleRightPort(processTop, processHeight, processPortRank,
-                        processPortCounts[processIndex], -parallelOffset);
+                    var processPort = CirclePort(layout.ProcessLeft, processTop, processHeight,
+                        processPortRank, sideProcessPortCounts[processIndex], -parallelOffset,
+                        onRightSide: !isLeftResource);
                     var resourceY = PortY(resourceTop, resourceSize, resourcePortRank,
                         resourcePortCounts[resourceIndex], -parallelOffset);
                     edges.Add(CreateEdge(
                         snapshot.ResourceNames[resourceIndex], process.Id, $"A {allocated}",
-                        true, ResourceLeft, resourceY,
+                        true, resourcePortX, resourceY,
                         processPort.X, processPort.Y,
                         AllocationLaneOffset - parallelOffset, canvasHeight, labelBounds, labelIndex++,
                         process.IsFinished, isLastCompleted, motionVersion, allocationFlowDelay,
@@ -440,14 +488,15 @@ public static class BankerRagProjector
 
                 if (needed > 0 && showNeedEdges)
                 {
-                    var processPort = CircleRightPort(processTop, processHeight, processPortRank,
-                        processPortCounts[processIndex], parallelOffset);
+                    var processPort = CirclePort(layout.ProcessLeft, processTop, processHeight,
+                        processPortRank, sideProcessPortCounts[processIndex], parallelOffset,
+                        onRightSide: !isLeftResource);
                     var resourceY = PortY(resourceTop, resourceSize, resourcePortRank,
                         resourcePortCounts[resourceIndex], parallelOffset);
                     edges.Add(CreateEdge(
                         process.Id, snapshot.ResourceNames[resourceIndex], $"N {needed}",
                         false, processPort.X, processPort.Y,
-                        ResourceLeft, resourceY,
+                        resourcePortX, resourceY,
                         NeedLaneOffset + parallelOffset, canvasHeight, labelBounds, labelIndex++,
                         process.IsFinished, isLastCompleted, motionVersion, 0,
                         NeedFlowDurationMilliseconds));
@@ -545,8 +594,13 @@ public static class BankerRagProjector
         double[] pathPositions = [0.16, 0.22, 0.30, 0.38, 0.46, 0.54, 0.62, 0.70, 0.78, 0.84];
         double[] verticalOffsets = [0, -12, 12, -24, 24, -36, 36];
         var occupied = occupiedLabelBounds.ToArray();
-        var minimumX = ProcessLeft + ProcessSize + 8;
-        var maximumX = ResourceLeft - labelWidth - 8;
+        var minimumX = Math.Min(start.X, end.X) + 8;
+        var maximumX = Math.Max(start.X, end.X) - labelWidth - 8;
+        if (maximumX < minimumX)
+        {
+            minimumX = (start.X + end.X - labelWidth) / 2;
+            maximumX = minimumX;
+        }
         var minimumY = TopPadding - labelHeight / 2;
         var maximumY = canvasHeight - BottomPadding - labelHeight / 2;
         var bestPosition = new Point(minimumX, minimumY);
@@ -610,19 +664,22 @@ public static class BankerRagProjector
         return firstPort + portRank * (lastPort - firstPort) / (portCount - 1) + offset;
     }
 
-    private static Point CircleRightPort(
+    private static Point CirclePort(
+        double nodeLeft,
         double nodeTop,
         double diameter,
         int portRank,
         int portCount,
-        double offset)
+        double offset,
+        bool onRightSide)
     {
         var y = PortY(nodeTop, diameter, portRank, portCount, offset);
+        var centerX = nodeLeft + diameter / 2;
         var centerY = nodeTop + diameter / 2;
         var radius = diameter / 2;
         var verticalDistance = y - centerY;
         var horizontalDistance = Math.Sqrt(Math.Max(0, radius * radius - verticalDistance * verticalDistance));
-        return new Point(ProcessLeft + radius + horizontalDistance, y);
+        return new Point(centerX + (onRightSide ? horizontalDistance : -horizontalDistance), y);
     }
 
     private static (int[][] Ranks, int[] Counts) BuildProcessPortRanks(
@@ -678,13 +735,26 @@ public static class BankerRagProjector
     private static string FormatVector(IReadOnlyList<string> resourceNames, IReadOnlyList<int> values) =>
         string.Join(", ", values.Select((value, index) => $"{resourceNames[index]}:{value}"));
 
-    private sealed record BankerRagLayout(int[] ProcessOrder, int[] ResourceOrder);
+    private sealed record BankerRagLayout(
+        int[] ProcessOrder,
+        int[] LeftResourceOrder,
+        int[] RightResourceOrder,
+        double LeftResourceLeft,
+        double ProcessLeft,
+        double RightResourceLeft,
+        double CanvasWidth)
+    {
+        public IEnumerable<int> ResourceOrder => LeftResourceOrder.Concat(RightResourceOrder);
+    }
 }
 
 public sealed record BankerRagGraphVisual(
     double CanvasWidth,
     double CanvasHeight,
     string Summary,
+    double LeftResourceHeaderLeft,
+    double ProcessHeaderLeft,
+    double RightResourceHeaderLeft,
     IReadOnlyList<BankerRagNodeVisual> Nodes,
     IReadOnlyList<BankerGraphEdgeVisual> Edges);
 

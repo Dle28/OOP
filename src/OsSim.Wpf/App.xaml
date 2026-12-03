@@ -343,10 +343,15 @@
                     <Grid Width="{Binding CanvasWidth}" Height="{Binding CanvasHeight}">
                         <Canvas Width="{Binding CanvasWidth}" Height="{Binding CanvasHeight}"
                                 IsHitTestVisible="False">
-                            <TextBlock Text="PROCESS" Canvas.Left="16" Canvas.Top="14" FontSize="9"
-                                       FontWeight="Bold" Foreground="{StaticResource MutedBrush}" />
-                            <TextBlock Text="RESOURCE" Canvas.Left="592" Canvas.Top="14" FontSize="9"
-                                       FontWeight="Bold" Foreground="{StaticResource MutedBrush}" />
+                            <TextBlock Text="RESOURCE" Canvas.Left="{Binding LeftResourceHeaderLeft}"
+                                       Canvas.Top="14" Width="88" FontSize="9" FontWeight="Bold"
+                                       TextAlignment="Center" Foreground="{StaticResource MutedBrush}" />
+                            <TextBlock Text="PROCESS" Canvas.Left="{Binding ProcessHeaderLeft}"
+                                       Canvas.Top="14" Width="88" FontSize="9" FontWeight="Bold"
+                                       TextAlignment="Center" Foreground="{StaticResource MutedBrush}" />
+                            <TextBlock Text="RESOURCE" Canvas.Left="{Binding RightResourceHeaderLeft}"
+                                       Canvas.Top="14" Width="88" FontSize="9" FontWeight="Bold"
+                                       TextAlignment="Center" Foreground="{StaticResource MutedBrush}" />
                         </Canvas>
 
                         <ItemsControl ItemsSource="{Binding Edges}" Width="{Binding CanvasWidth}"

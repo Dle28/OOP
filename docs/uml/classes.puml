@@ -259,6 +259,9 @@ package "WPF presentation" {
     +CanvasWidth: double
     +CanvasHeight: double
     +Summary: string
+    +LeftResourceHeaderLeft: double
+    +ProcessHeaderLeft: double
+    +RightResourceHeaderLeft: double
     +Nodes: IReadOnlyList<BankerRagNodeVisual>
     +Edges: IReadOnlyList<BankerGraphEdgeVisual>
   }

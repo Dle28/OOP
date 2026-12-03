@@ -87,7 +87,7 @@ SyncVm --> SyncProjection : SynchronizationSnapshot
 MemVm --> MemProjection : VirtualMemorySnapshot
 BankerVm --> BankerProjection : BankerSnapshot
 BankerVm --> BankerRagProjector : ResourceGraph
-BankerRagProjector --> BankerProjection : classic nodes + instance dots + separated edge lanes
+BankerRagProjector --> BankerProjection : balanced resources left/right + processes center + split ports
 BankerVm --> BankerRagProjector : Allocation/Need visibility filters
 BankerProjection --> EdgeTravelAnimation : bind snapshot-driven flow phases
 CpuVm --> MetricCard
