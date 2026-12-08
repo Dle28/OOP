@@ -19,6 +19,11 @@ public sealed class VirtualMemoryModule : ISimulationModule<VirtualMemoryInput, 
     public ValidationResult Validate(VirtualMemoryInput input)
     {
         var errors = new List<SimulationError>();
+        if (input is null)
+        {
+            return ValidationResult.From([Invalid("Thiếu cấu hình bộ nhớ ảo để chạy mô phỏng.")]);
+        }
+
         if (input.VirtualAddresses is null || input.VirtualAddresses.Count == 0)
         {
             errors.Add(Invalid("Cần nhập ít nhất một địa chỉ ảo."));

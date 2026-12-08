@@ -126,6 +126,16 @@ public sealed class SynchronizationTests
         Assert.Contains(result.Errors, error => error.Message.Contains("phải bằng", StringComparison.Ordinal));
     }
 
+    [Fact]
+    public void Null_synchronization_payload_returns_a_typed_validation_error()
+    {
+        var result = new SynchronizationModule().CreateSession(null!);
+
+        Assert.False(result.Succeeded);
+        Assert.Null(result.Session);
+        Assert.Contains(result.Errors, error => error.Code == SimulationErrorCode.InvalidInput);
+    }
+
     private static ISimulationSession<SynchronizationSnapshot> Create(SynchronizationInput input)
     {
         var result = new SynchronizationModule().CreateSession(input);

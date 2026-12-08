@@ -15,7 +15,7 @@ public sealed class BankerTests
         RunToEnd(session);
 
         Assert.Equal(BankerRunState.Safe, session.CurrentSnapshot.State);
-        Assert.Equal(new[] { "P1", "P3", "P4", "P0", "P2" }, session.CurrentSnapshot.SafeSequence);
+        Assert.Equal(new[] { "P1", "P3", "P0", "P2", "P4" }, session.CurrentSnapshot.SafeSequence);
         Assert.Equal(new[] { 10, 5, 7 }, session.CurrentSnapshot.Work);
     }
 

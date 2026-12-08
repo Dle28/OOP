@@ -10,6 +10,11 @@ public sealed class SynchronizationModule : ISimulationModule<SynchronizationInp
 
     public ValidationResult Validate(SynchronizationInput input)
     {
+        if (input is null)
+        {
+            return ValidationResult.From([Invalid("Thiếu cấu hình kịch bản đồng bộ.")]);
+        }
+
         var errors = new List<SimulationError>();
         if (!Enum.IsDefined(input.Scenario))
         {

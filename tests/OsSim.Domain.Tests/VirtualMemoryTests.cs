@@ -97,6 +97,16 @@ public sealed class VirtualMemoryTests
         Assert.True(result.Errors.Count >= 2);
     }
 
+    [Fact]
+    public void Null_virtual_memory_payload_returns_a_typed_validation_error()
+    {
+        var result = new VirtualMemoryModule().CreateSession(null!);
+
+        Assert.False(result.Succeeded);
+        Assert.Null(result.Session);
+        Assert.Contains(result.Errors, error => error.Code == OsSim.Domain.Simulation.SimulationErrorCode.InvalidInput);
+    }
+
     private static VirtualMemorySnapshot RunToEnd(VirtualMemoryInput input)
     {
         var creation = new VirtualMemoryModule().CreateSession(input);

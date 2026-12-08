@@ -25,6 +25,11 @@ public sealed class CpuSchedulingModule : ISimulationModule<CpuSchedulingInput, 
     public ValidationResult Validate(CpuSchedulingInput input)
     {
         var errors = new List<SimulationError>();
+        if (input is null)
+        {
+            return ValidationResult.From([Invalid("Thiếu dữ liệu lập lịch CPU.")]);
+        }
+
         if (input.Processes is null || input.Processes.Count == 0)
         {
             errors.Add(Invalid("Cần nhập ít nhất một tiến trình."));
@@ -45,6 +50,12 @@ public sealed class CpuSchedulingModule : ISimulationModule<CpuSchedulingInput, 
         long totalBurst = 0;
         foreach (var process in input.Processes)
         {
+            if (process is null)
+            {
+                errors.Add(Invalid("Danh sách tiến trình không được chứa phần tử rỗng."));
+                continue;
+            }
+
             if (string.IsNullOrWhiteSpace(process.Id))
             {
                 errors.Add(Invalid("Mỗi tiến trình cần có mã không rỗng."));
