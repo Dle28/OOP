@@ -1,4 +1,4 @@
-# Rà soát mã nguồn — 08-12-2026
+# Rà soát mã nguồn — 08-12-2026, cập nhật 17-12-2026
 
 Nguồn: clone mới nhất của nhánh `main`, commit gốc `896c257`.
 
@@ -14,7 +14,8 @@ Nguồn: clone mới nhất của nhánh `main`, commit gốc `896c257`.
 ## Kiểm chứng
 
 - Build `OsSim.Domain`: thành công, 0 warning, 0 error.
-- `OsSim.Domain.Tests`: 33/33 test đạt.
+- `OsSim.Domain.Tests`: 34/34 test đạt, bao gồm bước quét Clock xóa reference bit trước khi thay frame đầu tiên.
 - `OsSim.Application.Tests`: 3/3 test đạt.
+- Build `OsSim.Wpf` trên Linux với `EnableWindowsTargeting=true`: thành công, 0 warning, 0 error.
 
 Các test bao gồm payload null cho ba module, process entry null cho CPU, và kiểm tra lại chuỗi Banker theo quy tắc xác định của baseline.
