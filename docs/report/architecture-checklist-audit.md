@@ -29,5 +29,5 @@ Ngày rà soát: 03-12-2026
 
 - Không thể suy ra từ repository số lượng thành viên, vai trò từng người, lịch sử họp, khảo sát người dùng hoặc phân công thực tế; cần đối chiếu với hồ sơ nhóm trước khi nộp.
 - Một số dòng checklist mẫu nói về mô hình toán học liên tục (ví dụ sai số, bước tích phân, hội tụ hoặc seed ngẫu nhiên). Đây là checklist chung không phù hợp với mô phỏng tiến trình rời rạc xác định của đề tài; không thêm các khái niệm này vào sản phẩm để đánh dấu hoàn thành giả.
-- Chưa chạy được `dotnet test OsSim.slnx`: `global.json` yêu cầu SDK `10.0.404`, máy hiện chỉ có `10.0.115`. Vì vậy các test mới đã được viết nhưng kết quả chạy chưa được xác nhận trong môi trường này.
-- Việc push GitHub cần credential hợp lệ của HaiVX-47. Commit local không chứng minh đã cập nhật remote.
+- Build Domain, test Domain/Application và build WPF đã được chạy ở các phiên rà soát sau. Số kiểm thử mới nhất cùng trạng thái push được ghi trong `faculty-checklist-coverage.md` và lịch sử Git.
+- Chưa có video demo, ma trận chia phần theo thành viên hoặc kết quả clean-room trên máy khác. Đây là bằng chứng nhóm cần bổ sung trước khi tự kê khai rubric.

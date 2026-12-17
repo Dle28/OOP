@@ -53,4 +53,6 @@ public sealed class SimulationCatalog
 
     public BankerRequestResult TestBankerRequest(BankerInput input, BankerResourceRequest request) =>
         _banker.TestRequest(input, request);
+
+    public CpuBenchmarkService CreateCpuBenchmarkService() => new(_cpu);
 }

@@ -14,6 +14,7 @@ package "OsSim.Application — use cases" {
   [ISimulationModuleFactory] as ModuleFactoryContract
   [DefaultSimulationModuleFactory] as ModuleFactory
   [SimulationCatalog] as Catalog
+  [CpuBenchmarkService] as CpuBenchmark
 }
 package "OsSim.Domain — simulation rules" {
   [Simulation Contracts / Sessions] as Contracts
@@ -26,6 +27,7 @@ package "OsSim.Domain — simulation rules" {
 Views --> ViewModels : binding / commands
 ViewModels --> Playback : attach and project snapshots
 ViewModels --> Catalog : create session
+ViewModels --> CpuBenchmark : compare policies / export report
 Composition --> ModuleFactory : composition
 ModuleFactory ..> ModuleFactoryContract : implements
 ModuleFactory --> CPU : creates
@@ -33,6 +35,8 @@ ModuleFactory --> Sync : creates
 ModuleFactory --> Banker : creates
 ModuleFactory --> Memory : creates
 Catalog --> ModuleFactoryContract : injected
+Catalog --> CpuBenchmark : create benchmark service
+CpuBenchmark --> CPU : run policies on equal input
 Playback --> Contracts : session commands
 Views ..> Pulse : attached property
 Views ..> ProgressAnimation : attached property

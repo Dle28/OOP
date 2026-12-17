@@ -131,6 +131,40 @@ interface ISimulationModuleFactory {
 }
 class DefaultSimulationModuleFactory
 class SimulationCatalog
+class CpuBenchmarkService {
+  +Presets: IReadOnlyList<CpuBenchmarkPreset>
+  +RunAllPresetsAsync(cancellationToken): Task<CpuBenchmarkReport>
+  +CompareAsync(workload, presetId, presetName, cancellationToken): Task<IReadOnlyList<CpuBenchmarkResult>>
+  +ToCsv(results): string
+  +ToJson(report): string
+}
+class CpuBenchmarkPreset {
+  +Id: string
+  +Name: string
+  +Description: string
+  +Input: CpuSchedulingInput
+}
+class CpuBenchmarkResult {
+  +PresetId: string
+  +ProcessCount: int
+  +Workload: CpuSchedulingInput
+  +Algorithm: CpuAlgorithm
+  +Succeeded: bool
+  +ElapsedMilliseconds: double
+  +AverageWaitingTime: double?
+  +AverageTurnaroundTime: double?
+  +AverageResponseTime: double?
+  +CpuUtilizationPercent: double?
+}
+class CpuBenchmarkReport {
+  +CreatedAt: DateTimeOffset
+  +Results: IReadOnlyList<CpuBenchmarkResult>
+}
+SimulationCatalog --> CpuBenchmarkService : creates
+CpuBenchmarkService --> CpuSchedulingModule : runs same input for each policy
+CpuBenchmarkService *-- CpuBenchmarkPreset
+CpuBenchmarkService *-- CpuBenchmarkReport
+CpuBenchmarkReport *-- CpuBenchmarkResult
 DefaultSimulationModuleFactory ..|> ISimulationModuleFactory
 SimulationCatalog --> ISimulationModuleFactory : constructor
 ISimulationModuleFactory ..> CpuSchedulingModule : creates

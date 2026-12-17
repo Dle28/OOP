@@ -1,4 +1,4 @@
-# OS Simulation Studio — Baseline v1.3 (2026-12-03)
+# OS Simulation Studio — Baseline v1.4 (2026-12-17)
 
 >Tài liệu này là nguồn chuẩn duy nhất về phạm vi, kiến trúc, quy tắc nghiệp vụ, hợp đồng và quyền sở hữu class/API. Đọc file này trước khi sửa mã. Tài liệu và UML phải được cập nhật trong cùng thay đổi với mã làm thay đổi hợp đồng hoặc hành vi.
 
@@ -39,7 +39,8 @@ OsSim.slnx
 │   └── Memory                               # Dịch địa chỉ, page table, TLB, thay trang
 ├── src/OsSim.Application                    # Ranh giới use case
 │   ├── ISimulationModuleFactory / DefaultSimulationModuleFactory
-│   └── SimulationCatalog
+│   ├── SimulationCatalog
+│   └── CpuBenchmarkService
 ├── src/OsSim.Wpf                            # Composition root, UI, MVVM
 │   ├── Views                                # MainWindow shell và 4 màn hình mô phỏng
 │   ├── ViewModels                           # Điều hướng shell, từng mô-đun, model hiển thị
@@ -76,6 +77,7 @@ Overhead được cộng khi CPU chuyển trực tiếp từ một tiến trình
 |---|---|---|---|---|
 | R-CPU-01 | Chọn một trong sáu biến thể lập lịch | `CpuSchedulingInput` → `CpuSimulationSnapshot` | `CpuSchedulingModule`, các `ICpuSchedulingPolicy` | `CpuSchedulerView`, `CpuSchedulerViewModel` |
 | R-CPU-02 | Xem từng bước, CPU rỗi, Gantt và metric | `ISimulationSession<CpuSimulationSnapshot>` | `TimelineSimulationSession<T>` | Playback chung, KPI, Gantt, ready queue, bảng metric, nhật ký |
+| R-CPU-03 | So sánh sáu policy trên cùng dữ liệu và benchmark sáu preset từ 4 đến 48 tiến trình | `CpuBenchmarkService`, `CpuBenchmarkReport` | `CpuSchedulingModule`, sáu `ICpuSchedulingPolicy` | Bảng so sánh waiting/turnaround/response/utilization, thời gian chạy; xuất CSV/JSON kèm cấu hình workload |
 | R-SYNC-01 | Minh họa producer/consumer, buffer đầy/rỗng và FIFO wake-up | `SynchronizationInput` scenario Producer–Consumer | `SynchronizationModule` | Actor, buffer, semaphore/mutex và wait queue |
 | R-SYNC-02 | So sánh deadlock và tránh deadlock | Dining Philosophers naive/resource-ordering | `SynchronizationModule` | Actor, forks, wait-for edges, deadlock cycles |
 | R-SYNC-03 | Chọn actor bằng tay hoặc chạy tự động xác định | `SimulationCommand` | `ReplayableSimulationSession<T>` | Chọn actor Ready; timer dùng dispatch tự động |
@@ -100,7 +102,7 @@ Code-behind hiện chỉ được dùng cho hook vòng đời của view khi bin
 
 ## 7. API registry và trạng thái
 
-Các API bên dưới là hợp đồng nội bộ ổn định của v1. API công khai mới phải được đăng ký tại đây. Hiện chưa có API persistence/export; chúng vẫn ngoài phạm vi.
+Các API bên dưới là hợp đồng nội bộ ổn định của v1. API công khai mới phải được đăng ký tại đây. Benchmark CPU và xuất kết quả benchmark đã có API; lưu/mở phiên mô phỏng đầy đủ vẫn chưa có.
 
 | API | Owner | Chữ ký / trách nhiệm chính | Trạng thái |
 |---|---|---|---|
@@ -119,7 +121,9 @@ Các API bên dưới là hợp đồng nội bộ ổn định của v1. API c�
 | `IBankerModule`, `BankerModule` | Domain/ResourceAllocation | Safety algorithm theo từng bước; kiểm tra request trên bản sao trạng thái | Implemented |
 | `VirtualMemoryModule`, `IPageReplacementPolicy` | Domain/Memory | Validate/tạo trace truy cập; chọn victim trang; theo dõi swap-in/out | Implemented |
 | `MemoryMetrics`, `VirtualMemorySnapshot` | Domain/Memory | Đếm swap-in/out và công khai danh sách trang hiện đang ở swap disk | Implemented |
-| `SimulationCatalog` | Application | Tạo session theo module và gọi Banker request test; constructor cho composition/injection | Implemented |
+| `SimulationCatalog` | Application | Tạo session theo module, cung cấp Banker request test và tạo CPU benchmark service; constructor cho composition/injection | Implemented |
+| `CpuBenchmarkPreset`, `CpuBenchmarkResult`, `CpuBenchmarkReport` | Application | Sáu workload xác định, metrics so sánh theo policy, số tiến trình và thời gian chạy | Implemented |
+| `CpuBenchmarkService` | Application | So sánh 6 policy trên cùng workload; chạy 6 preset bất đồng bộ; xuất CSV/JSON có cấu hình tái lập | Implemented |
 | `ISimulationModuleFactory`, `DefaultSimulationModuleFactory` | Application | Tạo bộ bốn module Domain cho composition root; có thể thay factory để cung cấp module khác | Implemented |
 | `PlaybackController<T>` | Wpf/Playback | Điều khiển timer, đồng bộ timeline của trace cố định, hiển thị vị trí luồng tương tác và phát snapshot cuối sau thao tác tua | Implemented |
 | `MainWindowViewModel`, `SimulationArea`, `SimulationNavigationItem`, `ISimulationAreaViewModel` | Wpf/ViewModels | Composition bốn ViewModel mô-đun; chọn vùng đang xem; interface xác định vùng cho DataTemplate | Implemented |
@@ -133,7 +137,8 @@ Các API bên dưới là hợp đồng nội bộ ổn định của v1. API c�
 | `ProgressValueAnimation.TargetValue` | Wpf/Animations | Attached property làm mượt `ProgressBar.Value` tới giá trị chiếu từ snapshot; tắt theo `SystemParameters.ClientAreaAnimation` | Implemented |
 | `CpuProcessVisual` | Wpf/ViewModels | Observable display model giữ thẻ tiến trình ổn định giữa các snapshot để thanh tiến độ nội suy được giá trị | Implemented |
 | `GanttSegmentVisual`, `SynchronizationActorDisplay`, `SynchronizationResourceDisplay`, `BufferSlotVisual`, `MemoryFlowStageVisual` | Wpf/ViewModels | Projection chỉ dành cho UI: đoạn Gantt, actor/tài nguyên, ô buffer hữu hạn và bước dịch địa chỉ có trạng thái hiển thị | Implemented |
-| Lưu/mở kịch bản, persistence hoặc export | Ngoài phạm vi v1 | Chưa có chữ ký/hợp đồng để tránh vô tình xem là tính năng đã cam kết | Planned |
+| Lưu/mở phiên playback, persistence | Ngoài phạm vi v1 | Chưa lưu/khôi phục session đầy đủ | Planned |
+| Xuất báo cáo benchmark CPU | Application | `CpuBenchmarkService.ToCsv`, `ToJson`; kết quả kèm workload tái lập | Implemented |
 
 Không có API `Deprecated` trong v1. Nếu API bị thay, giữ dòng registry ở trạng thái Deprecated cho đến khi caller được di chuyển và mã cũ được gỡ.
 
@@ -163,7 +168,8 @@ Không có API `Deprecated` trong v1. Nếu API bị thay, giữ dòng registry 
 | `CpuProcessVisual`, `GanttSegmentVisual`, `SynchronizationActorDisplay`, `BufferSlotVisual`, `MemoryFlowStageVisual` | Mô hình hiển thị của WPF, gồm label/trạng thái và `PulseVersion` nếu cần; `CpuProcessVisual` giữ binding ổn định để nội suy progress | Chiếu từ snapshot; không được Domain dùng làm đầu vào | Implemented |
 | `PulseAnimation` | Hiệu ứng trình bày dùng attached property | Scale pulse tối đa 6% trong 150 ms mỗi chiều, không lặp; áp dụng cho visual bị tác động và thẻ diễn giải hiện tại; tôn trọng thiết lập Windows tắt animation | Implemented |
 | `ProgressValueAnimation` | Hiệu ứng trình bày cho tiến độ CPU | Nội suy ProgressBar trong 220 ms; không đổi thời gian hoặc kết quả mô phỏng; tôn trọng thiết lập Windows tắt animation | Implemented |
-| `CpuSchedulerView`, `SynchronizationView`, `VirtualMemoryView`, `BankerView`, `PlaybackControls` | Hiển thị và binding | Không sở hữu trạng thái domain | Implemented |
+| `CpuSchedulerView` | Hiển thị CPU, playback và benchmark sáu policy/sáu preset; xuất CSV/JSON | Binding tới `CpuSchedulerViewModel`; không chạy thuật toán trong code-behind | Implemented |
+| `SynchronizationView`, `VirtualMemoryView`, `BankerView`, `PlaybackControls` | Hiển thị và binding | Không sở hữu trạng thái domain | Implemented |
 
 DTO đầu vào/đầu ra là immutable record: `CpuSchedulingInput`/`CpuSimulationSnapshot`, `SynchronizationInput`/`SynchronizationSnapshot`, `VirtualMemoryInput`/`VirtualMemorySnapshot`, `BankerInput`/`BankerSnapshot`. Snapshot và các collection tạo từ Domain cần giữ bất biến với caller; không thay đổi collection history của session từ bên ngoài.
 
@@ -172,6 +178,7 @@ DTO đầu vào/đầu ra là immutable record: `CpuSchedulingInput`/`CpuSimulat
 ```text
 Sidebar button → MainWindowViewModel.SelectedArea → ContentControl DataTemplate → ViewModel mô-đun
 Form → Module ViewModel → SimulationCatalog → ISimulationModule → ISimulationSession
+CPU benchmark → CpuBenchmarkService → cùng workload × 6 policy → metrics → CSV/JSON
 Composition Root → DefaultSimulationModuleFactory → SimulationCatalog → module contracts
 Banker request → BankerViewModel → SimulationCatalog → IBankerModule.TestRequest → immutable tentative state → safety result
 Khi ViewModel được tạo, nó nạp kịch bản mẫu xác định trước; người học bấm playback để tiến/lùi hoặc phát.
@@ -229,7 +236,7 @@ Nếu UML và baseline không khớp, sửa cả hai cùng mã. Không để dia
 4. Tích hợp CPU, Banker, bộ nhớ và đồng bộ vào cùng ranh giới Application/Domain.
 5. Đồng bộ registry/UML với mã và kiểm tra build, test, luồng UI.
 
-Persistence, import/export, plug-in và chạy tiến trình hệ điều hành thật nằm ngoài phạm vi phiên bản đầu.
+Lưu/mở session playback, plug-in và chạy tiến trình hệ điều hành thật vẫn nằm ngoài phạm vi. CSV/JSON hiện xuất báo cáo benchmark CPU và cấu hình workload để tái lập.
 
 ## 14. Lộ trình phân tích thiết kế hướng đối tượng
 

@@ -1,5 +1,7 @@
 using System.Globalization;
 using System.Collections.ObjectModel;
+using System.IO;
+using System.Text;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using OsSim.Application;
@@ -12,6 +14,20 @@ namespace OsSim.Wpf.ViewModels;
 public partial class CpuSchedulerViewModel : ObservableObject, ISimulationAreaViewModel
 {
     private readonly SimulationCatalog _catalog;
+    private readonly CpuBenchmarkService _benchmarkService;
+
+    [ObservableProperty]
+    private bool isBenchmarkRunning;
+
+    [ObservableProperty]
+    private string benchmarkStatus = "Chưa chạy bộ benchmark.";
+
+    [ObservableProperty]
+    private string exportDirectory = Path.Combine(
+        Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "OsSim", "Exports");
+
+    [ObservableProperty]
+    private string selectedBenchmarkPresetId = "small";
 
     [ObservableProperty]
     private string processInput = "P1, 0, 7, 2\nP2, 2, 4, 1\nP3, 4, 1, 0";
@@ -31,6 +47,7 @@ public partial class CpuSchedulerViewModel : ObservableObject, ISimulationAreaVi
     public CpuSchedulerViewModel(SimulationCatalog catalog)
     {
         _catalog = catalog;
+        _benchmarkService = catalog.CreateCpuBenchmarkService();
         Playback = new PlaybackController<CpuSimulationSnapshot>();
         Playback.SnapshotUpdated += OnSnapshotUpdated;
         CreateSimulation();
@@ -56,6 +73,16 @@ public partial class CpuSchedulerViewModel : ObservableObject, ISimulationAreaVi
         SimulationActionNarrator.Describe(Area, Snapshot?.Events.LastOrDefault());
 
     public ObservableCollection<CpuProcessVisual> ProcessStates { get; } = [];
+
+    public IReadOnlyList<CpuBenchmarkPreset> BenchmarkPresets => _benchmarkService.Presets;
+
+    public ObservableCollection<CpuBenchmarkResult> BenchmarkResults { get; } = [];
+
+    public bool CanRunBenchmark => !IsBenchmarkRunning;
+
+    public IReadOnlyList<CpuBenchmarkResult> SelectedPresetResults => BenchmarkResults
+        .Where(result => result.PresetId == SelectedBenchmarkPresetId)
+        .ToArray();
 
     public IReadOnlyList<string> ReadyQueue => Snapshot?.ReadyQueue
         .Select((id, index) => $"{index + 1}. {id}")
@@ -171,6 +198,82 @@ public partial class CpuSchedulerViewModel : ObservableObject, ISimulationAreaVi
         StatusText = $"Đã tạo mô phỏng {algorithmLabel} với {processes!.Count} tiến trình.";
         NotifySnapshotProperties();
     }
+
+    [RelayCommand(CanExecute = nameof(CanRunBenchmark))]
+    private async Task RunBenchmarkAsync()
+    {
+        IsBenchmarkRunning = true;
+        BenchmarkStatus = "Đang so sánh 6 policy trên 6 preset xác định. Tác vụ chạy nền.";
+        try
+        {
+            var report = await _benchmarkService.RunAllPresetsAsync();
+            BenchmarkResults.Clear();
+            foreach (var result in report.Results)
+            {
+                BenchmarkResults.Add(result);
+            }
+
+            BenchmarkStatus = $"Hoàn tất {report.Results.Count} lượt chạy trên {BenchmarkPresets.Count} cỡ kịch bản.";
+            OnPropertyChanged(nameof(SelectedPresetResults));
+        }
+        catch (Exception exception) when (exception is not OutOfMemoryException)
+        {
+            BenchmarkStatus = $"Benchmark thất bại: {exception.Message}";
+        }
+        finally
+        {
+            IsBenchmarkRunning = false;
+        }
+    }
+
+    [RelayCommand]
+    private async Task ExportBenchmarkCsvAsync() => await ExportBenchmarkAsync(asJson: false);
+
+    [RelayCommand]
+    private async Task ExportBenchmarkJsonAsync() => await ExportBenchmarkAsync(asJson: true);
+
+    private async Task ExportBenchmarkAsync(bool asJson)
+    {
+        if (BenchmarkResults.Count == 0)
+        {
+            BenchmarkStatus = "Chạy benchmark trước khi xuất kết quả.";
+            return;
+        }
+
+        try
+        {
+            var directory = Environment.ExpandEnvironmentVariables(ExportDirectory.Trim());
+            if (string.IsNullOrWhiteSpace(directory))
+            {
+                BenchmarkStatus = "Hãy nhập thư mục xuất dữ liệu.";
+                return;
+            }
+
+            Directory.CreateDirectory(directory);
+            var extension = asJson ? "json" : "csv";
+            var fileName = $"cpu-benchmark-{DateTime.Now:yyyyMMdd-HHmmss}.{extension}";
+            var path = Path.Combine(directory, fileName);
+            var results = BenchmarkResults.ToArray();
+            var content = asJson
+                ? CpuBenchmarkService.ToJson(new CpuBenchmarkReport(DateTimeOffset.UtcNow, Array.AsReadOnly(results)))
+                : CpuBenchmarkService.ToCsv(results);
+            await File.WriteAllTextAsync(path, content, new UTF8Encoding(encoderShouldEmitUTF8Identifier: false));
+            BenchmarkStatus = $"Đã xuất {results.Length} kết quả: {path}";
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException)
+        {
+            BenchmarkStatus = $"Không thể xuất dữ liệu: {exception.Message}";
+        }
+    }
+
+    partial void OnIsBenchmarkRunningChanged(bool value)
+    {
+        OnPropertyChanged(nameof(CanRunBenchmark));
+        RunBenchmarkCommand.NotifyCanExecuteChanged();
+    }
+
+    partial void OnSelectedBenchmarkPresetIdChanged(string value) =>
+        OnPropertyChanged(nameof(SelectedPresetResults));
 
     private bool TryParseInput(out IReadOnlyList<CpuProcessInput>? processes, out SimulationError? error)
     {
