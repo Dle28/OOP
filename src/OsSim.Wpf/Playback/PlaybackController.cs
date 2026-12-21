@@ -267,6 +267,48 @@ public partial class PlaybackController<TSnapshot> : ObservableObject, IDisposab
         }
     }
 
+    internal void SeekToValue(Func<TSnapshot, decimal> valueSelector, decimal targetValue)
+    {
+        if (_session is null || CurrentSnapshot is null)
+        {
+            return;
+        }
+
+        Pause();
+        var currentValue = valueSelector(CurrentSnapshot);
+        SimulationStepResult<TSnapshot>? latestResult = null;
+
+        while (currentValue < targetValue && _session.CanStepForward)
+        {
+            latestResult = _session.StepForward(_commandFactory?.Invoke(true));
+            if (!latestResult.Succeeded)
+            {
+                break;
+            }
+
+            currentValue = valueSelector(latestResult.Snapshot);
+        }
+
+        while (currentValue > targetValue && _session.CanStepBackward)
+        {
+            latestResult = _session.StepBackward();
+            if (!latestResult.Succeeded)
+            {
+                break;
+            }
+
+            currentValue = valueSelector(latestResult.Snapshot);
+        }
+
+        if (latestResult is null)
+        {
+            SynchronizePosition();
+            return;
+        }
+
+        Apply(latestResult);
+    }
+
     private void SynchronizePosition()
     {
         _synchronizingPosition = true;

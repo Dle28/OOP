@@ -3,8 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:views="clr-namespace:OsSim.Wpf.Views"
              xmlns:animations="clr-namespace:OsSim.Wpf.Animations">
-    <ScrollViewer VerticalScrollBarVisibility="Auto">
-        <Grid Margin="9">
+    <Grid Margin="9">
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto" />
                 <RowDefinition Height="Auto" />
@@ -73,17 +72,6 @@
 
             <views:PlaybackControls Grid.Row="2" DataContext="{Binding Playback}" />
 
-            <StackPanel Grid.Row="3">
-                <ContentControl Content="{Binding CurrentAction}" />
-                <Expander Header="Số liệu tổng hợp" IsExpanded="False" Margin="3,0,3,5">
-                    <ItemsControl ItemsSource="{Binding MetricCards}">
-                        <ItemsControl.ItemsPanel>
-                            <ItemsPanelTemplate><UniformGrid Columns="3" /></ItemsPanelTemplate>
-                        </ItemsControl.ItemsPanel>
-                    </ItemsControl>
-                </Expander>
-            </StackPanel>
-
             <GroupBox Grid.Row="4" Header="Chuỗi tham chiếu trang" Margin="3">
                 <Grid>
                     <Grid.RowDefinitions>
@@ -110,7 +98,10 @@
                             </ItemsControl.ItemsPanel>
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
-                                    <Border Width="62" MinHeight="74" Padding="6,5" Margin="3" CornerRadius="8"
+                                    <Button Padding="0" Margin="3" Background="Transparent" BorderThickness="0"
+                                            Command="{Binding DataContext.SelectReferenceCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                            CommandParameter="{Binding}" ToolTip="Chọn lượt tham chiếu để xem">
+                                    <Border Width="62" MinHeight="74" Padding="6,5" CornerRadius="8"
                                             ToolTip="{Binding Address}"
                                             RenderTransformOrigin="0.5,0.5"
                                             animations:PulseAnimation.PulseVersion="{Binding PulseVersion}">
@@ -145,6 +136,7 @@
                                                        HorizontalAlignment="Center" />
                                         </StackPanel>
                                     </Border>
+                                    </Button>
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
@@ -218,24 +210,14 @@
                 </StackPanel>
             </GroupBox>
 
-            <Border Grid.Row="6" Style="{StaticResource SurfaceCardStyle}" Padding="13,10">
-                <StackPanel>
-                    <TextBlock Text="{Binding StatusText}" Foreground="{StaticResource AccentBrush}" />
-                    <TextBlock Text="{Binding CurrentTranslation}" Margin="0,5,0,4"
-                               FontWeight="SemiBold" FontSize="15" />
-                    <TextBlock Text="{Binding MetricsText}" Foreground="{StaticResource MutedBrush}" />
-                </StackPanel>
-            </Border>
-
             <Grid Grid.Row="7" Margin="0,0,0,5">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto" />
-                    <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
                 </Grid.RowDefinitions>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="1.05*" />
-                    <ColumnDefinition Width="0.85*" />
-                    <ColumnDefinition Width="1.1*" />
                     <ColumnDefinition Width="0.85*" />
                 </Grid.ColumnDefinitions>
                 <GroupBox Grid.Row="0" Grid.Column="0" Header="Frame RAM">
@@ -300,27 +282,34 @@
                         </ItemsControl>
                     </StackPanel>
                 </GroupBox>
-                <GroupBox Grid.Row="0" Grid.Column="2" Header="Bảng trang">
-                    <DataGrid ItemsSource="{Binding PageTable}" MinHeight="140" MaxHeight="190">
-                        <DataGrid.Columns>
-                            <DataGridTextColumn Header="Trang ảo" Binding="{Binding VirtualPageNumber}" Width="*" />
-                            <DataGridTextColumn Header="Frame" Binding="{Binding FrameIndex}" Width="*" />
-                        </DataGrid.Columns>
-                    </DataGrid>
-                </GroupBox>
-                <GroupBox Grid.Row="0" Grid.Column="3" Header="TLB · LRU">
-                    <DataGrid ItemsSource="{Binding Tlb}" MinHeight="140" MaxHeight="190">
-                        <DataGrid.Columns>
-                            <DataGridTextColumn Header="VPN" Binding="{Binding VirtualPageNumber}" Width="*" />
-                            <DataGridTextColumn Header="Frame" Binding="{Binding FrameIndex}" Width="*" />
-                        </DataGrid.Columns>
-                    </DataGrid>
-                </GroupBox>
-                <Expander Grid.Row="1" Grid.ColumnSpan="4" Header="Nhật ký truy cập" IsExpanded="False">
+                <Expander Grid.Row="1" Grid.ColumnSpan="2" Header="Chi tiết bảng trang và TLB" IsExpanded="False">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <GroupBox Header="Bảng trang" Margin="3">
+                            <DataGrid ItemsSource="{Binding PageTable}" MinHeight="140" MaxHeight="190">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="Trang ảo" Binding="{Binding VirtualPageNumber}" Width="*" />
+                                    <DataGridTextColumn Header="Frame" Binding="{Binding FrameIndex}" Width="*" />
+                                </DataGrid.Columns>
+                            </DataGrid>
+                        </GroupBox>
+                        <GroupBox Grid.Column="1" Header="TLB · LRU" Margin="3">
+                            <DataGrid ItemsSource="{Binding Tlb}" MinHeight="140" MaxHeight="190">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="VPN" Binding="{Binding VirtualPageNumber}" Width="*" />
+                                    <DataGridTextColumn Header="Frame" Binding="{Binding FrameIndex}" Width="*" />
+                                </DataGrid.Columns>
+                            </DataGrid>
+                        </GroupBox>
+                    </Grid>
+                </Expander>
+                <Expander Grid.Row="2" Grid.ColumnSpan="2" Header="Nhật ký truy cập" IsExpanded="False">
                     <ListBox ItemsSource="{Binding Events}" DisplayMemberPath="Description" Height="96" />
                 </Expander>
             </Grid>
         </Grid>
-    </ScrollViewer>
 </UserControl>
 

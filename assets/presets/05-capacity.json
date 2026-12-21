@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "name": "Biên đủ khung trang",
+  "workload": {
+    "frameCount": 3,
+    "timeQuantum": 1,
+    "contextSwitchOverhead": 0,
+    "processes": [
+      {
+        "id": "P1",
+        "arrivalTime": 0,
+        "pages": [0, 1, 0]
+      },
+      {
+        "id": "P2",
+        "arrivalTime": 0,
+        "pages": [0, 0, 0]
+      }
+    ]
+  },
+  "expectedFaults": [
+    3,
+    3,
+    3,
+    3
+  ],
+  "reference": "Bất biến. Ba cặp (PID, VPN) khác nhau vừa ba frame. Mỗi trang fault đúng một lần và không có thay trang."
+}

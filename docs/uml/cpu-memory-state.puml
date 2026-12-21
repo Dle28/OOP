@@ -1,0 +1,24 @@
+@startuml
+hide empty description
+[*] --> Validating
+Validating --> Rejected : input validation errors
+Validating --> CpuTrace : valid workload
+Rejected --> [*] : typed errors / existing playback remains
+CpuTrace --> CpuTrace : idle / context switch [no access]
+CpuTrace --> CpuTrace : execution tick / emit PID, local tick, t
+CpuTrace --> AdaptedTrace : all N CPU ticks collected
+AdaptedTrace --> MemoryTrace : map (PID, VPN) to unique page
+state MemoryTrace {
+  [*] --> Lookup
+  Lookup --> Hit : page resident
+  Lookup --> Fault : page absent
+  Fault --> Load : free frame or selected victim
+  Hit --> Published
+  Load --> Published
+  Published --> Lookup : remaining accesses
+  Published --> [*] : N accesses processed
+}
+MemoryTrace --> Prepared : attach comparison at viewStep
+Prepared --> Prepared : Step / Back / Seek / Reset
+Prepared --> [*]
+@enduml

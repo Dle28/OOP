@@ -5,5 +5,6 @@ public enum SimulationArea
     Cpu,
     Synchronization,
     Memory,
-    ResourceAllocation
+    ResourceAllocation,
+    CpuMemory
 }

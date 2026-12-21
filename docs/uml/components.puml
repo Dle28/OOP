@@ -15,6 +15,7 @@ package "OsSim.Application — use cases" {
   [DefaultSimulationModuleFactory] as ModuleFactory
   [SimulationCatalog] as Catalog
   [CpuBenchmarkService] as CpuBenchmark
+  [CpuMemoryStudy / CpuMemoryFiles] as Study
 }
 package "OsSim.Domain — simulation rules" {
   [Simulation Contracts / Sessions] as Contracts
@@ -22,24 +23,35 @@ package "OsSim.Domain — simulation rules" {
   [Process Synchronization] as Sync
   [Banker Resource Allocation] as Banker
   [Virtual Memory] as Memory
+  [CpuMemoryModule / CpuPageTraceAdapter] as Pipeline
 }
 
 Views --> ViewModels : binding / commands
+Views ..> Pulse : attached property
+Views ..> ProgressAnimation : attached property
 ViewModels --> Playback : attach and project snapshots
-ViewModels --> Catalog : create session
+ViewModels --> Catalog : create sessions
 ViewModels --> CpuBenchmark : compare policies / export report
-Composition --> ModuleFactory : composition
+ViewModels --> Study : compare, benchmark and local file I/O
+Composition --> ModuleFactory : compose standard modules
+Composition --> Study : inject CPU and memory contracts
 ModuleFactory ..> ModuleFactoryContract : implements
 ModuleFactory --> CPU : creates
 ModuleFactory --> Sync : creates
 ModuleFactory --> Banker : creates
 ModuleFactory --> Memory : creates
 Catalog --> ModuleFactoryContract : injected
-Catalog --> CpuBenchmark : create benchmark service
-CpuBenchmark --> CPU : run policies on equal input
+Catalog --> CPU : CPU session
+Catalog --> Sync : synchronization session
+Catalog --> Banker : safety session and request check
+Catalog --> Memory : memory session
+Catalog --> CpuBenchmark : creates benchmark service
+CpuBenchmark --> CPU : runs policies on equal input
+Study --> Pipeline : creates experiment sessions
+Pipeline --> Contracts : uses simulation contracts
+Pipeline ..> CPU : execution tick DTO
+Pipeline ..> Memory : validated page-reference DTO
 Playback --> Contracts : session commands
-Views ..> Pulse : attached property
-Views ..> ProgressAnimation : attached property
 CPU --> Contracts
 Sync --> Contracts
 Banker --> Contracts
@@ -50,4 +62,3 @@ note bottom of Contracts
   DispatcherTimer and animations belong to Wpf.
 end note
 @enduml
-

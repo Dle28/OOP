@@ -3,8 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:views="clr-namespace:OsSim.Wpf.Views"
              xmlns:animations="clr-namespace:OsSim.Wpf.Animations">
-    <ScrollViewer VerticalScrollBarVisibility="Auto">
-        <Grid Margin="9">
+    <Grid Margin="9">
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto" />
                 <RowDefinition Height="Auto" />
@@ -103,17 +102,6 @@
                 </Grid>
             </Border>
 
-            <StackPanel Grid.Row="4">
-                <ContentControl Content="{Binding CurrentAction}" />
-                <Expander Header="Số liệu tổng hợp" IsExpanded="False" Margin="3,0,3,5">
-                    <ItemsControl ItemsSource="{Binding MetricCards}">
-                        <ItemsControl.ItemsPanel>
-                            <ItemsPanelTemplate><UniformGrid Columns="3" /></ItemsPanelTemplate>
-                        </ItemsControl.ItemsPanel>
-                    </ItemsControl>
-                </Expander>
-            </StackPanel>
-
             <Grid Grid.Row="5" Margin="0,0,0,2">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="1.4*" />
@@ -128,7 +116,12 @@
                             </ItemsControl.ItemsPanel>
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
-                                    <Border Width="176" Padding="8" Margin="3" CornerRadius="9"
+                                    <Button Padding="0" Margin="3" Background="Transparent" BorderThickness="0"
+                                            HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch"
+                                            Command="{Binding DataContext.DispatchActorCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                            CommandParameter="{Binding ActorId}" IsEnabled="{Binding CanDispatch}"
+                                            ToolTip="Chọn actor này và chạy một bước">
+                                    <Border Width="176" Padding="8" CornerRadius="9"
                                             RenderTransformOrigin="0.5,0.5"
                                             animations:PulseAnimation.PulseVersion="{Binding PulseVersion}">
                                         <Border.RenderTransform><ScaleTransform /></Border.RenderTransform>
@@ -165,6 +158,7 @@
                                                        Foreground="{StaticResource MutedBrush}" Margin="0,5,0,0" />
                                         </StackPanel>
                                     </Border>
+                                    </Button>
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
@@ -303,6 +297,5 @@
                 <ListBox ItemsSource="{Binding Events}" DisplayMemberPath="Description" Height="92" />
             </Expander>
         </Grid>
-    </ScrollViewer>
 </UserControl>
 

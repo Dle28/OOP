@@ -1,0 +1,22 @@
+
+\begin{longtable}{@{}P{.14\linewidth}P{.34\linewidth}P{.46\linewidth}@{}}
+\toprule
+Phút & Người thao tác & Minh chứng và câu hỏi\\\midrule
+\endhead
+0--3 & TV1 dựng/chạy. TV2 mở checklist và log. & README → clean-room → phiên khởi động. Trình bày SDK, package, phân công, PR và khoảng thời gian thực.\\
+3--5 & TV1 mở P01, Step, Back, Reset. & Gantt FCFS và RR qua 4 tick. Chỉ response P2, diễn giải chờ trung bình và thứ tự tại biên quantum.\\
+5--7 & TV2 mở P02/P04, chỉ victim và số đo. & So FIFO/LRU, clock phân số, ba góc nhìn. Áp frame 0 và xem phiên cũ. Xuất CSV/PNG/JSON, nạp lại JSON.\\
+7--9 & TV1 mở test và Debugger. & Breakpoint theo tick trong \code{CpuPageTraceAdapter.Translate}. Watch PID, chỉ số tick và thời điểm. Đối chiếu stack hình \ref{fig:cross}.\\
+9--11 & TV2 Debugger và bài tiêm lỗi. & Breakpoint tại lượt vào VPN 2 của P02. Kiểm page table, thời gian nạp/truy cập. Thay khóa FIFO bằng recency ở bản thực hành, chạy TC-03 đỏ, hoàn nguyên xanh. TV1 làm tương tự trên thứ tự enqueue bằng test RR theo lịch giảng viên.\\
+11--15 & Cả hai vấn đáp chéo và Micro-OCP. & TV1 giải thích lỗi trang từ trace RR, TV2 giải thích tick và CS. Mỗi người tự cài một policy trong bài live do giảng viên chọn, có thể cuốn chiếu 5–7 phút ngoài khung nếu được bố trí.\\\bottomrule
+\end{longtable}
+
+\textbf{Kiểm trước bảo vệ.} TV1 tự thực hành thay policy CPU tại điểm đăng ký và chạy một ca chọn lịch. TV2 tự thực hành một policy thay trang và kiểm victim. Mỗi người tự xác minh ví dụ của người còn lại. Ghi lại cấu hình, dòng Watch, lệnh lọc test, kết quả đỏ và xanh, hash bản thực hành. Chỉ đưa minh chứng đã thực hiện vào phiếu.
+
+\subsection{Những điểm cần đối chiếu ở lần khóa mã}
+\begin{itemize}
+\item Baseline ban đầu và slide mô tả bốn phiên độc lập. Hồ sơ thí nghiệm cần điểm vào \code{CpuMemoryViewModel} và module tích hợp ở bản sản phẩm. Đoạn ERD lưu phiên từng được đánh dấu đề xuất, phù hợp phạm vi lưu trong bộ nhớ.
+\item \code{docs/uml/simulation-sequence.puml} tại mốc ban đầu cho \code{SimulationCatalog} gọi \code{Validate} rồi gọi \code{CreateSession}. Mã \code{CreateCpuSession} và \code{CreateVirtualMemorySession} trong catalog chỉ chuyển tiếp tạo phiên. Module tự validate trong \code{CreateSession}. Sơ đồ chuẩn đã được cập nhật ở checkout đang phát triển. Hình \ref{fig:cpu-seq} và \ref{fig:mem-seq} khớp chiều gọi sau cập nhật.
+\item Mỗi nhánh phát cần nối rõ bước truy cập, sự kiện và snapshot CPU. Clock của các tổ hợp ở cùng chỉ số Step có thể khác nhau. Không dùng chỉ số Step làm nhãn đơn vị thời gian trên Gantt.
+\item Đợt khóa cuối phải gắn hash/revision, TRX, CSV benchmark, file export, thời gian clean-room, tên và MSSV, URL repo, PR thật và biên bản live. Đọc lại phần API tích hợp và sơ đồ chuẩn khi nhóm sản phẩm cập nhật.
+\end{itemize}

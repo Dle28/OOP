@@ -1,0 +1,53 @@
+@startuml
+actor "Người học" as Student
+participant CpuMemoryViewModel as VM
+participant CpuMemoryStudy as Study
+participant CpuMemoryModule as Pipeline
+participant CpuSchedulingModule as CPU
+participant "CPU timeline" as CpuSession
+participant CpuPageTraceAdapter as Adapter
+participant VirtualMemoryModule as Memory
+participant "Memory timeline" as MemorySession
+participant "PlaybackController<CpuMemoryComparisonStep>" as Playback
+participant "Comparison timeline" as ComparisonSession
+
+Student -> VM: Nạp preset / tạo so sánh
+VM -> VM: ParseScenario(JSON)
+VM -> Study: Compare(workload) [Task.Run]
+loop FCFS/RR × FIFO/LRU
+  Study -> Pipeline: CreateSession(input)
+  Pipeline -> Pipeline: Validate(input)
+  Pipeline -> CPU: Validate(cpuInput)
+  Pipeline -> Memory: Validate(memoryInput)
+  alt hợp lệ
+    Pipeline -> CPU: CreateSession(cpuInput)
+    CPU -> CPU: Validate → BuildTrace → Strategy
+    CPU --> Pipeline: CPU timeline
+    Pipeline -> Adapter: Translate(cpuSession, processes)
+    loop từng frame CPU
+      Adapter -> CpuSession: StepForward()
+      CpuSession --> Adapter: snapshot.ExecutionTick?
+    end
+    Adapter --> Pipeline: (sequence, PID, local tick, start, VPN, encoded page)
+    Pipeline -> Memory: CreateSession(encoded trace)
+    Memory -> Memory: Validate → BuildTrace → Strategy
+    Memory --> Pipeline: memory timeline
+    Pipeline -> MemorySession: StepForward() cho từng truy cập
+    Pipeline -> Pipeline: Ghép theo sequence; giải mã frame/victim
+    Pipeline --> Study: timeline CPU–memory
+  else sai đầu vào
+    Pipeline --> Study: lỗi có kiểu
+  end
+end
+alt đủ bốn tổ hợp
+  Study --> VM: CpuMemoryComparison
+  VM -> Playback: Attach(comparison.CreatePlayback())
+  Student -> Playback: Step / Back / Seek / Reset
+  Playback -> ComparisonSession: StepForward() / StepBackward() / Reset()
+  Playback --> VM: SnapshotUpdated
+  VM --> Student: Gantt, KPI, nhật ký cùng cursor
+else lỗi
+  Study --> VM: lỗi
+  VM --> Student: Báo lỗi, phiên cũ vẫn dùng được
+end
+@enduml

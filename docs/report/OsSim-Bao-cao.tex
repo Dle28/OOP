@@ -1,0 +1,79 @@
+
+\documentclass[11pt,a4paper]{article}
+\usepackage{fontspec}
+\setmainfont{Arial}
+\setmonofont{Consolas}
+\usepackage[a4paper,margin=22mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,array,longtable,booktabs,tabularx,graphicx,pdflscape,tikz,xcolor,hyperref,fancyhdr,enumitem}
+\usetikzlibrary{arrows.meta,positioning,calc,shapes.geometric}
+\definecolor{navy}{HTML}{17334A}
+\definecolor{teal}{HTML}{006C68}
+\definecolor{mist}{HTML}{EAF3F4}
+\hypersetup{colorlinks=true,linkcolor=teal,urlcolor=teal,pdftitle={OS Simulation Studio – Báo cáo phân tích và thiết kế}}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{navy} OS Simulation Studio}
+\fancyhead[R]{\small\color{navy} MI4090 · Nhánh C}
+\fancyfoot[R]{\thepage}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlength{\emergencystretch}{2em}
+\setlist{nosep}
+\renewcommand{\arraystretch}{1.18}
+\renewcommand{\contentsname}{Mục lục}
+\renewcommand{\figurename}{Hình}
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcommand{\code}[1]{\texttt{\small #1}}
+\newcommand{\figtitle}[2]{\refstepcounter{figure}\label{#1}\par\smallskip{\small\textbf{Hình \thefigure.} #2}\par}
+\begin{document}
+\thispagestyle{empty}
+{\color{teal}\textbf{MI4090 · LẬP TRÌNH HƯỚNG ĐỐI TƯỢNG}}\par
+\vspace{19mm}
+{\color{navy}\fontsize{31}{37}\selectfont\bfseries OS Simulation Studio\par}
+\vspace{4mm}
+{\Large Báo cáo phân tích và thiết kế phần mềm\par}
+\vspace{3mm}
+{\large Thí nghiệm lập lịch CPU và thay trang trên hệ rời rạc\par}
+\vspace{7mm}
+{\color{teal}\rule{\linewidth}{1pt}}\par
+\vspace{5mm}
+Nhóm hai người · Khoa học tính toán · Nhánh C (ví dụ N94)\par
+Thành viên 1 \dotfill\par
+Thành viên 2 \dotfill\par
+Mã nhóm \dotfill\par
+\vspace{6mm}
+\input{evidence.tex}
+\vfill
+\textbf{Tóm tắt.} Hệ thống dùng lịch thực thi CPU để xác định thứ tự tham chiếu trang của từng tiến trình. Cùng một khối lượng công việc, FCFS và Round Robin có thể tạo chuỗi truy cập khác nhau, làm thay đổi số lỗi trang dù giữ nguyên số khung và chính sách thay trang. Báo cáo đặc tả đơn vị, điều kiện dừng, bất biến, sơ đồ và ca đối chứng của thí nghiệm, cùng ma trận chứng cứ theo phiếu nhóm hai người.
+\clearpage
+\tableofcontents
+\clearpage
+\section{Bài toán, phạm vi và yêu cầu}
+Người học nhập workload hoặc chọn dữ liệu mẫu, cấu hình hai chính sách lập lịch và hai chính sách thay trang, sau đó theo dõi từng bước và so sánh kết quả. Dữ liệu tối thiểu gồm thời điểm đến và danh sách trang theo tiến trình, số khung dùng chung, quantum và overhead chuyển ngữ cảnh. Đầu ra cần giữ cùng một thứ tự giữa Gantt, nhật ký và kết quả truy cập. Người chấm có thể đổi một tham số, so lại ca chuẩn, tìm hàm thực hiện và chạy test tương ứng.
+
+Nền tảng dùng WPF/MVVM và .NET 10. Mã v1 có bốn mô-đun CPU, bộ nhớ ảo, đồng bộ tiến trình và Banker. Trọng tâm nhánh C là cặp CPU--bộ nhớ. Producer--Consumer, Dining Philosophers và Banker là các mô phỏng bổ trợ. Slide nguồn \code{OsSim-Phan-tich-va-thiet-ke-OOP.tex} cung cấp 4W1H, use case, DFD và kiến trúc ban đầu. ERD trong slide là phương án lưu phiên. Baseline dùng phiên trong bộ nhớ. Các tệp cấu hình thí nghiệm và kết quả xuất được đánh giá theo luồng sản phẩm riêng.
+
+\textbf{Chỉ số chấp nhận.} Kết quả Gantt, thời gian chờ và phân loại truy cập phải khớp ca chuẩn. Cùng cấu hình và thứ tự đầu vào cho cùng trace. Lỗi dữ liệu phải trả về có kiểu và giữ phiên đang xem. Thay đổi tốc độ phát chỉ đổi nhịp trình bày.
+
+\section{Đặc tả mô phỏng CPU và bộ nhớ}
+\input{design.tex}
+\clearpage
+\section{Kiến trúc và thiết kế hướng đối tượng}
+\input{architecture.tex}
+\clearpage
+\section{Truy vết kiểm thử và thực nghiệm}
+\input{validation.tex}
+\clearpage
+\section{Ma trận 20 tiêu chí}
+\input{rubric.tex}
+\clearpage
+\section{Kịch bản bảo vệ nhóm hai người}
+\input{defense.tex}
+
+\section{Nguồn đối chiếu}
+\begin{enumerate}
+\item Phiếu \emph{Checklist BTL KHTT v2026 (Nhóm 02 người)} và \emph{Rubric A--F \& Vấn đáp}, hai bản CSV do nhóm cung cấp. CSV xuất Windows-1258 bị mất một số ký hiệu. Đối chiếu bản PDF cùng tên cho dấu so sánh và ngưỡng của phiếu hai người.
+\item \code{AGENTS.md}, \code{docs/00-BASELINE.md}, \code{docs/01-UI-UX.md}, \code{docs/uml/}, \code{README.md} và mã trong \code{src/}, \code{tests/}.
+\item Bộ slide phân tích thiết kế OOP và UML trong \code{output/}. Báo cáo này sử dụng chúng làm đầu vào kiểm toán phạm vi và sơ đồ.
+\end{enumerate}
+\end{document}

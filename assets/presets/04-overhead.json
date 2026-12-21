@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "name": "Chuyển ngữ cảnh phân số",
+  "workload": {
+    "frameCount": 1,
+    "timeQuantum": 1,
+    "contextSwitchOverhead": 0.25,
+    "processes": [
+      {
+        "id": "P1",
+        "arrivalTime": 0,
+        "pages": [0, 0]
+      },
+      {
+        "id": "P2",
+        "arrivalTime": 0,
+        "pages": [0]
+      }
+    ]
+  },
+  "expectedFaults": [
+    2,
+    2,
+    3,
+    3
+  ],
+  "reference": "Tính tay. RR A,B,A bắt đầu tại 0; 1,25; 2,50. FCFS A,A,B bắt đầu tại 0; 1; 2,25."
+}

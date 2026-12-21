@@ -120,6 +120,7 @@ public partial class SynchronizationViewModel : ObservableObject, ISimulationAre
 
     public IReadOnlyList<SynchronizationActorDisplay> Actors => Snapshot?.Actors
         .Select(actor => new SynchronizationActorDisplay(
+            actor.Id,
             ActorLabel(actor.Id),
             actor.Role switch
             {
@@ -139,6 +140,7 @@ public partial class SynchronizationViewModel : ObservableObject, ISimulationAre
             actor.WaitingFor is null ? null : ResourceLabel(actor.WaitingFor),
             string.Join(", ", actor.HeldResources.Select(ResourceLabel)),
             actor.Id == Snapshot!.LastDispatchedActorId,
+            actor.State == VirtualActorState.Ready,
             actor.Id == Snapshot!.LastDispatchedActorId ? Snapshot.StepNumber : -1))
         .ToArray() ?? Array.Empty<SynchronizationActorDisplay>();
 
@@ -252,6 +254,18 @@ public partial class SynchronizationViewModel : ObservableObject, ISimulationAre
         NotifySnapshotProperties();
     }
 
+    [RelayCommand]
+    private void DispatchActor(string actorId)
+    {
+        if (Snapshot?.ReadyActorIds.Contains(actorId, StringComparer.Ordinal) != true || !Playback.CanStepForward)
+        {
+            return;
+        }
+
+        SelectedActorId = actorId;
+        Playback.StepForwardCommand.Execute(null);
+    }
+
     private void OnSnapshotUpdated()
     {
         if (SelectedActorId is null || !(Snapshot?.ReadyActorIds ?? Array.Empty<string>()).Contains(SelectedActorId, StringComparer.Ordinal))
@@ -360,6 +374,7 @@ public partial class SynchronizationViewModel : ObservableObject, ISimulationAre
 }
 
 public sealed record SynchronizationActorDisplay(
+    string ActorId,
     string Id,
     string Role,
     string State,
@@ -367,6 +382,7 @@ public sealed record SynchronizationActorDisplay(
     string? WaitingFor,
     string HeldResources,
     bool IsDispatched,
+    bool CanDispatch,
     long PulseVersion)
 {
     public bool IsBlocked => State == "Đang chờ";
