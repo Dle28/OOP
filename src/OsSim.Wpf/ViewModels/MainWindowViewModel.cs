@@ -15,9 +15,9 @@ public partial class MainWindowViewModel : ObservableObject
         Experiment = new CpuMemoryViewModel(study);
         NavigationItems =
         [
-            new SimulationNavigationItem(SimulationArea.Cpu, "01", "Lập lịch CPU", "Gantt · ready queue"),
-            new SimulationNavigationItem(SimulationArea.Synchronization, "02", "Đồng bộ", "Actor · buffer"),
-            new SimulationNavigationItem(SimulationArea.Memory, "03", "Bộ nhớ ảo", "MMU · swap"),
+            new SimulationNavigationItem(SimulationArea.Cpu, "01", "Lập lịch CPU", "Gantt · MLFQ · I/O"),
+            new SimulationNavigationItem(SimulationArea.Synchronization, "02", "Đồng bộ", "Actor · RAG · RW"),
+            new SimulationNavigationItem(SimulationArea.Memory, "03", "Bộ nhớ ảo", "TLB · R/M · Swap"),
             new SimulationNavigationItem(SimulationArea.ResourceAllocation, "04", "Khóa & Deadlock", "Banker · RAG"),
             new SimulationNavigationItem(SimulationArea.CpuMemory, "05", "CPU → Bộ nhớ", "So sánh chính sách")
         ];
@@ -39,6 +39,12 @@ public partial class MainWindowViewModel : ObservableObject
     [ObservableProperty]
     private SimulationArea selectedArea = SimulationArea.Cpu;
 
+    [ObservableProperty]
+    private bool isSetupDrawerOpen;
+
+    [ObservableProperty]
+    private bool isQuizModeEnabled;
+
     public ISimulationAreaViewModel ActiveViewModel => SelectedArea switch
     {
         SimulationArea.Synchronization => Synchronization,
@@ -52,6 +58,30 @@ public partial class MainWindowViewModel : ObservableObject
     private void NavigateTo(SimulationNavigationItem item)
     {
         SelectedArea = item.Area;
+    }
+
+    [RelayCommand]
+    private void ToggleSetupDrawer()
+    {
+        IsSetupDrawerOpen = !IsSetupDrawerOpen;
+    }
+
+    [RelayCommand]
+    private void CloseSetupDrawer()
+    {
+        IsSetupDrawerOpen = false;
+    }
+
+    [RelayCommand]
+    private void ToggleQuizMode()
+    {
+        IsQuizModeEnabled = !IsQuizModeEnabled;
+    }
+
+    [RelayCommand]
+    private void SelectQuizOption(string optionKey)
+    {
+        ActiveViewModel.AnswerQuiz(optionKey);
     }
 
     partial void OnSelectedAreaChanged(SimulationArea value)

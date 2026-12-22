@@ -1,4 +1,5 @@
 using OsSim.Domain.Cpu;
+using OsSim.Domain.CpuMemory;
 using OsSim.Domain.Memory;
 using OsSim.Domain.ResourceAllocation;
 using OsSim.Domain.Simulation;
@@ -14,8 +15,17 @@ public sealed class SimulationCatalog
     private readonly IBankerModule _banker;
 
     public SimulationCatalog()
-        : this(new CpuSchedulingModule(), new SynchronizationModule(), new VirtualMemoryModule())
+        : this(new DefaultSimulationModuleFactory())
     {
+    }
+
+    public SimulationCatalog(ISimulationModuleFactory moduleFactory)
+    {
+        ArgumentNullException.ThrowIfNull(moduleFactory);
+        _cpu = moduleFactory.CreateCpuModule();
+        _synchronization = moduleFactory.CreateSynchronizationModule();
+        _banker = moduleFactory.CreateBankerModule();
+        _memory = moduleFactory.CreateVirtualMemoryModule();
     }
 
     public SimulationCatalog(
@@ -24,14 +34,19 @@ public sealed class SimulationCatalog
         ISimulationModule<VirtualMemoryInput, VirtualMemorySnapshot> memory,
         IBankerModule? banker = null)
     {
-        _cpu = cpu;
-        _synchronization = synchronization;
-        _memory = memory;
+        _cpu = cpu ?? throw new ArgumentNullException(nameof(cpu));
+        _synchronization = synchronization ?? throw new ArgumentNullException(nameof(synchronization));
+        _memory = memory ?? throw new ArgumentNullException(nameof(memory));
         _banker = banker ?? new BankerModule();
     }
 
     public SimulationCreationResult<CpuSimulationSnapshot> CreateCpuSession(CpuSchedulingInput input) =>
         _cpu.CreateSession(input);
+
+    public SimulationCreationResult<CpuMemorySnapshot> CreateCpuMemorySession(CpuMemoryInput input) =>
+        new CpuMemoryModule(_cpu, _memory).CreateSession(input);
+
+    public CpuMemoryStudy CreateCpuMemoryStudy() => new(new CpuMemoryModule(_cpu, _memory));
 
     public SimulationCreationResult<SynchronizationSnapshot> CreateSynchronizationSession(SynchronizationInput input) =>
         _synchronization.CreateSession(input);
@@ -44,4 +59,6 @@ public sealed class SimulationCatalog
 
     public BankerRequestResult TestBankerRequest(BankerInput input, BankerResourceRequest request) =>
         _banker.TestRequest(input, request);
+
+    public CpuBenchmarkService CreateCpuBenchmarkService() => new(_cpu);
 }

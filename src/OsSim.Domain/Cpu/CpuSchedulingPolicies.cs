@@ -56,10 +56,21 @@ public sealed class PrioritySchedulingPolicy : CpuSchedulingPolicy
         : base(preemptive ? CpuAlgorithm.PreemptivePriority : CpuAlgorithm.Priority, preemptive) { }
 
     public override CpuProcessCandidate SelectNext(IReadOnlyList<CpuProcessCandidate> ready) =>
-        ready.OrderBy(p => p.Priority).ThenBy(p => p.ArrivalTime).ThenBy(p => p.InputOrder).First();
+        ready.OrderBy(p => p.EffectivePriority).ThenBy(p => p.ArrivalTime).ThenBy(p => p.InputOrder).First();
 
     public override bool ShouldPreempt(CpuProcessCandidate running, CpuProcessCandidate bestReady) =>
-        IsPreemptive && bestReady.Priority < running.Priority;
+        IsPreemptive && bestReady.EffectivePriority < running.EffectivePriority;
+}
+
+public sealed class AgingPrioritySchedulingPolicy : CpuSchedulingPolicy
+{
+    public AgingPrioritySchedulingPolicy() : base(CpuAlgorithm.AgingPriority, isPreemptive: true) { }
+
+    public override CpuProcessCandidate SelectNext(IReadOnlyList<CpuProcessCandidate> ready) =>
+        ready.OrderBy(p => p.EffectivePriority).ThenBy(p => p.ArrivalTime).ThenBy(p => p.InputOrder).First();
+
+    public override bool ShouldPreempt(CpuProcessCandidate running, CpuProcessCandidate bestReady) =>
+        bestReady.EffectivePriority < running.EffectivePriority;
 }
 
 public sealed class RoundRobinSchedulingPolicy : CpuSchedulingPolicy
@@ -69,4 +80,18 @@ public sealed class RoundRobinSchedulingPolicy : CpuSchedulingPolicy
     public override CpuProcessCandidate SelectNext(IReadOnlyList<CpuProcessCandidate> ready) => First(ready);
 
     public override bool ShouldPreempt(CpuProcessCandidate running, CpuProcessCandidate bestReady) => false;
+}
+
+/// <summary>
+/// 3-level Multi-Level Feedback Queue policy (Q0: highest, Q1: middle, Q2: lowest FCFS).
+/// </summary>
+public sealed class MlfqSchedulingPolicy : CpuSchedulingPolicy
+{
+    public MlfqSchedulingPolicy() : base(CpuAlgorithm.Mlfq, isPreemptive: true, usesRoundRobinQueue: true) { }
+
+    public override CpuProcessCandidate SelectNext(IReadOnlyList<CpuProcessCandidate> ready) =>
+        ready.OrderBy(p => p.QueueLevel).First();
+
+    public override bool ShouldPreempt(CpuProcessCandidate running, CpuProcessCandidate bestReady) =>
+        bestReady.QueueLevel < running.QueueLevel;
 }

@@ -192,6 +192,7 @@ package "WPF presentation" {
     +ShowAllocationEdges: bool
     +ShowNeedEdges: bool
     +ResourceGraph: BankerRagGraphVisual
+    +MoveRagNodeCommand: RelayCommand<BankerRagNodeDragDelta>
   }
   class CpuProcessVisual {
     +PaletteIndex: int
@@ -253,7 +254,7 @@ package "WPF presentation" {
   }
   class BankerProcessVisual
   class BankerRagProjector <<static>> {
-    +Project(snapshot?: BankerSnapshot, showAllocationEdges: bool, showNeedEdges: bool): BankerRagGraphVisual
+    +Project(snapshot?: BankerSnapshot, showAllocationEdges: bool, showNeedEdges: bool, nodePositions?: IReadOnlyDictionary<string, Point>): BankerRagGraphVisual
   }
   class BankerRagGraphVisual {
     +CanvasWidth: double
@@ -264,20 +265,36 @@ package "WPF presentation" {
     +RightResourceHeaderLeft: double
     +Nodes: IReadOnlyList<BankerRagNodeVisual>
     +Edges: IReadOnlyList<BankerGraphEdgeVisual>
+    +MoveNode(nodeKey: string, dx: double, dy: double): bool
   }
   class BankerRagNodeVisual {
+    +NodeKey: string
     +Label: string
     +SubLabel: string
     +IsResource: bool
     +IsFinished: bool
     +Left: double
     +Top: double
+    +MinimumLeft: double
+    +MaximumLeft: double
+    +MinimumTop: double
+    +MaximumTop: double
     +Width: double
     +Height: double
     +PulseVersion: long
     +PulseDelayMilliseconds: double
     +InstanceDots: IReadOnlyList<int>
     +InstanceDotsOverflow: string
+  }
+  class BankerRagNodeDragDelta {
+    +NodeKey: string
+    +HorizontalChange: double
+    +VerticalChange: double
+  }
+  class RagNodeDragBehavior <<attached behavior>> {
+    +IsEnabled: bool
+    +Command: ICommand
+    +NodeKey: string
   }
   class BankerGraphEdgeVisual {
     +FromLabel: string
@@ -413,8 +430,12 @@ BankerRagProjector ..> BankerSnapshot : reads
 BankerRagProjector --> BankerRagGraphVisual : creates
 BankerRagGraphVisual "1" *-- "0..*" BankerRagNodeVisual
 BankerRagGraphVisual "1" *-- "0..*" BankerGraphEdgeVisual
+BankerRagGraphVisual ..> BankerGraphEdgeVisual : reprojects routes while moving a node
 BankerGraphEdgeVisual ..> EdgeTravelAnimation : route + motion phase
 BankerRagNodeVisual ..> PulseAnimation : delayed completion pulse
+RagNodeDragBehavior ..> BankerRagNodeDragDelta : converts Thumb drag
+BankerViewModel ..> RagNodeDragBehavior : command binding
+BankerViewModel ..> BankerRagNodeDragDelta : MoveRagNodeCommand
 BankerViewModel ..> BankerSnapshot : projects
 BankerViewModel ..> BankerRequestResult : request display
 PlaybackController ..> ISimulationSession : calls

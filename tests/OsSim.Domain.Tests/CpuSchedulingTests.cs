@@ -81,6 +81,21 @@ public sealed class CpuSchedulingTests
     }
 
     [Fact]
+    public void Null_cpu_payload_and_null_process_entry_return_typed_validation_errors()
+    {
+        var module = new CpuSchedulingModule();
+
+        var nullPayload = module.CreateSession(null!);
+        var nullProcess = module.CreateSession(new CpuSchedulingInput(
+            [null!], CpuAlgorithm.Fcfs));
+
+        Assert.False(nullPayload.Succeeded);
+        Assert.Contains(nullPayload.Errors, error => error.Code == OsSim.Domain.Simulation.SimulationErrorCode.InvalidInput);
+        Assert.False(nullProcess.Succeeded);
+        Assert.Contains(nullProcess.Errors, error => error.Code == OsSim.Domain.Simulation.SimulationErrorCode.InvalidInput);
+    }
+
+    [Fact]
     public void Timeline_session_can_step_back_and_reset_to_the_same_snapshots()
     {
         var creation = new CpuSchedulingModule().CreateSession(new CpuSchedulingInput(

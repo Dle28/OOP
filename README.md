@@ -1,6 +1,31 @@
 # OS Simulation Studio
 
-Ứng dụng WPF mô phỏng lập lịch CPU, đồng bộ tiến trình, cấp phát tài nguyên Banker và bộ nhớ ảo. Màn hình **CPU → Bộ nhớ** nối hai phân hệ để quan sát cách lịch CPU làm đổi thứ tự truy cập trang.
+Ứng dụng mô phỏng lập lịch CPU, đồng bộ tiến trình, cấp phát tài nguyên Banker, bộ nhớ ảo và thí nghiệm liên hợp **CPU → Bộ nhớ** — hỗ trợ **cả Windows lẫn Linux** với hai đầu giao diện đồng bộ kiến trúc 3 tầng:
+- **`src/OsSim.Avalonia` (`net10.0`)**: Chạy native trên **Linux, Windows và macOS**.
+- **`src/OsSim.Wpf` (`net10.0-windows`)**: Đầu giao diện chuyên biệt cho **Windows** (đã bật `EnableWindowsTargeting` để solution vẫn đọc/build test sạch trên Linux).
+
+## Chạy nhanh đa nền tảng
+
+### Linux / macOS (Avalonia)
+```bash
+./scripts/run-avalonia.sh
+# hoặc:
+dotnet run --project src/OsSim.Avalonia/OsSim.Avalonia.csproj
+```
+
+### Windows (Avalonia hoặc WPF)
+```powershell
+.\scripts\run-windows.ps1 -Ui avalonia   # hoặc -Ui wpf
+# hoặc:
+dotnet run --project src/OsSim.Wpf/OsSim.Wpf.csproj
+dotnet run --project src/OsSim.Avalonia/OsSim.Avalonia.csproj
+```
+
+### Kiểm thử headless (Linux & Windows)
+```bash
+dotnet test tests/OsSim.Domain.Tests/OsSim.Domain.Tests.csproj
+dotnet test tests/OsSim.Application.Tests/OsSim.Application.Tests.csproj
+```
 
 ## Read first
 

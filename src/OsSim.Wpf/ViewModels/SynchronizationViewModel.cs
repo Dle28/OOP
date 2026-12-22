@@ -1,6 +1,8 @@
+using System.IO;
+using System.Windows;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using System.Windows;
+using Microsoft.Win32;
 using OsSim.Application;
 using OsSim.Domain.Simulation;
 using OsSim.Domain.Synchronization;
@@ -13,39 +15,25 @@ public partial class SynchronizationViewModel : ObservableObject, ISimulationAre
     private const int MaximumVisibleBufferSlots = 20;
     private readonly SimulationCatalog _catalog;
     private int _activeBufferCapacity;
+    private QuizPromptVisual? _currentQuiz;
 
-    [ObservableProperty]
-    private SynchronizationScenario selectedScenario = SynchronizationScenario.ProducerConsumer;
-
-    [ObservableProperty]
-    private DiningPhilosophersMode selectedDiningMode = DiningPhilosophersMode.NaiveLeftFirst;
-
-    [ObservableProperty]
-    private int bufferCapacity = 3;
-
-    [ObservableProperty]
-    private int producerCount = 1;
-
-    [ObservableProperty]
-    private int consumerCount = 1;
-
-    [ObservableProperty]
-    private int itemsPerProducer = 3;
-
-    [ObservableProperty]
-    private int itemsPerConsumer = 3;
-
-    [ObservableProperty]
-    private int philosopherCount = 5;
-
-    [ObservableProperty]
-    private int mealsPerPhilosopher = 2;
-
-    [ObservableProperty]
-    private string? selectedActorId;
-
-    [ObservableProperty]
-    private string statusText = "Chọn kịch bản rồi tạo mô phỏng.";
+    [ObservableProperty] private SynchronizationScenario selectedScenario = SynchronizationScenario.ProducerConsumer;
+    [ObservableProperty] private DiningPhilosophersMode selectedDiningMode = DiningPhilosophersMode.NaiveLeftFirst;
+    [ObservableProperty] private int bufferCapacity = 3;
+    [ObservableProperty] private int producerCount = 1;
+    [ObservableProperty] private int consumerCount = 1;
+    [ObservableProperty] private int itemsPerProducer = 3;
+    [ObservableProperty] private int itemsPerConsumer = 3;
+    [ObservableProperty] private int philosopherCount = 5;
+    [ObservableProperty] private int mealsPerPhilosopher = 2;
+    [ObservableProperty] private int readerCount = 2;
+    [ObservableProperty] private int writerCount = 2;
+    [ObservableProperty] private int operationsPerReader = 2;
+    [ObservableProperty] private int operationsPerWriter = 1;
+    [ObservableProperty] private int customerCount = 5;
+    [ObservableProperty] private int waitingChairs = 2;
+    [ObservableProperty] private string? selectedActorId;
+    [ObservableProperty] private string statusText = "Chọn kịch bản rồi tạo mô phỏng.";
 
     public SynchronizationViewModel(SimulationCatalog catalog)
     {
@@ -56,13 +44,20 @@ public partial class SynchronizationViewModel : ObservableObject, ISimulationAre
     }
 
     public PlaybackController<SynchronizationSnapshot> Playback { get; }
-
+    public object ActivePlayback => Playback;
     public SimulationArea Area => SimulationArea.Synchronization;
+    public string Title => "Đồng bộ tiến trình";
+    public string Subtitle => "Producer–Consumer, Dining Philosophers, Readers–Writers, Sleeping Barber & đồ thị RAG.";
+    public string VirtualClockLabel => Snapshot is null ? "bước 0" : $"bước {Snapshot.StepNumber}";
+
+    public IReadOnlyList<SynchronizationPreset> Presets => SimulationPresets.Synchronization;
 
     public IReadOnlyList<SelectionOption<SynchronizationScenario>> Scenarios { get; } =
     [
-        new(SynchronizationScenario.ProducerConsumer, "Nhà sản xuất – người tiêu dùng"),
-        new(SynchronizationScenario.DiningPhilosophers, "Bài toán triết gia ăn tối")
+        new(SynchronizationScenario.ProducerConsumer, "Producer – Consumer"),
+        new(SynchronizationScenario.DiningPhilosophers, "Triết gia ăn tối (Dining)"),
+        new(SynchronizationScenario.ReadersWriters, "Readers – Writers"),
+        new(SynchronizationScenario.SleepingBarber, "Sleeping Barber")
     ];
 
     public IReadOnlyList<SelectionOption<DiningPhilosophersMode>> DiningModes { get; } =
@@ -71,18 +66,21 @@ public partial class SynchronizationViewModel : ObservableObject, ISimulationAre
         new(DiningPhilosophersMode.ResourceOrdering, "Phân cấp tài nguyên (tránh deadlock)")
     ];
 
-    public Visibility ProducerConsumerVisibility => SelectedScenario == SynchronizationScenario.ProducerConsumer
-        ? Visibility.Visible
-        : Visibility.Collapsed;
-
-    public Visibility DiningVisibility => SelectedScenario == SynchronizationScenario.DiningPhilosophers
-        ? Visibility.Visible
-        : Visibility.Collapsed;
+    public Visibility ProducerConsumerVisibility => SelectedScenario == SynchronizationScenario.ProducerConsumer ? Visibility.Visible : Visibility.Collapsed;
+    public Visibility DiningVisibility => SelectedScenario == SynchronizationScenario.DiningPhilosophers ? Visibility.Visible : Visibility.Collapsed;
+    public Visibility ReadersWritersVisibility => SelectedScenario == SynchronizationScenario.ReadersWriters ? Visibility.Visible : Visibility.Collapsed;
+    public Visibility SleepingBarberVisibility => SelectedScenario == SynchronizationScenario.SleepingBarber ? Visibility.Visible : Visibility.Collapsed;
+    public Visibility BufferSectionVisibility => SelectedScenario is SynchronizationScenario.ProducerConsumer or SynchronizationScenario.SleepingBarber ? Visibility.Visible : Visibility.Collapsed;
 
     public SynchronizationSnapshot? Snapshot => Playback.CurrentSnapshot;
 
     public SimulationActionVisual CurrentAction =>
         SimulationActionNarrator.Describe(Area, Snapshot?.Events.LastOrDefault(), Snapshot?.IsDeadlocked == true);
+
+    public IReadOnlyList<PseudocodeLineVisual> PseudocodeSteps =>
+        SimulationActionNarrator.GetPseudocode(Area, CurrentAction.ActivePseudocodeIndex);
+
+    public QuizPromptVisual? CurrentQuiz => _currentQuiz;
 
     public IReadOnlyList<MetricCardVisual> MetricCards
     {
@@ -90,7 +88,7 @@ public partial class SynchronizationViewModel : ObservableObject, ISimulationAre
         {
             var snapshot = Snapshot;
             var status = snapshot is null ? "Chưa tạo"
-                : snapshot.IsDeadlocked ? "Deadlock"
+                : snapshot.IsDeadlocked ? "DEADLOCK"
                 : snapshot.IsCompleted ? "Hoàn tất"
                 : "Đang chạy";
             var statusTone = snapshot?.IsDeadlocked == true ? MetricTone.Danger
@@ -101,22 +99,17 @@ public partial class SynchronizationViewModel : ObservableObject, ISimulationAre
             var blockedCount = snapshot?.Actors.Count(actor => actor.State == VirtualActorState.Blocked) ?? 0;
             return
             [
-                new MetricCardVisual("TRẠNG THÁI KỊCH BẢN", status,
-                    snapshot?.IsDeadlocked == true ? "Không còn actor sẵn sàng" : "Theo snapshot hiện tại", statusTone),
+                new MetricCardVisual("TRẠNG THÁI", status,
+                    snapshot?.IsDeadlocked == true ? "Có chu trình chờ" : "Theo snapshot hiện tại", statusTone),
                 new MetricCardVisual("ACTOR SẴN SÀNG", snapshot is null ? "—" : $"{readyCount} / {actorCount}",
-                    snapshot is null ? "Chưa tạo mô phỏng" : "có thể được dispatch ở bước tiếp", MetricTone.Primary),
-                new MetricCardVisual("ACTOR ĐANG CHỜ", snapshot is null ? "—" : blockedCount.ToString(),
-                    snapshot is null ? "Chưa tạo mô phỏng" : "đang bị chặn trên tài nguyên", 
-                    blockedCount > 0 ? MetricTone.Warning : MetricTone.Primary)
+                    "bấm thẻ để dispatch", MetricTone.Primary),
+                new MetricCardVisual("ĐANG BỊ CHẶN", snapshot is null ? "—" : blockedCount.ToString(),
+                    "trên semaphore / mutex", blockedCount > 0 ? MetricTone.Warning : MetricTone.Primary)
             ];
         }
     }
 
-    public string StepText => Snapshot is null ? "Chưa chạy bước nào" : $"Bước {Snapshot.StepNumber}";
-
-    public IReadOnlyList<SelectionOption<string>> ReadyActors => Snapshot?.ReadyActorIds
-        .Select(id => new SelectionOption<string>(id, ActorLabel(id)))
-        .ToArray() ?? Array.Empty<SelectionOption<string>>();
+    public string StepText => Snapshot is null ? "Chưa chạy" : $"Bước {Snapshot.StepNumber}";
 
     public IReadOnlyList<SynchronizationActorDisplay> Actors => Snapshot?.Actors
         .Select(actor => new SynchronizationActorDisplay(
@@ -127,13 +120,17 @@ public partial class SynchronizationViewModel : ObservableObject, ISimulationAre
                 "Producer" => "Nhà sản xuất",
                 "Consumer" => "Người tiêu dùng",
                 "Philosopher" => "Triết gia",
+                "Reader" => "Người đọc",
+                "Writer" => "Người ghi",
+                "Barber" => "Thợ cắt tóc",
+                "Customer" => "Khách hàng",
                 _ => actor.Role
             },
             actor.State switch
             {
                 VirtualActorState.Ready => "Sẵn sàng",
                 VirtualActorState.Blocked => "Đang chờ",
-                VirtualActorState.Terminated => "Đã kết thúc",
+                VirtualActorState.Terminated => "Kết thúc",
                 _ => actor.State.ToString()
             },
             actor.CompletedWork,
@@ -142,25 +139,26 @@ public partial class SynchronizationViewModel : ObservableObject, ISimulationAre
             actor.Id == Snapshot!.LastDispatchedActorId,
             actor.State == VirtualActorState.Ready,
             actor.Id == Snapshot!.LastDispatchedActorId ? Snapshot.StepNumber : -1))
-        .ToArray() ?? Array.Empty<SynchronizationActorDisplay>();
+        .ToArray() ?? [];
 
     public IReadOnlyList<SynchronizationResourceDisplay> Resources => Snapshot?.Resources
         .Select(resource => new SynchronizationResourceDisplay(
             ResourceLabel(resource.Id), resource.Count,
-            resource.OwnerActorId is null ? null : ActorLabel(resource.OwnerActorId),
-            string.Join(", ", resource.WaitQueue.Select(ActorLabel))))
-        .ToArray() ?? Array.Empty<SynchronizationResourceDisplay>();
+            resource.OwnerActorId is null ? "—" : ActorLabel(resource.OwnerActorId),
+            resource.WaitQueue.Count == 0 ? "—" : string.Join(", ", resource.WaitQueue.Select(ActorLabel))))
+        .ToArray() ?? [];
 
     public string BufferSummary
     {
         get
         {
             var snapshot = Snapshot;
-            return snapshot is null
-                ? "Các ô buffer sẽ xuất hiện sau khi tạo mô phỏng."
-                : _activeBufferCapacity == 0
-                    ? "Buffer không được dùng trong kịch bản triết gia."
-                    : $"Đang chứa {snapshot.Buffer.Count}/{_activeBufferCapacity} sản phẩm.";
+            if (snapshot is null) return "Chưa có buffer.";
+            if (SelectedScenario == SynchronizationScenario.SleepingBarber)
+                return $"Ghế chờ: {snapshot.WaitingCustomers}/{_activeBufferCapacity} · Từ chối: {snapshot.RejectedCustomers}";
+            if (_activeBufferCapacity == 0)
+                return "Không dùng buffer trong kịch bản này.";
+            return $"Buffer: {snapshot.Buffer.Count}/{_activeBufferCapacity} sản phẩm";
         }
     }
 
@@ -169,74 +167,52 @@ public partial class SynchronizationViewModel : ObservableObject, ISimulationAre
         get
         {
             var snapshot = Snapshot;
-            if (snapshot is null)
-            {
-                return Array.Empty<BufferSlotVisual>();
-            }
-
-            var lastEvent = snapshot.Events.LastOrDefault();
+            if (snapshot is null || _activeBufferCapacity == 0) return [];
             var visibleCount = Math.Min(_activeBufferCapacity, MaximumVisibleBufferSlots);
-            var slots = Enumerable.Range(0, visibleCount)
-                .Select(index =>
-                {
-                    var isOccupied = index < snapshot.Buffer.Count;
-                    var isChanged = lastEvent?.Code switch
-                    {
-                        "PRODUCE" => isOccupied && index == snapshot.Buffer.Count - 1,
-                        "CONSUME" => index == 0,
-                        _ => false
-                    };
-
-                    return new BufferSlotVisual(
-                        $"Ô {index + 1}",
-                        isOccupied ? ItemLabel(snapshot.Buffer[index]) : "Trống",
-                        isOccupied,
-                        isChanged ? snapshot.StepNumber : -1);
-                })
-                .ToList();
-
-            if (_activeBufferCapacity > visibleCount)
+            return Enumerable.Range(0, visibleCount).Select(index =>
             {
-                var hiddenOccupied = Math.Max(0, snapshot.Buffer.Count - visibleCount);
-                var hiddenEmpty = Math.Max(0, _activeBufferCapacity - visibleCount - hiddenOccupied);
-                var summary = hiddenOccupied > 0
-                    ? $"+{hiddenOccupied} sản phẩm"
-                    : $"+{hiddenEmpty} ô trống";
-                slots.Add(new BufferSlotVisual("Phần còn lại", summary, false, -1));
-            }
-
-            return slots;
+                var isOccupied = index < snapshot.Buffer.Count;
+                return new BufferSlotVisual(
+                    SelectedScenario == SynchronizationScenario.SleepingBarber ? $"Ghế {index + 1}" : $"Ô {index + 1}",
+                    isOccupied ? ItemLabel(snapshot.Buffer[index]) : "Trống",
+                    isOccupied,
+                    -1);
+            }).ToArray();
         }
     }
 
-    public IReadOnlyList<WaitGraphEdgeVisual> WaitGraphEdges => Snapshot?.WaitForGraph
-        .SelectMany(CreateWaitGraphEdges)
-        .ToArray() ?? Array.Empty<WaitGraphEdgeVisual>();
+    public SyncRagGraphVisual SyncRagGraph =>
+        SynchronizationRagProjector.Project(Snapshot, ActorLabel, ResourceLabel);
 
-    public string WaitGraphSummary => Snapshot is null
-        ? "Tạo mô phỏng để xem các cạnh chờ."
-        : WaitGraphEdges.Count == 0
-            ? "Không có cạnh chờ trong snapshot này."
-            : "Actor → tài nguyên: yêu cầu · tài nguyên → actor: đang giữ.";
+    public IReadOnlyList<SimulationEvent> Events => Snapshot?.Events.Reverse().ToArray() ?? [];
 
-    public IReadOnlyList<string> DeadlockCycles => Snapshot?.DeadlockCycles
-        .Select(cycle => string.Join(" → ", cycle.Append(cycle[0]).Select(ActorLabel)))
-        .ToArray() ?? Array.Empty<string>();
+    public void AnswerQuiz(string option)
+    {
+        if (_currentQuiz is null || _currentQuiz.IsAnswered) return;
+        var updated = _currentQuiz.Options.Select(o => o with { IsSelected = o.Key == option, IsRevealed = true }).ToArray();
+        var correct = updated.FirstOrDefault(o => o.IsCorrect);
+        _currentQuiz = _currentQuiz with
+        {
+            Options = updated,
+            IsAnswered = true,
+            Feedback = correct?.Key == option ? $"Chính xác! {correct?.Label}." : $"Đáp án đúng: {correct?.Label}."
+        };
+        OnPropertyChanged(nameof(CurrentQuiz));
+    }
 
-    public string DeadlockSummary => Snapshot is null
-        ? "Chưa có snapshot để kiểm tra chu trình."
-        : Snapshot.IsDeadlocked
-            ? $"Phát hiện {DeadlockCycles.Count} chu trình chờ."
-            : "Không phát hiện deadlock ở bước hiện tại.";
-
-    public IReadOnlyList<SimulationEvent> Events => Snapshot?.Events.Reverse().ToArray() ?? Array.Empty<SimulationEvent>();
+    [RelayCommand]
+    private void LoadPreset(string presetKey)
+    {
+        var preset = SimulationPresets.Synchronization.FirstOrDefault(p => p.Key == presetKey);
+        if (preset is null) return;
+        ApplyInput(preset.Input);
+        CreateSimulation();
+    }
 
     [RelayCommand]
     private void CreateSimulation()
     {
-        var input = new SynchronizationInput(
-            SelectedScenario, BufferCapacity, ProducerCount, ConsumerCount, ItemsPerProducer, ItemsPerConsumer,
-            PhilosopherCount, MealsPerPhilosopher, SelectedDiningMode);
+        var input = BuildInput();
         var result = _catalog.CreateSynchronizationSession(input);
         if (!result.Succeeded)
         {
@@ -247,10 +223,16 @@ public partial class SynchronizationViewModel : ObservableObject, ISimulationAre
         Playback.Attach(result.Session!, automatic => automatic
             ? new SimulationCommand(AutomaticDispatch: true)
             : new SimulationCommand(SelectedActorId, AutomaticDispatch: false));
-        _activeBufferCapacity = SelectedScenario == SynchronizationScenario.ProducerConsumer ? BufferCapacity : 0;
+        _activeBufferCapacity = SelectedScenario switch
+        {
+            SynchronizationScenario.ProducerConsumer => BufferCapacity,
+            SynchronizationScenario.SleepingBarber => WaitingChairs,
+            _ => 0
+        };
         SelectedActorId = result.Session!.CurrentSnapshot.ReadyActorIds.FirstOrDefault();
         var scenarioLabel = Scenarios.Single(option => option.Value == SelectedScenario).Label;
-        StatusText = $"Đã tạo mô phỏng: {scenarioLabel}.";
+        StatusText = $"Đã tạo {scenarioLabel}.";
+        BuildQuiz();
         NotifySnapshotProperties();
     }
 
@@ -266,26 +248,98 @@ public partial class SynchronizationViewModel : ObservableObject, ISimulationAre
         Playback.StepForwardCommand.Execute(null);
     }
 
+    [RelayCommand]
+    private void AutoDispatch()
+    {
+        var next = Snapshot?.ReadyActorIds.FirstOrDefault();
+        if (next is not null) DispatchActor(next);
+    }
+
+    [RelayCommand]
+    private void ExportJson()
+    {
+        var dialog = new SaveFileDialog { FileName = "sync-scenario.json", Filter = "JSON (*.json)|*.json" };
+        if (dialog.ShowDialog() == true)
+        {
+            File.WriteAllText(dialog.FileName, ScenarioJsonFiles.SerializeSynchronization("Sync Scenario", BuildInput()));
+            StatusText = $"Đã xuất {Path.GetFileName(dialog.FileName)}.";
+        }
+    }
+
+    [RelayCommand]
+    private void ImportJson()
+    {
+        var dialog = new OpenFileDialog { Filter = "JSON (*.json)|*.json" };
+        if (dialog.ShowDialog() != true) return;
+        var parsed = ScenarioJsonFiles.ParseSynchronization(File.ReadAllText(dialog.FileName));
+        if (parsed.Error is not null || parsed.Input is null)
+        {
+            StatusText = parsed.Error?.Message ?? "Không đọc được JSON.";
+            return;
+        }
+
+        ApplyInput(parsed.Input);
+        CreateSimulation();
+    }
+
+    private SynchronizationInput BuildInput() => new(
+        SelectedScenario, BufferCapacity, ProducerCount, ConsumerCount, ItemsPerProducer, ItemsPerConsumer,
+        PhilosopherCount, MealsPerPhilosopher, SelectedDiningMode)
+    {
+        ReaderCount = ReaderCount,
+        WriterCount = WriterCount,
+        OperationsPerReader = OperationsPerReader,
+        OperationsPerWriter = OperationsPerWriter,
+        CustomerCount = CustomerCount,
+        WaitingChairs = WaitingChairs
+    };
+
+    private void ApplyInput(SynchronizationInput input)
+    {
+        SelectedScenario = input.Scenario;
+        SelectedDiningMode = input.DiningMode;
+        BufferCapacity = input.BufferCapacity;
+        ProducerCount = input.ProducerCount;
+        ConsumerCount = input.ConsumerCount;
+        ItemsPerProducer = input.ItemsPerProducer;
+        ItemsPerConsumer = input.ItemsPerConsumer;
+        PhilosopherCount = input.PhilosopherCount;
+        MealsPerPhilosopher = input.MealsPerPhilosopher;
+        ReaderCount = input.ReaderCount;
+        WriterCount = input.WriterCount;
+        OperationsPerReader = input.OperationsPerReader;
+        OperationsPerWriter = input.OperationsPerWriter;
+        CustomerCount = input.CustomerCount;
+        WaitingChairs = input.WaitingChairs;
+    }
+
+    private void BuildQuiz()
+    {
+        var snap = Snapshot;
+        if (snap is null) { _currentQuiz = null; return; }
+        var isDead = snap.IsDeadlocked;
+        _currentQuiz = new QuizPromptVisual(
+            "Ở bước hiện tại, hệ thống đang trong trạng thái nào?",
+            [
+                new QuizOptionVisual("run", "Còn actor Sẵn sàng", !isDead && !snap.IsCompleted, false, false),
+                new QuizOptionVisual("dead", "Bị Deadlock", isDead, false, false),
+                new QuizOptionVisual("done", "Đã hoàn tất", snap.IsCompleted, false, false)
+            ], null, false);
+    }
+
     private void OnSnapshotUpdated()
     {
-        if (SelectedActorId is null || !(Snapshot?.ReadyActorIds ?? Array.Empty<string>()).Contains(SelectedActorId, StringComparer.Ordinal))
+        if (SelectedActorId is null || !(Snapshot?.ReadyActorIds ?? []).Contains(SelectedActorId, StringComparer.Ordinal))
         {
             SelectedActorId = Snapshot?.ReadyActorIds.FirstOrDefault();
         }
 
-        if (Snapshot?.IsDeadlocked == true)
-        {
-            StatusText = "Đã phát hiện deadlock. Xem đồ thị chờ và chu trình.";
-        }
-        else if (Snapshot?.IsCompleted == true)
-        {
-            StatusText = "Kịch bản đồng bộ đã hoàn tất.";
-        }
-        else if (Snapshot is not null)
-        {
-            StatusText = Playback.StatusMessage;
-        }
-
+        StatusText = Snapshot?.IsDeadlocked == true
+            ? "DEADLOCK: xem chu trình đỏ trên đồ thị RAG."
+            : Snapshot?.IsCompleted == true
+                ? "Kịch bản đã hoàn tất."
+                : Playback.StatusMessage;
+        BuildQuiz();
         NotifySnapshotProperties();
     }
 
@@ -293,72 +347,63 @@ public partial class SynchronizationViewModel : ObservableObject, ISimulationAre
     {
         OnPropertyChanged(nameof(ProducerConsumerVisibility));
         OnPropertyChanged(nameof(DiningVisibility));
+        OnPropertyChanged(nameof(ReadersWritersVisibility));
+        OnPropertyChanged(nameof(SleepingBarberVisibility));
+        OnPropertyChanged(nameof(BufferSectionVisibility));
         SelectedActorId = null;
     }
 
     private void NotifySnapshotProperties()
     {
         OnPropertyChanged(nameof(Snapshot));
+        OnPropertyChanged(nameof(VirtualClockLabel));
         OnPropertyChanged(nameof(CurrentAction));
+        OnPropertyChanged(nameof(PseudocodeSteps));
+        OnPropertyChanged(nameof(CurrentQuiz));
         OnPropertyChanged(nameof(MetricCards));
         OnPropertyChanged(nameof(StepText));
-        OnPropertyChanged(nameof(ReadyActors));
         OnPropertyChanged(nameof(Actors));
         OnPropertyChanged(nameof(Resources));
         OnPropertyChanged(nameof(BufferSummary));
         OnPropertyChanged(nameof(BufferSlots));
-        OnPropertyChanged(nameof(WaitGraphEdges));
-        OnPropertyChanged(nameof(WaitGraphSummary));
-        OnPropertyChanged(nameof(DeadlockCycles));
-        OnPropertyChanged(nameof(DeadlockSummary));
+        OnPropertyChanged(nameof(BufferSectionVisibility));
+        OnPropertyChanged(nameof(SyncRagGraph));
         OnPropertyChanged(nameof(Events));
     }
 
     private static string ActorLabel(string id)
     {
-        if (TryGetOrdinalId(id, "Producer-", out var producer))
-        {
-            return $"Nhà sản xuất {producer}";
-        }
-
-        if (TryGetOrdinalId(id, "Consumer-", out var consumer))
-        {
-            return $"Người tiêu dùng {consumer}";
-        }
-
-        if (TryGetOrdinalId(id, "Philosopher-", out var philosopher))
-        {
-            return $"Triết gia {philosopher + 1}";
-        }
-
+        if (TryGetOrdinalId(id, "Producer-", out var producer)) return $"SX {producer}";
+        if (TryGetOrdinalId(id, "Consumer-", out var consumer)) return $"TD {consumer}";
+        if (TryGetOrdinalId(id, "Reader-", out var reader)) return $"Reader {reader}";
+        if (TryGetOrdinalId(id, "Writer-", out var writer)) return $"Writer {writer}";
+        if (id == "Barber") return "Thợ cắt";
+        if (TryGetOrdinalId(id, "Customer-", out var cust)) return $"Khách {cust}";
+        if (TryGetOrdinalId(id, "Philosopher-", out var phil)) return $"Triết gia {phil + 1}";
         return id;
     }
 
-    private static string ResourceLabel(string id)
+    private static string ResourceLabel(string id) => id switch
     {
-        if (id == "empty") return "Ô buffer trống";
-        if (id == "full") return "Ô buffer có dữ liệu";
-        if (id == "mutex") return "Mutex";
-        if (TryGetOrdinalId(id, "fork-", out var fork)) return $"Đũa {fork + 1}";
-        return id;
-    }
+        "empty" => "empty",
+        "full" => "full",
+        "mutex" => "mutex",
+        "rw_mutex" => "rw_mutex",
+        "read_mutex" => "read_mutex",
+        "customers" => "customers",
+        "barber_ready" => "barber_ready",
+        "chair_mutex" => "chair_mutex",
+        _ when TryGetOrdinalId(id, "fork-", out var fork) => $"Đũa {fork + 1}",
+        _ => id
+    };
 
     private static string ItemLabel(string id)
     {
         const string prefix = "Item-";
-        if (!id.StartsWith(prefix, StringComparison.Ordinal)) return id;
+        if (!id.StartsWith(prefix, StringComparison.Ordinal)) return ActorLabel(id);
         var itemIndex = id.LastIndexOf('-');
         if (itemIndex <= prefix.Length || !int.TryParse(id[(itemIndex + 1)..], out var number)) return id;
-        return $"{ActorLabel(id[prefix.Length..itemIndex])} – sản phẩm {number}";
-    }
-
-    private static IReadOnlyList<WaitGraphEdgeVisual> CreateWaitGraphEdges(WaitForEdge edge)
-    {
-        var request = new WaitGraphEdgeVisual(
-            ActorLabel(edge.WaiterActorId), ResourceLabel(edge.ResourceId), "YÊU CẦU", false);
-        return edge.OwnerActorId is null
-            ? [request]
-            : [request, new WaitGraphEdgeVisual(ResourceLabel(edge.ResourceId), ActorLabel(edge.OwnerActorId), "ĐANG GIỮ", true)];
+        return $"{ActorLabel(id[prefix.Length..itemIndex])} #{number}";
     }
 
     private static bool TryGetOrdinalId(string id, string prefix, out int ordinal)
@@ -367,7 +412,6 @@ public partial class SynchronizationViewModel : ObservableObject, ISimulationAre
         {
             return true;
         }
-
         ordinal = 0;
         return false;
     }
@@ -386,10 +430,8 @@ public sealed record SynchronizationActorDisplay(
     long PulseVersion)
 {
     public bool IsBlocked => State == "Đang chờ";
-
-    public string CompletedWorkLabel => $"Công việc hoàn tất: {CompletedWork}";
+    public string CompletedWorkLabel => $"Hoàn tất: {CompletedWork}";
 }
 
 public sealed record BufferSlotVisual(string PositionLabel, string ContentLabel, bool IsOccupied, long PulseVersion);
-
 public sealed record SynchronizationResourceDisplay(string Id, int Count, string? OwnerActorId, string WaitQueue);

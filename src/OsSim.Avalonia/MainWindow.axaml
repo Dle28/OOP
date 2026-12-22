@@ -1,0 +1,274 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:views="using:OsSim.Avalonia.Views"
+        xmlns:controls="using:OsSim.Avalonia.Controls"
+        xmlns:conv="using:OsSim.Avalonia.Converters"
+        x:Class="OsSim.Avalonia.MainWindow"
+        Title="OS Lab Studio · Cross-Platform (Windows / Linux)"
+        Width="1380" Height="860" MinWidth="1060" MinHeight="660"
+        Background="{DynamicResource CanvasGradient}">
+    <Window.Resources>
+        <conv:BoolToBrushConverter x:Key="ActiveBgConverter" TrueBrush="#E4E0FF" FalseBrush="Transparent" />
+        <conv:BoolToBrushConverter x:Key="ActiveFgConverter" TrueBrush="#4338CA" FalseBrush="#5F6B85" />
+        <conv:BoolToFontWeightConverter x:Key="ActiveWeightConverter" />
+    </Window.Resources>
+
+    <Grid ColumnDefinitions="234,*">
+        <!-- LEFT SIDEBAR -->
+        <Border Grid.Column="0" Background="{DynamicResource SurfaceBrush}"
+                BorderBrush="{DynamicResource BorderBrushSoft}" BorderThickness="0,0,1,0"
+                BoxShadow="2 0 14 0 #08111827">
+            <Grid RowDefinitions="Auto,*,Auto">
+                <!-- Gradient Brand Header -->
+                <Grid Grid.Row="0" Margin="16,18,14,20" ColumnDefinitions="40,*">
+                    <Border Width="38" Height="38" CornerRadius="11" Background="{DynamicResource PrimaryGradient}"
+                            BoxShadow="0 4 12 0 #384F46E5" VerticalAlignment="Center">
+                        <TextBlock Text="OS" Foreground="White" FontSize="13" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="10,0,0,0">
+                        <TextBlock Text="OS LAB STUDIO" FontSize="13.5" FontWeight="Bold" LetterSpacing="0.5" />
+                        <TextBlock Text="WIN &amp; LINUX · v1.4" FontSize="9.5" FontWeight="SemiBold" Foreground="{DynamicResource PrimaryBrush}" LetterSpacing="0.6" />
+                    </StackPanel>
+                </Grid>
+
+                <!-- Vector Navigation List -->
+                <StackPanel Grid.Row="1" Margin="10,0" Spacing="5">
+                    <TextBlock Text="PHÒNG THỰC HÀNH" FontSize="9.5" FontWeight="Bold" LetterSpacing="0.8"
+                               Foreground="{DynamicResource MutedBrush}" Margin="10,0,8,6" />
+                    <ItemsControl ItemsSource="{Binding NavigationItems}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Button Classes="navigation" Classes.active="{Binding IsSelected}"
+                                        Command="{Binding $parent[Window].DataContext.NavigateToCommand}"
+                                        CommandParameter="{Binding}">
+                                    <Grid ColumnDefinitions="4,32,*">
+                                        <!-- Active Accent Indicator Pill -->
+                                        <Border Width="3" Margin="0,4,0,4" CornerRadius="2"
+                                                Background="{DynamicResource PrimaryGradient}"
+                                                IsVisible="{Binding IsSelected}" />
+                                        <Border Grid.Column="1" Width="30" Height="30" CornerRadius="8"
+                                                Background="{DynamicResource NavigationBadgeBrush}"
+                                                VerticalAlignment="Center" Margin="3,0,0,0">
+                                            <Panel HorizontalAlignment="Center" VerticalAlignment="Center">
+                                                <PathIcon Data="{StaticResource IconCpu}" Width="15" Height="15" Foreground="{DynamicResource PrimaryBrush}" IsVisible="{Binding IsCpu}" />
+                                                <PathIcon Data="{StaticResource IconSync}" Width="15" Height="15" Foreground="{DynamicResource PrimaryBrush}" IsVisible="{Binding IsSync}" />
+                                                <PathIcon Data="{StaticResource IconMemory}" Width="15" Height="15" Foreground="{DynamicResource PrimaryBrush}" IsVisible="{Binding IsMemory}" />
+                                                <PathIcon Data="{StaticResource IconBanker}" Width="15" Height="15" Foreground="{DynamicResource PrimaryBrush}" IsVisible="{Binding IsBanker}" />
+                                                <PathIcon Data="{StaticResource IconCpuMemory}" Width="15" Height="15" Foreground="{DynamicResource PrimaryBrush}" IsVisible="{Binding IsCpuMemory}" />
+                                            </Panel>
+                                        </Border>
+                                        <StackPanel Grid.Column="2" Margin="9,0,0,0" VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding Title}" FontSize="12.5" FontWeight="SemiBold" />
+                                            <TextBlock Text="{Binding Description}" FontSize="9.5" Foreground="{DynamicResource MutedBrush}" />
+                                        </StackPanel>
+                                    </Grid>
+                                </Button>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+
+                <!-- Glowing Virtual Engine Badge -->
+                <Border Grid.Row="2" Margin="12" Padding="12,10" CornerRadius="11"
+                        Background="{DynamicResource ActionCardGradient}"
+                        BorderBrush="{DynamicResource BorderBrushSoft}" BorderThickness="1">
+                    <StackPanel Spacing="3">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                                <Ellipse Classes="live-dot" Width="7" Height="7" Fill="{DynamicResource SuccessBrush}" />
+                                <TextBlock Text="VIRTUAL ENGINE" FontSize="9.5" FontWeight="Bold" LetterSpacing="0.5" Foreground="{DynamicResource PrimaryBrush}" />
+                            </StackPanel>
+                            <TextBlock Grid.Column="1" Text="LOCAL" FontSize="9.5" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}" />
+                        </Grid>
+                        <TextBlock Text="Đa nền tảng Linux &amp; Windows · tất định" FontSize="10.5" Foreground="{DynamicResource MutedBrush}" />
+                    </StackPanel>
+                </Border>
+            </Grid>
+        </Border>
+
+        <!-- RIGHT WORKSPACE: Fixed 3-Tier Chrome -->
+        <Grid Grid.Column="1" RowDefinitions="60,Auto,*">
+            <!-- Tier 1: Top Bar -->
+            <Border Grid.Row="0" Background="{DynamicResource SurfaceBrush}"
+                    BorderBrush="{DynamicResource BorderBrushSoft}" BorderThickness="0,0,0,1" Padding="18,8"
+                    BoxShadow="0 1 8 0 #07111827">
+                <Grid ColumnDefinitions="*,Auto">
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Text="{Binding ActiveViewModel.Title}" FontSize="17" FontWeight="Bold" />
+                        <TextBlock Text="{Binding ActiveViewModel.Subtitle}" FontSize="10.5" Foreground="{DynamicResource MutedBrush}" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="7" VerticalAlignment="Center">
+                        <Button Classes="secondary" Command="{Binding ToggleQuizModeCommand}" Padding="10,6">
+                            <StackPanel Orientation="Horizontal" Spacing="5">
+                                <PathIcon Data="{StaticResource IconQuiz}" Width="13" Height="13" Foreground="{DynamicResource PrimaryBrush}" />
+                                <TextBlock Text="Quiz" FontSize="11.5" />
+                            </StackPanel>
+                        </Button>
+                        <Button Command="{Binding ToggleSetupDrawerCommand}" Padding="12,6">
+                            <StackPanel Orientation="Horizontal" Spacing="5">
+                                <PathIcon Data="{StaticResource IconSettings}" Width="13" Height="13" Foreground="White" />
+                                <TextBlock Text="Thiết lập kịch bản" FontSize="11.5" Foreground="White" />
+                            </StackPanel>
+                        </Button>
+                        <Border Background="{DynamicResource SuccessSoftBrush}" BorderBrush="#A7E8CC" BorderThickness="1"
+                                CornerRadius="999" Padding="11,5">
+                            <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                                <Ellipse Classes="live-dot" Width="7" Height="7" Fill="{DynamicResource SuccessBrush}" />
+                                <TextBlock Text="{Binding ActiveViewModel.VirtualClockLabel}" FontSize="11.5" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}" />
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- Tier 2: Pinned Playback Bar -->
+            <controls:PlaybackControls Grid.Row="1" DataContext="{Binding ActiveViewModel.ActivePlayback}" />
+
+            <!-- Tier 3: Split Body -->
+            <Grid Grid.Row="2" ColumnDefinitions="*,312">
+                <ScrollViewer Grid.Column="0" VerticalScrollBarVisibility="Auto">
+                    <Panel Margin="14,12,10,16">
+                        <views:CpuSchedulerView Classes="stage-view" DataContext="{Binding Cpu}" IsVisible="{Binding $parent[Window].DataContext.IsCpuSelected}" />
+                        <views:SynchronizationView Classes="stage-view" DataContext="{Binding Synchronization}" IsVisible="{Binding $parent[Window].DataContext.IsSyncSelected}" />
+                        <views:VirtualMemoryView Classes="stage-view" DataContext="{Binding Memory}" IsVisible="{Binding $parent[Window].DataContext.IsMemorySelected}" />
+                        <views:BankerView Classes="stage-view" DataContext="{Binding ResourceAllocation}" IsVisible="{Binding $parent[Window].DataContext.IsBankerSelected}" />
+                        <views:CpuMemoryView Classes="stage-view" DataContext="{Binding Experiment}" IsVisible="{Binding $parent[Window].DataContext.IsCpuMemorySelected}" />
+                    </Panel>
+                </ScrollViewer>
+
+                <!-- Sticky Right Inspector ("ĐANG QUAN SÁT") -->
+                <Border Grid.Column="1" Background="{DynamicResource SurfaceBrush}"
+                        BorderBrush="{DynamicResource BorderBrushSoft}" BorderThickness="1,0,0,0" Padding="12,10"
+                        BoxShadow="-2 0 12 0 #07111827">
+                    <Grid RowDefinitions="Auto,*">
+                        <StackPanel Orientation="Horizontal" Spacing="6" Margin="4,0,4,6">
+                            <Ellipse Classes="live-dot" Width="6" Height="6" Fill="{DynamicResource PrimaryBrush}" VerticalAlignment="Center" />
+                            <TextBlock Text="ĐANG QUAN SÁT" FontSize="9.5" FontWeight="Bold" LetterSpacing="0.8" Foreground="{DynamicResource MutedBrush}" />
+                        </StackPanel>
+                        <TabControl Grid.Row="1">
+                            <TabItem Header="Quan sát &amp; KPI">
+                                <ScrollViewer VerticalScrollBarVisibility="Auto" Margin="0,8,0,0">
+                                    <StackPanel Spacing="8">
+                                        <!-- Highlighted Action Narration Card -->
+                                        <Border Background="{DynamicResource ActionCardGradient}" CornerRadius="11" Padding="12,10"
+                                                BorderBrush="#D1D5F8" BorderThickness="1"
+                                                BoxShadow="0 2 10 0 #104338CA">
+                                            <StackPanel Spacing="3">
+                                                <Border Background="{DynamicResource SurfaceBrush}" CornerRadius="999" Padding="8,2" HorizontalAlignment="Left">
+                                                    <TextBlock Text="{Binding ActiveViewModel.CurrentAction.StepLabel}" FontSize="9.5" FontWeight="Bold" Foreground="{DynamicResource PrimaryBrush}" />
+                                                </Border>
+                                                <TextBlock Text="{Binding ActiveViewModel.CurrentAction.Title}" FontSize="13.5" FontWeight="Bold" Margin="0,2,0,0" />
+                                                <TextBlock Text="{Binding ActiveViewModel.CurrentAction.Description}" FontSize="11.5" />
+                                                <TextBlock Text="{Binding ActiveViewModel.CurrentAction.Explanation}" FontSize="10.5" Foreground="{DynamicResource MutedBrush}" />
+                                            </StackPanel>
+                                        </Border>
+
+                                        <!-- Interactive KPI Cards -->
+                                        <ItemsControl ItemsSource="{Binding ActiveViewModel.MetricCards}">
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate>
+                                                    <Border Classes="metric-row">
+                                                        <Grid RowDefinitions="Auto,Auto" ColumnDefinitions="*,Auto">
+                                                            <TextBlock Text="{Binding Label}" FontSize="9.5" FontWeight="Bold" LetterSpacing="0.4" Foreground="{DynamicResource MutedBrush}" />
+                                                            <TextBlock Grid.Column="1" Text="{Binding Value}" FontSize="13.5" FontWeight="Bold" Foreground="{DynamicResource PrimaryBrush}" />
+                                                            <TextBlock Grid.Row="1" Grid.ColumnSpan="2" Text="{Binding Detail}" FontSize="10" Foreground="{DynamicResource MutedBrush}" Margin="0,2,0,0" />
+                                                        </Grid>
+                                                    </Border>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+
+                                        <!-- Pseudocode Step-Highlighting Box -->
+                                        <Border Background="{DynamicResource SurfaceSoftBrush}" BorderBrush="{DynamicResource BorderBrushSoft}"
+                                                BorderThickness="1" CornerRadius="10" Padding="10,9">
+                                            <StackPanel Spacing="2">
+                                                <TextBlock Text="BƯỚC THUẬT TOÁN (PSEUDOCODE)" FontSize="9" FontWeight="Bold" LetterSpacing="0.7"
+                                                           Foreground="{DynamicResource MutedBrush}" Margin="0,0,0,4" />
+                                                <ItemsControl ItemsSource="{Binding ActiveViewModel.PseudocodeSteps}">
+                                                    <ItemsControl.ItemTemplate>
+                                                        <DataTemplate>
+                                                            <Border Classes="pseudo-line" CornerRadius="6" Padding="6,3" Margin="0,1"
+                                                                    Background="{Binding IsActive, Converter={StaticResource ActiveBgConverter}}">
+                                                                <TextBlock Text="{Binding Code}" FontSize="10.5"
+                                                                           FontWeight="{Binding IsActive, Converter={StaticResource ActiveWeightConverter}}"
+                                                                           Foreground="{Binding IsActive, Converter={StaticResource ActiveFgConverter}}" />
+                                                            </Border>
+                                                        </DataTemplate>
+                                                    </ItemsControl.ItemTemplate>
+                                                </ItemsControl>
+                                            </StackPanel>
+                                        </Border>
+
+                                        <!-- Optional Quiz Card -->
+                                        <Border Background="{DynamicResource ActionCardGradient}" BorderBrush="{DynamicResource PrimaryBrush}"
+                                                BorderThickness="1.2" CornerRadius="11" Padding="11,9" IsVisible="{Binding IsQuizModeEnabled}">
+                                            <StackPanel Spacing="5" DataContext="{Binding ActiveViewModel.CurrentQuiz}">
+                                                <StackPanel Orientation="Horizontal" Spacing="5">
+                                                    <PathIcon Data="{StaticResource IconQuiz}" Width="12" Height="12" Foreground="{DynamicResource PrimaryBrush}" />
+                                                    <TextBlock Text="QUIZ NHANH" FontSize="9.5" FontWeight="Bold" Foreground="{DynamicResource PrimaryBrush}" />
+                                                </StackPanel>
+                                                <TextBlock Text="{Binding Question}" FontSize="11.5" FontWeight="SemiBold" />
+                                                <ItemsControl ItemsSource="{Binding Options}">
+                                                    <ItemsControl.ItemTemplate>
+                                                        <DataTemplate>
+                                                            <Button Classes="secondary" Content="{Binding Label}" Margin="0,2"
+                                                                    HorizontalAlignment="Stretch" HorizontalContentAlignment="Left"
+                                                                    Command="{Binding $parent[Window].DataContext.SelectQuizOptionCommand}"
+                                                                    CommandParameter="{Binding Key}" />
+                                                        </DataTemplate>
+                                                    </ItemsControl.ItemTemplate>
+                                                </ItemsControl>
+                                                <TextBlock Text="{Binding Feedback}" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}" />
+                                            </StackPanel>
+                                        </Border>
+                                    </StackPanel>
+                                </ScrollViewer>
+                            </TabItem>
+                            <TabItem Header="Nhật ký">
+                                <ListBox ItemsSource="{Binding ActiveViewModel.Events}" Margin="0,8,0,0" Background="Transparent">
+                                    <ListBox.ItemTemplate>
+                                        <DataTemplate>
+                                            <Border BorderBrush="{DynamicResource BorderBrushSoft}" BorderThickness="0,0,0,1" Padding="5,6">
+                                                <StackPanel Spacing="1">
+                                                    <Grid ColumnDefinitions="*,Auto">
+                                                        <TextBlock Text="{Binding Code}" FontSize="9.5" FontWeight="Bold" Foreground="{DynamicResource PrimaryBrush}" />
+                                                        <TextBlock Grid.Column="1" Text="{Binding VirtualTime, StringFormat='t={0:0.##}'}" FontSize="9.5" Foreground="{DynamicResource MutedBrush}" />
+                                                    </Grid>
+                                                    <TextBlock Text="{Binding Description}" FontSize="11" />
+                                                </StackPanel>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ListBox.ItemTemplate>
+                                </ListBox>
+                            </TabItem>
+                        </TabControl>
+                    </Grid>
+                </Border>
+            </Grid>
+
+            <!-- SLIDE-OVER SETUP DRAWER with Fade + Slide Animation -->
+            <Grid Grid.Row="0" Grid.RowSpan="3" IsVisible="{Binding IsSetupDrawerOpen}">
+                <Border Classes="scrim" Background="#48111827" PointerPressed="OnScrimPressed" />
+                <Border Classes="drawer-surface" Width="528" HorizontalAlignment="Right"
+                        Background="{DynamicResource SurfaceBrush}"
+                        BorderBrush="{DynamicResource BorderBrushSoft}" BorderThickness="1,0,0,0"
+                        Padding="20,16">
+                    <Grid RowDefinitions="Auto,*">
+                        <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Margin="0,0,0,12">
+                            <StackPanel>
+                                <TextBlock Text="Thiết lập kịch bản" FontSize="18" FontWeight="Bold" />
+                                <TextBlock Text="{Binding ActiveViewModel.Title}" FontSize="11.5" Foreground="{DynamicResource PrimaryBrush}" FontWeight="SemiBold" />
+                            </StackPanel>
+                            <Button Grid.Column="1" Classes="secondary" Command="{Binding CloseSetupDrawerCommand}" Padding="8,6">
+                                <PathIcon Data="{StaticResource IconClose}" Width="14" Height="14" Foreground="{DynamicResource TextBrush}" />
+                            </Button>
+                        </Grid>
+                        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                            <views:ScenarioSetupControl />
+                        </ScrollViewer>
+                    </Grid>
+                </Border>
+            </Grid>
+        </Grid>
+    </Grid>
+</Window>

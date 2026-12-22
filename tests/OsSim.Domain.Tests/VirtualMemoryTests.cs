@@ -87,6 +87,34 @@ public sealed class VirtualMemoryTests
     }
 
     [Fact]
+    public void Clock_clears_reference_bits_during_scan_before_replacing_the_first_frame()
+    {
+        var creation = new VirtualMemoryModule().CreateSession(
+            new VirtualMemoryInput([0, 4, 8, 12], 8, 4, 3, PageReplacementAlgorithm.Clock));
+        Assert.True(creation.Succeeded);
+        var session = creation.Session!;
+        for (var index = 0; index < 4; index++)
+        {
+            Assert.True(session.StepForward().Succeeded);
+        }
+
+        Assert.Equal((ulong)3, session.CurrentSnapshot.Frames[0].VirtualPageNumber);
+        Assert.True(session.CurrentSnapshot.Frames[0].Referenced);
+        Assert.False(session.CurrentSnapshot.Frames[1].Referenced);
+        Assert.False(session.CurrentSnapshot.Frames[2].Referenced);
+    }
+
+    [Fact]
+    public void Null_virtual_memory_payload_returns_a_typed_validation_error()
+    {
+        var result = new VirtualMemoryModule().CreateSession(null!);
+
+        Assert.False(result.Succeeded);
+        Assert.Null(result.Session);
+        Assert.Contains(result.Errors, error => error.Code == OsSim.Domain.Simulation.SimulationErrorCode.InvalidInput);
+    }
+
+    [Fact]
     public void Invalid_page_size_and_out_of_range_address_are_rejected()
     {
         var result = new VirtualMemoryModule().CreateSession(

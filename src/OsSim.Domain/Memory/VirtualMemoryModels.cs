@@ -7,7 +7,14 @@ public enum PageReplacementAlgorithm
     Fifo,
     Lru,
     Optimal,
-    Clock
+    Clock,
+    EnhancedClock
+}
+
+public enum MemoryAccessKind
+{
+    Read,
+    Write
 }
 
 public enum MemoryAccessOutcome
@@ -23,7 +30,10 @@ public sealed record VirtualMemoryInput(
     int PageSize,
     int FrameCount,
     PageReplacementAlgorithm ReplacementAlgorithm,
-    int TlbCapacity = 0);
+    int TlbCapacity = 0)
+{
+    public IReadOnlyList<MemoryAccessKind>? AccessKinds { get; init; }
+}
 
 public sealed record PageFrameSnapshot(
     int Index,
@@ -32,10 +42,15 @@ public sealed record PageFrameSnapshot(
     long LoadedOrder,
     long LastAccessOrder)
 {
+    public bool Dirty { get; init; }
+
     public long? LoadedOrderDisplay => VirtualPageNumber is null ? null : LoadedOrder;
 }
 
-public sealed record PageTableEntry(ulong VirtualPageNumber, int FrameIndex);
+public sealed record PageTableEntry(ulong VirtualPageNumber, int FrameIndex)
+{
+    public bool Dirty { get; init; }
+}
 
 public sealed record TlbEntry(ulong VirtualPageNumber, int FrameIndex, long LastUsedOrder);
 
@@ -47,7 +62,12 @@ public sealed record MemoryMetrics(
     int PageFaults,
     int Replacements,
     int SwapIns = 0,
-    int SwapOuts = 0);
+    int SwapOuts = 0)
+{
+    public int DirtyEvictions { get; init; }
+
+    public int CleanEvictions { get; init; }
+}
 
 public sealed record VirtualMemorySnapshot(
     int AccessIndex,
@@ -63,6 +83,9 @@ public sealed record VirtualMemorySnapshot(
     IReadOnlyList<ulong> SwapPages,
     MemoryMetrics Metrics,
     IReadOnlyList<SimulationEvent> Events,
-    bool IsCompleted);
+    bool IsCompleted)
+{
+    public bool IsWrite { get; init; }
+}
 
 public readonly record struct PageReplacementDecision(int VictimFrameIndex, IReadOnlyList<int> ClearedReferenceFrames, int NextClockHand);
