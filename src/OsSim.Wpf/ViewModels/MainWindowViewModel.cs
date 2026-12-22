@@ -16,7 +16,7 @@ public partial class MainWindowViewModel : ObservableObject
         NavigationItems =
         [
             new SimulationNavigationItem(SimulationArea.Cpu, "01", "Lập lịch CPU", "Gantt · MLFQ · I/O"),
-            new SimulationNavigationItem(SimulationArea.Synchronization, "02", "Đồng bộ", "Actor · RAG · RW"),
+            new SimulationNavigationItem(SimulationArea.Synchronization, "02", "Đồng bộ tiến trình", "Mutex · Semaphore · Deadlock"),
             new SimulationNavigationItem(SimulationArea.Memory, "03", "Bộ nhớ ảo", "TLB · R/M · Swap"),
             new SimulationNavigationItem(SimulationArea.ResourceAllocation, "04", "Khóa & Deadlock", "Banker · RAG"),
             new SimulationNavigationItem(SimulationArea.CpuMemory, "05", "CPU → Bộ nhớ", "So sánh chính sách")

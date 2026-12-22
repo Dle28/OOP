@@ -113,7 +113,7 @@
                                                         <ProgressBar Minimum="0" Maximum="100" Value="{Binding ProgressPercent}"
                                                                      MinWidth="0" Height="8" CornerRadius="4"
                                                                      HorizontalAlignment="Stretch"
-                                                                     Background="#EBF0F8"
+                                                                     Background="{DynamicResource TrackBgBrush}"
                                                                      Foreground="{Binding AccentHex}" />
                                                     </StackPanel>
 

@@ -21,7 +21,7 @@
 
         <!-- Intuitive 3-Step Story Banner: How CPU Tick drives Memory Access -->
         <Border CornerRadius="12" Padding="14,11" Background="{DynamicResource ActionCardGradient}"
-                BorderBrush="#D1D5F8" BorderThickness="1.2" BoxShadow="0 2 10 0 #0E4338CA">
+                BorderBrush="{DynamicResource ActionCardBorderBrush}" BorderThickness="1.2" BoxShadow="0 2 10 0 #0E4F46E5">
             <StackPanel Spacing="8">
                 <Grid ColumnDefinitions="*,Auto">
                     <StackPanel Spacing="2">
@@ -30,11 +30,11 @@
                     </StackPanel>
                 </Grid>
                 <WrapPanel Orientation="Horizontal">
-                    <Border Background="White" BorderBrush="#C8CEEE" BorderThickness="1" CornerRadius="8" Padding="9,4" Margin="0,0,6,0">
+                    <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderStrongBrush}" BorderThickness="1" CornerRadius="8" Padding="9,4" Margin="0,0,6,0">
                         <TextBlock Text="{Binding StepCpuBadge, StringFormat='1. CPU Tick: {0}'}" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource PrimaryBrush}" />
                     </Border>
                     <TextBlock Text="━━▶" VerticalAlignment="Center" Foreground="{DynamicResource PrimaryBrush}" FontWeight="Bold" Margin="0,0,6,0" />
-                    <Border Background="White" BorderBrush="#C8CEEE" BorderThickness="1" CornerRadius="8" Padding="9,4" Margin="0,0,6,0">
+                    <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderStrongBrush}" BorderThickness="1" CornerRadius="8" Padding="9,4" Margin="0,0,6,0">
                         <TextBlock Text="{Binding StepPageBadge, StringFormat='2. Trang: {0}'}" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource TextBrush}" />
                     </Border>
                     <TextBlock Text="━━▶" VerticalAlignment="Center" Foreground="{DynamicResource PrimaryBrush}" FontWeight="Bold" Margin="0,0,6,0" />
@@ -108,7 +108,7 @@
                                         <StackPanel Spacing="4">
                                             <ProgressBar Minimum="0" Maximum="100" Value="{Binding HitPercent}"
                                                          MinWidth="0" Height="7" HorizontalAlignment="Stretch"
-                                                         Background="#FDECEF" Foreground="#059669" />
+                                                         Background="{DynamicResource DangerSoftBrush}" Foreground="{DynamicResource SuccessBrush}" />
                                             <Grid ColumnDefinitions="Auto,Auto,*,Auto">
                                                 <Border Background="{DynamicResource SuccessSoftBrush}" CornerRadius="999" Padding="7,2" Margin="0,0,5,0">
                                                     <TextBlock Text="{Binding Hits, StringFormat='Hit: {0}'}" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}" />

@@ -40,8 +40,10 @@ public sealed record CpuMemoryLogEntry(string Variant, int Step, decimal Time, s
 public partial class CpuMemoryViewModel : ObservableObject, ISimulationAreaViewModel
 {
     private static readonly string AssetsPath = Path.Combine(AppContext.BaseDirectory, "assets");
-    private static readonly string[] PidSolid = ["#5148D8", "#006D77", "#955196", "#A85A12", "#346B48", "#315F9B"];
-    private static readonly string[] PidSoft = ["#EEEDFF", "#E4F4F5", "#F5EBF5", "#FFF1E6", "#E9F3EC", "#EAF1F9"];
+    private static readonly string[] PidSolidLight = ["#4F46E5", "#0E7490", "#9333EA", "#B45309", "#15803D", "#1D4ED8"];
+    private static readonly string[] PidSolidDark = ["#818CF8", "#22D3EE", "#C084FC", "#FBBF24", "#4ADE80", "#60A5FA"];
+    private static readonly string[] PidSoftLight = ["#EEEDFF", "#E4F4F5", "#F5EBF5", "#FFF1E6", "#E9F3EC", "#EAF1F9"];
+    private static readonly string[] PidSoftDark = ["#25264A", "#153038", "#34223B", "#3A2818", "#173324", "#182940"];
 
     private readonly CpuMemoryStudy _study;
     private CpuMemoryComparison? _comparison;
@@ -73,6 +75,7 @@ public partial class CpuMemoryViewModel : ObservableObject, ISimulationAreaViewM
     {
         _study = study;
         Playback.SnapshotUpdated += RefreshSnapshot;
+        Themes.AppTheme.ThemeChanged += RefreshSnapshot;
     }
 
     public PlaybackController<CpuMemoryComparisonStep> Playback { get; } = new();
@@ -206,8 +209,11 @@ public partial class CpuMemoryViewModel : ObservableObject, ISimulationAreaViewM
         var cur = Playback.CurrentSnapshot;
         if (cur is null || _comparison is null) return;
 
+        var dark = Themes.AppTheme.IsDark;
+        var pidSolid = dark ? PidSolidDark : PidSolidLight;
+        var pidSoft = dark ? PidSoftDark : PidSoftLight;
         var pidOrder = _comparison.Runs[0].Initial.Cpu.Processes.Select(p => p.Id).ToList();
-        int PidIdx(string pid) => Math.Max(0, pidOrder.IndexOf(pid)) % PidSolid.Length;
+        int PidIdx(string pid) => Math.Max(0, pidOrder.IndexOf(pid)) % pidSolid.Length;
 
         var minFaults = cur.Runs.Min(r => r.Memory.PageFaults);
         var hasAccess = cur.Index > 0;
@@ -221,8 +227,8 @@ public partial class CpuMemoryViewModel : ObservableObject, ISimulationAreaViewM
             StepCpuBadge = "Chờ tick";
             StepPageBadge = "Chưa có VPN";
             StepOutcomeBadge = "Sẵn sàng";
-            StepOutcomeBg = "#F0F1FB";
-            StepOutcomeFg = "#4338CA";
+            StepOutcomeBg = dark ? "#252A4A" : "#ECEAFF";
+            StepOutcomeFg = dark ? "#C7D2FE" : "#4338CA";
         }
         else
         {
@@ -239,8 +245,8 @@ public partial class CpuMemoryViewModel : ObservableObject, ISimulationAreaViewM
             StepPageBadge = $"{sample.Reference.Page.ProcessId} : VPN {sample.Reference.Page.VirtualPageNumber}";
             var isFault = sample.Outcome == MemoryAccessOutcome.PageFault;
             StepOutcomeBadge = isFault ? "FCFS: FAULT" : "FCFS: HIT";
-            StepOutcomeBg = isFault ? "#FDECEF" : "#E6F7F0";
-            StepOutcomeFg = isFault ? "#C83446" : "#057A55";
+            StepOutcomeBg = isFault ? (dark ? "#381822" : "#FEECEF") : (dark ? "#122F28" : "#E6F7F0");
+            StepOutcomeFg = isFault ? (dark ? "#FB7185" : "#BE123C") : (dark ? "#34D399" : "#047857");
         }
 
         // Build 4 rich visual comparison cards
@@ -260,10 +266,10 @@ public partial class CpuMemoryViewModel : ObservableObject, ISimulationAreaViewM
                 : access.Outcome == MemoryAccessOutcome.PageFault
                     ? $"FAULT · {access.Reference.Page.ProcessId}:{access.Reference.Page.VirtualPageNumber} → F{access.FrameIndex}"
                     : $"HIT · {access.Reference.Page.ProcessId}:{access.Reference.Page.VirtualPageNumber} (F{access.FrameIndex})";
-            var accessBg = access is null ? "#F1F5F9"
-                : access.Outcome == MemoryAccessOutcome.PageFault ? "#FDECEF" : "#E6F7F0";
-            var accessFg = access is null ? "#64748B"
-                : access.Outcome == MemoryAccessOutcome.PageFault ? "#C83446" : "#057A55";
+            var accessBg = access is null ? (dark ? "#20273B" : "#F1F5F9")
+                : access.Outcome == MemoryAccessOutcome.PageFault ? (dark ? "#381822" : "#FEECEF") : (dark ? "#122F28" : "#E6F7F0");
+            var accessFg = access is null ? (dark ? "#9AA8C7" : "#64748B")
+                : access.Outcome == MemoryAccessOutcome.PageFault ? (dark ? "#FB7185" : "#BE123C") : (dark ? "#34D399" : "#047857");
             var evicted = access?.EvictedPage is { } ev
                 ? $"Đẩy ra: {ev.ProcessId}:{ev.VirtualPageNumber}"
                 : string.Empty;
@@ -273,15 +279,19 @@ public partial class CpuMemoryViewModel : ObservableObject, ISimulationAreaViewM
                 var isTarget = access?.FrameIndex == fi;
                 if (fp is null)
                 {
-                    return new CpuMemoryFrameSlot($"F{fi}", "Trống", "#F8FAFC", "#E2E8F0", "#94A3B8", false);
+                    return new CpuMemoryFrameSlot($"F{fi}", "Trống",
+                        dark ? "#141927" : "#F8FAFC",
+                        dark ? "#2A334B" : "#CBD5E1",
+                        dark ? "#7D8CAE" : "#94A3B8",
+                        false);
                 }
                 var idx = PidIdx(fp.ProcessId);
                 return new CpuMemoryFrameSlot(
                     $"F{fi}",
                     $"{fp.ProcessId}:{fp.VirtualPageNumber}",
-                    PidSoft[idx],
-                    isTarget && access!.Outcome == MemoryAccessOutcome.PageFault ? "#C83446" : PidSolid[idx],
-                    PidSolid[idx],
+                    pidSoft[idx],
+                    isTarget && access!.Outcome == MemoryAccessOutcome.PageFault ? (dark ? "#FB7185" : "#BE123C") : pidSolid[idx],
+                    pidSolid[idx],
                     isTarget);
             }).ToArray();
 
@@ -289,8 +299,8 @@ public partial class CpuMemoryViewModel : ObservableObject, ISimulationAreaViewM
                 $"{sched} × {repl}", sched, repl,
                 state.Cpu.Time, faults, hits, state.Cpu.ContextSwitchCount, hitPct,
                 isBest,
-                isBest ? "#059669" : "#DCE2F2",
-                isBest ? "#F3FCF8" : "#FFFFFF",
+                isBest ? (dark ? "#34D399" : "#059669") : (dark ? "#2A334B" : "#DCE2F0"),
+                isBest ? (dark ? "#112822" : "#F2FBF7") : (dark ? "#171C2C" : "#FFFFFF"),
                 accessBadge, accessBg, accessFg, evicted,
                 slots,
                 state.Cpu.GanttSegments);

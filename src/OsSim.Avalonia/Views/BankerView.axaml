@@ -21,7 +21,7 @@
 
         <!-- Dynamic State Hero Banner -->
         <Border CornerRadius="11" Padding="13,9" Background="{DynamicResource ActionCardGradient}"
-                BorderBrush="#D1D5F8" BorderThickness="1" IsVisible="{Binding !IsUnsafeState}">
+                BorderBrush="{DynamicResource ActionCardBorderBrush}" BorderThickness="1" IsVisible="{Binding !IsUnsafeState}">
             <Grid ColumnDefinitions="*,Auto">
                 <TextBlock Text="{Binding ResourceGraph.SummaryText}" FontWeight="SemiBold" FontSize="12.5" VerticalAlignment="Center" />
                 <ItemsControl Grid.Column="1" ItemsSource="{Binding SafeSequencePills}" Margin="10,0,0,0">
@@ -63,7 +63,7 @@
                             </WrapPanel>
                             <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
                                 <StackPanel Orientation="Horizontal" Spacing="4">
-                                    <Ellipse Classes="live-dot" Width="8" Height="8" Fill="#059669" VerticalAlignment="Center" />
+                                    <Ellipse Classes="live-dot" Width="8" Height="8" Fill="{DynamicResource SuccessBrush}" VerticalAlignment="Center" />
                                     <TextBlock Text="Luồng trả / trống" FontSize="10" Foreground="{DynamicResource MutedBrush}" />
                                 </StackPanel>
                                 <Button Classes="chip" Content="Đặt lại vị trí" Click="OnResetRagClicked" />

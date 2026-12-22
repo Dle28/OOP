@@ -2,6 +2,7 @@ using System.Globalization;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media;
+using OsSim.Avalonia.Themes;
 using OsSim.Avalonia.ViewModels;
 using OsSim.Domain.Cpu;
 
@@ -20,15 +21,39 @@ public sealed class CpuMemoryGanttCanvas : Control
     public static readonly StyledProperty<decimal> AxisEndProperty =
         AvaloniaProperty.Register<CpuMemoryGanttCanvas, decimal>(nameof(AxisEnd), 1m);
 
-    private static readonly Color[] ProcessColors =
+    private static readonly Color[] ProcessColorsLight =
     [
-        Color.FromRgb(0x51, 0x48, 0xD8),
-        Color.FromRgb(0x00, 0x6D, 0x77),
-        Color.FromRgb(0x95, 0x51, 0x96),
-        Color.FromRgb(0xA8, 0x5A, 0x12),
-        Color.FromRgb(0x34, 0x6B, 0x48),
-        Color.FromRgb(0x31, 0x5F, 0x9B)
+        Color.FromRgb(0x4F, 0x46, 0xE5),
+        Color.FromRgb(0x0E, 0x74, 0x90),
+        Color.FromRgb(0x93, 0x33, 0xEA),
+        Color.FromRgb(0xB4, 0x53, 0x09),
+        Color.FromRgb(0x15, 0x80, 0x3D),
+        Color.FromRgb(0x1D, 0x4E, 0xD8)
     ];
+
+    private static readonly Color[] ProcessColorsDark =
+    [
+        Color.FromRgb(0x81, 0x8C, 0xF8),
+        Color.FromRgb(0x22, 0xD3, 0xEE),
+        Color.FromRgb(0xC0, 0x84, 0xFC),
+        Color.FromRgb(0xFB, 0xBF, 0x24),
+        Color.FromRgb(0x4A, 0xDE, 0x80),
+        Color.FromRgb(0x60, 0xA5, 0xFA)
+    ];
+
+    protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        base.OnAttachedToVisualTree(e);
+        AppTheme.ThemeChanged += OnThemeChanged;
+    }
+
+    protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        AppTheme.ThemeChanged -= OnThemeChanged;
+        base.OnDetachedFromVisualTree(e);
+    }
+
+    private void OnThemeChanged() => InvalidateVisual();
 
     static CpuMemoryGanttCanvas()
     {
@@ -77,21 +102,29 @@ public sealed class CpuMemoryGanttCanvas : Control
             .Distinct(StringComparer.Ordinal)
             .OrderBy(id => id, StringComparer.Ordinal)
             .ToArray();
-        var pidColors = pidOrder.Select((id, i) => (id, color: ProcessColors[i % ProcessColors.Length]))
+        var dark = AppTheme.IsDark;
+        var palette = dark ? ProcessColorsDark : ProcessColorsLight;
+        var pidColors = pidOrder.Select((id, i) => (id, color: palette[i % palette.Length]))
             .ToDictionary(x => x.id, x => x.color, StringComparer.Ordinal);
 
         // Background track + grid lines
-        var gridPen = new Pen(new SolidColorBrush(Color.FromRgb(0xDC, 0xE2, 0xF2)), 1);
+        var gridPen = new Pen(new SolidColorBrush(dark ? Color.FromRgb(0x2A, 0x33, 0x4B) : Color.FromRgb(0xDC, 0xE2, 0xF0)), 1);
+        var labelMuted = dark ? Color.FromRgb(0x9A, 0xA8, 0xC7) : Color.FromRgb(0x52, 0x60, 0x7A);
+        var textPrimary = dark ? Color.FromRgb(0xEE, 0xF2, 0xFF) : Color.FromRgb(0x0F, 0x17, 0x2A);
+        var bestFg = dark ? Color.FromRgb(0x34, 0xD3, 0x99) : Color.FromRgb(0x04, 0x78, 0x57);
+        var trackBg = dark ? Color.FromRgb(0x1B, 0x22, 0x34) : Color.FromRgb(0xE8, 0xED, 0xF5);
+        var segTextOnAccent = dark ? Color.FromRgb(0x0F, 0x13, 0x20) : Colors.White;
+
         var tickCount = Math.Max(2, Math.Min(14, (int)(plotW / 54)));
         var step = Math.Max(1m, Math.Ceiling(axisEnd / tickCount));
         for (var t = 0m; t <= axisEnd; t += step)
         {
             var x = left + (double)t * scale;
             dc.DrawLine(gridPen, new Point(x, 2), new Point(x, axisBottom));
-            DrawText(dc, t.ToString("0.##", CultureInfo.InvariantCulture), x - 5, axisBottom + 6, 10, Color.FromRgb(0x5F, 0x6B, 0x85), FontWeight.SemiBold);
+            DrawText(dc, t.ToString("0.##", CultureInfo.InvariantCulture), x - 5, axisBottom + 6, 10, labelMuted, FontWeight.SemiBold);
         }
 
-        dc.DrawLine(new Pen(new SolidColorBrush(Color.FromRgb(0x94, 0xA3, 0xB8)), 1.2),
+        dc.DrawLine(new Pen(new SolidColorBrush(dark ? Color.FromRgb(0x3B, 0x46, 0x66) : Color.FromRgb(0x94, 0xA3, 0xB8)), 1.2),
             new Point(left, axisBottom), new Point(left + plotW, axisBottom));
 
         for (var i = 0; i < rows.Count; i++)
@@ -101,11 +134,11 @@ public sealed class CpuMemoryGanttCanvas : Control
 
             // Variant row label
             DrawText(dc, row.Variant, 4, y + 4, 11.5,
-                row.IsBestFault ? Color.FromRgb(0x05, 0x7A, 0x55) : Color.FromRgb(0x11, 0x18, 0x27),
+                row.IsBestFault ? bestFg : textPrimary,
                 FontWeight.Bold);
 
             // Track background
-            dc.DrawRectangle(new SolidColorBrush(Color.FromRgb(0xF1, 0xF5, 0xF9)), null,
+            dc.DrawRectangle(new SolidColorBrush(trackBg), null,
                 new Rect(left, y, plotW, barH), 6, 6);
 
             foreach (var seg in row.Gantt)
@@ -114,10 +147,10 @@ public sealed class CpuMemoryGanttCanvas : Control
                 var w = Math.Max(2, (double)seg.Duration * scale - 1);
                 var (fill, fg, label) = seg.Kind switch
                 {
-                    GanttSegmentKind.Execution => (pidColors.GetValueOrDefault(seg.ProcessId!, ProcessColors[0]), Colors.White, seg.ProcessId!),
-                    GanttSegmentKind.ContextSwitch => (Color.FromRgb(0xD9, 0x77, 0x06), Colors.White, "CS"),
-                    GanttSegmentKind.IoWait => (Color.FromRgb(0x3F, 0x6D, 0xB0), Colors.White, "I/O"),
-                    _ => (Color.FromRgb(0xE2, 0xE8, 0xF0), Color.FromRgb(0x47, 0x55, 0x69), "Rỗi")
+                    GanttSegmentKind.Execution => (pidColors.GetValueOrDefault(seg.ProcessId!, palette[0]), segTextOnAccent, seg.ProcessId!),
+                    GanttSegmentKind.ContextSwitch => (dark ? Color.FromRgb(0xFB, 0xBF, 0x24) : Color.FromRgb(0xD9, 0x77, 0x06), segTextOnAccent, "CS"),
+                    GanttSegmentKind.IoWait => (dark ? Color.FromRgb(0x60, 0xA5, 0xFA) : Color.FromRgb(0x25, 0x63, 0xEB), segTextOnAccent, "I/O"),
+                    _ => (dark ? Color.FromRgb(0x25, 0x2E, 0x42) : Color.FromRgb(0xDF, 0xE5, 0xEE), labelMuted, "Rỗi")
                 };
 
                 dc.DrawRectangle(new SolidColorBrush(fill), null, new Rect(x, y, w, barH), 5, 5);

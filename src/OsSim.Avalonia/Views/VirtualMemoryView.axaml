@@ -48,8 +48,8 @@
                                             BoxShadow="0 2 6 0 #0E171B2D">
                                         <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="1">
                                             <TextBlock Text="{Binding Position}" FontSize="9" Foreground="{DynamicResource MutedBrush}" HorizontalAlignment="Center" />
-                                            <TextBlock Text="{Binding Vpn}" FontSize="17" FontWeight="Bold" HorizontalAlignment="Center" />
-                                            <TextBlock Text="{Binding Label}" FontSize="9" FontWeight="Bold" HorizontalAlignment="Center" />
+                                            <TextBlock Text="{Binding Vpn}" FontSize="17" FontWeight="Bold" Foreground="{DynamicResource TextBrush}" HorizontalAlignment="Center" />
+                                            <TextBlock Text="{Binding Label}" FontSize="9" FontWeight="Bold" Foreground="{DynamicResource TextBrush}" HorizontalAlignment="Center" />
                                         </StackPanel>
                                     </Border>
                                 </Button>

@@ -47,17 +47,17 @@ public partial class SynchronizationViewModel : ObservableObject, ISimulationAre
     public object ActivePlayback => Playback;
     public SimulationArea Area => SimulationArea.Synchronization;
     public string Title => "Đồng bộ tiến trình";
-    public string Subtitle => "Producer–Consumer, Dining Philosophers, Readers–Writers, Sleeping Barber & đồ thị RAG.";
+    public string Subtitle => "Quan sát Mutex, Semaphore, vùng găng và cách phát hiện / tránh Deadlock.";
     public string VirtualClockLabel => Snapshot is null ? "bước 0" : $"bước {Snapshot.StepNumber}";
 
     public IReadOnlyList<SynchronizationPreset> Presets => SimulationPresets.Synchronization;
 
     public IReadOnlyList<SelectionOption<SynchronizationScenario>> Scenarios { get; } =
     [
-        new(SynchronizationScenario.ProducerConsumer, "Producer – Consumer"),
-        new(SynchronizationScenario.DiningPhilosophers, "Triết gia ăn tối (Dining)"),
-        new(SynchronizationScenario.ReadersWriters, "Readers – Writers"),
-        new(SynchronizationScenario.SleepingBarber, "Sleeping Barber")
+        new(SynchronizationScenario.ProducerConsumer, "Sản xuất – Tiêu thụ (Buffer)"),
+        new(SynchronizationScenario.DiningPhilosophers, "5 Triết gia ăn tối"),
+        new(SynchronizationScenario.ReadersWriters, "Đọc – Ghi chung (R/W)"),
+        new(SynchronizationScenario.SleepingBarber, "Thợ cắt tóc ngủ quên")
     ];
 
     public IReadOnlyList<SelectionOption<DiningPhilosophersMode>> DiningModes { get; } =
@@ -373,11 +373,11 @@ public partial class SynchronizationViewModel : ObservableObject, ISimulationAre
 
     private static string ActorLabel(string id)
     {
-        if (TryGetOrdinalId(id, "Producer-", out var producer)) return $"SX {producer}";
-        if (TryGetOrdinalId(id, "Consumer-", out var consumer)) return $"TD {consumer}";
-        if (TryGetOrdinalId(id, "Reader-", out var reader)) return $"Reader {reader}";
-        if (TryGetOrdinalId(id, "Writer-", out var writer)) return $"Writer {writer}";
-        if (id == "Barber") return "Thợ cắt";
+        if (TryGetOrdinalId(id, "Producer-", out var producer)) return $"Người SX {producer}";
+        if (TryGetOrdinalId(id, "Consumer-", out var consumer)) return $"Người TT {consumer}";
+        if (TryGetOrdinalId(id, "Reader-", out var reader)) return $"Người đọc {reader}";
+        if (TryGetOrdinalId(id, "Writer-", out var writer)) return $"Người ghi {writer}";
+        if (id == "Barber") return "Thợ cắt tóc";
         if (TryGetOrdinalId(id, "Customer-", out var cust)) return $"Khách {cust}";
         if (TryGetOrdinalId(id, "Philosopher-", out var phil)) return $"Triết gia {phil + 1}";
         return id;
@@ -385,14 +385,14 @@ public partial class SynchronizationViewModel : ObservableObject, ISimulationAre
 
     private static string ResourceLabel(string id) => id switch
     {
-        "empty" => "empty",
-        "full" => "full",
-        "mutex" => "mutex",
-        "rw_mutex" => "rw_mutex",
-        "read_mutex" => "read_mutex",
-        "customers" => "customers",
-        "barber_ready" => "barber_ready",
-        "chair_mutex" => "chair_mutex",
+        "empty" => "Ô trống (empty)",
+        "full" => "Ô có hàng (full)",
+        "mutex" => "Khóa vùng đệm (mutex)",
+        "rw_mutex" => "Khóa ghi (rw_mutex)",
+        "read_mutex" => "Khóa đọc (read_mutex)",
+        "customers" => "Khách chờ (customers)",
+        "barber_ready" => "Thợ sẵn sàng",
+        "chair_mutex" => "Khóa ghế chờ",
         _ when TryGetOrdinalId(id, "fork-", out var fork) => $"Đũa {fork + 1}",
         _ => id
     };

@@ -2,16 +2,10 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:views="using:OsSim.Avalonia.Views"
         xmlns:controls="using:OsSim.Avalonia.Controls"
-        xmlns:conv="using:OsSim.Avalonia.Converters"
         x:Class="OsSim.Avalonia.MainWindow"
         Title="OS Lab Studio · Cross-Platform (Windows / Linux)"
         Width="1380" Height="860" MinWidth="1060" MinHeight="660"
         Background="{DynamicResource CanvasGradient}">
-    <Window.Resources>
-        <conv:BoolToBrushConverter x:Key="ActiveBgConverter" TrueBrush="#E4E0FF" FalseBrush="Transparent" />
-        <conv:BoolToBrushConverter x:Key="ActiveFgConverter" TrueBrush="#4338CA" FalseBrush="#5F6B85" />
-        <conv:BoolToFontWeightConverter x:Key="ActiveWeightConverter" />
-    </Window.Resources>
 
     <Grid ColumnDefinitions="234,*">
         <!-- LEFT SIDEBAR -->
@@ -98,6 +92,16 @@
                         <TextBlock Text="{Binding ActiveViewModel.Subtitle}" FontSize="10.5" Foreground="{DynamicResource MutedBrush}" />
                     </StackPanel>
                     <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="7" VerticalAlignment="Center">
+                        <Button Classes="secondary" Command="{Binding ToggleThemeCommand}" Padding="10,6"
+                                ToolTip.Tip="Chuyển đổi giao diện Sáng / Tối">
+                            <StackPanel Orientation="Horizontal" Spacing="5">
+                                <PathIcon Data="{StaticResource IconMoon}" Width="13" Height="13"
+                                          Foreground="{DynamicResource PrimaryBrush}" IsVisible="{Binding !IsDarkMode}" />
+                                <PathIcon Data="{StaticResource IconSun}" Width="13" Height="13"
+                                          Foreground="{DynamicResource WarningBrush}" IsVisible="{Binding IsDarkMode}" />
+                                <TextBlock Text="{Binding ThemeToggleLabel}" FontSize="11.5" />
+                            </StackPanel>
+                        </Button>
                         <Button Classes="secondary" Command="{Binding ToggleQuizModeCommand}" Padding="10,6">
                             <StackPanel Orientation="Horizontal" Spacing="5">
                                 <PathIcon Data="{StaticResource IconQuiz}" Width="13" Height="13" Foreground="{DynamicResource PrimaryBrush}" />
@@ -110,7 +114,7 @@
                                 <TextBlock Text="Thiết lập kịch bản" FontSize="11.5" Foreground="White" />
                             </StackPanel>
                         </Button>
-                        <Border Background="{DynamicResource SuccessSoftBrush}" BorderBrush="#A7E8CC" BorderThickness="1"
+                        <Border Background="{DynamicResource SuccessSoftBrush}" BorderBrush="{DynamicResource SuccessBorderBrush}" BorderThickness="1"
                                 CornerRadius="999" Padding="11,5">
                             <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
                                 <Ellipse Classes="live-dot" Width="7" Height="7" Fill="{DynamicResource SuccessBrush}" />
@@ -151,8 +155,8 @@
                                     <StackPanel Spacing="8">
                                         <!-- Highlighted Action Narration Card -->
                                         <Border Background="{DynamicResource ActionCardGradient}" CornerRadius="11" Padding="12,10"
-                                                BorderBrush="#D1D5F8" BorderThickness="1"
-                                                BoxShadow="0 2 10 0 #104338CA">
+                                                BorderBrush="{DynamicResource ActionCardBorderBrush}" BorderThickness="1"
+                                                BoxShadow="0 2 10 0 #144F46E5">
                                             <StackPanel Spacing="3">
                                                 <Border Background="{DynamicResource SurfaceBrush}" CornerRadius="999" Padding="8,2" HorizontalAlignment="Left">
                                                     <TextBlock Text="{Binding ActiveViewModel.CurrentAction.StepLabel}" FontSize="9.5" FontWeight="Bold" Foreground="{DynamicResource PrimaryBrush}" />
@@ -187,11 +191,8 @@
                                                 <ItemsControl ItemsSource="{Binding ActiveViewModel.PseudocodeSteps}">
                                                     <ItemsControl.ItemTemplate>
                                                         <DataTemplate>
-                                                            <Border Classes="pseudo-line" CornerRadius="6" Padding="6,3" Margin="0,1"
-                                                                    Background="{Binding IsActive, Converter={StaticResource ActiveBgConverter}}">
-                                                                <TextBlock Text="{Binding Code}" FontSize="10.5"
-                                                                           FontWeight="{Binding IsActive, Converter={StaticResource ActiveWeightConverter}}"
-                                                                           Foreground="{Binding IsActive, Converter={StaticResource ActiveFgConverter}}" />
+                                                            <Border Classes="pseudo-line" Classes.active="{Binding IsActive}" CornerRadius="6" Padding="6,3" Margin="0,1">
+                                                                <TextBlock Classes="pseudo-text" Classes.active="{Binding IsActive}" Text="{Binding Code}" FontSize="10.5" />
                                                             </Border>
                                                         </DataTemplate>
                                                     </ItemsControl.ItemTemplate>
@@ -248,7 +249,7 @@
 
             <!-- SLIDE-OVER SETUP DRAWER with Fade + Slide Animation -->
             <Grid Grid.Row="0" Grid.RowSpan="3" IsVisible="{Binding IsSetupDrawerOpen}">
-                <Border Classes="scrim" Background="#48111827" PointerPressed="OnScrimPressed" />
+                <Border Classes="scrim" Background="{DynamicResource ScrimBrush}" PointerPressed="OnScrimPressed" />
                 <Border Classes="drawer-surface" Width="528" HorizontalAlignment="Right"
                         Background="{DynamicResource SurfaceBrush}"
                         BorderBrush="{DynamicResource BorderBrushSoft}" BorderThickness="1,0,0,0"

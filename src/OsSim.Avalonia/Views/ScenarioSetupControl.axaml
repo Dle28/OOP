@@ -41,12 +41,12 @@
             </ItemsControl>
             <StackPanel><TextBlock Text="Kịch bản" FontSize="11" Foreground="{DynamicResource MutedBrush}" /><ComboBox ItemsSource="{Binding Scenarios}" SelectedValue="{Binding SelectedScenario}" SelectedValueBinding="{Binding Value}" DisplayMemberBinding="{Binding Label}" /></StackPanel>
             <WrapPanel>
-                <StackPanel Width="120" Margin="0,0,8,6"><TextBlock Text="Buffer" FontSize="11" /><TextBox Text="{Binding BufferCapacity}" /></StackPanel>
-                <StackPanel Width="120" Margin="0,0,8,6"><TextBlock Text="Producers" FontSize="11" /><TextBox Text="{Binding ProducerCount}" /></StackPanel>
-                <StackPanel Width="120" Margin="0,0,8,6"><TextBlock Text="Consumers" FontSize="11" /><TextBox Text="{Binding ConsumerCount}" /></StackPanel>
+                <StackPanel Width="120" Margin="0,0,8,6"><TextBlock Text="Số ô vùng đệm" FontSize="11" /><TextBox Text="{Binding BufferCapacity}" /></StackPanel>
+                <StackPanel Width="120" Margin="0,0,8,6"><TextBlock Text="Người SX" FontSize="11" /><TextBox Text="{Binding ProducerCount}" /></StackPanel>
+                <StackPanel Width="120" Margin="0,0,8,6"><TextBlock Text="Người tiêu thụ" FontSize="11" /><TextBox Text="{Binding ConsumerCount}" /></StackPanel>
                 <StackPanel Width="120" Margin="0,0,8,6"><TextBlock Text="Triết gia" FontSize="11" /><TextBox Text="{Binding PhilosopherCount}" /></StackPanel>
-                <StackPanel Width="120" Margin="0,0,8,6"><TextBlock Text="Readers" FontSize="11" /><TextBox Text="{Binding ReaderCount}" /></StackPanel>
-                <StackPanel Width="120" Margin="0,0,8,6"><TextBlock Text="Writers" FontSize="11" /><TextBox Text="{Binding WriterCount}" /></StackPanel>
+                <StackPanel Width="120" Margin="0,0,8,6"><TextBlock Text="Người đọc" FontSize="11" /><TextBox Text="{Binding ReaderCount}" /></StackPanel>
+                <StackPanel Width="120" Margin="0,0,8,6"><TextBlock Text="Người ghi" FontSize="11" /><TextBox Text="{Binding WriterCount}" /></StackPanel>
                 <StackPanel Width="120" Margin="0,0,8,6"><TextBlock Text="Khách hàng" FontSize="11" /><TextBox Text="{Binding CustomerCount}" /></StackPanel>
                 <StackPanel Width="120" Margin="0,0,8,6"><TextBlock Text="Ghế chờ" FontSize="11" /><TextBox Text="{Binding WaitingChairs}" /></StackPanel>
             </WrapPanel>

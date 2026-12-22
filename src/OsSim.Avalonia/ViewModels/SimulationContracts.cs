@@ -66,12 +66,12 @@ public static class SimulationActionNarrator
             ],
             SimulationArea.Synchronization =>
             [
-                "1. Chọn actor Ready (tay hoặc tự động)",
-                "2. Thực thi thao tác kế tiếp tại PC",
-                "3. wait(S): trống → cấp; bận → Block",
-                "4. Truy cập vùng găng / buffer",
-                "5. signal(S) / release(): đánh thức FIFO",
-                "6. Kiểm tra đồ thị chờ (deadlock)"
+                "1. Chọn tác nhân (tiến trình) Sẵn sàng",
+                "2. Thực thi lệnh kế tiếp tại PC",
+                "3. Xin khóa wait(S): trống → cấp; bận → Chờ",
+                "4. Vào vùng găng (đọc/ghi/dùng buffer)",
+                "5. Nhả khóa signal(S): đánh thức FIFO",
+                "6. Kiểm tra vòng chờ (Deadlock)"
             ],
             SimulationArea.Memory =>
             [
@@ -107,8 +107,8 @@ public static class SimulationActionNarrator
     public static SimulationActionVisual Describe(SimulationArea area, SimulationEvent? ev, bool isDeadlocked = false)
     {
         if (area == SimulationArea.Synchronization && isDeadlocked)
-            return new("DEADLOCK", "Phát hiện bế tắc", ev?.Description ?? "Không còn actor sẵn sàng.",
-                "Đồ thị chờ có chu trình gây deadlock.", MetricTone.Danger, 5);
+            return new("DEADLOCK", "Phát hiện bế tắc", ev?.Description ?? "Không còn tiến trình sẵn sàng.",
+                "Đồ thị chờ có chu trình gây bế tắc (Deadlock).", MetricTone.Danger, 5);
         if (ev is null)
             return new("SẴN SÀNG", "Mô phỏng đã sẵn sàng", "Chưa có bước nào được phát lại.",
                 "Nhấn Tiến hoặc Phát để quan sát từng bước.", MetricTone.Primary, 0);
@@ -124,7 +124,7 @@ public static class SimulationActionNarrator
             "CPU_IDLE" or "IO_WAIT" => ("CPU rỗi / chờ I/O", "Tiến tới mốc hoàn tất hoặc đến kế tiếp.", MetricTone.Warning, 2),
             "IO_REQUEST" => ("Chuyển sang chờ I/O", "Nhường CPU cho tiến trình khác.", MetricTone.Warning, 6),
             "COMPLETED" or "TERMINATED" => ("Hoàn tất", "Cập nhật số liệu kết thúc.", MetricTone.Success, 6),
-            "BLOCK" => ("Actor bị chặn", "Đưa vào hàng đợi FIFO của tài nguyên.", MetricTone.Warning, 2),
+            "BLOCK" => ("Tiến trình bị chặn", "Đưa vào hàng đợi FIFO của tài nguyên.", MetricTone.Warning, 2),
             "WAKE" or "RELEASE" or "SIGNAL" => ("Nhả / đánh thức FIFO", "Tài nguyên được cấp lại theo thứ tự chờ.", MetricTone.Success, 4),
             "SAFE_STEP" => ("Bước an toàn (Need ≤ Work)", "Thu hồi Allocation về Work.", MetricTone.Success, 2),
             "UNSAFE_STATE" => ("Trạng thái UNSAFE", "Không tìm được tiến trình hoàn tất tiếp.", MetricTone.Danger, 4),

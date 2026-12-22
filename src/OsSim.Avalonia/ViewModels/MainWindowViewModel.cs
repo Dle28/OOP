@@ -16,7 +16,7 @@ public partial class MainWindowViewModel : ObservableObject
         NavigationItems =
         [
             new(SimulationArea.Cpu, "Lập lịch CPU", "Gantt · MLFQ · I/O"),
-            new(SimulationArea.Synchronization, "Đồng bộ", "Actor · RAG · RW"),
+            new(SimulationArea.Synchronization, "Đồng bộ tiến trình", "Mutex · Semaphore · Deadlock"),
             new(SimulationArea.Memory, "Bộ nhớ ảo", "TLB · R/M · Swap"),
             new(SimulationArea.ResourceAllocation, "Khóa & Deadlock", "Banker · RAG"),
             new(SimulationArea.CpuMemory, "CPU → Bộ nhớ", "So sánh chính sách")
@@ -34,6 +34,9 @@ public partial class MainWindowViewModel : ObservableObject
     [ObservableProperty] private SimulationArea selectedArea = SimulationArea.Cpu;
     [ObservableProperty] private bool isSetupDrawerOpen;
     [ObservableProperty] private bool isQuizModeEnabled;
+    [ObservableProperty] private bool isDarkMode;
+
+    public string ThemeToggleLabel => IsDarkMode ? "Sáng" : "Tối";
 
     public ISimulationAreaViewModel ActiveViewModel => SelectedArea switch
     {
@@ -54,7 +57,14 @@ public partial class MainWindowViewModel : ObservableObject
     [RelayCommand] private void ToggleSetupDrawer() => IsSetupDrawerOpen = !IsSetupDrawerOpen;
     [RelayCommand] private void CloseSetupDrawer() => IsSetupDrawerOpen = false;
     [RelayCommand] private void ToggleQuizMode() => IsQuizModeEnabled = !IsQuizModeEnabled;
+    [RelayCommand] private void ToggleTheme() => IsDarkMode = !IsDarkMode;
     [RelayCommand] private void SelectQuizOption(string key) => ActiveViewModel.AnswerQuiz(key);
+
+    partial void OnIsDarkModeChanged(bool value)
+    {
+        Themes.AppTheme.Apply(value);
+        OnPropertyChanged(nameof(ThemeToggleLabel));
+    }
 
     partial void OnSelectedAreaChanged(SimulationArea value)
     {

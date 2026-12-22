@@ -51,16 +51,16 @@ public static class SimulationPresets
 
     public static IReadOnlyList<SynchronizationPreset> Synchronization { get; } =
     [
-        new("pc", "Producer–Consumer", "Buffer hữu hạn 3 ô với semaphore empty/full và mutex",
+        new("pc", "Sản xuất – Tiêu thụ", "Buffer hữu hạn 3 ô với semaphore empty/full và mutex",
             new SynchronizationInput(SynchronizationScenario.ProducerConsumer, 3, 1, 1, 3, 3)),
-        new("dining-deadlock", "Triết gia (Deadlock)", "Lấy đũa trái trước dẫn tới chu trình chờ",
+        new("dining-deadlock", "Triết gia (Deadlock)", "Mọi triết gia đều lấy đũa trái trước → dễ kẹt vòng chờ",
             new SynchronizationInput(SynchronizationScenario.DiningPhilosophers, PhilosopherCount: 5, MealsPerPhilosopher: 1, DiningMode: DiningPhilosophersMode.NaiveLeftFirst)),
-        new("dining-safe", "Triết gia (Tránh deadlock)", "Phân cấp thứ tự tài nguyên để tránh chu trình chờ",
+        new("dining-safe", "Triết gia (An toàn)", "Sắp thứ tự lấy đũa để phá chu trình chờ, tránh deadlock",
             new SynchronizationInput(SynchronizationScenario.DiningPhilosophers, PhilosopherCount: 5, MealsPerPhilosopher: 2, DiningMode: DiningPhilosophersMode.ResourceOrdering)),
-        new("rw", "Readers–Writers", "Nhiều reader đọc đồng thời, writer ghi độc quyền",
+        new("rw", "Đọc – Ghi chung", "Nhiều người đọc đồng thời, người ghi chiếm quyền độc lập",
             new SynchronizationInput(SynchronizationScenario.ReadersWriters)
             { ReaderCount = 2, WriterCount = 2, OperationsPerReader = 2, OperationsPerWriter = 1 }),
-        new("barber", "Sleeping Barber", "Thợ cắt tóc ngủ khi rảnh, khách đợi trên ghế hữu hạn",
+        new("barber", "Thợ cắt tóc ngủ quên", "Thợ cắt ngủ khi vắng khách, khách đợi trên ghế chờ hữu hạn",
             new SynchronizationInput(SynchronizationScenario.SleepingBarber)
             { CustomerCount = 5, WaitingChairs = 2 })
     ];

@@ -30,8 +30,10 @@ public sealed record CpuProcessCard(
 
 public partial class CpuSchedulerViewModel : ObservableObject, ISimulationAreaViewModel
 {
-    private static readonly string[] SoftColors = ["#EEEDFF", "#E4F4F5", "#F5EBF5", "#FFF1E6", "#E9F3EC", "#EAF1F9"];
-    private static readonly string[] SolidColors = ["#5148D8", "#006D77", "#955196", "#A85A12", "#346B48", "#315F9B"];
+    private static readonly string[] SoftColorsLight = ["#EEEDFF", "#E4F4F5", "#F5EBF5", "#FFF1E6", "#E9F3EC", "#EAF1F9"];
+    private static readonly string[] SoftColorsDark = ["#25264A", "#153038", "#34223B", "#3A2818", "#173324", "#182940"];
+    private static readonly string[] SolidColorsLight = ["#4F46E5", "#0E7490", "#9333EA", "#B45309", "#15803D", "#1D4ED8"];
+    private static readonly string[] SolidColorsDark = ["#818CF8", "#22D3EE", "#C084FC", "#FBBF24", "#4ADE80", "#60A5FA"];
     private readonly SimulationCatalog _catalog;
     private QuizPromptVisual? _currentQuiz;
 
@@ -51,6 +53,7 @@ public partial class CpuSchedulerViewModel : ObservableObject, ISimulationAreaVi
     {
         _catalog = catalog;
         Playback.SnapshotUpdated += OnSnapshotUpdated;
+        Themes.AppTheme.ThemeChanged += NotifyAll;
         LoadPreset("basic");
     }
 
@@ -89,21 +92,24 @@ public partial class CpuSchedulerViewModel : ObservableObject, ISimulationAreaVi
 
     public IReadOnlyList<CpuProcessCard> ProcessCards => Snapshot?.Processes.Select(p =>
     {
-        var idx = p.InputOrder % SolidColors.Length;
-        var accent = SolidColors[idx];
-        var soft = SoftColors[idx];
+        var dark = Themes.AppTheme.IsDark;
+        var solidPalette = dark ? SolidColorsDark : SolidColorsLight;
+        var softPalette = dark ? SoftColorsDark : SoftColorsLight;
+        var idx = p.InputOrder % solidPalette.Length;
+        var accent = solidPalette[idx];
+        var soft = softPalette[idx];
         var done = Math.Max(0, p.BurstTime - p.RemainingTime);
         var pct = p.BurstTime == 0 ? 0 : 100d * done / p.BurstTime;
         var isRunning = p.State == CpuProcessState.Running;
 
         var (stateLabel, badgeBg, badgeFg, cardBorder) = p.State switch
         {
-            CpuProcessState.Running => ("Đang chạy", accent, "#FFFFFF", accent),
-            CpuProcessState.Terminated => ("Hoàn tất", "#E3F6EE", "#067647", "#B8E6D2"),
-            CpuProcessState.WaitingIo => ("Chờ I/O", "#E6EFFB", "#2F5A99", "#B6CBEB"),
-            CpuProcessState.ContextSwitching => ("Đổi ngữ cảnh", "#FFF3E0", "#B45309", "#F5D0A2"),
-            CpuProcessState.Ready => ("Sẵn sàng", "#EEF2FF", "#4338CA", "#D0D7F7"),
-            _ => ("Chưa đến", "#F1F5F9", "#64748B", "#DCE2EE")
+            CpuProcessState.Running => ("Đang chạy", accent, dark ? "#0F1320" : "#FFFFFF", accent),
+            CpuProcessState.Terminated => ("Hoàn tất", dark ? "#13332B" : "#E3F6EE", dark ? "#6EE7B7" : "#047857", dark ? "#1F6E57" : "#9DE5C6"),
+            CpuProcessState.WaitingIo => ("Chờ I/O", dark ? "#172844" : "#E6EFFB", dark ? "#93C5FD" : "#1D4ED8", dark ? "#2C5282" : "#B6CBEB"),
+            CpuProcessState.ContextSwitching => ("Đổi ngữ cảnh", dark ? "#382811" : "#FFF3E0", dark ? "#FCD34D" : "#B45309", dark ? "#8A5A1A" : "#F5D0A2"),
+            CpuProcessState.Ready => ("Sẵn sàng", dark ? "#252A4A" : "#EEF2FF", dark ? "#C7D2FE" : "#4338CA", dark ? "#434C80" : "#C7D2FE"),
+            _ => ("Chưa đến", dark ? "#20273B" : "#F1F5F9", dark ? "#9AA8C7" : "#64748B", dark ? "#2A334B" : "#DCE2EE")
         };
 
         var prioText = p.QueueLevel is int q
@@ -124,7 +130,7 @@ public partial class CpuSchedulerViewModel : ObservableObject, ISimulationAreaVi
             prioText,
             accent,
             soft,
-            isRunning ? soft : "#FFFFFF",
+            isRunning ? soft : (dark ? "#1B2234" : "#FFFFFF"),
             cardBorder,
             badgeBg,
             badgeFg,
@@ -133,9 +139,16 @@ public partial class CpuSchedulerViewModel : ObservableObject, ISimulationAreaVi
 
     public IReadOnlyList<CpuGanttItem> GanttItems => Snapshot?.GanttSegments.Select(s =>
     {
-        var bg = s.IsIdle ? "#E8EDF2" : s.IsContextSwitch ? "#FFF3E7" : s.IsIoWait ? "#E6EFFB"
-            : SolidColors[(Snapshot.Processes.FirstOrDefault(p => p.Id == s.ProcessId)?.InputOrder ?? 0) % SolidColors.Length];
-        var fg = s.IsIdle ? "#5D6277" : s.IsContextSwitch ? "#A85A12" : s.IsIoWait ? "#2F5A99" : "#FFFFFF";
+        var dark = Themes.AppTheme.IsDark;
+        var solidPalette = dark ? SolidColorsDark : SolidColorsLight;
+        var bg = s.IsIdle ? (dark ? "#252E42" : "#E8EDF2")
+            : s.IsContextSwitch ? (dark ? "#382811" : "#FFF3E7")
+            : s.IsIoWait ? (dark ? "#172844" : "#E6EFFB")
+            : solidPalette[(Snapshot.Processes.FirstOrDefault(p => p.Id == s.ProcessId)?.InputOrder ?? 0) % solidPalette.Length];
+        var fg = s.IsIdle ? (dark ? "#9AA8C7" : "#52607A")
+            : s.IsContextSwitch ? (dark ? "#FCD34D" : "#B45309")
+            : s.IsIoWait ? (dark ? "#93C5FD" : "#1D4ED8")
+            : (dark ? "#0F1320" : "#FFFFFF");
         var label = s.IsIdle ? "Rỗi" : s.IsContextSwitch ? "CS" : s.IsIoWait ? "I/O" : s.ProcessId!;
         return new CpuGanttItem(label, s.Start, s.End, Math.Clamp((double)s.Duration * 42d, 34d, 320d), bg, fg,
             $"{label} [{s.Start:0.##}, {s.End:0.##}) · bấm để tua");

@@ -34,6 +34,7 @@ public partial class VirtualMemoryViewModel : ObservableObject, ISimulationAreaV
     {
         _catalog = catalog;
         Playback.SnapshotUpdated += OnSnapshotUpdated;
+        Themes.AppTheme.ThemeChanged += NotifyAll;
         LoadPreset("tlb");
     }
 
@@ -74,28 +75,41 @@ public partial class VirtualMemoryViewModel : ObservableObject, ISimulationAreaV
 
     public string TranslationBannerBg => Snapshot?.Outcome switch
     {
-        MemoryAccessOutcome.TlbHit => "#E8F5EF",
-        MemoryAccessOutcome.PageTableHit => "#FFF3E7",
-        MemoryAccessOutcome.PageFault => "#FCEEEF",
-        _ => "#F0F1FB"
+        MemoryAccessOutcome.TlbHit => Themes.AppTheme.Pick("#E6F7F0", "#122F28"),
+        MemoryAccessOutcome.PageTableHit => Themes.AppTheme.Pick("#FEF3E2", "#332512"),
+        MemoryAccessOutcome.PageFault => Themes.AppTheme.Pick("#FEECEF", "#381822"),
+        _ => Themes.AppTheme.Pick("#F0F2FC", "#1E2538")
     };
 
     public IReadOnlyList<VmReferenceItem> References => Enumerable.Range(0, _addresses.Count).Select(i =>
     {
+        var dark = Themes.AppTheme.IsDark;
         var o = i < _outcomes.Length ? _outcomes[i] : null;
         var current = i == (Snapshot?.Metrics.AccessCount ?? 0) - 1;
-        var bg = o is MemoryAccessOutcome.TlbHit or MemoryAccessOutcome.PageTableHit ? "#E8F5EF" : o == MemoryAccessOutcome.PageFault ? "#FCEEEF" : "#F0F1FB";
-        var border = current ? "#4035C8" : o is MemoryAccessOutcome.TlbHit or MemoryAccessOutcome.PageTableHit ? "#087A55" : o == MemoryAccessOutcome.PageFault ? "#B43B45" : "#DADDEF";
+        var bg = o is MemoryAccessOutcome.TlbHit or MemoryAccessOutcome.PageTableHit
+            ? (dark ? "#122F28" : "#E6F7F0")
+            : o == MemoryAccessOutcome.PageFault
+                ? (dark ? "#381822" : "#FEECEF")
+                : (dark ? "#1E2538" : "#F3F5FC");
+        var border = current
+            ? (dark ? "#818CF8" : "#4338CA")
+            : o is MemoryAccessOutcome.TlbHit or MemoryAccessOutcome.PageTableHit
+                ? (dark ? "#34D399" : "#059669")
+                : o == MemoryAccessOutcome.PageFault
+                    ? (dark ? "#FB7185" : "#BE123C")
+                    : (dark ? "#2A334B" : "#DCE2F0");
         var lbl = o switch { MemoryAccessOutcome.TlbHit => "TLB", MemoryAccessOutcome.PageTableHit => "PT", MemoryAccessOutcome.PageFault => "FAULT", _ => "CHỜ" };
         return new VmReferenceItem(i + 1, _addresses[i] / (ulong)Math.Max(1, _activePageSize), lbl, bg, border);
     }).ToArray();
 
     public IReadOnlyList<VmFrameItem> FrameCards => Snapshot?.Frames.Select(f =>
     {
+        var dark = Themes.AppTheme.IsDark;
         var cur = f.Index == Snapshot.FrameIndex;
         return new VmFrameItem($"F{f.Index}", f.VirtualPageNumber is { } p ? $"Trang {p}" : "Trống",
             f.VirtualPageNumber is null ? "Frame trống" : $"R={(f.Referenced ? 1 : 0)} · M={(f.Dirty ? 1 : 0)}",
-            cur ? "#EFEEFF" : "#F0F1FB", cur ? "#4035C8" : "#DADDEF");
+            cur ? (dark ? "#252A4A" : "#ECEAFF") : (dark ? "#1E2538" : "#F3F5FC"),
+            cur ? (dark ? "#818CF8" : "#4338CA") : (dark ? "#2A334B" : "#DCE2F0"));
     }).ToArray() ?? [];
 
     public IReadOnlyList<MetricCardVisual> MetricCards

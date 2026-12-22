@@ -3,6 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Media;
 using Avalonia.Threading;
+using OsSim.Avalonia.Themes;
 using OsSim.Avalonia.ViewModels;
 using OsSim.Domain.ResourceAllocation;
 
@@ -70,14 +71,18 @@ public sealed class BankerRagLiveCanvas : Control
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnAttachedToVisualTree(e);
+        AppTheme.ThemeChanged += OnThemeChanged;
         if (LiveFlowEnabled) _timer.Start();
     }
 
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
+        AppTheme.ThemeChanged -= OnThemeChanged;
         _timer.Stop();
         base.OnDetachedFromVisualTree(e);
     }
+
+    private void OnThemeChanged() => InvalidateVisual();
 
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
@@ -197,16 +202,23 @@ public sealed class BankerRagLiveCanvas : Control
         var rightX = width - outerPad - resSize;
         var centerX = (width - procSize) / 2;
 
+        var dark = AppTheme.IsDark;
+        var labelMuted = dark ? Color.FromRgb(0x9A, 0xA8, 0xC7) : Color.FromRgb(0x52, 0x60, 0x7A);
+        var textPrimary = dark ? Color.FromRgb(0xEE, 0xF2, 0xFF) : Color.FromRgb(0x0F, 0x17, 0x2A);
+        var nodeSurface = dark ? Color.FromRgb(0x1B, 0x22, 0x34) : Colors.White;
+        var dotEmpty = dark ? Color.FromRgb(0x3B, 0x46, 0x66) : Color.FromRgb(0xCB, 0xD5, 0xE1);
+        var indigo = dark ? Color.FromRgb(0x81, 0x8C, 0xF8) : Color.FromRgb(0x43, 0x38, 0xCA);
+
         // Subtle column lane backgrounds
-        var laneBrush = new SolidColorBrush(Color.FromArgb(0x26, 0xCB, 0xD5, 0xE1));
+        var laneBrush = new SolidColorBrush(dark ? Color.FromArgb(0x28, 0x3B, 0x46, 0x66) : Color.FromArgb(0x28, 0xCB, 0xD5, 0xE1));
         dc.DrawRectangle(laneBrush, null, new Rect(leftX - 10, 8, resSize + 20, height - 16), 14, 14);
         dc.DrawRectangle(laneBrush, null, new Rect(centerX - 14, 8, procSize + 28, height - 16), 14, 14);
         dc.DrawRectangle(laneBrush, null, new Rect(rightX - 10, 8, resSize + 20, height - 16), 14, 14);
 
         // Headers
-        DrawCenteredText(dc, "RESOURCE", leftX + resSize / 2, 16, 10, Color.FromRgb(0x5F, 0x6B, 0x85), FontWeight.Bold);
-        DrawCenteredText(dc, "PROCESS", centerX + procSize / 2, 16, 10, Color.FromRgb(0x5F, 0x6B, 0x85), FontWeight.Bold);
-        DrawCenteredText(dc, "RESOURCE", rightX + resSize / 2, 16, 10, Color.FromRgb(0x5F, 0x6B, 0x85), FontWeight.Bold);
+        DrawCenteredText(dc, "RESOURCE", leftX + resSize / 2, 16, 10, labelMuted, FontWeight.Bold);
+        DrawCenteredText(dc, "PROCESS", centerX + procSize / 2, 16, 10, labelMuted, FontWeight.Bold);
+        DrawCenteredText(dc, "RESOURCE", rightX + resSize / 2, 16, 10, labelMuted, FontWeight.Bold);
 
         // Compute node rects (with drag offsets clamped safely inside canvas)
         var procRects = new Rect[snap.Processes.Count];
@@ -244,8 +256,8 @@ public sealed class BankerRagLiveCanvas : Control
         LayoutRes(rightResIndices, rightX, false);
 
         // Draw edges + live flowing data orbs FIRST (behind nodes)
-        var greenColor = Color.FromRgb(0x05, 0x96, 0x69);
-        var amberColor = Color.FromRgb(0xD9, 0x77, 0x06);
+        var greenColor = dark ? Color.FromRgb(0x34, 0xD3, 0x99) : Color.FromRgb(0x05, 0x96, 0x69);
+        var amberColor = dark ? Color.FromRgb(0xFB, 0xBF, 0x24) : Color.FromRgb(0xD9, 0x77, 0x06);
 
         for (var p = 0; p < snap.Processes.Count; p++)
         {
@@ -311,18 +323,20 @@ public sealed class BankerRagLiveCanvas : Control
             }
 
             var fill = proc.IsFinished
-                ? new SolidColorBrush(isJustDone ? Color.FromRgb(0xD1, 0xFA, 0xE5) : Color.FromRgb(0xE6, 0xF7, 0xF0))
-                : new SolidColorBrush(Color.FromRgb(0xEE, 0xF2, 0xFF));
+                ? new SolidColorBrush(dark
+                    ? (isJustDone ? Color.FromRgb(0x13, 0x3D, 0x31) : Color.FromRgb(0x12, 0x2F, 0x28))
+                    : (isJustDone ? Color.FromRgb(0xD1, 0xFA, 0xE5) : Color.FromRgb(0xE6, 0xF7, 0xF0)))
+                : new SolidColorBrush(dark ? Color.FromRgb(0x25, 0x2A, 0x4A) : Color.FromRgb(0xEE, 0xF2, 0xFF));
             var stroke = proc.IsFinished
                 ? new SolidColorBrush(greenColor)
-                : new SolidColorBrush(Color.FromRgb(0x43, 0x38, 0xCA));
+                : new SolidColorBrush(indigo);
 
             dc.DrawEllipse(fill, new Pen(stroke, isJustDone ? 2.8 : 2.0), rect.Center, rect.Width / 2, rect.Height / 2);
-            DrawCenteredText(dc, proc.Id, rect.Center.X, rect.Center.Y - 12, 15, Color.FromRgb(0x11, 0x18, 0x27), FontWeight.Bold);
+            DrawCenteredText(dc, proc.Id, rect.Center.X, rect.Center.Y - 12, 15, textPrimary, FontWeight.Bold);
 
             var seqPos = snap.SafeSequence.ToList().IndexOf(proc.Id) + 1;
             var sub = proc.IsFinished ? (seqPos > 0 ? $"XONG · #{seqPos}" : "XONG") : "CHƯA XONG";
-            var subColor = proc.IsFinished ? Color.FromRgb(0x04, 0x78, 0x57) : Color.FromRgb(0x5F, 0x6B, 0x85);
+            var subColor = proc.IsFinished ? (dark ? Color.FromRgb(0x6E, 0xE7, 0xB7) : Color.FromRgb(0x04, 0x78, 0x57)) : labelMuted;
             DrawCenteredText(dc, sub, rect.Center.X, rect.Center.Y + 8, 9, subColor, FontWeight.Bold);
         }
 
@@ -338,8 +352,8 @@ public sealed class BankerRagLiveCanvas : Control
             var total = snap.Available[r] + snap.Processes.Sum(p => p.Allocation[r]);
             var returnedDelta = completedProc is null ? 0 : completedProc.Allocation[r];
 
-            dc.DrawRectangle(Brushes.White, new Pen(new SolidColorBrush(greenColor), returnedDelta > 0 ? 2.6 : 2.0), rect, 12, 12);
-            DrawCenteredText(dc, name, rect.Center.X, rect.Top + 10, 14.5, Color.FromRgb(0x11, 0x18, 0x27), FontWeight.Bold);
+            dc.DrawRectangle(new SolidColorBrush(nodeSurface), new Pen(new SolidColorBrush(greenColor), returnedDelta > 0 ? 2.6 : 2.0), rect, 12, 12);
+            DrawCenteredText(dc, name, rect.Center.X, rect.Top + 10, 14.5, textPrimary, FontWeight.Bold);
 
             // Instance dots grid
             var maxShow = Math.Min(total, 20);
@@ -354,18 +368,18 @@ public sealed class BankerRagLiveCanvas : Control
                 var cx = startX + (d % cols) * dotSpacing;
                 var cy = startY + (d / cols) * dotSpacing;
                 var isFree = d < work;
-                var dotColor = isFree ? greenColor : Color.FromRgb(0xCB, 0xD5, 0xE1);
+                var dotColor = isFree ? greenColor : dotEmpty;
                 dc.DrawEllipse(new SolidColorBrush(dotColor), null, new Point(cx, cy), 4.0, 4.0);
             }
 
-            DrawCenteredText(dc, $"Work {work} / {total}", rect.Center.X, rect.Bottom - 20, 9.5, Color.FromRgb(0x04, 0x78, 0x57), FontWeight.Bold);
+            DrawCenteredText(dc, $"Work {work} / {total}", rect.Center.X, rect.Bottom - 20, 9.5, dark ? Color.FromRgb(0x6E, 0xE7, 0xB7) : Color.FromRgb(0x04, 0x78, 0x57), FontWeight.Bold);
 
             // Floating +returned badge when last completed process returned units to this resource
             if (returnedDelta > 0)
             {
                 var badgeRect = new Rect(rect.Center.X - 24, rect.Top - 12, 48, 17);
-                dc.DrawRectangle(new SolidColorBrush(greenColor), new Pen(Brushes.White, 1.2), badgeRect, 8.5, 8.5);
-                DrawCenteredText(dc, $"+{returnedDelta} trả", rect.Center.X, rect.Top - 10, 8.5, Colors.White, FontWeight.Bold);
+                dc.DrawRectangle(new SolidColorBrush(greenColor), new Pen(new SolidColorBrush(nodeSurface), 1.2), badgeRect, 8.5, 8.5);
+                DrawCenteredText(dc, $"+{returnedDelta} trả", rect.Center.X, rect.Top - 10, 8.5, dark ? Color.FromRgb(0x0F, 0x13, 0x20) : Colors.White, FontWeight.Bold);
             }
         }
     }
@@ -450,21 +464,24 @@ public sealed class BankerRagLiveCanvas : Control
                 11, 11);
 
             // Crisp solid numbered token pill
+            var tokenBorder = AppTheme.IsDark ? Color.FromRgb(0x0F, 0x13, 0x20) : Colors.White;
+            var tokenTextFg = AppTheme.IsDark ? Color.FromRgb(0x0F, 0x13, 0x20) : Colors.White;
             dc.DrawRectangle(
                 new SolidColorBrush(color),
-                new Pen(Brushes.White, 1.4),
+                new Pen(new SolidColorBrush(tokenBorder), 1.4),
                 new Rect(pos.X - tokenW / 2, pos.Y - tokenH / 2, tokenW, tokenH),
                 9, 9);
 
-            DrawCenteredText(dc, tokenText, pos.X, pos.Y - 6.5, 9.5, Colors.White, FontWeight.Bold);
+            DrawCenteredText(dc, tokenText, pos.X, pos.Y - 6.5, 9.5, tokenTextFg, FontWeight.Bold);
         }
 
         // Static edge summary pill
         if (ShowLabels)
         {
+            var pillBg = AppTheme.IsDark ? Color.FromRgb(0x1B, 0x22, 0x34) : Colors.White;
             var mid = CubicBezier(start, c1, c2, end, 0.5);
             var pillRect = new Rect(mid.X - 18, mid.Y - 8, 36, 16);
-            dc.DrawRectangle(Brushes.White, new Pen(new SolidColorBrush(strokeColor), 1), pillRect, 8, 8);
+            dc.DrawRectangle(new SolidColorBrush(pillBg), new Pen(new SolidColorBrush(strokeColor), 1), pillRect, 8, 8);
             DrawCenteredText(dc, label, mid.X, mid.Y - 6, 9, strokeColor, FontWeight.Bold);
         }
     }

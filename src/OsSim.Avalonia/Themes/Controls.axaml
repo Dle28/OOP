@@ -51,6 +51,7 @@
     <Style Selector="Button.secondary:pointerover /template/ ContentPresenter#PART_ContentPresenter">
         <Setter Property="Background" Value="{DynamicResource SurfaceSoftBrush}" />
         <Setter Property="BorderBrush" Value="{DynamicResource PrimaryBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
     </Style>
 
     <!-- Pill Preset Chip Button -->
@@ -73,7 +74,7 @@
     <Style Selector="Button.dangerchip">
         <Setter Property="Background" Value="{DynamicResource DangerSoftBrush}" />
         <Setter Property="Foreground" Value="{DynamicResource DangerBrush}" />
-        <Setter Property="BorderBrush" Value="#F3BDC4" />
+        <Setter Property="BorderBrush" Value="{DynamicResource DangerBorderBrush}" />
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="CornerRadius" Value="999" />
         <Setter Property="Padding" Value="11,5" />
@@ -101,8 +102,13 @@
     </Style>
     <Style Selector="Button.navigation:pointerover /template/ ContentPresenter#PART_ContentPresenter">
         <Setter Property="Background" Value="{DynamicResource SurfaceSoftBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
     </Style>
     <Style Selector="Button.navigation.active">
+        <Setter Property="Background" Value="{DynamicResource SidebarActiveGradient}" />
+        <Setter Property="Foreground" Value="{DynamicResource PrimaryBrush}" />
+    </Style>
+    <Style Selector="Button.navigation.active /template/ ContentPresenter#PART_ContentPresenter">
         <Setter Property="Background" Value="{DynamicResource SidebarActiveGradient}" />
         <Setter Property="Foreground" Value="{DynamicResource PrimaryBrush}" />
     </Style>
@@ -123,13 +129,14 @@
         </Setter>
     </Style>
     <Style Selector="Border.card:pointerover">
-        <Setter Property="BoxShadow" Value="0 6 18 0 #144338CA" />
-        <Setter Property="BorderBrush" Value="#C8CEEE" />
+        <Setter Property="BoxShadow" Value="0 6 18 0 #1C4F46E5" />
+        <Setter Property="BorderBrush" Value="{DynamicResource BorderStrongBrush}" />
     </Style>
 
     <!-- Interactive Tile Lift (Actor cards, Gantt blocks, Reference tiles) -->
     <Style Selector="Button.tile">
         <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
         <Setter Property="Padding" Value="0" />
         <Setter Property="BorderThickness" Value="0" />
         <Setter Property="Cursor" Value="Hand" />
@@ -141,11 +148,31 @@
             </Transitions>
         </Setter>
     </Style>
+    <Style Selector="Button.tile /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+    </Style>
     <Style Selector="Button.tile:pointerover">
         <Setter Property="RenderTransform" Value="translateY(-2px) scale(1.03)" />
+        <Setter Property="Opacity" Value="1" />
+    </Style>
+    <Style Selector="Button.tile:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
     </Style>
     <Style Selector="Button.tile:pressed">
         <Setter Property="RenderTransform" Value="translateY(0px) scale(0.97)" />
+    </Style>
+    <Style Selector="Button.tile:pressed /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+    </Style>
+    <Style Selector="Button.tile:disabled">
+        <Setter Property="Opacity" Value="0.78" />
+    </Style>
+    <Style Selector="Button.tile:disabled /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
     </Style>
 
     <!-- Breathing Live Dot Animation -->
@@ -281,7 +308,7 @@
         <Setter Property="Height" Value="8" />
         <Setter Property="CornerRadius" Value="4" />
         <Setter Property="Foreground" Value="{DynamicResource PrimaryGradient}" />
-        <Setter Property="Background" Value="#E4E8F5" />
+        <Setter Property="Background" Value="{DynamicResource TrackBgBrush}" />
         <Setter Property="Transitions">
             <Transitions>
                 <DoubleTransition Property="Value" Duration="0:0:0.28" Easing="CubicEaseOut" />
@@ -301,13 +328,25 @@
         <Setter Property="Foreground" Value="{DynamicResource PrimaryBrush}" />
     </Style>
 
-    <!-- Active Pseudocode Highlight Smoothness -->
+    <!-- Active Pseudocode Highlight Smoothness (Theme-Aware!) -->
     <Style Selector="Border.pseudo-line">
+        <Setter Property="Background" Value="Transparent" />
         <Setter Property="Transitions">
             <Transitions>
                 <BrushTransition Property="Background" Duration="0:0:0.22" />
             </Transitions>
         </Setter>
+    </Style>
+    <Style Selector="Border.pseudo-line.active">
+        <Setter Property="Background" Value="{DynamicResource PseudoActiveBgBrush}" />
+    </Style>
+    <Style Selector="TextBlock.pseudo-text">
+        <Setter Property="Foreground" Value="{DynamicResource MutedBrush}" />
+        <Setter Property="FontWeight" Value="Normal" />
+    </Style>
+    <Style Selector="TextBlock.pseudo-text.active">
+        <Setter Property="Foreground" Value="{DynamicResource PseudoActiveFgBrush}" />
+        <Setter Property="FontWeight" Value="Bold" />
     </Style>
 
     <Style Selector="Border.metric-row">
@@ -325,7 +364,7 @@
         </Setter>
     </Style>
     <Style Selector="Border.metric-row:pointerover">
-        <Setter Property="BorderBrush" Value="#C8CEEE" />
-        <Setter Property="Background" Value="#EEF1FC" />
+        <Setter Property="BorderBrush" Value="{DynamicResource BorderStrongBrush}" />
+        <Setter Property="Background" Value="{DynamicResource CardHoverBgBrush}" />
     </Style>
 </Styles>
