@@ -1,4 +1,5 @@
 using OsSim.Domain.Cpu;
+using OsSim.Domain.CpuMemory;
 using OsSim.Domain.Memory;
 using OsSim.Domain.ResourceAllocation;
 using OsSim.Domain.Simulation;
@@ -31,16 +32,21 @@ public sealed class SimulationCatalog
         ISimulationModule<CpuSchedulingInput, CpuSimulationSnapshot> cpu,
         ISimulationModule<SynchronizationInput, SynchronizationSnapshot> synchronization,
         ISimulationModule<VirtualMemoryInput, VirtualMemorySnapshot> memory,
-        IBankerModule banker)
+        IBankerModule? banker = null)
     {
         _cpu = cpu ?? throw new ArgumentNullException(nameof(cpu));
         _synchronization = synchronization ?? throw new ArgumentNullException(nameof(synchronization));
         _memory = memory ?? throw new ArgumentNullException(nameof(memory));
-        _banker = banker ?? throw new ArgumentNullException(nameof(banker));
+        _banker = banker ?? new BankerModule();
     }
 
     public SimulationCreationResult<CpuSimulationSnapshot> CreateCpuSession(CpuSchedulingInput input) =>
         _cpu.CreateSession(input);
+
+    public SimulationCreationResult<CpuMemorySnapshot> CreateCpuMemorySession(CpuMemoryInput input) =>
+        new CpuMemoryModule(_cpu, _memory).CreateSession(input);
+
+    public CpuMemoryStudy CreateCpuMemoryStudy() => new(new CpuMemoryModule(_cpu, _memory));
 
     public SimulationCreationResult<SynchronizationSnapshot> CreateSynchronizationSession(SynchronizationInput input) =>
         _synchronization.CreateSession(input);

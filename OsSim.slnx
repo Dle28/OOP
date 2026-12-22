@@ -1,6 +1,7 @@
 <Solution>
   <Folder Name="/src/">
     <Project Path="src/OsSim.Application/OsSim.Application.csproj" />
+    <Project Path="src/OsSim.Avalonia/OsSim.Avalonia.csproj" />
     <Project Path="src/OsSim.Domain/OsSim.Domain.csproj" />
     <Project Path="src/OsSim.Wpf/OsSim.Wpf.csproj" />
   </Folder>

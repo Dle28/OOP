@@ -1,0 +1,136 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:views="using:OsSim.Avalonia.Views"
+             x:Class="OsSim.Avalonia.Views.BankerView">
+    <StackPanel Spacing="10">
+        <!-- Preset Pill Bar -->
+        <WrapPanel>
+            <TextBlock Text="MẪU NHANH" FontSize="10" FontWeight="Bold" LetterSpacing="0.7"
+                       Foreground="{DynamicResource MutedBrush}" VerticalAlignment="Center" Margin="2,0,8,0" />
+            <ItemsControl ItemsSource="{Binding Presets}">
+                <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Button Classes="chip" Content="{Binding Label}" ToolTip.Tip="{Binding Description}"
+                                Command="{Binding $parent[ItemsControl].DataContext.LoadPresetCommand}"
+                                CommandParameter="{Binding Key}" />
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </WrapPanel>
+
+        <!-- Dynamic State Hero Banner -->
+        <Border CornerRadius="11" Padding="13,9" Background="{DynamicResource ActionCardGradient}"
+                BorderBrush="#D1D5F8" BorderThickness="1" IsVisible="{Binding !IsUnsafeState}">
+            <Grid ColumnDefinitions="*,Auto">
+                <TextBlock Text="{Binding ResourceGraph.SummaryText}" FontWeight="SemiBold" FontSize="12.5" VerticalAlignment="Center" />
+                <ItemsControl Grid.Column="1" ItemsSource="{Binding SafeSequencePills}" Margin="10,0,0,0">
+                    <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="4" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border Background="{DynamicResource SuccessGradient}" CornerRadius="999" Padding="8,2">
+                                <TextBlock Text="{Binding}" FontSize="10.5" FontWeight="Bold" Foreground="White" />
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </Grid>
+        </Border>
+
+        <Border Classes="deadlock-pulse" CornerRadius="11" Padding="13,9" Background="{DynamicResource DangerGradient}"
+                BorderBrush="{DynamicResource DangerBrush}" BorderThickness="1.4" IsVisible="{Binding IsUnsafeState}">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+                <PathIcon Data="{StaticResource IconAlert}" Width="16" Height="16" Foreground="{DynamicResource DangerBrush}" />
+                <TextBlock Text="{Binding ResourceGraph.SummaryText}" Foreground="{DynamicResource DangerBrush}" FontWeight="Bold" FontSize="12.5" />
+            </StackPanel>
+        </Border>
+
+        <TabControl>
+            <!-- Tab 1: LIVE Animated 3-Column RAG Canvas (Default!) -->
+            <TabItem Header="Đồ thị RAG Live">
+                <Border Classes="card" Margin="0,8,0,0" Padding="14,12">
+                    <StackPanel Spacing="10">
+                        <!-- Filter, Live Toggle & Legend Toolbar -->
+                        <Grid ColumnDefinitions="*,Auto">
+                            <WrapPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <CheckBox IsChecked="{Binding LiveFlowEnabled}" Content="Luồng Live" FontSize="11.5" FontWeight="Bold"
+                                          Foreground="{DynamicResource PrimaryBrush}" Margin="0,0,14,0" />
+                                <CheckBox IsChecked="{Binding ShowAllocationEdges}" Content="A · Allocation (R→P)" FontSize="11.5" FontWeight="SemiBold"
+                                          Foreground="{DynamicResource AccentBrush}" Margin="0,0,14,0" />
+                                <CheckBox IsChecked="{Binding ShowNeedEdges}" Content="N · Need (P→R)" FontSize="11.5" FontWeight="SemiBold"
+                                          Foreground="{DynamicResource WarningBrush}" Margin="0,0,14,0" />
+                                <CheckBox IsChecked="{Binding ShowEdgeLabels}" Content="Nhãn số" FontSize="11.5" />
+                            </WrapPanel>
+                            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                                <StackPanel Orientation="Horizontal" Spacing="4">
+                                    <Ellipse Classes="live-dot" Width="8" Height="8" Fill="#059669" VerticalAlignment="Center" />
+                                    <TextBlock Text="Luồng trả / trống" FontSize="10" Foreground="{DynamicResource MutedBrush}" />
+                                </StackPanel>
+                                <Button Classes="chip" Content="Đặt lại vị trí" Click="OnResetRagClicked" />
+                            </StackPanel>
+                        </Grid>
+
+                        <!-- Live Animated & Draggable RAG Canvas -->
+                        <Border Background="{DynamicResource SurfaceSoftBrush}" CornerRadius="12"
+                                BorderBrush="{DynamicResource BorderBrushSoft}" BorderThickness="1"
+                                ClipToBounds="True">
+                            <views:BankerRagLiveCanvas x:Name="LiveRagCanvas"
+                                                       Snapshot="{Binding Snapshot}"
+                                                       ShowAllocation="{Binding ShowAllocationEdges}"
+                                                       ShowNeed="{Binding ShowNeedEdges}"
+                                                       ShowLabels="{Binding ShowEdgeLabels}"
+                                                       LiveFlowEnabled="{Binding LiveFlowEnabled}" />
+                        </Border>
+
+                        <TextBlock Text="Mẹo: Kéo thả bất kỳ nút RESOURCE hoặc PROCESS nào để sắp xếp lại đồ thị. Khi chạy qua bước SAFE_STEP, hạt cam chạy ngược về tiến trình (Need ≤ Work), nút phát sáng vòng xanh, rồi hạt xanh trả Allocation về Work."
+                                   FontSize="10.5" Foreground="{DynamicResource MutedBrush}" />
+                    </StackPanel>
+                </Border>
+            </TabItem>
+
+            <!-- Tab 2: Matrix & Request Test -->
+            <TabItem Header="Ma trận &amp; Thử Request">
+                <StackPanel Spacing="10" Margin="0,8,0,0">
+                    <Border Classes="card">
+                        <StackPanel Spacing="8">
+                            <TextBlock Text="Ma trận Allocation · Max · Need (Need = Max − Allocation)" FontSize="13.5" FontWeight="Bold" />
+                            <ItemsControl ItemsSource="{Binding ProcessRows}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border Classes="metric-row" Padding="12,8" Margin="0,3">
+                                            <Grid ColumnDefinitions="72,*,*,*,82">
+                                                <Border Background="{DynamicResource PrimarySoftBrush}" CornerRadius="999" Padding="9,3" HorizontalAlignment="Left">
+                                                    <TextBlock Text="{Binding Id}" FontWeight="Bold" Foreground="{DynamicResource PrimaryBrush}" />
+                                                </Border>
+                                                <TextBlock Grid.Column="1" Text="{Binding Allocation, StringFormat='Alloc: {0}'}" VerticalAlignment="Center" FontWeight="SemiBold" />
+                                                <TextBlock Grid.Column="2" Text="{Binding Max, StringFormat='Max: {0}'}" VerticalAlignment="Center" />
+                                                <TextBlock Grid.Column="3" Text="{Binding Need, StringFormat='Need: {0}'}" VerticalAlignment="Center" Foreground="{DynamicResource WarningBrush}" FontWeight="SemiBold" />
+                                                <Border Grid.Column="4" Background="{DynamicResource SuccessSoftBrush}" CornerRadius="999" Padding="8,3" HorizontalAlignment="Right">
+                                                    <TextBlock Text="{Binding Finish}" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}" />
+                                                </Border>
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Classes="card">
+                        <StackPanel Spacing="8">
+                            <TextBlock Text="Kiểm tra Request (trên bản sao trạng thái đầu vào — không sửa session)" FontSize="13.5" FontWeight="Bold" />
+                            <Grid ColumnDefinitions="120,*,Auto">
+                                <TextBox Text="{Binding RequestProcessId}" />
+                                <TextBox Grid.Column="1" Text="{Binding RequestAmountsInput}" Margin="8,0" />
+                                <Button Grid.Column="2" Content="Kiểm tra an toàn" Command="{Binding TestRequestCommand}" />
+                            </Grid>
+                            <Border Background="{DynamicResource SurfaceSoftBrush}" CornerRadius="8" Padding="10,7">
+                                <TextBlock Text="{Binding RequestStatus}" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}" />
+                            </Border>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </TabItem>
+        </TabControl>
+    </StackPanel>
+</UserControl>

@@ -2,63 +2,72 @@
 skinparam componentStyle rectangle
 skinparam packageStyle rectangle
 
-package "OsSim.Wpf — presentation" {
-  [MainWindow / Views] as Views
-  [Module ViewModels] as ViewModels
-  [PlaybackController<T>] as Playback
-  [PulseAnimation] as Pulse
-  [ProgressValueAnimation] as ProgressAnimation
-  [Composition Root] as Composition
+package "OsSim.Avalonia — Cross-Platform UI (Linux / Windows / macOS)" {
+  [MainWindow / Fixed 3-Tier Shell / Setup Drawer] as AvViews
+  [Colors.axaml / Icons.axaml / Controls.axaml] as AvAssets
+  [5 Module ViewModels (CommunityToolkit.Mvvm)] as AvViewModels
+  [PlaybackController<T> (Avalonia DispatcherTimer)] as AvPlayback
+}
+package "OsSim.Wpf — Windows UI (EnableWindowsTargeting)" {
+  [MainWindow / Fixed 3-Tier Shell / Setup Drawer] as WpfViews
+  [Icons.xaml / Flat Styles / Calibrated Diagrams] as WpfAssets
+  [5 Module ViewModels / RagProjectors / Narrator] as WpfViewModels
+  [PlaybackController<T> (WPF DispatcherTimer)] as WpfPlayback
+  [Animations (Pulse / EdgeTravel / Progress)] as Animations
 }
 package "OsSim.Application — use cases" {
-  [ISimulationModuleFactory] as ModuleFactoryContract
-  [DefaultSimulationModuleFactory] as ModuleFactory
   [SimulationCatalog] as Catalog
-  [CpuBenchmarkService] as CpuBenchmark
-  [CpuMemoryStudy / CpuMemoryFiles] as Study
+  [ISimulationModuleFactory / DefaultSimulationModuleFactory] as Factory
+  [CpuBenchmarkService / CpuComparisonService] as CpuCompare
+  [WorkloadGenerator / SimulationPresets] as Generators
+  [ScenarioJsonFiles / CpuMemoryFiles] as Files
+  [CpuMemoryStudy] as Study
 }
 package "OsSim.Domain — simulation rules" {
-  [Simulation Contracts / Sessions] as Contracts
-  [CPU Scheduling] as CPU
-  [Process Synchronization] as Sync
+  [Simulation Contracts / EventLogSlice / Sessions] as Contracts
+  [CPU Scheduling (FCFS/SJF/SRTF/Priority/RR/MLFQ/Aging + I/O)] as CPU
+  [Synchronization (PC / Dining / RW / Barber)] as Sync
   [Banker Resource Allocation] as Banker
-  [Virtual Memory] as Memory
-  [CpuMemoryModule / CpuPageTraceAdapter] as Pipeline
+  [Virtual Memory (FIFO/LRU/Optimal/Clock/EnhancedClock + R/M)] as Memory
+  [CpuMemoryModule (TLB + Fault Penalty)] as Pipeline
 }
 
-Views --> ViewModels : binding / commands
-Views ..> Pulse : attached property
-Views ..> ProgressAnimation : attached property
-ViewModels --> Playback : attach and project snapshots
-ViewModels --> Catalog : create sessions
-ViewModels --> CpuBenchmark : compare policies / export report
-ViewModels --> Study : compare, benchmark and local file I/O
-Composition --> ModuleFactory : compose standard modules
-Composition --> Study : inject CPU and memory contracts
-ModuleFactory ..> ModuleFactoryContract : implements
-ModuleFactory --> CPU : creates
-ModuleFactory --> Sync : creates
-ModuleFactory --> Banker : creates
-ModuleFactory --> Memory : creates
-Catalog --> ModuleFactoryContract : injected
-Catalog --> CPU : CPU session
-Catalog --> Sync : synchronization session
-Catalog --> Banker : safety session and request check
-Catalog --> Memory : memory session
-Catalog --> CpuBenchmark : creates benchmark service
-CpuBenchmark --> CPU : runs policies on equal input
-Study --> Pipeline : creates experiment sessions
-Pipeline --> Contracts : uses simulation contracts
-Pipeline ..> CPU : execution tick DTO
-Pipeline ..> Memory : validated page-reference DTO
-Playback --> Contracts : session commands
+AvViews --> AvViewModels
+AvViews ..> AvAssets
+AvViewModels --> AvPlayback
+AvViewModels --> Catalog
+AvViewModels --> CpuCompare
+AvViewModels --> Generators
+AvViewModels --> Study
+
+WpfViews --> WpfViewModels
+WpfViews ..> WpfAssets
+WpfViews ..> Animations
+WpfViewModels --> WpfPlayback
+WpfViewModels --> Catalog
+WpfViewModels --> CpuCompare
+WpfViewModels --> Generators
+WpfViewModels --> Files
+WpfViewModels --> Study
+
+Catalog --> Factory
+Factory --> CPU
+Factory --> Sync
+Factory --> Banker
+Factory --> Memory
+CpuCompare --> Catalog
+Study --> Pipeline
+Pipeline --> Contracts
+Pipeline ..> CPU
+Pipeline ..> Memory
 CPU --> Contracts
 Sync --> Contracts
 Banker --> Contracts
 Memory --> Contracts
 
 note bottom of Contracts
-  Domain has no WPF dependency.
-  DispatcherTimer and animations belong to Wpf.
+  Domain and Application are pure net10.0.
+  Both UI heads share the same 3-tier fixed UX,
+  color palette, vector icons, and playback semantics.
 end note
 @enduml

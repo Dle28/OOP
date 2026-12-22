@@ -1,127 +1,60 @@
 <UserControl x:Class="OsSim.Wpf.Views.SynchronizationView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:views="clr-namespace:OsSim.Wpf.Views"
              xmlns:animations="clr-namespace:OsSim.Wpf.Animations">
-    <Grid Margin="9">
-            <Grid.RowDefinitions>
-                <RowDefinition Height="Auto" />
-                <RowDefinition Height="Auto" />
-                <RowDefinition Height="Auto" />
-                <RowDefinition Height="Auto" />
-                <RowDefinition Height="Auto" />
-                <RowDefinition Height="Auto" />
-                <RowDefinition Height="Auto" />
-                <RowDefinition Height="*" />
-            </Grid.RowDefinitions>
+    <StackPanel>
+        <!-- Preset chips + clean Auto Dispatch action (removed redundant Actor ComboBox!) -->
+        <DockPanel Margin="0,0,0,6">
+            <Button DockPanel.Dock="Right" Command="{Binding AutoDispatchCommand}"
+                    Style="{StaticResource SecondaryButtonStyle}" Padding="10,4"
+                    ToolTip="Tự động chọn actor Sẵn sàng đầu tiên và chạy 1 bước">
+                <TextBlock Text="Chọn tự động (1 bước)" FontSize="11.5" />
+            </Button>
+            <WrapPanel VerticalAlignment="Center">
+                <TextBlock Text="Mẫu:" FontSize="11" FontWeight="Bold" Foreground="{StaticResource MutedBrush}"
+                           VerticalAlignment="Center" Margin="2,0,6,0" />
+                <ItemsControl ItemsSource="{Binding Presets}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Button Content="{Binding Label}" Style="{StaticResource ChipButtonStyle}"
+                                    ToolTip="{Binding Description}"
+                                    Command="{Binding DataContext.LoadPresetCommand, RelativeSource={RelativeSource AncestorType={x:Type ItemsControl}}}"
+                                    CommandParameter="{Binding Key}" />
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </WrapPanel>
+        </DockPanel>
 
-            <StackPanel Grid.Row="0" Margin="4,2,4,5">
-                <TextBlock Text="Đồng bộ tiến trình" FontSize="20" FontWeight="SemiBold" />
-                <TextBlock Text="Quan sát actor, tài nguyên và deadlock theo từng bước."
-                           Foreground="{StaticResource MutedBrush}" Margin="0,2,0,0" />
-            </StackPanel>
+        <!-- Row 1: Actors (left) + Semaphores/Resources (right) -->
+        <Grid Margin="0,0,0,8">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="1.35*" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
 
-            <Expander Grid.Row="1" Header="Thiết lập kịch bản" IsExpanded="False" Margin="3">
-                <Border Style="{StaticResource SurfaceCardStyle}">
-                    <Grid>
-                        <Grid.RowDefinitions>
-                            <RowDefinition Height="Auto" />
-                            <RowDefinition Height="Auto" />
-                        </Grid.RowDefinitions>
-                        <WrapPanel Grid.Row="0" VerticalAlignment="Bottom">
-                            <StackPanel Width="230">
-                                <TextBlock Text="Kịch bản" Foreground="{StaticResource MutedBrush}" Margin="4,0" />
-                                <ComboBox ItemsSource="{Binding Scenarios}" DisplayMemberPath="Label"
-                                          SelectedValuePath="Value" SelectedValue="{Binding SelectedScenario}" />
-                            </StackPanel>
-                            <StackPanel Width="270" Visibility="{Binding DiningVisibility}">
-                                <TextBlock Text="Cách lấy đũa" Foreground="{StaticResource MutedBrush}" Margin="4,0" />
-                                <ComboBox ItemsSource="{Binding DiningModes}" DisplayMemberPath="Label"
-                                          SelectedValuePath="Value" SelectedValue="{Binding SelectedDiningMode}" />
-                            </StackPanel>
-                            <Button Content="Tạo mô phỏng" Command="{Binding CreateSimulationCommand}"
-                                    VerticalAlignment="Bottom" Margin="8,4,4,4" />
-                        </WrapPanel>
-                        <WrapPanel Grid.Row="1" Margin="0,5,0,0">
-                            <StackPanel Visibility="{Binding ProducerConsumerVisibility}">
-                                <TextBlock Text="Sức chứa buffer" Foreground="{StaticResource MutedBrush}" Margin="4,0" />
-                                <TextBox Text="{Binding BufferCapacity, UpdateSourceTrigger=PropertyChanged}" Width="88" />
-                            </StackPanel>
-                            <StackPanel Visibility="{Binding ProducerConsumerVisibility}">
-                                <TextBlock Text="Số nhà sản xuất" Foreground="{StaticResource MutedBrush}" Margin="4,0" />
-                                <TextBox Text="{Binding ProducerCount, UpdateSourceTrigger=PropertyChanged}" Width="88" />
-                            </StackPanel>
-                            <StackPanel Visibility="{Binding ProducerConsumerVisibility}">
-                                <TextBlock Text="Số người tiêu dùng" Foreground="{StaticResource MutedBrush}" Margin="4,0" />
-                                <TextBox Text="{Binding ConsumerCount, UpdateSourceTrigger=PropertyChanged}" Width="88" />
-                            </StackPanel>
-                            <StackPanel Visibility="{Binding ProducerConsumerVisibility}">
-                                <TextBlock Text="Sản phẩm mỗi nhà sản xuất" Foreground="{StaticResource MutedBrush}" Margin="4,0" />
-                                <TextBox Text="{Binding ItemsPerProducer, UpdateSourceTrigger=PropertyChanged}" Width="88" />
-                            </StackPanel>
-                            <StackPanel Visibility="{Binding ProducerConsumerVisibility}">
-                                <TextBlock Text="Sản phẩm mỗi người tiêu dùng" Foreground="{StaticResource MutedBrush}" Margin="4,0" />
-                                <TextBox Text="{Binding ItemsPerConsumer, UpdateSourceTrigger=PropertyChanged}" Width="88" />
-                            </StackPanel>
-                            <StackPanel Visibility="{Binding DiningVisibility}">
-                                <TextBlock Text="Số triết gia" Foreground="{StaticResource MutedBrush}" Margin="4,0" />
-                                <TextBox Text="{Binding PhilosopherCount, UpdateSourceTrigger=PropertyChanged}" Width="88" />
-                            </StackPanel>
-                            <StackPanel Visibility="{Binding DiningVisibility}">
-                                <TextBlock Text="Số bữa mỗi người" Foreground="{StaticResource MutedBrush}" Margin="4,0" />
-                                <TextBox Text="{Binding MealsPerPhilosopher, UpdateSourceTrigger=PropertyChanged}" Width="88" />
-                            </StackPanel>
-                        </WrapPanel>
-                    </Grid>
-                </Border>
-            </Expander>
-
-            <views:PlaybackControls Grid.Row="2" DataContext="{Binding Playback}" />
-
-            <Border Grid.Row="3" Style="{StaticResource SurfaceCardStyle}" Padding="12,9">
-                <Grid>
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="Auto" />
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="Auto" />
-                    </Grid.ColumnDefinitions>
-                    <Border Background="{StaticResource SurfaceSoftBrush}"
-                            CornerRadius="7" Padding="9,5" Margin="0,0,12,0">
-                        <TextBlock Text="{Binding StepText}" FontWeight="SemiBold"
-                                   Foreground="{StaticResource PrimaryBrush}" />
-                    </Border>
-                    <WrapPanel Grid.Column="1" VerticalAlignment="Center">
-                        <TextBlock Text="Actor:" Foreground="{StaticResource MutedBrush}"
-                                   VerticalAlignment="Center" />
-                        <ComboBox ItemsSource="{Binding ReadyActors}" DisplayMemberPath="Label" SelectedValuePath="Value"
-                                  SelectedValue="{Binding SelectedActorId}" Width="190" />
-                    </WrapPanel>
-                    <TextBlock Grid.Column="2" Text="{Binding StatusText}" Foreground="{StaticResource AccentBrush}"
-                               VerticalAlignment="Center" Margin="10,0" MaxWidth="240" TextWrapping="NoWrap"
-                               TextTrimming="CharacterEllipsis" />
-                </Grid>
-            </Border>
-
-            <Grid Grid.Row="5" Margin="0,0,0,2">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="1.4*" />
-                    <ColumnDefinition Width="*" />
-                </Grid.ColumnDefinitions>
-
-                <GroupBox Grid.Column="0" Header="Actor ảo" Margin="5">
-                    <StackPanel>
-                        <ItemsControl ItemsSource="{Binding Actors}">
-                            <ItemsControl.ItemsPanel>
-                                <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
-                            </ItemsControl.ItemsPanel>
-                            <ItemsControl.ItemTemplate>
-                                <DataTemplate>
-                                    <Button Padding="0" Margin="3" Background="Transparent" BorderThickness="0"
-                                            HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch"
-                                            Command="{Binding DataContext.DispatchActorCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
-                                            CommandParameter="{Binding ActorId}" IsEnabled="{Binding CanDispatch}"
-                                            ToolTip="Chọn actor này và chạy một bước">
-                                    <Border Width="176" Padding="8" CornerRadius="9"
+            <Border Grid.Column="0" Style="{StaticResource SurfaceCardStyle}" Margin="0,0,4,0" Padding="11,9">
+                <StackPanel>
+                    <DockPanel Margin="2,0,2,6">
+                        <TextBlock Text="Actor ảo" FontWeight="SemiBold" />
+                        <TextBlock DockPanel.Dock="Right" Text="Nhấn thẻ Sẵn sàng để chạy 1 bước"
+                                   FontSize="10.5" Foreground="{StaticResource MutedBrush}" />
+                    </DockPanel>
+                    <ItemsControl ItemsSource="{Binding Actors}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Button Padding="0" Margin="3" Background="Transparent" BorderThickness="0"
+                                        HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch"
+                                        Command="{Binding DataContext.DispatchActorCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                        CommandParameter="{Binding ActorId}" IsEnabled="{Binding CanDispatch}"
+                                        ToolTip="Nhấn để thực thi 1 bước nguyên tử của actor này">
+                                    <Border Width="154" Padding="8,7" CornerRadius="8"
                                             RenderTransformOrigin="0.5,0.5"
                                             animations:PulseAnimation.PulseVersion="{Binding PulseVersion}">
                                         <Border.RenderTransform><ScaleTransform /></Border.RenderTransform>
@@ -132,12 +65,12 @@
                                                 <Setter Property="BorderThickness" Value="1" />
                                                 <Style.Triggers>
                                                     <DataTrigger Binding="{Binding IsDispatched}" Value="True">
-                                                        <Setter Property="Background" Value="#E8F4F7" />
+                                                        <Setter Property="Background" Value="{StaticResource SuccessSoftBrush}" />
                                                         <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}" />
                                                         <Setter Property="BorderThickness" Value="2" />
                                                     </DataTrigger>
                                                     <DataTrigger Binding="{Binding IsBlocked}" Value="True">
-                                                        <Setter Property="Background" Value="#FFF4E7" />
+                                                        <Setter Property="Background" Value="{StaticResource WarningSoftBrush}" />
                                                         <Setter Property="BorderBrush" Value="{StaticResource WarningBrush}" />
                                                         <Setter Property="BorderThickness" Value="2" />
                                                     </DataTrigger>
@@ -146,156 +79,201 @@
                                         </Border.Style>
                                         <StackPanel>
                                             <DockPanel>
-                                                <TextBlock Text="{Binding Id}" FontWeight="Bold" />
-                                                <TextBlock DockPanel.Dock="Right" Margin="8,0,0,0" Text="{Binding State}"
-                                                           Foreground="{StaticResource AccentBrush}" />
+                                                <TextBlock Text="{Binding Id}" FontWeight="Bold" FontSize="12" />
+                                                <TextBlock DockPanel.Dock="Right" Text="{Binding State}" FontSize="10"
+                                                           FontWeight="SemiBold" Foreground="{StaticResource AccentBrush}" />
                                             </DockPanel>
-                                            <TextBlock Text="{Binding Role}" Foreground="{StaticResource MutedBrush}" Margin="0,2,0,4" />
-                                            <TextBlock Text="{Binding HeldResources}" TextWrapping="Wrap" />
-                                            <TextBlock Text="{Binding WaitingFor}" Foreground="{StaticResource WarningBrush}"
-                                                       Margin="0,3,0,0" />
-                                            <TextBlock Text="{Binding CompletedWorkLabel}"
-                                                       Foreground="{StaticResource MutedBrush}" Margin="0,5,0,0" />
+                                            <TextBlock Text="{Binding Role}" FontSize="10" Foreground="{StaticResource MutedBrush}" />
+                                            <TextBlock Text="{Binding WaitingFor, StringFormat={}Chờ: {0}}" FontSize="10.5"
+                                                       Foreground="{StaticResource WarningBrush}" Margin="0,2,0,0" />
+                                            <TextBlock Text="{Binding CompletedWorkLabel}" FontSize="10"
+                                                       Foreground="{StaticResource MutedBrush}" Margin="0,2,0,0" />
                                         </StackPanel>
                                     </Border>
-                                    </Button>
-                                </DataTemplate>
-                            </ItemsControl.ItemTemplate>
-                        </ItemsControl>
-                    </StackPanel>
-                </GroupBox>
+                                </Button>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
 
-                <GroupBox Grid.Column="1" Header="Semaphore, mutex và tài nguyên" Margin="5">
-                    <DataGrid ItemsSource="{Binding Resources}" MinHeight="180" MaxHeight="300">
+            <Border Grid.Column="1" Style="{StaticResource SurfaceCardStyle}" Margin="4,0,0,0" Padding="11,9">
+                <StackPanel>
+                    <TextBlock Text="Semaphore · Mutex · Tài nguyên" FontWeight="SemiBold" Margin="2,0,0,6" />
+                    <DataGrid ItemsSource="{Binding Resources}" MaxHeight="220">
                         <DataGrid.Columns>
-                            <DataGridTextColumn Header="Tài nguyên" Binding="{Binding Id}" Width="1.2*" />
-                            <DataGridTextColumn Header="Giá trị" Binding="{Binding Count}" Width="0.5*" />
-                            <DataGridTextColumn Header="Đang giữ" Binding="{Binding OwnerActorId}" Width="1*" />
-                            <DataGridTextColumn Header="Hàng đợi FIFO" Binding="{Binding WaitQueue}" Width="1.4*" />
+                            <DataGridTextColumn Header="Tên" Binding="{Binding Id}" Width="1*" />
+                            <DataGridTextColumn Header="Val" Binding="{Binding Count}" Width="0.45*" />
+                            <DataGridTextColumn Header="Giữ bởi" Binding="{Binding OwnerActorId}" Width="0.95*" />
+                            <DataGridTextColumn Header="Hàng đợi FIFO" Binding="{Binding WaitQueue}" Width="1.2*" />
                         </DataGrid.Columns>
                     </DataGrid>
-                </GroupBox>
-            </Grid>
+                </StackPanel>
+            </Border>
+        </Grid>
 
-            <Grid Grid.Row="6" Margin="0,0,0,2">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="1.2*" />
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="*" />
-                </Grid.ColumnDefinitions>
-                <GroupBox Grid.Column="0" Header="Buffer hữu hạn">
-                    <StackPanel>
-                        <DockPanel Margin="4,0,4,6">
-                            <TextBlock Text="{Binding BufferSummary}" FontWeight="SemiBold" />
-                            <TextBlock DockPanel.Dock="Right" Text="Lấy trước → thêm sau"
-                                       Foreground="{StaticResource MutedBrush}" Margin="8,0,0,0" />
-                        </DockPanel>
-                        <ItemsControl ItemsSource="{Binding BufferSlots}">
+        <!-- Optional Buffer / Waiting Chairs strip -->
+        <Border Style="{StaticResource SurfaceCardStyle}" Margin="0,0,0,8" Padding="11,9"
+                Visibility="{Binding BufferSectionVisibility}">
+            <StackPanel>
+                <DockPanel Margin="2,0,2,5">
+                    <TextBlock Text="{Binding BufferSummary}" FontWeight="SemiBold" />
+                    <TextBlock DockPanel.Dock="Right" Text="FIFO: vào sau → ra trước"
+                               FontSize="10.5" Foreground="{StaticResource MutedBrush}" />
+                </DockPanel>
+                <ItemsControl ItemsSource="{Binding BufferSlots}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border Width="118" MinHeight="42" Padding="7,4" Margin="2" CornerRadius="7">
+                                <Border.Style>
+                                    <Style TargetType="{x:Type Border}">
+                                        <Setter Property="Background" Value="{StaticResource SurfaceSoftBrush}" />
+                                        <Setter Property="BorderBrush" Value="{StaticResource BorderBrushSoft}" />
+                                        <Setter Property="BorderThickness" Value="1" />
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding IsOccupied}" Value="True">
+                                                <Setter Property="Background" Value="{StaticResource PrimarySoftBrush}" />
+                                                <Setter Property="BorderBrush" Value="{StaticResource PrimaryBrush}" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Border.Style>
+                                <StackPanel>
+                                    <TextBlock Text="{Binding PositionLabel}" FontSize="9.5" Foreground="{StaticResource MutedBrush}" />
+                                    <TextBlock Text="{Binding ContentLabel}" FontSize="11.5" FontWeight="SemiBold"
+                                               Foreground="{StaticResource PrimaryBrush}" TextTrimming="CharacterEllipsis" />
+                                </StackPanel>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+        </Border>
+
+        <!-- Row 2: True Node-Edge RAG Canvas with Deadlock Cycle Banner -->
+        <Border Style="{StaticResource SurfaceCardStyle}" Margin="0" Padding="11,9">
+            <StackPanel>
+                <DockPanel Margin="2,0,2,6">
+                    <TextBlock Text="Đồ thị chờ · RAG (Resource Allocation Graph)" FontWeight="SemiBold" />
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                        <Ellipse Width="9" Height="9" Fill="{StaticResource PrimarySoftBrush}" Stroke="{StaticResource PrimaryBrush}" Margin="0,0,3,0" />
+                        <TextBlock Text="Actor" FontSize="10" Foreground="{StaticResource MutedBrush}" Margin="0,0,9,0" />
+                        <Rectangle Width="9" Height="9" Fill="{StaticResource SuccessSoftBrush}" Stroke="{StaticResource SuccessBrush}" Margin="0,0,3,0" />
+                        <TextBlock Text="Resource" FontSize="10" Foreground="{StaticResource MutedBrush}" Margin="0,0,9,0" />
+                        <Line X1="0" Y1="5" X2="14" Y2="5" Stroke="{StaticResource SuccessBrush}" StrokeThickness="2" VerticalAlignment="Center" Margin="0,0,3,0" />
+                        <TextBlock Text="Giữ" FontSize="10" Foreground="{StaticResource MutedBrush}" Margin="0,0,9,0" />
+                        <Line X1="0" Y1="5" X2="14" Y2="5" Stroke="{StaticResource WarningBrush}" StrokeThickness="2" StrokeDashArray="3,2" VerticalAlignment="Center" Margin="0,0,3,0" />
+                        <TextBlock Text="Chờ" FontSize="10" Foreground="{StaticResource MutedBrush}" />
+                    </StackPanel>
+                </DockPanel>
+
+                <!-- Prominent Deadlock Cycle Badge directly on the RAG -->
+                <Border Background="{StaticResource DangerSoftBrush}" BorderBrush="{StaticResource DangerBrush}"
+                        BorderThickness="1" CornerRadius="7" Padding="10,6" Margin="0,0,0,6"
+                        Visibility="{Binding SyncRagGraph.HasDeadlockCycle, Converter={StaticResource BoolToVisibilityConverter}}">
+                    <StackPanel Orientation="Horizontal">
+                        <Path Data="{StaticResource IconAlert}" Fill="{StaticResource DangerBrush}"
+                              Width="14" Height="14" Stretch="Uniform" VerticalAlignment="Center" Margin="0,0,7,0" />
+                        <TextBlock Text="{Binding SyncRagGraph.CycleBannerText}" Foreground="{StaticResource DangerBrush}"
+                                   FontWeight="Bold" FontSize="11.5" />
+                    </StackPanel>
+                </Border>
+
+                <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+                    <Grid Width="{Binding SyncRagGraph.CanvasWidth}" Height="{Binding SyncRagGraph.CanvasHeight}">
+                        <!-- Edges -->
+                        <ItemsControl ItemsSource="{Binding SyncRagGraph.Edges}">
                             <ItemsControl.ItemsPanel>
-                                <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+                                <ItemsPanelTemplate><Canvas /></ItemsPanelTemplate>
                             </ItemsControl.ItemsPanel>
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
-                                    <Border Width="132" MinHeight="48" Padding="7,5" Margin="2" CornerRadius="8"
-                                            RenderTransformOrigin="0.5,0.5"
-                                            animations:PulseAnimation.PulseVersion="{Binding PulseVersion}">
-                                        <Border.RenderTransform><ScaleTransform /></Border.RenderTransform>
+                                    <Canvas>
+                                        <Path Data="{Binding RouteGeometry}" Fill="Transparent" ToolTip="{Binding ToolTipText}">
+                                            <Path.Style>
+                                                <Style TargetType="{x:Type Path}">
+                                                    <Setter Property="Stroke" Value="{StaticResource WarningBrush}" />
+                                                    <Setter Property="StrokeThickness" Value="1.8" />
+                                                    <Setter Property="StrokeDashArray" Value="4,3" />
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding IsAllocation}" Value="True">
+                                                            <Setter Property="Stroke" Value="{StaticResource SuccessBrush}" />
+                                                            <Setter Property="StrokeDashArray" Value="{x:Null}" />
+                                                        </DataTrigger>
+                                                        <DataTrigger Binding="{Binding IsInCycle}" Value="True">
+                                                            <Setter Property="Stroke" Value="{StaticResource DangerBrush}" />
+                                                            <Setter Property="StrokeThickness" Value="2.6" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </Path.Style>
+                                        </Path>
+                                        <Polygon Points="{Binding ArrowPoints}">
+                                            <Polygon.Style>
+                                                <Style TargetType="{x:Type Polygon}">
+                                                    <Setter Property="Fill" Value="{StaticResource WarningBrush}" />
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding IsAllocation}" Value="True">
+                                                            <Setter Property="Fill" Value="{StaticResource SuccessBrush}" />
+                                                        </DataTrigger>
+                                                        <DataTrigger Binding="{Binding IsInCycle}" Value="True">
+                                                            <Setter Property="Fill" Value="{StaticResource DangerBrush}" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </Polygon.Style>
+                                        </Polygon>
+                                    </Canvas>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+
+                        <!-- Nodes -->
+                        <ItemsControl ItemsSource="{Binding SyncRagGraph.Nodes}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate><Canvas /></ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Canvas.Left="{Binding Left}" Canvas.Top="{Binding Top}"
+                                            Width="{Binding Width}" Height="{Binding Height}"
+                                            ToolTip="{Binding ToolTipText}" Padding="4,2">
                                         <Border.Style>
                                             <Style TargetType="{x:Type Border}">
-                                                <Setter Property="Background" Value="#F1F4F7" />
-                                                <Setter Property="BorderBrush" Value="{StaticResource BorderBrushSoft}" />
-                                                <Setter Property="BorderThickness" Value="1" />
+                                                <Setter Property="Background" Value="{StaticResource PrimarySoftBrush}" />
+                                                <Setter Property="BorderBrush" Value="{StaticResource PrimaryBrush}" />
+                                                <Setter Property="BorderThickness" Value="1.6" />
+                                                <Setter Property="CornerRadius" Value="22" />
                                                 <Style.Triggers>
-                                                    <DataTrigger Binding="{Binding IsOccupied}" Value="True">
-                                                        <Setter Property="Background" Value="#EAF4FA" />
-                                                        <Setter Property="BorderBrush" Value="{StaticResource PrimaryBrush}" />
+                                                    <DataTrigger Binding="{Binding IsResource}" Value="True">
+                                                        <Setter Property="Background" Value="{StaticResource SuccessSoftBrush}" />
+                                                        <Setter Property="BorderBrush" Value="{StaticResource SuccessBrush}" />
+                                                        <Setter Property="CornerRadius" Value="6" />
+                                                    </DataTrigger>
+                                                    <DataTrigger Binding="{Binding IsInCycle}" Value="True">
+                                                        <Setter Property="Background" Value="{StaticResource DangerSoftBrush}" />
+                                                        <Setter Property="BorderBrush" Value="{StaticResource DangerBrush}" />
+                                                        <Setter Property="BorderThickness" Value="2.4" />
                                                     </DataTrigger>
                                                 </Style.Triggers>
                                             </Style>
                                         </Border.Style>
-                                        <StackPanel>
-                                            <TextBlock Text="{Binding PositionLabel}" FontSize="11"
-                                                       Foreground="{StaticResource MutedBrush}" />
-                                            <TextBlock Text="{Binding ContentLabel}" FontWeight="SemiBold"
-                                                       Foreground="{StaticResource PrimaryBrush}" TextTrimming="CharacterEllipsis" />
+                                        <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                                            <TextBlock Text="{Binding Label}" FontSize="11" FontWeight="Bold"
+                                                       TextAlignment="Center" TextWrapping="NoWrap" />
+                                            <TextBlock Text="{Binding SubLabel}" FontSize="9" Foreground="{StaticResource MutedBrush}"
+                                                       TextAlignment="Center" />
                                         </StackPanel>
                                     </Border>
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
-                    </StackPanel>
-                </GroupBox>
-                <GroupBox Grid.Column="1" Header="Đồ thị chờ · RAG">
-                    <StackPanel>
-                        <TextBlock Text="{Binding WaitGraphSummary}" FontSize="11"
-                                   Foreground="{StaticResource MutedBrush}" Margin="3,0,3,5" />
-                        <ItemsControl ItemsSource="{Binding WaitGraphEdges}">
-                            <ItemsControl.ItemTemplate>
-                                <DataTemplate>
-                                    <Grid Margin="2">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="*" />
-                                            <ColumnDefinition Width="Auto" />
-                                            <ColumnDefinition Width="*" />
-                                        </Grid.ColumnDefinitions>
-                                        <Border CornerRadius="7" Padding="6,5"
-                                                Background="{StaticResource SurfaceSoftBrush}"
-                                                BorderBrush="{StaticResource BorderBrushSoft}" BorderThickness="1">
-                                            <TextBlock Text="{Binding FromLabel}" FontWeight="SemiBold"
-                                                       TextAlignment="Center" />
-                                        </Border>
-                                        <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="4,0">
-                                            <TextBlock Text="→" FontSize="16" FontWeight="SemiBold"
-                                                       HorizontalAlignment="Center">
-                                                <TextBlock.Style>
-                                                    <Style TargetType="{x:Type TextBlock}">
-                                                        <Setter Property="Foreground" Value="{StaticResource PrimaryBrush}" />
-                                                        <Style.Triggers>
-                                                            <DataTrigger Binding="{Binding IsAllocation}" Value="True">
-                                                                <Setter Property="Foreground" Value="{StaticResource SuccessBrush}" />
-                                                            </DataTrigger>
-                                                        </Style.Triggers>
-                                                    </Style>
-                                                </TextBlock.Style>
-                                            </TextBlock>
-                                            <TextBlock Text="{Binding EdgeLabel}" FontSize="10" FontWeight="Bold"
-                                                       HorizontalAlignment="Center">
-                                                <TextBlock.Style>
-                                                    <Style TargetType="{x:Type TextBlock}">
-                                                        <Setter Property="Foreground" Value="{StaticResource PrimaryBrush}" />
-                                                        <Style.Triggers>
-                                                            <DataTrigger Binding="{Binding IsAllocation}" Value="True">
-                                                                <Setter Property="Foreground" Value="{StaticResource SuccessBrush}" />
-                                                            </DataTrigger>
-                                                        </Style.Triggers>
-                                                    </Style>
-                                                </TextBlock.Style>
-                                            </TextBlock>
-                                        </StackPanel>
-                                        <Border Grid.Column="2" CornerRadius="7" Padding="6,5"
-                                                Background="{StaticResource SurfaceSoftBrush}"
-                                                BorderBrush="{StaticResource BorderBrushSoft}" BorderThickness="1">
-                                            <TextBlock Text="{Binding ToLabel}" FontWeight="SemiBold"
-                                                       TextAlignment="Center" />
-                                        </Border>
-                                    </Grid>
-                                </DataTemplate>
-                            </ItemsControl.ItemTemplate>
-                        </ItemsControl>
-                    </StackPanel>
-                </GroupBox>
-                <GroupBox Grid.Column="2" Header="Chu trình deadlock">
-                    <StackPanel>
-                        <TextBlock Text="{Binding DeadlockSummary}" FontSize="11"
-                                   Foreground="{StaticResource MutedBrush}" Margin="3,0,3,5" />
-                        <ItemsControl ItemsSource="{Binding DeadlockCycles}" />
-                    </StackPanel>
-                </GroupBox>
-            </Grid>
-
-            <Expander Grid.Row="7" Header="Nhật ký sự kiện" IsExpanded="False" Margin="3">
-                <ListBox ItemsSource="{Binding Events}" DisplayMemberPath="Description" Height="92" />
-            </Expander>
-        </Grid>
+                    </Grid>
+                </ScrollViewer>
+            </StackPanel>
+        </Border>
+    </StackPanel>
 </UserControl>
-

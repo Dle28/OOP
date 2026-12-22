@@ -3,282 +3,187 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:views="clr-namespace:OsSim.Wpf.Views"
              xmlns:animations="clr-namespace:OsSim.Wpf.Animations">
-    <Grid Margin="9">
-            <Grid.RowDefinitions>
-                <RowDefinition Height="Auto" />
-                <RowDefinition Height="Auto" />
-                <RowDefinition Height="Auto" />
-                <RowDefinition Height="Auto" />
-                <RowDefinition Height="Auto" />
-                <RowDefinition Height="Auto" />
-                <RowDefinition Height="*" />
-                <RowDefinition Height="Auto" />
-                <RowDefinition Height="Auto" />
-                <RowDefinition Height="Auto" />
-            </Grid.RowDefinitions>
+    <StackPanel>
+        <!-- Quick Preset Chips (1-click switching) -->
+        <WrapPanel Margin="0,0,0,6" VerticalAlignment="Center">
+            <TextBlock Text="Mẫu:" FontSize="11" FontWeight="Bold" Foreground="{StaticResource MutedBrush}"
+                       VerticalAlignment="Center" Margin="2,0,6,0" />
+            <ItemsControl ItemsSource="{Binding Presets}">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Button Content="{Binding Label}" Style="{StaticResource ChipButtonStyle}"
+                                ToolTip="{Binding Description}"
+                                Command="{Binding DataContext.LoadPresetCommand, RelativeSource={RelativeSource AncestorType={x:Type ItemsControl}}}"
+                                CommandParameter="{Binding Key}" />
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </WrapPanel>
 
-            <StackPanel Grid.Row="0" Margin="4,2,4,5">
-                <TextBlock Text="Lập lịch CPU" FontSize="20" FontWeight="SemiBold" />
-                <TextBlock Text="Theo dõi tiến trình đang chạy, hàng đợi và biểu đồ Gantt."
-                           Foreground="{StaticResource MutedBrush}" Margin="0,2,0,0" />
-            </StackPanel>
-
-            <Expander Grid.Row="1" Header="Thiết lập kịch bản" IsExpanded="False" Margin="3">
-                <Border Style="{StaticResource SurfaceCardStyle}">
-                    <Grid>
-                        <Grid.RowDefinitions>
-                            <RowDefinition Height="Auto" />
-                            <RowDefinition Height="Auto" />
-                        </Grid.RowDefinitions>
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="1.25*" />
-                            <ColumnDefinition Width="1.75*" />
-                        </Grid.ColumnDefinitions>
-                        <WrapPanel Grid.Row="0" Grid.ColumnSpan="2" Margin="0,0,0,7" VerticalAlignment="Center">
-                            <TextBlock Text="Mẫu nhanh" FontWeight="SemiBold" Foreground="{StaticResource MutedBrush}"
-                                       VerticalAlignment="Center" Margin="3,0,6,0" />
-                            <Button Content="Cơ bản" Style="{StaticResource SecondaryButtonStyle}"
-                                    Command="{Binding LoadPresetCommand}" CommandParameter="basic"
-                                    ToolTip="Nạp workload mẫu rồi tạo mô phỏng" />
-                            <Button Content="CPU rỗi" Style="{StaticResource SecondaryButtonStyle}"
-                                    Command="{Binding LoadPresetCommand}" CommandParameter="idle"
-                                    ToolTip="Nạp ví dụ có khoảng CPU rỗi rồi tạo mô phỏng" />
-                            <Button Content="Round Robin" Style="{StaticResource SecondaryButtonStyle}"
-                                    Command="{Binding LoadPresetCommand}" CommandParameter="round-robin"
-                                    ToolTip="Nạp ví dụ chia lát Round Robin rồi tạo mô phỏng" />
-                        </WrapPanel>
-                        <StackPanel Grid.Row="1">
-                            <TextBlock Text="Danh sách tiến trình" FontWeight="SemiBold" />
-                            <TextBlock Text="Mã, thời điểm đến, CPU burst, độ ưu tiên"
-                                       Foreground="{StaticResource MutedBrush}" Margin="0,2,0,4" />
-                            <TextBox Text="{Binding ProcessInput, UpdateSourceTrigger=PropertyChanged}"
-                                     AcceptsReturn="True" MinHeight="76" MaxHeight="104"
-                                     VerticalScrollBarVisibility="Auto" FontFamily="Consolas" />
-                        </StackPanel>
-                        <Grid Grid.Row="1" Grid.Column="1" Margin="16,0,0,0" VerticalAlignment="Center">
+        <TabControl>
+            <!-- Tab 1: Live Simulation Stage -->
+            <TabItem Header="Mô phỏng trực quan">
+                <StackPanel Margin="0,6,0,0">
+                    <!-- Compact Combined Status Strip: CPU Core + Ready Queue -->
+                    <Border Style="{StaticResource SurfaceCardStyle}" Margin="0,0,0,8" Padding="12,10">
+                        <Grid>
                             <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="128" />
-                                <ColumnDefinition Width="132" />
                                 <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="0.9*" />
+                                <ColumnDefinition Width="1.2*" />
                             </Grid.ColumnDefinitions>
-                            <StackPanel>
-                                <TextBlock Text="Thuật toán" Foreground="{StaticResource MutedBrush}" Margin="4,0" />
-                                <ComboBox ItemsSource="{Binding Algorithms}" DisplayMemberPath="Label"
-                                          SelectedValuePath="Value" SelectedValue="{Binding SelectedAlgorithm}" />
+
+                            <Border Width="44" Height="44" CornerRadius="22" Background="{StaticResource PrimaryBrush}"
+                                    RenderTransformOrigin="0.5,0.5"
+                                    animations:PulseAnimation.PulseVersion="{Binding CpuPulseVersion}">
+                                <Border.RenderTransform><ScaleTransform /></Border.RenderTransform>
+                                <TextBlock Text="CPU" Foreground="White" FontWeight="Bold" FontSize="11.5"
+                                           HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Border>
+
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="12,0">
+                                <TextBlock Text="LÕI XỬ LÝ" FontSize="9.5" FontWeight="Bold" Foreground="{StaticResource MutedBrush}" />
+                                <TextBlock Text="{Binding RunningProcessStatus}" FontSize="14.5" FontWeight="SemiBold" />
                             </StackPanel>
-                            <StackPanel Grid.Column="1" IsEnabled="{Binding IsTimeQuantumEnabled}"
-                                        ToolTip="Quantum chỉ áp dụng với Round Robin">
-                                <TextBlock Text="Quantum (Round Robin)" Foreground="{StaticResource MutedBrush}" Margin="4,0" />
-                                <TextBox Text="{Binding TimeQuantum, UpdateSourceTrigger=PropertyChanged}" />
+
+                            <StackPanel Grid.Column="2" VerticalAlignment="Center" Margin="8,0,0,0">
+                                <DockPanel Margin="0,0,0,3">
+                                    <TextBlock Text="READY QUEUE" FontSize="9.5" FontWeight="Bold" Foreground="{StaticResource MutedBrush}" />
+                                    <TextBlock DockPanel.Dock="Right" Text="{Binding ReadyQueueStatus}" FontSize="10"
+                                               Foreground="{StaticResource MutedBrush}" />
+                                </DockPanel>
+                                <ItemsControl ItemsSource="{Binding ReadyQueue}">
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Border Style="{StaticResource CpuReadyQueueBadgeStyle}" CornerRadius="6" Padding="7,3" Margin="2">
+                                                <StackPanel Orientation="Horizontal">
+                                                    <TextBlock Text="{Binding QueuePosition}" FontSize="9.5" Foreground="{StaticResource MutedBrush}" Margin="0,0,4,0" />
+                                                    <TextBlock Text="{Binding Id}" FontSize="11.5" FontWeight="Bold" />
+                                                </StackPanel>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
                             </StackPanel>
-                            <StackPanel Grid.Column="2">
-                                <TextBlock Text="Overhead chuyển ngữ cảnh" Foreground="{StaticResource MutedBrush}" Margin="4,0" />
-                                <TextBox Text="{Binding ContextSwitchOverhead, UpdateSourceTrigger=PropertyChanged}" />
-                            </StackPanel>
-                            <Button Grid.Column="3" Content="Tạo mô phỏng" Command="{Binding CreateSimulationCommand}"
-                                    VerticalAlignment="Bottom" Margin="8,4,4,4" />
                         </Grid>
-                    </Grid>
-                </Border>
-            </Expander>
-
-            <views:PlaybackControls Grid.Row="2" DataContext="{Binding Playback}" />
-
-            <Border Grid.Row="4" Style="{StaticResource SurfaceCardStyle}" Padding="12,10">
-                <Grid>
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="Auto" />
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="1.15*" />
-                    </Grid.ColumnDefinitions>
-                    <Border Width="48" Height="48" CornerRadius="24" Background="{StaticResource PrimaryBrush}"
-                            RenderTransformOrigin="0.5,0.5"
-                            animations:PulseAnimation.PulseVersion="{Binding CpuPulseVersion}">
-                        <Border.RenderTransform><ScaleTransform /></Border.RenderTransform>
-                        <TextBlock Text="CPU" Foreground="White" FontWeight="Bold"
-                                   HorizontalAlignment="Center" VerticalAlignment="Center" />
                     </Border>
-                    <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="14,0">
-                        <TextBlock Text="Lõi xử lý" Foreground="{StaticResource MutedBrush}" />
-                        <TextBlock Text="{Binding RunningProcessStatus}" FontSize="16" FontWeight="SemiBold" />
-                    </StackPanel>
-                    <StackPanel Grid.Column="2" Margin="10,0,0,0" VerticalAlignment="Center">
-                        <DockPanel Margin="0,0,0,4">
-                            <TextBlock Text="READY QUEUE" FontSize="10" FontWeight="Bold"
-                                       Foreground="{StaticResource MutedBrush}" />
-                            <TextBlock DockPanel.Dock="Right" Text="{Binding ReadyQueueStatus}" FontSize="10"
-                                       Foreground="{StaticResource MutedBrush}" Margin="8,0,0,0"
-                                       MaxWidth="180" TextAlignment="Right" TextTrimming="CharacterEllipsis" />
-                        </DockPanel>
-                        <ItemsControl ItemsSource="{Binding ReadyQueue}">
-                            <ItemsControl.ItemsPanel>
-                                <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
-                            </ItemsControl.ItemsPanel>
-                            <ItemsControl.ItemTemplate>
-                                <DataTemplate>
-                                    <Border Style="{StaticResource CpuReadyQueueBadgeStyle}" CornerRadius="7"
-                                            Padding="7,4" Margin="2">
-                                        <StackPanel Orientation="Horizontal">
-                                            <TextBlock Text="{Binding QueuePosition}" FontSize="10"
-                                                       Foreground="{StaticResource MutedBrush}" Margin="0,0,6,0" />
-                                            <TextBlock Text="{Binding Id}" FontWeight="SemiBold" />
-                                        </StackPanel>
-                                    </Border>
-                                </DataTemplate>
-                            </ItemsControl.ItemTemplate>
-                        </ItemsControl>
-                    </StackPanel>
-                </Grid>
-            </Border>
 
-            <Border Grid.Row="5" Style="{StaticResource SurfaceCardStyle}">
-                <StackPanel>
-                    <DockPanel Margin="4,0,4,7" LastChildFill="False">
-                        <TextBlock DockPanel.Dock="Left" Text="Trạng thái tiến trình" FontSize="14"
-                                   FontWeight="SemiBold" Margin="0,0,14,0" />
-                        <TextBlock DockPanel.Dock="Right" Text="Đã dùng / tổng CPU burst"
-                                   Foreground="{StaticResource MutedBrush}" />
-                    </DockPanel>
-                    <ItemsControl ItemsSource="{Binding ProcessStates}">
-                        <ItemsControl.ItemsPanel>
-                            <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
-                        </ItemsControl.ItemsPanel>
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate>
-                                <Border Width="166" Padding="8" Margin="3" CornerRadius="9"
-                                        RenderTransformOrigin="0.5,0.5"
-                                        Style="{StaticResource CpuProcessCardStyle}"
-                                        animations:PulseAnimation.PulseVersion="{Binding PulseVersion}">
-                                    <Border.RenderTransform><ScaleTransform /></Border.RenderTransform>
-                                    <StackPanel>
-                                        <DockPanel>
-                                            <TextBlock Text="{Binding Id}" FontWeight="Bold" />
-                                            <TextBlock DockPanel.Dock="Right" Margin="8,0,0,0" Text="{Binding StateLabel}"
-                                                       Foreground="{StaticResource MutedBrush}" />
-                                        </DockPanel>
-                                        <ProgressBar Minimum="0" Maximum="100"
-                                                     animations:ProgressValueAnimation.TargetValue="{Binding ProgressPercent}"
-                                                     Height="7" Margin="0,7,0,5" />
-                                        <TextBlock Text="{Binding RemainingLabel}"
-                                                   Foreground="{StaticResource MutedBrush}" />
-                                    </StackPanel>
-                                </Border>
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
-                </StackPanel>
-            </Border>
-
-            <GroupBox Grid.Row="6" Header="Biểu đồ Gantt · bấm đoạn để tua" Margin="5">
-                <StackPanel>
-                    <TextBlock Text="{Binding GanttCaption}" Foreground="{StaticResource MutedBrush}"
-                               Margin="4,0,4,8" />
-                    <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled"
-                                  MaxHeight="130">
-                        <ItemsControl ItemsSource="{Binding GanttSegments}">
-                            <ItemsControl.ItemsPanel>
-                                <ItemsPanelTemplate><StackPanel Orientation="Horizontal" /></ItemsPanelTemplate>
-                            </ItemsControl.ItemsPanel>
-                            <ItemsControl.ItemTemplate>
-                                <DataTemplate>
-                                    <DataTemplate.Resources>
-                                        <Style x:Key="GanttLabelStyle" TargetType="{x:Type TextBlock}">
-                                            <Setter Property="Foreground" Value="White" />
-                                            <Style.Triggers>
-                                                <DataTrigger Binding="{Binding IsIdle}" Value="True">
-                                                    <Setter Property="Foreground" Value="{StaticResource MutedBrush}" />
-                                                </DataTrigger>
-                                                <DataTrigger Binding="{Binding IsContextSwitch}" Value="True">
-                                                    <Setter Property="Foreground" Value="{StaticResource WarningBrush}" />
-                                                </DataTrigger>
-                                            </Style.Triggers>
-                                        </Style>
-                                    </DataTemplate.Resources>
-                                    <Button Padding="0" Margin="2" Background="Transparent" BorderThickness="0"
-                                            HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch"
-                                            Command="{Binding DataContext.SeekGanttSegmentCommand, RelativeSource={RelativeSource AncestorType={x:Type ItemsControl}}}"
-                                            CommandParameter="{Binding}" ToolTip="{Binding Details}"
-                                            AutomationProperties.Name="{Binding Details}">
-                                        <Border Width="{Binding Width}" Padding="5,5" CornerRadius="7"
+                    <!-- Process Cards (with rounded PID-colored ProgressBars) -->
+                    <Border Style="{StaticResource SurfaceCardStyle}" Margin="0,0,0,8" Padding="11,9">
+                        <StackPanel>
+                            <DockPanel Margin="2,0,2,6">
+                                <TextBlock Text="Tiến trình" FontWeight="SemiBold" />
+                                <TextBlock DockPanel.Dock="Right" Text="Tiến độ CPU burst · P = ưu tiên · Q = hàng MLFQ"
+                                           FontSize="10.5" Foreground="{StaticResource MutedBrush}" />
+                            </DockPanel>
+                            <ItemsControl ItemsSource="{Binding ProcessStates}">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border Width="160" Padding="8,7" Margin="3" CornerRadius="8"
                                                 RenderTransformOrigin="0.5,0.5"
-                                                Style="{StaticResource CpuGanttSegmentStyle}"
+                                                Style="{StaticResource CpuProcessCardStyle}"
                                                 animations:PulseAnimation.PulseVersion="{Binding PulseVersion}">
                                             <Border.RenderTransform><ScaleTransform /></Border.RenderTransform>
                                             <StackPanel>
-                                                <TextBlock Text="{Binding Label}" Style="{StaticResource GanttLabelStyle}"
-                                                           FontWeight="SemiBold" HorizontalAlignment="Center" />
-                                                <TextBlock Text="{Binding Start, StringFormat={}{0:0.##}}"
-                                                           Style="{StaticResource GanttLabelStyle}" FontSize="10"
-                                                           HorizontalAlignment="Center" />
-                                                <TextBlock Text="{Binding End, StringFormat={}{0:0.##}}"
-                                                           Style="{StaticResource GanttLabelStyle}" FontSize="10"
-                                                           HorizontalAlignment="Center" />
+                                                <DockPanel>
+                                                    <TextBlock Text="{Binding Id}" FontWeight="Bold" />
+                                                    <TextBlock DockPanel.Dock="Right" Text="{Binding StateLabel}" FontSize="10.5"
+                                                               Foreground="{StaticResource MutedBrush}" />
+                                                </DockPanel>
+                                                <ProgressBar Minimum="0" Maximum="100"
+                                                             Style="{StaticResource CpuProgressBarStyle}"
+                                                             animations:ProgressValueAnimation.TargetValue="{Binding ProgressPercent}"
+                                                             Margin="0,6,0,4" />
+                                                <TextBlock Text="{Binding RemainingLabel}" FontSize="10.5"
+                                                           Foreground="{StaticResource MutedBrush}" />
                                             </StackPanel>
                                         </Border>
-                                    </Button>
-                                </DataTemplate>
-                            </ItemsControl.ItemTemplate>
-                        </ItemsControl>
-                    </ScrollViewer>
-                </StackPanel>
-            </GroupBox>
-
-            <Expander Grid.Row="7" Header="Số liệu theo tiến trình" IsExpanded="False" Margin="5">
-                <DataGrid ItemsSource="{Binding ProcessMetrics}" Height="176">
-                    <DataGrid.Columns>
-                        <DataGridTextColumn Header="Tiến trình" Binding="{Binding ProcessId}" />
-                        <DataGridTextColumn Header="Hoàn thành" Binding="{Binding CompletionTime}" />
-                        <DataGridTextColumn Header="Quay vòng" Binding="{Binding TurnaroundTime}" />
-                        <DataGridTextColumn Header="Chờ" Binding="{Binding WaitingTime}" />
-                        <DataGridTextColumn Header="Đáp ứng" Binding="{Binding ResponseTime}" />
-                    </DataGrid.Columns>
-                </DataGrid>
-            </Expander>
-
-            <Expander Grid.Row="8" Header="Nhật ký sự kiện" IsExpanded="False" Margin="5">
-                <ListBox ItemsSource="{Binding Events}" DisplayMemberPath="Description" Height="96" />
-            </Expander>
-            <Expander Grid.Row="9" Header="Benchmark và so sánh policy" IsExpanded="False" Margin="5">
-                <Border Style="{StaticResource SurfaceCardStyle}" Padding="10">
-                    <Grid>
-                        <Grid.RowDefinitions>
-                            <RowDefinition Height="Auto" />
-                            <RowDefinition Height="Auto" />
-                            <RowDefinition Height="190" />
-                        </Grid.RowDefinitions>
-                        <WrapPanel VerticalAlignment="Center">
-                            <TextBlock Text="Preset" VerticalAlignment="Center" Margin="2,4,8,4" />
-                            <ComboBox Width="250" ItemsSource="{Binding BenchmarkPresets}"
-                                      DisplayMemberPath="Name" SelectedValuePath="Id"
-                                      SelectedValue="{Binding SelectedBenchmarkPresetId}" />
-                            <Button Content="Chạy 6 policy × 6 preset" Command="{Binding RunBenchmarkCommand}"
-                                    Margin="8,3" Padding="9,5" />
-                            <Button Content="Xuất CSV" Command="{Binding ExportBenchmarkCsvCommand}"
-                                    Margin="3" Padding="9,5" />
-                            <Button Content="Xuất JSON" Command="{Binding ExportBenchmarkJsonCommand}"
-                                    Margin="3" Padding="9,5" />
-                        </WrapPanel>
-                        <StackPanel Grid.Row="1" Margin="2,5">
-                            <TextBlock Text="{Binding BenchmarkStatus}" Foreground="{StaticResource MutedBrush}" />
-                            <TextBox Text="{Binding ExportDirectory, UpdateSourceTrigger=PropertyChanged}"
-                                     ToolTip="Thư mục xuất dữ liệu" Margin="0,4,0,0" />
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
                         </StackPanel>
-                        <DataGrid Grid.Row="2" ItemsSource="{Binding SelectedPresetResults}"
-                                  IsReadOnly="True" AutoGenerateColumns="False" CanUserAddRows="False">
-                            <DataGrid.Columns>
-                                <DataGridTextColumn Header="Policy" Binding="{Binding Algorithm}" />
-                                <DataGridTextColumn Header="Tiến trình" Binding="{Binding ProcessCount}" />
-                                <DataGridTextColumn Header="Chờ TB" Binding="{Binding AverageWaitingTime, StringFormat={}{0:F2}}" />
-                                <DataGridTextColumn Header="Quay vòng TB" Binding="{Binding AverageTurnaroundTime, StringFormat={}{0:F2}}" />
-                                <DataGridTextColumn Header="Đáp ứng TB" Binding="{Binding AverageResponseTime, StringFormat={}{0:F2}}" />
-                                <DataGridTextColumn Header="CPU %" Binding="{Binding CpuUtilizationPercent, StringFormat={}{0:F2}}" />
-                                <DataGridTextColumn Header="Thời gian chạy (ms)" Binding="{Binding ElapsedMilliseconds, StringFormat={}{0:F3}}" />
-                            </DataGrid.Columns>
-                        </DataGrid>
-                    </Grid>
-                </Border>
-            </Expander>
-        </Grid>
-</UserControl>
+                    </Border>
 
+                    <!-- Full-Width Calibrated Gantt Chart with Time Ruler & Needle -->
+                    <Border Style="{StaticResource SurfaceCardStyle}" Margin="0,0,0,8" Padding="12,10">
+                        <StackPanel>
+                            <DockPanel Margin="2,0,2,4">
+                                <TextBlock Text="Biểu đồ Gantt · bấm đoạn để tua" FontWeight="SemiBold" />
+                                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                                    <Rectangle Width="9" Height="9" RadiusX="2" RadiusY="2" Fill="{StaticResource WarningSoftBrush}"
+                                               Stroke="{StaticResource WarningBrush}" Margin="0,0,3,0" />
+                                    <TextBlock Text="CS" FontSize="10" Foreground="{StaticResource MutedBrush}" Margin="0,0,8,0" />
+                                    <Rectangle Width="9" Height="9" RadiusX="2" RadiusY="2" Fill="#E6EFFB"
+                                               Stroke="#5C85C2" Margin="0,0,3,0" />
+                                    <TextBlock Text="I/O" FontSize="10" Foreground="{StaticResource MutedBrush}" Margin="0,0,8,0" />
+                                    <Rectangle Width="9" Height="9" RadiusX="2" RadiusY="2" Fill="#E8EDF2"
+                                               Stroke="{StaticResource BorderBrushSoft}" Margin="0,0,3,0" />
+                                    <TextBlock Text="Rỗi" FontSize="10" Foreground="{StaticResource MutedBrush}" />
+                                </StackPanel>
+                            </DockPanel>
+                            <views:CpuTimelineGantt Segments="{Binding GanttSegments}"
+                                                    CurrentTime="{Binding CurrentTime}"
+                                                    SeekCommand="{Binding SeekGanttSegmentCommand}"
+                                                    MinHeight="96" />
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Process Metrics Table (shown when completed) -->
+                    <Border Style="{StaticResource SurfaceCardStyle}" Margin="0" Padding="10,8">
+                        <StackPanel>
+                            <TextBlock Text="Số liệu chi tiết theo tiến trình" FontWeight="SemiBold" Margin="2,0,0,6" />
+                            <DataGrid ItemsSource="{Binding ProcessMetrics}" MaxHeight="200">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="Tiến trình" Binding="{Binding ProcessId}" Width="*" />
+                                    <DataGridTextColumn Header="Hoàn thành" Binding="{Binding CompletionTime, StringFormat={}{0:0.##}}" Width="*" />
+                                    <DataGridTextColumn Header="Quay vòng (TAT)" Binding="{Binding TurnaroundTime, StringFormat={}{0:0.##}}" Width="*" />
+                                    <DataGridTextColumn Header="Chờ (WT)" Binding="{Binding WaitingTime, StringFormat={}{0:0.##}}" Width="*" />
+                                    <DataGridTextColumn Header="Đáp ứng (RT)" Binding="{Binding ResponseTime, StringFormat={}{0:0.##}}" Width="*" />
+                                </DataGrid.Columns>
+                            </DataGrid>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </TabItem>
+
+            <!-- Tab 2: Multi-Algorithm Side-by-Side Comparison -->
+            <TabItem Header="So sánh đa thuật toán">
+                <StackPanel Margin="0,6,0,0">
+                    <Border Style="{StaticResource SurfaceCardStyle}" Margin="0,0,0,8" Padding="12,10">
+                        <StackPanel>
+                            <TextBlock Text="So sánh FCFS · SJF · SRTF · RR · MLFQ · Aging trên cùng bảng tiến trình"
+                                       FontWeight="SemiBold" Margin="0,0,0,6" />
+                            <views:CpuComparisonGantt Comparison="{Binding ComparisonResult}" />
+                        </StackPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource SurfaceCardStyle}" Margin="0" Padding="10,8">
+                        <StackPanel>
+                            <TextBlock Text="Bảng KPI đối chiếu" FontWeight="SemiBold" Margin="0,0,0,6" />
+                            <DataGrid ItemsSource="{Binding ComparisonRows}" MaxHeight="240">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="Thuật toán" Binding="{Binding Label}" Width="1.1*" />
+                                    <DataGridTextColumn Header="Hoàn tất" Binding="{Binding FinishTime, StringFormat={}{0:0.##}}" Width="0.8*" />
+                                    <DataGridTextColumn Header="Chờ TB" Binding="{Binding Metrics.AverageWaitingTime, StringFormat=F2}" Width="0.8*" />
+                                    <DataGridTextColumn Header="Quay vòng TB" Binding="{Binding Metrics.AverageTurnaroundTime, StringFormat=F2}" Width="0.9*" />
+                                    <DataGridTextColumn Header="Đáp ứng TB" Binding="{Binding Metrics.AverageResponseTime, StringFormat=F2}" Width="0.9*" />
+                                    <DataGridTextColumn Header="CPU %" Binding="{Binding Metrics.CpuUtilizationPercent, StringFormat={}{0:F1}%}" Width="0.8*" />
+                                    <DataGridTextColumn Header="CS" Binding="{Binding Metrics.ContextSwitchCount}" Width="0.5*" />
+                                </DataGrid.Columns>
+                            </DataGrid>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </TabItem>
+        </TabControl>
+    </StackPanel>
+</UserControl>

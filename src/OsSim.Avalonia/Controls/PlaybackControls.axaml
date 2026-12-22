@@ -1,0 +1,63 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="OsSim.Avalonia.Controls.PlaybackControls">
+    <Border Background="{DynamicResource SurfaceGlassBrush}"
+            BorderBrush="{DynamicResource BorderBrushSoft}"
+            BorderThickness="0,0,0,1"
+            Padding="16,8">
+        <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto">
+            <StackPanel Orientation="Horizontal" Spacing="5" VerticalAlignment="Center">
+                <Button Classes="secondary" Command="{Binding ResetCommand}" Padding="9,6">
+                    <StackPanel Orientation="Horizontal" Spacing="4">
+                        <PathIcon Data="{StaticResource IconReset}" Width="13" Height="13" Foreground="{DynamicResource TextBrush}" />
+                        <TextBlock Text="Đầu" FontSize="11.5" />
+                    </StackPanel>
+                </Button>
+                <Button Classes="secondary" Command="{Binding StepBackwardCommand}" Padding="9,6">
+                    <StackPanel Orientation="Horizontal" Spacing="4">
+                        <PathIcon Data="{StaticResource IconStepBack}" Width="13" Height="13" Foreground="{DynamicResource TextBrush}" />
+                        <TextBlock Text="Lùi" FontSize="11.5" />
+                    </StackPanel>
+                </Button>
+                <Button Command="{Binding PlayCommand}" IsVisible="{Binding !IsPlaying}" Padding="13,6">
+                    <StackPanel Orientation="Horizontal" Spacing="5">
+                        <PathIcon Data="{StaticResource IconPlay}" Width="13" Height="13" Foreground="White" />
+                        <TextBlock Text="Phát" FontSize="11.5" Foreground="White" />
+                    </StackPanel>
+                </Button>
+                <Button Command="{Binding PauseCommand}" IsVisible="{Binding IsPlaying}" Padding="13,6">
+                    <StackPanel Orientation="Horizontal" Spacing="5">
+                        <PathIcon Data="{StaticResource IconPause}" Width="13" Height="13" Foreground="White" />
+                        <TextBlock Text="Dừng" FontSize="11.5" Foreground="White" />
+                    </StackPanel>
+                </Button>
+                <Button Classes="secondary" Command="{Binding StepForwardCommand}" Padding="9,6">
+                    <StackPanel Orientation="Horizontal" Spacing="4">
+                        <TextBlock Text="Tiến" FontSize="11.5" />
+                        <PathIcon Data="{StaticResource IconStepForward}" Width="13" Height="13" Foreground="{DynamicResource TextBrush}" />
+                    </StackPanel>
+                </Button>
+            </StackPanel>
+
+            <Slider Grid.Column="1" Margin="16,0,12,0" VerticalAlignment="Center"
+                    Minimum="0" Maximum="{Binding TimelineMaximum}" SmallChange="1" LargeChange="1"
+                    TickFrequency="1" IsSnapToTickEnabled="True" IsEnabled="{Binding CanSeek}"
+                    Value="{Binding CurrentStepPosition, Mode=TwoWay}" />
+
+            <Border Grid.Column="2" Background="{DynamicResource PrimarySoftBrush}" BorderBrush="#C8CEEE" BorderThickness="1"
+                    CornerRadius="999" Padding="10,4" Margin="0,0,12,0" VerticalAlignment="Center">
+                <TextBlock Text="{Binding TimelineLabel}" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource PrimaryBrush}" />
+            </Border>
+
+            <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center" Margin="0,0,10,0">
+                <TextBlock Text="Nhịp" FontSize="11" Foreground="{DynamicResource MutedBrush}" VerticalAlignment="Center" />
+                <Slider Width="92" Minimum="500" Maximum="5000" SmallChange="100"
+                        Value="{Binding IntervalMilliseconds, Mode=TwoWay}" VerticalAlignment="Center" />
+                <TextBlock Text="{Binding IntervalLabel}" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource MutedBrush}" VerticalAlignment="Center" MinWidth="58" />
+            </StackPanel>
+
+            <TextBlock Grid.Column="4" Text="{Binding StatusMessage}" FontSize="11"
+                       Foreground="{DynamicResource MutedBrush}" MaxWidth="155" VerticalAlignment="Center" />
+        </Grid>
+    </Border>
+</UserControl>

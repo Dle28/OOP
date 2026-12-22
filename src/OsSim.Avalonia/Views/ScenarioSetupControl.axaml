@@ -1,0 +1,144 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="OsSim.Avalonia.Views.ScenarioSetupControl">
+    <Panel>
+        <!-- CPU Setup -->
+        <StackPanel DataContext="{Binding Cpu}" IsVisible="{Binding $parent[Window].DataContext.IsCpuSelected}" Spacing="8">
+            <TextBlock Text="Mẫu nhanh" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource MutedBrush}" />
+            <ItemsControl ItemsSource="{Binding Presets}">
+                <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Button Classes="chip" Content="{Binding Label}" Command="{Binding $parent[ItemsControl].DataContext.LoadPresetCommand}" CommandParameter="{Binding Key}" />
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <Grid ColumnDefinitions="*,100,100" Margin="0,4,0,0">
+                <StackPanel><TextBlock Text="Thuật toán" FontSize="11" Foreground="{DynamicResource MutedBrush}" /><ComboBox ItemsSource="{Binding Algorithms}" SelectedValue="{Binding SelectedAlgorithm}" SelectedValueBinding="{Binding Value}" DisplayMemberBinding="{Binding Label}" /></StackPanel>
+                <StackPanel Grid.Column="1" Margin="6,0,0,0"><TextBlock Text="Quantum" FontSize="11" Foreground="{DynamicResource MutedBrush}" /><TextBox Text="{Binding TimeQuantum}" /></StackPanel>
+                <StackPanel Grid.Column="2" Margin="6,0,0,0"><TextBlock Text="Overhead CS" FontSize="11" Foreground="{DynamicResource MutedBrush}" /><TextBox Text="{Binding ContextSwitchOverhead}" /></StackPanel>
+            </Grid>
+            <TextBlock Text="Danh sách tiến trình (PID, Arrival, Burst, Priority[, CPU I/O CPU])" FontWeight="SemiBold" />
+            <TextBox Text="{Binding ProcessInput}" AcceptsReturn="True" Height="130" FontFamily="Consolas" />
+            <StackPanel Orientation="Horizontal" Spacing="8">
+                <CheckBox Content="Gồm I/O Burst" IsChecked="{Binding RandomIncludeIo}" />
+                <Button Classes="secondary" Content="Sinh ngẫu nhiên" Command="{Binding RandomizeProcessesCommand}" />
+            </StackPanel>
+            <Button Content="Áp dụng &amp; Tạo mô phỏng" Command="{Binding CreateSimulationCommand}" />
+            <TextBlock Text="{Binding StatusText}" FontSize="11" Foreground="{DynamicResource AccentBrush}" />
+        </StackPanel>
+
+        <!-- Synchronization Setup -->
+        <StackPanel DataContext="{Binding Synchronization}" IsVisible="{Binding $parent[Window].DataContext.IsSyncSelected}" Spacing="8">
+            <TextBlock Text="Mẫu nhanh" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource MutedBrush}" />
+            <ItemsControl ItemsSource="{Binding Presets}">
+                <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Button Classes="chip" Content="{Binding Label}" Command="{Binding $parent[ItemsControl].DataContext.LoadPresetCommand}" CommandParameter="{Binding Key}" />
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <StackPanel><TextBlock Text="Kịch bản" FontSize="11" Foreground="{DynamicResource MutedBrush}" /><ComboBox ItemsSource="{Binding Scenarios}" SelectedValue="{Binding SelectedScenario}" SelectedValueBinding="{Binding Value}" DisplayMemberBinding="{Binding Label}" /></StackPanel>
+            <WrapPanel>
+                <StackPanel Width="120" Margin="0,0,8,6"><TextBlock Text="Buffer" FontSize="11" /><TextBox Text="{Binding BufferCapacity}" /></StackPanel>
+                <StackPanel Width="120" Margin="0,0,8,6"><TextBlock Text="Producers" FontSize="11" /><TextBox Text="{Binding ProducerCount}" /></StackPanel>
+                <StackPanel Width="120" Margin="0,0,8,6"><TextBlock Text="Consumers" FontSize="11" /><TextBox Text="{Binding ConsumerCount}" /></StackPanel>
+                <StackPanel Width="120" Margin="0,0,8,6"><TextBlock Text="Triết gia" FontSize="11" /><TextBox Text="{Binding PhilosopherCount}" /></StackPanel>
+                <StackPanel Width="120" Margin="0,0,8,6"><TextBlock Text="Readers" FontSize="11" /><TextBox Text="{Binding ReaderCount}" /></StackPanel>
+                <StackPanel Width="120" Margin="0,0,8,6"><TextBlock Text="Writers" FontSize="11" /><TextBox Text="{Binding WriterCount}" /></StackPanel>
+                <StackPanel Width="120" Margin="0,0,8,6"><TextBlock Text="Khách hàng" FontSize="11" /><TextBox Text="{Binding CustomerCount}" /></StackPanel>
+                <StackPanel Width="120" Margin="0,0,8,6"><TextBlock Text="Ghế chờ" FontSize="11" /><TextBox Text="{Binding WaitingChairs}" /></StackPanel>
+            </WrapPanel>
+            <Button Content="Áp dụng &amp; Tạo mô phỏng" Command="{Binding CreateSimulationCommand}" />
+            <TextBlock Text="{Binding StatusText}" FontSize="11" Foreground="{DynamicResource AccentBrush}" />
+        </StackPanel>
+
+        <!-- Virtual Memory Setup -->
+        <StackPanel DataContext="{Binding Memory}" IsVisible="{Binding $parent[Window].DataContext.IsMemorySelected}" Spacing="8">
+            <TextBlock Text="Mẫu nhanh" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource MutedBrush}" />
+            <ItemsControl ItemsSource="{Binding Presets}">
+                <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Button Classes="chip" Content="{Binding Label}" Command="{Binding $parent[ItemsControl].DataContext.LoadPresetCommand}" CommandParameter="{Binding Key}" />
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <WrapPanel>
+                <StackPanel Width="160" Margin="0,0,8,6"><TextBlock Text="Chính sách" FontSize="11" /><ComboBox ItemsSource="{Binding Algorithms}" SelectedValue="{Binding SelectedAlgorithm}" SelectedValueBinding="{Binding Value}" DisplayMemberBinding="{Binding Label}" /></StackPanel>
+                <StackPanel Width="80" Margin="0,0,8,6"><TextBlock Text="Frames" FontSize="11" /><TextBox Text="{Binding FrameCount}" /></StackPanel>
+                <StackPanel Width="80" Margin="0,0,8,6"><TextBlock Text="TLB" FontSize="11" /><TextBox Text="{Binding TlbCapacity}" /></StackPanel>
+                <StackPanel Width="80" Margin="0,0,8,6"><TextBlock Text="Page size" FontSize="11" /><TextBox Text="{Binding PageSize}" /></StackPanel>
+            </WrapPanel>
+            <TextBlock Text="Chuỗi địa chỉ ảo (thập phân hoặc 0x hex)" FontWeight="SemiBold" />
+            <TextBox Text="{Binding AddressInput}" AcceptsReturn="True" Height="70" FontFamily="Consolas" />
+            <TextBlock Text="Cờ Read/Write tùy chọn (ví dụ: WRWWWR)" FontSize="11" Foreground="{DynamicResource MutedBrush}" />
+            <TextBox Text="{Binding AccessKindsInput}" FontFamily="Consolas" />
+            <StackPanel Orientation="Horizontal" Spacing="8">
+                <CheckBox Content="Locality of Reference" IsChecked="{Binding RandomLocality}" />
+                <Button Classes="secondary" Content="Sinh chuỗi" Command="{Binding RandomizeTraceCommand}" />
+            </StackPanel>
+            <Button Content="Áp dụng &amp; Tạo mô phỏng" Command="{Binding CreateSimulationCommand}" />
+            <TextBlock Text="{Binding StatusText}" FontSize="11" Foreground="{DynamicResource AccentBrush}" />
+        </StackPanel>
+
+        <!-- Banker Setup -->
+        <StackPanel DataContext="{Binding ResourceAllocation}" IsVisible="{Binding $parent[Window].DataContext.IsBankerSelected}" Spacing="8">
+            <TextBlock Text="Mẫu nhanh" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource MutedBrush}" />
+            <ItemsControl ItemsSource="{Binding Presets}">
+                <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Button Classes="chip" Content="{Binding Label}" Command="{Binding $parent[ItemsControl].DataContext.LoadPresetCommand}" CommandParameter="{Binding Key}" />
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <Grid ColumnDefinitions="*,*">
+                <StackPanel><TextBlock Text="Tên tài nguyên" FontSize="11" /><TextBox Text="{Binding ResourceNamesInput}" /></StackPanel>
+                <StackPanel Grid.Column="1" Margin="8,0,0,0"><TextBlock Text="Available" FontSize="11" /><TextBox Text="{Binding AvailableInput}" /></StackPanel>
+            </Grid>
+            <ItemsControl ItemsSource="{Binding MatrixRows}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Grid ColumnDefinitions="54,*,*,70" Margin="0,2">
+                            <TextBox Text="{Binding ProcessId}" Margin="0,0,4,0" />
+                            <TextBox Grid.Column="1" Text="{Binding AllocationVector}" Margin="0,0,4,0" />
+                            <TextBox Grid.Column="2" Text="{Binding MaxVector}" Margin="0,0,4,0" />
+                            <TextBlock Grid.Column="3" Text="{Binding NeedPreview}" VerticalAlignment="Center" FontSize="11" Foreground="{DynamicResource MutedBrush}" />
+                        </Grid>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <StackPanel Orientation="Horizontal" Spacing="8">
+                <Button Classes="chip" Content="+ Thêm dòng" Command="{Binding AddMatrixRowCommand}" />
+                <CheckBox Content="Ưu tiên Safe" IsChecked="{Binding RandomPreferSafe}" />
+                <Button Classes="secondary" Content="Sinh ma trận" Command="{Binding RandomizeMatrixCommand}" />
+            </StackPanel>
+            <Button Content="Áp dụng &amp; Tạo mô phỏng" Command="{Binding CreateSimulationCommand}" />
+            <TextBlock Text="{Binding StatusText}" FontSize="11" Foreground="{DynamicResource AccentBrush}" />
+        </StackPanel>
+
+        <!-- CPU-Memory Setup -->
+        <StackPanel DataContext="{Binding Experiment}" IsVisible="{Binding $parent[Window].DataContext.IsCpuMemorySelected}" Spacing="8">
+            <TextBlock Text="Mẫu có sẵn" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource MutedBrush}" />
+            <ItemsControl ItemsSource="{Binding Presets}">
+                <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Button Classes="chip" Content="{Binding Name}" Command="{Binding $parent[ItemsControl].DataContext.LoadPresetCommand}" CommandParameter="{Binding}" />
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <WrapPanel>
+                <StackPanel Width="85" Margin="0,0,8,6"><TextBlock Text="Frames" FontSize="11" /><TextBox Text="{Binding FrameCount}" /></StackPanel>
+                <StackPanel Width="85" Margin="0,0,8,6"><TextBlock Text="Quantum" FontSize="11" /><TextBox Text="{Binding TimeQuantum}" /></StackPanel>
+                <StackPanel Width="85" Margin="0,0,8,6"><TextBlock Text="Overhead" FontSize="11" /><TextBox Text="{Binding ContextSwitchOverhead}" /></StackPanel>
+                <StackPanel Width="85" Margin="0,0,8,6"><TextBlock Text="TLB" FontSize="11" /><TextBox Text="{Binding TlbCapacity}" /></StackPanel>
+                <StackPanel Width="100" Margin="0,0,8,6"><TextBlock Text="Fault Penalty" FontSize="11" /><TextBox Text="{Binding PageFaultPenalty}" /></StackPanel>
+            </WrapPanel>
+            <Button Classes="secondary" Content="Sinh workload ngẫu nhiên" Command="{Binding RandomizeWorkloadCommand}" />
+            <TextBlock Text="{Binding Status}" FontSize="11" Foreground="{DynamicResource AccentBrush}" />
+        </StackPanel>
+    </Panel>
+</UserControl>

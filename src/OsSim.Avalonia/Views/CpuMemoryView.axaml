@@ -1,0 +1,200 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:views="using:OsSim.Avalonia.Views"
+             x:Class="OsSim.Avalonia.Views.CpuMemoryView">
+    <StackPanel Spacing="10">
+        <!-- Preset Pill Bar -->
+        <WrapPanel>
+            <TextBlock Text="MẪU SO SÁNH" FontSize="10" FontWeight="Bold" LetterSpacing="0.7"
+                       Foreground="{DynamicResource MutedBrush}" VerticalAlignment="Center" Margin="2,0,8,0" />
+            <ItemsControl ItemsSource="{Binding Presets}">
+                <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Button Classes="chip" Content="{Binding Name}"
+                                Command="{Binding $parent[ItemsControl].DataContext.LoadPresetCommand}"
+                                CommandParameter="{Binding}" />
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </WrapPanel>
+
+        <!-- Intuitive 3-Step Story Banner: How CPU Tick drives Memory Access -->
+        <Border CornerRadius="12" Padding="14,11" Background="{DynamicResource ActionCardGradient}"
+                BorderBrush="#D1D5F8" BorderThickness="1.2" BoxShadow="0 2 10 0 #0E4338CA">
+            <StackPanel Spacing="8">
+                <Grid ColumnDefinitions="*,Auto">
+                    <StackPanel Spacing="2">
+                        <TextBlock Text="{Binding StepStoryTitle}" FontSize="13.5" FontWeight="Bold" />
+                        <TextBlock Text="{Binding StepStoryDetail}" FontSize="11.5" Foreground="{DynamicResource MutedBrush}" />
+                    </StackPanel>
+                </Grid>
+                <WrapPanel Orientation="Horizontal">
+                    <Border Background="White" BorderBrush="#C8CEEE" BorderThickness="1" CornerRadius="8" Padding="9,4" Margin="0,0,6,0">
+                        <TextBlock Text="{Binding StepCpuBadge, StringFormat='1. CPU Tick: {0}'}" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource PrimaryBrush}" />
+                    </Border>
+                    <TextBlock Text="━━▶" VerticalAlignment="Center" Foreground="{DynamicResource PrimaryBrush}" FontWeight="Bold" Margin="0,0,6,0" />
+                    <Border Background="White" BorderBrush="#C8CEEE" BorderThickness="1" CornerRadius="8" Padding="9,4" Margin="0,0,6,0">
+                        <TextBlock Text="{Binding StepPageBadge, StringFormat='2. Trang: {0}'}" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource TextBrush}" />
+                    </Border>
+                    <TextBlock Text="━━▶" VerticalAlignment="Center" Foreground="{DynamicResource PrimaryBrush}" FontWeight="Bold" Margin="0,0,6,0" />
+                    <Border Background="{Binding StepOutcomeBg}" CornerRadius="999" Padding="10,4">
+                        <TextBlock Text="{Binding StepOutcomeBadge, StringFormat='3. RAM: {0}'}" FontSize="11" FontWeight="Bold" Foreground="{Binding StepOutcomeFg}" />
+                    </Border>
+                </WrapPanel>
+            </StackPanel>
+        </Border>
+
+        <TabControl>
+            <!-- Tab 1: Visual 2x2 Variant Cards + Aligned 4-Row Gantt -->
+            <TabItem Header="Trực quan 4 tổ hợp">
+                <StackPanel Spacing="10" Margin="0,8,0,0">
+                    <!-- 2x2 Visual Cards comparing Shared RAM Frames + Hit/Fault Bar -->
+                    <ItemsControl ItemsSource="{Binding VariantCards}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate><UniformGrid Columns="2" /></ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border CornerRadius="12" Padding="12,11" Margin="4"
+                                        Background="{Binding CardBgHex}"
+                                        BorderBrush="{Binding CardBorderHex}" BorderThickness="1.6"
+                                        BoxShadow="0 3 10 0 #0C111827">
+                                    <StackPanel Spacing="8">
+                                        <!-- Card Header: Variant Pill + Best Badge + CS -->
+                                        <Grid ColumnDefinitions="*,Auto">
+                                            <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                                                <Border Background="{DynamicResource PrimarySoftBrush}" CornerRadius="999" Padding="9,3">
+                                                    <TextBlock Text="{Binding Variant}" FontWeight="Bold" FontSize="12" Foreground="{DynamicResource PrimaryBrush}" />
+                                                </Border>
+                                                <Border Background="{DynamicResource SuccessGradient}" CornerRadius="999" Padding="7,2" IsVisible="{Binding IsBestFault}">
+                                                    <TextBlock Text="TỐT NHẤT" FontSize="9" FontWeight="Bold" Foreground="White" />
+                                                </Border>
+                                            </StackPanel>
+                                            <TextBlock Grid.Column="1" Text="{Binding Time, StringFormat='t={0:0.##}'}"
+                                                       FontSize="11" FontWeight="Bold" Foreground="{DynamicResource MutedBrush}" VerticalAlignment="Center" />
+                                        </Grid>
+
+                                        <!-- Current Access Result Pill -->
+                                        <Grid ColumnDefinitions="*,Auto">
+                                            <Border Background="{Binding CurrentAccessBg}" CornerRadius="7" Padding="8,4" HorizontalAlignment="Left">
+                                                <TextBlock Text="{Binding CurrentAccessBadge}" FontSize="10.5" FontWeight="Bold" Foreground="{Binding CurrentAccessFg}" />
+                                            </Border>
+                                            <TextBlock Grid.Column="1" Text="{Binding EvictedNote}" FontSize="10" FontWeight="SemiBold"
+                                                       Foreground="{DynamicResource WarningBrush}" VerticalAlignment="Center" />
+                                        </Grid>
+
+                                        <!-- Visual Shared RAM Frames -->
+                                        <StackPanel Spacing="3">
+                                            <TextBlock Text="Khung RAM chung (PID:VPN)" FontSize="9.5" FontWeight="Bold"
+                                                       Foreground="{DynamicResource MutedBrush}" />
+                                            <ItemsControl ItemsSource="{Binding FrameSlots}">
+                                                <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                                                <ItemsControl.ItemTemplate>
+                                                    <DataTemplate>
+                                                        <Border Background="{Binding BgHex}" BorderBrush="{Binding BorderHex}"
+                                                                BorderThickness="1.5" CornerRadius="7" Padding="7,4" Margin="2">
+                                                            <StackPanel Orientation="Horizontal" Spacing="4">
+                                                                <TextBlock Text="{Binding IndexLabel}" FontSize="9.5" FontWeight="Bold" Foreground="{DynamicResource MutedBrush}" />
+                                                                <TextBlock Text="{Binding ContentLabel}" FontSize="11" FontWeight="Bold" Foreground="{Binding FgHex}" />
+                                                            </StackPanel>
+                                                        </Border>
+                                                    </DataTemplate>
+                                                </ItemsControl.ItemTemplate>
+                                            </ItemsControl>
+                                        </StackPanel>
+
+                                        <!-- Hit Rate Bar + Counters -->
+                                        <StackPanel Spacing="4">
+                                            <ProgressBar Minimum="0" Maximum="100" Value="{Binding HitPercent}"
+                                                         MinWidth="0" Height="7" HorizontalAlignment="Stretch"
+                                                         Background="#FDECEF" Foreground="#059669" />
+                                            <Grid ColumnDefinitions="Auto,Auto,*,Auto">
+                                                <Border Background="{DynamicResource SuccessSoftBrush}" CornerRadius="999" Padding="7,2" Margin="0,0,5,0">
+                                                    <TextBlock Text="{Binding Hits, StringFormat='Hit: {0}'}" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}" />
+                                                </Border>
+                                                <Border Grid.Column="1" Background="{DynamicResource DangerSoftBrush}" CornerRadius="999" Padding="7,2">
+                                                    <TextBlock Text="{Binding Faults, StringFormat='Fault: {0}'}" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource DangerBrush}" />
+                                                </Border>
+                                                <TextBlock Grid.Column="3" Text="{Binding ContextSwitches, StringFormat='Đổi ngữ cảnh: {0}'}"
+                                                           FontSize="10" FontWeight="SemiBold" Foreground="{DynamicResource MutedBrush}" VerticalAlignment="Center" />
+                                            </Grid>
+                                        </StackPanel>
+                                    </StackPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
+                    <!-- Aligned 4-Row Gantt Timeline Canvas -->
+                    <Border Classes="card">
+                        <StackPanel Spacing="6">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <TextBlock Text="Biểu đồ Gantt cùng trục thời gian ảo (so sánh thứ tự chạy CPU)" FontSize="13.5" FontWeight="Bold" />
+                                <TextBlock Grid.Column="1" Text="Cam: CS · Xám: Rỗi · Màu: PID" FontSize="10" Foreground="{DynamicResource MutedBrush}" />
+                            </Grid>
+                            <Border Background="{DynamicResource SurfaceSoftBrush}" CornerRadius="10" Padding="8">
+                                <views:CpuMemoryGanttCanvas Rows="{Binding VariantCards}" AxisEnd="{Binding AxisEnd}" />
+                            </Border>
+                            <TextBlock Text="Nhận xét: FCFS chạy liền mạch P1 rồi mới sang P2 nên ít lỗi trang khi P1 lặp lại cùng trang; RR xen kẽ liên tục nên dễ đẩy trang của nhau khỏi RAM."
+                                       FontSize="10.5" Foreground="{DynamicResource MutedBrush}" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </TabItem>
+
+            <!-- Tab 2: Detailed Log -->
+            <TabItem Header="Nhật ký truy cập">
+                <Border Classes="card" Margin="0,8,0,0">
+                    <ScrollViewer MaxHeight="440">
+                        <ItemsControl ItemsSource="{Binding LogRows}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border BorderBrush="{DynamicResource BorderBrushSoft}" BorderThickness="0,0,0,1" Padding="8,5">
+                                        <Grid ColumnDefinitions="120,55,75,95,65,55,*">
+                                            <TextBlock Text="{Binding Variant}" FontSize="11" FontWeight="SemiBold" />
+                                            <TextBlock Grid.Column="1" Text="{Binding Step, StringFormat='#{0}'}" FontSize="11" />
+                                            <TextBlock Grid.Column="2" Text="{Binding Time, StringFormat='t={0:0.##}'}" FontSize="11" />
+                                            <TextBlock Grid.Column="3" Text="{Binding Page}" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource PrimaryBrush}" />
+                                            <TextBlock Grid.Column="4" Text="{Binding Outcome}" FontSize="11" FontWeight="Bold" />
+                                            <TextBlock Grid.Column="5" Text="{Binding Frame, StringFormat='F{0}'}" FontSize="11" />
+                                            <TextBlock Grid.Column="6" Text="{Binding Evicted}" FontSize="11" Foreground="{DynamicResource MutedBrush}" />
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                </Border>
+            </TabItem>
+
+            <!-- Tab 3: Benchmark -->
+            <TabItem Header="Benchmark bốn cỡ N">
+                <Border Classes="card" Margin="0,8,0,0">
+                    <StackPanel Spacing="9">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <TextBlock Text="Benchmark thời gian ảo và trung vị thực (ms)" FontSize="13.5" FontWeight="Bold" VerticalAlignment="Center" />
+                            <Button Grid.Column="1" Content="Chạy benchmark" Command="{Binding RunBenchmarkCommand}" />
+                        </Grid>
+                        <ItemsControl ItemsSource="{Binding BenchmarkRows}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Classes="metric-row" Padding="10,6" Margin="0,2">
+                                        <Grid ColumnDefinitions="64,90,90,95,85,*">
+                                            <TextBlock Text="{Binding N, StringFormat='N = {0}'}" FontWeight="Bold" Foreground="{DynamicResource PrimaryBrush}" />
+                                            <TextBlock Grid.Column="1" Text="{Binding Scheduling}" />
+                                            <TextBlock Grid.Column="2" Text="{Binding Replacement}" />
+                                            <TextBlock Grid.Column="3" Text="{Binding VirtualTime, StringFormat='T={0:0.##}'}" />
+                                            <TextBlock Grid.Column="4" Text="{Binding PageFaults, StringFormat='PF={0}'}" Foreground="{DynamicResource DangerBrush}" FontWeight="SemiBold" />
+                                            <TextBlock Grid.Column="5" Text="{Binding MedianMilliseconds, StringFormat='{}{0:0.000} ms'}" FontWeight="SemiBold" />
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+            </TabItem>
+        </TabControl>
+    </StackPanel>
+</UserControl>

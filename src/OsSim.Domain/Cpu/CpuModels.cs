@@ -9,7 +9,9 @@ public enum CpuAlgorithm
     Srtf,
     Priority,
     PreemptivePriority,
-    RoundRobin
+    RoundRobin,
+    Mlfq,
+    AgingPriority
 }
 
 public enum CpuProcessState
@@ -18,6 +20,7 @@ public enum CpuProcessState
     Ready,
     ContextSwitching,
     Running,
+    WaitingIo,
     Terminated
 }
 
@@ -25,16 +28,34 @@ public enum GanttSegmentKind
 {
     Execution,
     Idle,
-    ContextSwitch
+    ContextSwitch,
+    IoWait
 }
 
-public sealed record CpuProcessInput(string Id, long ArrivalTime, long BurstTime, int Priority = 0);
+/// <summary>
+/// Process scheduling input.
+/// When <see cref="BurstSequence"/> is provided, even indices are CPU bursts and odd indices are I/O bursts
+/// (for example, [3, 2, 2] means CPU 3 -> I/O 2 -> CPU 2). Otherwise a single CPU burst of <see cref="BurstTime"/> runs.
+/// </summary>
+public sealed record CpuProcessInput(string Id, long ArrivalTime, long BurstTime, int Priority = 0)
+{
+    public IReadOnlyList<long>? BurstSequence { get; init; }
+}
 
 public sealed record CpuSchedulingInput(
     IReadOnlyList<CpuProcessInput> Processes,
     CpuAlgorithm Algorithm,
     long TimeQuantum = 2,
-    decimal ContextSwitchOverhead = 0m);
+    decimal ContextSwitchOverhead = 0m)
+{
+    public bool EnablePriorityAging { get; init; }
+
+    public long AgingInterval { get; init; } = 4;
+
+    public long MlfqQuantum0 { get; init; } = 2;
+
+    public long MlfqQuantum1 { get; init; } = 4;
+}
 
 public sealed record CpuProcessCandidate(
     string Id,
@@ -42,7 +63,12 @@ public sealed record CpuProcessCandidate(
     long BurstTime,
     long RemainingTime,
     int Priority,
-    int InputOrder);
+    int InputOrder)
+{
+    public int QueueLevel { get; init; }
+
+    public int EffectivePriority { get; init; } = Priority;
+}
 
 public sealed record CpuProcessSnapshot(
     string Id,
@@ -53,7 +79,16 @@ public sealed record CpuProcessSnapshot(
     CpuProcessState State,
     decimal? FirstStartTime,
     decimal? CompletionTime,
-    int InputOrder);
+    int InputOrder)
+{
+    public int? QueueLevel { get; init; }
+
+    public int? EffectivePriority { get; init; }
+
+    public long RemainingIoTime { get; init; }
+
+    public long TotalIoTime { get; init; }
+}
 
 public sealed record GanttSegment(string? ProcessId, decimal Start, decimal End)
 {
@@ -66,6 +101,8 @@ public sealed record GanttSegment(string? ProcessId, decimal Start, decimal End)
     public bool IsIdle => Kind == GanttSegmentKind.Idle;
 
     public bool IsContextSwitch => Kind == GanttSegmentKind.ContextSwitch;
+
+    public bool IsIoWait => Kind == GanttSegmentKind.IoWait;
 }
 
 public sealed record CpuProcessMetrics(

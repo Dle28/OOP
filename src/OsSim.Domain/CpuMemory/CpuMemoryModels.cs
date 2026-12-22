@@ -9,7 +9,12 @@ public sealed record CpuMemoryWorkload(
     IReadOnlyList<ProcessWorkload> Processes,
     int FrameCount,
     long TimeQuantum,
-    decimal ContextSwitchOverhead);
+    decimal ContextSwitchOverhead)
+{
+    public int TlbCapacity { get; init; }
+
+    public int PageFaultPenalty { get; init; }
+}
 
 public sealed record CpuMemoryInput(
     CpuMemoryWorkload Workload,
@@ -27,4 +32,7 @@ public sealed record CpuMemorySnapshot(
     CpuSimulationSnapshot Cpu,
     MemoryMetrics Memory,
     IReadOnlyList<ProcessPage?> Frames,
-    CpuMemoryAccess? Access);
+    CpuMemoryAccess? Access)
+{
+    public int TotalFaultPenaltyTicks { get; init; }
+}

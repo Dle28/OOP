@@ -13,7 +13,7 @@ public sealed class CpuBenchmarkServiceTests
         var report = service.RunAllPresets();
 
         Assert.Equal(6, service.Presets.Count);
-        Assert.Equal(36, report.Results.Count);
+        Assert.Equal(service.Presets.Count * Enum.GetValues<CpuAlgorithm>().Length, report.Results.Count);
         Assert.All(report.Results, result => Assert.True(result.Succeeded, result.Error));
         Assert.Equal(Enum.GetValues<CpuAlgorithm>().Length, report.Results
             .Where(result => result.PresetId == service.Presets[0].Id)

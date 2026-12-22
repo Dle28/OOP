@@ -5,7 +5,9 @@ namespace OsSim.Domain.Synchronization;
 public enum SynchronizationScenario
 {
     ProducerConsumer,
-    DiningPhilosophers
+    DiningPhilosophers,
+    ReadersWriters,
+    SleepingBarber
 }
 
 public enum DiningPhilosophersMode
@@ -30,7 +32,15 @@ public sealed record SynchronizationInput(
     int ItemsPerConsumer = 3,
     int PhilosopherCount = 5,
     int MealsPerPhilosopher = 2,
-    DiningPhilosophersMode DiningMode = DiningPhilosophersMode.NaiveLeftFirst);
+    DiningPhilosophersMode DiningMode = DiningPhilosophersMode.NaiveLeftFirst)
+{
+    public int ReaderCount { get; init; } = 2;
+    public int WriterCount { get; init; } = 2;
+    public int OperationsPerReader { get; init; } = 2;
+    public int OperationsPerWriter { get; init; } = 2;
+    public int CustomerCount { get; init; } = 4;
+    public int WaitingChairs { get; init; } = 2;
+}
 
 public sealed record VirtualActorSnapshot(
     string Id,
@@ -62,6 +72,12 @@ public sealed record SynchronizationSnapshot(
     bool IsDeadlocked)
 {
     public string? LastDispatchedActorId { get; init; }
+
+    public int ActiveReaders { get; init; }
+
+    public int WaitingCustomers { get; init; }
+
+    public int RejectedCustomers { get; init; }
 
     public IReadOnlyList<string> ReadyActorIds => Array.AsReadOnly(
         Actors.Where(actor => actor.State == VirtualActorState.Ready).Select(actor => actor.Id).ToArray());

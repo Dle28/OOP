@@ -1,6 +1,21 @@
-# OS Simulation Studio — Baseline v1.5 (2026-12-21)
+# OS Simulation Studio — Baseline v1.4
 
 >Tài liệu này là nguồn chuẩn duy nhất về phạm vi, kiến trúc, quy tắc nghiệp vụ, hợp đồng và quyền sở hữu class/API. Đọc file này trước khi sửa mã. Tài liệu và UML phải được cập nhật trong cùng thay đổi với mã làm thay đổi hợp đồng hoặc hành vi.
+
+## Cập nhật v1.4 (Nâng cấp Domain, Application & Tái thiết kế UI-UX)
+
+| Khu vực | API / Thành phần mới (Implemented) | Mô tả |
+|---|---|---|
+| `Domain/Simulation` | `EventLogSlice` | Slice chỉ đọc trỏ chung vào mảng `SimulationEvent[]` bất biến của trace; giảm bộ nhớ lịch sử event từ $O(N^2)$ xuống $O(N)$ cho CPU, Memory và Banker. |
+| `Domain/Cpu` | `CpuAlgorithm.Mlfq`, `CpuAlgorithm.AgingPriority`, `MlfqSchedulingPolicy`, `AgingPrioritySchedulingPolicy`, `CpuProcessInput.BurstSequence`, `CpuProcessState.WaitingIo`, `GanttSegmentKind.IoWait` | Bổ sung MLFQ 3 hàng đợi (Q0/Q1/Q2), Priority Aging chống starvation và mô hình xen kẽ CPU–I/O burst. |
+| `Domain/Synchronization` | `SynchronizationScenario.ReadersWriters`, `SynchronizationScenario.SleepingBarber` | Bổ sung 2 kịch bản kinh điển (Readers–Writers và Sleeping Barber) giữ nguyên WaitForGraph và FIFO wake-up. |
+| `Domain/Memory` | `PageReplacementAlgorithm.EnhancedClock`, `EnhancedClockPageReplacementPolicy`, `MemoryAccessKind`, `Dirty`, `DirtyEvictions`, `CleanEvictions` | Bổ sung cờ Read/Write (R/W), Dirty Bit (M), Enhanced Clock (R, M) và phân biệt thay trang bẩn/sạch. |
+| `Domain/CpuMemory` | `CpuMemoryWorkload.TlbCapacity`, `CpuMemoryWorkload.PageFaultPenalty`, `CpuMemorySnapshot.TotalFaultPenaltyTicks` | Cho phép bật TLB và trễ nạp trang (chặn tiến trình khi page fault và chuyển CPU sang tiến trình khác). |
+| `Application` | `ISimulationModuleFactory`, `DefaultSimulationModuleFactory`, `CpuBenchmarkService`, `WorkloadGenerator`, `SimulationPresets`, `ScenarioJsonFiles`, `CpuComparisonService` | Abstract Factory tạo bộ module cho `SimulationCatalog`, benchmark so sánh tất cả policy CPU kèm xuất CSV/JSON, sinh workload tất định theo Seed (gồm Locality of Reference), bộ preset chuẩn, JSON import/export thống nhất 5 mô-đun và dịch vụ so sánh 6 thuật toán CPU. |
+| `Avalonia` (`net10.0`) | `src/OsSim.Avalonia` (`MainWindow`, 5 ViewModels, `PlaybackController<T>`, `Icons.axaml`, `ScenarioSetupControl`, `CpuSchedulerView`, `SynchronizationView`, `VirtualMemoryView`, `BankerView`, `CpuMemoryView`) | Đầu giao diện đa nền tảng chạy trên **Windows & Linux** đồng bộ 1:1 với bố cục 3 tầng cố định, icon vector, palette màu, `PlaybackController` (1.8s, delta seek), Sticky Inspector (`Quan sát & KPI` / `Nhật ký`), Pseudocode highlighting, Quiz nhanh và Setup Drawer từ `OsSim.Wpf`. |
+| `Wpf` (`net10.0-windows`) | `Icons.xaml`, `ScenarioSetupControl`, `CpuTimelineGantt`, `CpuComparisonGantt`, `VmTranslationDiagram`, `SynchronizationRagProjector`, `PseudocodeLineVisual`, `QuizPromptVisual` | Bố cục cố định 3 tầng (Top bar + Playback ghim + Stage/Sticky Inspector 2 tab), Drawer thiết lập cấu trúc thay text/JSON thô, icon vector, biểu đồ Gantt có thước/kim, sơ đồ rẽ nhánh TLB/PT/Swap, RAG node–cạnh cho Đồng bộ, Pseudocode highlighting và Quiz nhanh. Có `EnableWindowsTargeting=true` để solution nạp được trên Linux. |
+
+(Mở rộng dài hạn ngoài phạm vi v1.4: đầu Web Blazor WebAssembly tái sử dụng `OsSim.Domain` và `OsSim.Application`.)
 
 ## 1. Phạm vi và quyết định kỹ thuật
 
@@ -11,7 +26,7 @@
 | SDK | `global.json` pin .NET SDK `10.0.404`, cho phép roll-forward trong feature band. |
 | Kiến trúc | Modular monolith gồm `OsSim.Domain`, `OsSim.Application`, `OsSim.Wpf`; kiểm thử Domain và Application. |
 | UI | MVVM với CommunityToolkit.Mvvm 8.4.0; resource dictionary của WPF giữ palette/control style; không chứa nghiệp vụ mô phỏng trong code-behind. |
-| Trạng thái | Phiên giữ trong bộ nhớ. Thí nghiệm CPU → bộ nhớ có mở kịch bản JSON và xuất CSV/PNG cục bộ. |
+| Trạng thái | Phiên giữ trong bộ nhớ. Thí nghiệm CPU → bộ nhớ có mở kịch bản JSON và xuất bộ kết quả cục bộ. |
 | Thời gian | Thời gian ảo, có thể lặp lại; actor mô phỏng không phải OS process/thread. |
 | Tích hợp | Không điều khiển tiến trình thật hay truy cập bộ nhớ thật của hệ điều hành. |
 
@@ -39,9 +54,7 @@ OsSim.slnx
 │   ├── Memory                               # Dịch địa chỉ, page table, TLB, thay trang
 │   └── CpuMemory                            # Ghép tick CPU và kết quả thay trang
 ├── src/OsSim.Application                    # Ranh giới use case
-│   ├── ISimulationModuleFactory / DefaultSimulationModuleFactory
 │   ├── SimulationCatalog
-│   ├── CpuBenchmarkService
 │   └── CpuMemoryStudy / CpuMemoryFiles
 ├── src/OsSim.Wpf                            # Composition root, UI, MVVM
 │   ├── Views                                # MainWindow shell và 5 màn hình mô phỏng
@@ -62,7 +75,6 @@ Phụ thuộc được phép: `Wpf → Application → Domain`. Mỗi project ki
 | Đồng bộ tiến trình | Producer–Consumer với buffer hữu hạn, semaphore và mutex; Dining Philosophers kiểu lấy trái trước hoặc phân cấp tài nguyên | Sức chứa; số producer/consumer và số sản phẩm; hoặc số triết gia/bữa; lệnh chọn actor tùy chọn | Trạng thái actor, buffer/tài nguyên/hàng đợi, event, wait-for graph, chu trình deadlock | `SynchronizationModule`, `SynchronizationSnapshot` |
 | Cấp phát tài nguyên | Banker safety algorithm; kiểm tra cấp phát request trên trạng thái tạm | Tên tài nguyên, Available, Allocation, Max và request theo tiến trình | Need, Work, Finish, safe sequence hoặc unsafe state; kết quả request Granted/Wait/WouldBeUnsafe | `BankerModule`, `IBankerModule` |
 | Bộ nhớ ảo | Paging, dịch địa chỉ, TLB bật/tắt; FIFO, LRU, Optimal, Clock; TLB LRU; swap-in/out các trang bị thay | Chuỗi địa chỉ ảo, số bit địa chỉ, page size, frame count, chính sách, sức chứa TLB | VPN/offset/PFN/địa chỉ vật lý, page table, frame, TLB, swap pages, hit/miss/fault, replacement và swap I/O | `VirtualMemoryModule`, `IPageReplacementPolicy` |
-| CPU → bộ nhớ | Ghép CPU tick với truy cập trang, so sánh FCFS/RR × FIFO/LRU trên cùng workload | Workload tiến trình kèm VPN theo tick, quantum, frame count | CPU/Gantt, truy cập trang, frame, hit/fault, số liệu từng tổ hợp và benchmark | `CpuMemoryModule`, `CpuMemoryStudy` |
 
 **Quy ước CPU:** số ưu tiên nhỏ hơn chạy trước; hòa được giải quyết ổn định theo thời điểm đến rồi thứ tự nhập. RR nhận tiến trình đến tại thời điểm quantum kết thúc vào ready queue trước khi đưa tiến trình vừa hết lượt về cuối hàng đợi. SRTF và Priority có ngắt chỉ ngắt khi ứng viên mới có khóa ưu tiên tốt hơn.
 
@@ -79,8 +91,7 @@ Overhead được cộng khi CPU chuyển trực tiếp từ một tiến trình
 | Mã | Yêu cầu người học | Mô-đun / hợp đồng | Class chính | Màn hình / hiển thị |
 |---|---|---|---|---|
 | R-CPU-01 | Chọn một trong sáu biến thể lập lịch | `CpuSchedulingInput` → `CpuSimulationSnapshot` | `CpuSchedulingModule`, các `ICpuSchedulingPolicy` | `CpuSchedulerView`, `CpuSchedulerViewModel` |
-| R-CPU-02 | Xem từng bước, CPU rỗi, Gantt và metric | `ISimulationSession<CpuSimulationSnapshot>` | `TimelineSimulationSession<T>` | Playback chung, KPI, Gantt, ready queue, bảng metric, nhật ký |
-| R-CPU-03 | So sánh sáu policy trên cùng dữ liệu và benchmark sáu preset từ 4 đến 48 tiến trình | `CpuBenchmarkService`, `CpuBenchmarkReport` | `CpuSchedulingModule`, sáu `ICpuSchedulingPolicy` | Bảng so sánh waiting/turnaround/response/utilization, thời gian chạy; xuất CSV/JSON kèm cấu hình workload |
+| R-CPU-02 | Xem từng bước, CPU rỗi, Gantt và metric | `ISimulationSession<CpuSimulationSnapshot>` | `TimelineSimulationSession<T>` | Playback chung; Gantt ngang có cuộn, bấm segment để tua; ready queue theo PID; KPI cuối kỳ, bảng metric và nhật ký thu gọn |
 | R-SYNC-01 | Minh họa producer/consumer, buffer đầy/rỗng và FIFO wake-up | `SynchronizationInput` scenario Producer–Consumer | `SynchronizationModule` | Actor, buffer, semaphore/mutex và wait queue |
 | R-SYNC-02 | So sánh deadlock và tránh deadlock | Dining Philosophers naive/resource-ordering | `SynchronizationModule` | Actor, forks, wait-for edges, deadlock cycles |
 | R-SYNC-03 | Chọn actor bằng tay hoặc chạy tự động xác định | `SimulationCommand` | `ReplayableSimulationSession<T>` | Chọn actor Ready; timer dùng dispatch tự động |
@@ -88,26 +99,24 @@ Overhead được cộng khi CPU chuyển trực tiếp từ một tiến trình
 | R-RES-02 | Thử request mà không sửa trạng thái mô phỏng | `BankerResourceRequest` → `BankerRequestResult` | `IBankerModule.TestRequest` | Granted/Wait/WouldBeUnsafe và safe sequence giả định |
 | R-MEM-01 | Dịch địa chỉ và phân biệt TLB hit/page-table hit/page fault | `VirtualMemoryInput` → snapshot | `VirtualMemoryModule` | Chuỗi tham chiếu, dịch địa chỉ, KPI, frame, page table |
 | R-MEM-02 | So sánh FIFO/LRU/Optimal/Clock, TLB và swap | `IPageReplacementPolicy` | Bốn policy; `VirtualMemoryModule` | Frame RAM, swap disk, mục TLB và nhật ký I/O |
-| R-CPU-MEM-01 | So sánh lập lịch CPU và thay trang trên workload chung, theo dõi từng bước và xuất kết quả | `CpuMemoryInput` → `CpuMemorySnapshot` | `CpuMemoryModule`, `CpuMemoryStudy`, `CpuMemoryFiles` | `CpuMemoryView`, Gantt chung trục, KPI và benchmark |
-| R-PLAY-01 | Đầu/đặt lại, phát/tạm dừng, tiến/lùi, tua timeline trace cố định và chỉnh nhịp diễn giải | `ISimulationSession<T>` | `PlaybackController<T>` | `PlaybackControls` dùng chung ở cả bốn mô-đun; trace tương tác hiển thị số bước đã chạy nhưng không cho tua tới bước chưa được tạo |
+| R-PLAY-01 | Đầu/đặt lại, phát/tạm dừng, tiến/lùi, tua timeline trace cố định và chỉnh nhịp diễn giải | `ISimulationSession<T>` | `PlaybackController<T>` | `PlaybackControls` dùng chung ở năm màn hình. Trace tương tác cho xem số bước đã chạy và giới hạn tua trong trace cố định. |
 | R-ERR-01 | Báo lỗi đầu vào/lệnh mà không đổi trạng thái | `ValidationResult`, `SimulationError`, `SimulationStepResult<T>` | Module/session tương ứng | Status text của từng ViewModel |
 
 ## 6. Phân cấp màn hình và trách nhiệm UI
 
 | Màn hình | Phân cấp thành phần | Đầu vào | Khu vực kết quả |
 |---|---|---|---|
-| Cửa sổ chính | `MainWindow` → sidebar điều hướng → `ContentControl` → `DataTemplate` cho mô-đun đang chọn | `MainWindowViewModel.NavigateTo` đổi vùng đang xem | Sidebar có trạng thái chọn; app bar chung; giữ nguyên các ViewModel phiên khi chuyển vùng; không chạy nghiệp vụ |
-| Lập lịch CPU | Kịch bản mẫu tải sẵn → playback → diễn giải hành động → CPU core/ready queue/process cards/Gantt; cấu hình, metric và event log thu gọn | Dòng `mã, đến, burst, ưu tiên` và overhead số thập phân trong mục cấu hình | Ready queue giữ đúng thứ tự snapshot; lõi CPU, đoạn CS, tiến trình và Gantt phản ánh thời gian ảo; thẻ diễn giải nêu event và lý do chọn/chuyển trạng thái |
-| Đồng bộ tiến trình | Kịch bản mẫu tải sẵn → playback/chọn actor → diễn giải hành động → actor/resource/buffer/wait graph; tham số, metric và event log thu gọn | Producer/consumer hoặc philosopher trong mục cấu hình | Actor vừa dispatch pulse; buffer và hàng đợi phản ánh snapshot; thẻ diễn giải giải thích produce/consume/block/wake; RAG lấy từ `WaitForEdge` |
-| Cấp phát tài nguyên | Kịch bản mẫu tải sẵn → playback → diễn giải hành động → matrix/RAG; cấu hình, metric, request test và step log thu gọn | Resource names, Available, process IDs, Allocation/Max, request vector trong mục cấu hình/chi tiết | RAG có nút tiến trình/tài nguyên; cạnh liền `R → P` là Allocation, cạnh đứt `P → R` là Need claim chứ không phải request đang chờ; Work/tổng hiển thị trên nút tài nguyên; process vừa hoàn tất được pulse |
-| Bộ nhớ ảo | Kịch bản mẫu tải sẵn → playback → diễn giải hành động → chuỗi tham chiếu/luồng dịch/frame/swap; cấu hình, metric và event log thu gọn | Địa chỉ thập phân hoặc `0x` hex, cấu hình địa chỉ trong mục thiết lập | Thẻ diễn giải phân biệt TLB hit, page-table hit, page fault, replacement và swap; frame và swap disk phản ánh snapshot |
-| CPU → bộ nhớ | Chọn preset hoặc workload, so sánh bốn tổ hợp policy, dùng playback chung và xuất dữ liệu cục bộ | Workload CPU kèm trang ảo cục bộ theo tick; cấu hình frame và benchmark | Bốn Gantt đồng trục, luồng truy cập, KPI, nhật ký và kết quả benchmark |
+| Cửa sổ chính | `MainWindow` → sidebar/app bar → workspace cuộn dọc; vùng mô phỏng chính chiếm phần rộng, thẻ diễn giải/KPI gọn nằm bên phải; sidebar và gallery đánh dấu rõ phòng đang mở; danh mục phòng mô phỏng ở cuối trang | `MainWindowViewModel.NavigateTo` đổi vùng đang xem từ sidebar hoặc thẻ danh mục | Giữ nguyên các ViewModel phiên khi chuyển vùng; vùng phải chỉ chiếu trạng thái hiện tại; không chạy nghiệp vụ |
+| Lập lịch CPU | Kịch bản mẫu tải sẵn hoặc chọn preset → playback → diễn giải hành động → CPU core/ready queue/process cards/Gantt ngang toàn chiều rộng; cấu hình, metric cuối kỳ và event log thu gọn | Dòng `mã, đến, burst, ưu tiên` và overhead số thập phân trong mục cấu hình; Quantum chỉ bật với Round Robin | Ready queue giữ đúng thứ tự snapshot và màu theo PID; Gantt giữ màu PID, có tooltip và bấm đoạn để tua tới ranh giới cuối qua playback dùng chung; lõi CPU và process card phản ánh cùng snapshot; KPI trung bình chỉ hiện sau hoàn tất |
+| Đồng bộ tiến trình | Kịch bản mẫu tải sẵn → playback hoặc bấm actor Ready để dispatch → actor/resource/buffer/wait graph; cấu hình và event log thu gọn | Producer/consumer hoặc philosopher trong mục cấu hình; actor Ready được chọn trực tiếp trên thẻ | Actor vừa dispatch pulse; actor không Ready không nhận lệnh; buffer và hàng đợi phản ánh snapshot; RAG lấy từ `WaitForEdge`; lời giải thích/KPI nằm ở thẻ bên phải |
+| Cấp phát tài nguyên | Kịch bản mẫu tải sẵn → playback → diễn giải hành động → RAG rộng ở vùng chính; ma trận Allocation/Max/Need, cấu hình, request test và step log thu gọn | Resource names, Available, process IDs, Allocation/Max, request vector trong mục cấu hình/chi tiết | Luôn dùng đồ thị RAG cổ điển ba dải: process là nút tròn ở giữa; resource là ô vuông có chấm instance, chia đều sang cột trái/phải theo thứ tự quan hệ đã tối ưu. Điểm nối phân bố riêng theo từng phía của process; Allocation và Need claim dùng hai làn cong và hướng mũi tên luôn giữ đúng `R → P` / `P → R`. Có thể kéo nút trong dải của nó để đổi vị trí theo hai chiều; các cạnh được tính lại ngay trong lúc kéo, vị trí giữ nguyên qua playback và đặt lại khi tạo kịch bản mới. Thao tác chỉ đổi bố cục hiển thị, không sửa snapshot hay luật Banker. Nhãn chỉ hiện khi rê; hai bộ lọc A/Allocation và N/Need cho phép xem từng lớp hoặc cả hai. Need là claim, không phải request đang chờ. Khi safety check qua, hạt chạy ngược claim vào process để minh họa Work đáp ứng Need, process pulse, rồi hạt Allocation quay ngược về resource để minh họa trả về Work. Animation chỉ chiếu trace snapshot, không thay đổi luật Banker |
+| Bộ nhớ ảo | Kịch bản mẫu tải sẵn → playback hoặc bấm ô tham chiếu để tới lượt đó → chuỗi tham chiếu/luồng dịch/frame/swap; cấu hình, bảng trang, TLB và event log thu gọn | Địa chỉ thập phân hoặc `0x` hex trong mục thiết lập; chọn một tham chiếu của trace cố định | Tua theo vị trí truy cập; thẻ bên phải giải thích TLB hit, page-table hit, page fault, replacement và swap; frame và swap disk phản ánh snapshot |
 
 Code-behind hiện chỉ được dùng cho hook vòng đời của view khi binding không đáp ứng được. Parse input đơn giản, gọi use case, quản lý timer và chuyển snapshot sang chuỗi hiển thị thuộc ViewModel/controller; lỗi parse đầu vào được biểu diễn bằng `SimulationError` mã `InvalidInput`, còn thuật toán và luật validation vẫn ở Domain.
 
 ## 7. API registry và trạng thái
 
-Các API bên dưới là hợp đồng nội bộ ổn định của v1. API công khai mới phải được đăng ký tại đây. Benchmark CPU và thí nghiệm CPU → bộ nhớ có contract mở/xuất tệp riêng; không lưu/mở toàn bộ phiên playback.
+Các API bên dưới là hợp đồng nội bộ ổn định của v1. API công khai mới phải được đăng ký tại đây. Thí nghiệm CPU → bộ nhớ đã hỗ trợ mở kịch bản JSON và xuất CSV/PNG cục bộ; hợp đồng tệp này được đăng ký ở mục 15.
 
 | API | Owner | Chữ ký / trách nhiệm chính | Trạng thái |
 |---|---|---|---|
@@ -121,33 +130,31 @@ Các API bên dưới là hợp đồng nội bộ ổn định của v1. API c�
 | `ReplayableSimulationSession<T>` | Domain/Simulation | Chạy chuyển trạng thái theo command; lùi; bỏ nhánh tương lai khi tiến lại bằng lệnh mới | Implemented |
 | `CpuSchedulingInput`, `CpuSimulationSnapshot`, `CpuProcessState`, `GanttSegment`, `GanttSegmentKind`, `CpuMetrics` | Domain/Cpu | Thời gian CPU decimal; process state có ContextSwitching; Gantt phân biệt execution/idle/context switch; metrics số lượt và tổng overhead | Implemented |
 | `CpuSchedulingModule`, `ICpuSchedulingPolicy` | Domain/Cpu | Validate/tạo timeline; chọn tiến trình, quyết định ngắt và áp overhead khi đổi tiến trình | Implemented |
-| `CpuExecutionTick` | Domain/Cpu | Quan sát tick thực thi CPU cùng PID, chỉ số tick và thời điểm bắt đầu ảo | Implemented |
-| `CpuMemoryModule`, `CpuPageTraceAdapter` | Domain/CpuMemory | Ghép CPU tick với reference trace, kiểm tra liên kết và giải mã frame | Implemented |
-| `CpuMemoryStudy`, `CpuMemoryFiles` | Application | So sánh bốn tổ hợp policy, benchmark và mở/xuất schema tệp cục bộ | Implemented |
 | `SynchronizationModule` | Domain/Synchronization | Validate/tạo replayable session cho hai scenario | Implemented |
 | `BankerInput`, `BankerProcessInput`, `BankerResourceRequest`, `BankerProcessSnapshot`, `BankerSnapshot`, `BankerRunState`, `BankerRequestDisposition`, `BankerRequestResult` | Domain/ResourceAllocation | Ma trận cấp phát, trạng thái Work/Finish, safe sequence và kết quả request test có kiểu | Implemented |
 | `IBankerModule`, `BankerModule` | Domain/ResourceAllocation | Safety algorithm theo từng bước; kiểm tra request trên bản sao trạng thái | Implemented |
 | `VirtualMemoryModule`, `IPageReplacementPolicy` | Domain/Memory | Validate/tạo trace truy cập; chọn victim trang; theo dõi swap-in/out | Implemented |
 | `MemoryMetrics`, `VirtualMemorySnapshot` | Domain/Memory | Đếm swap-in/out và công khai danh sách trang hiện đang ở swap disk | Implemented |
-| `SimulationCatalog` | Application | Tạo session theo module, cung cấp Banker request test và tạo CPU benchmark service; constructor cho composition/injection | Implemented |
-| `CpuBenchmarkPreset`, `CpuBenchmarkResult`, `CpuBenchmarkReport` | Application | Sáu workload xác định, metrics so sánh theo policy, số tiến trình và thời gian chạy | Implemented |
-| `CpuBenchmarkService` | Application | So sánh 6 policy trên cùng workload; chạy 6 preset bất đồng bộ; xuất CSV/JSON có cấu hình tái lập | Implemented |
-| `ISimulationModuleFactory`, `DefaultSimulationModuleFactory` | Application | Tạo bộ bốn module Domain cho composition root; có thể thay factory để cung cấp module khác | Implemented |
-| `CpuMemoryViewModel`, `CpuMemoryView`, `CpuMemoryOverview`, `CpuMemoryGantt`, `CpuMemoryKpiTable` | Wpf | Cấu hình, playback, Gantt so sánh, KPI, nhật ký, benchmark và chiếu PNG | Implemented |
+| `SimulationCatalog` | Application | Tạo session theo module và gọi Banker request test; constructor cho composition/injection | Implemented |
 | `PlaybackController<T>` | Wpf/Playback | Điều khiển timer, đồng bộ timeline của trace cố định, hiển thị vị trí luồng tương tác và phát snapshot cuối sau thao tác tua | Implemented |
-| `MainWindowViewModel`, `SimulationArea`, `SimulationNavigationItem`, `ISimulationAreaViewModel` | Wpf/ViewModels | Composition năm ViewModel mô-đun; chọn vùng đang xem; interface xác định vùng cho DataTemplate | Implemented |
+| `SynchronizationViewModel.DispatchActorCommand` | Wpf/ViewModels | Bấm actor Ready; chọn ID rồi dùng `Playback.StepForwardCommand`; lệnh không tự mô phỏng hay thay luật Domain | Implemented |
+| `VirtualMemoryViewModel.SelectReferenceCommand` | Wpf/ViewModels | Chọn ô tham chiếu và tua `Playback.CurrentStepPosition` tới lượt tương ứng trong trace dựng sẵn | Implemented |
+| `CpuSchedulerViewModel.LoadPresetCommand` | Wpf/ViewModels | Nạp một workload mẫu có sẵn và tạo phiên mới qua catalog; không bổ sung quy tắc lập lịch | Implemented |
+| `CpuSchedulerViewModel.SeekGanttSegmentCommand` | Wpf/ViewModels | Bấm đoạn Gantt để tua `PlaybackController` đến thời điểm cuối của đoạn; chỉ công bố snapshot đích | Implemented |
+| `MainWindowViewModel`, `SimulationArea`, `SimulationNavigationItem`, `ISimulationAreaViewModel` | Wpf/ViewModels | Composition năm ViewModel, chọn vùng đang xem và cung cấp interface cho DataTemplate | Implemented |
 | `MetricCardVisual`, `MetricTone` | Wpf/ViewModels | Projection chung cho một KPI có nhãn, giá trị, ghi chú và sắc thái hiển thị | Implemented |
 | `SimulationActionVisual`, `SimulationActionNarrator` | Wpf/ViewModels | Chuyển event Domain mới nhất thành tiêu đề, mô tả nguyên nhân, sắc thái trình bày và phiên bản pulse; chỉ dùng cho binding, không thay đổi session | Implemented |
 | `MemoryReferenceVisual`, `MemoryFrameVisual` | Wpf/ViewModels | Projection UI của chuỗi địa chỉ/trang theo access và các frame RAM hiện tại | Implemented |
 | `WaitGraphEdgeVisual` | Wpf/ViewModels | Projection cạnh yêu cầu actor→resource và cạnh đang giữ resource→actor; không sở hữu luật deadlock | Implemented |
-| `BankerRagProjector`, `BankerRagGraphVisual`, `BankerRagNodeVisual`, `BankerGraphEdgeVisual` | Wpf/ViewModels | Chiếu snapshot Banker thành nút tiến trình/tài nguyên, cạnh có hướng và vị trí để render RAG | Implemented |
-| `BankerProcessVisual` | Wpf/ViewModels | Projection một hàng matrix Banker và pulse khi process hoàn tất | Implemented |
-| `PulseAnimation.PulseVersion` | Wpf/Animations | Attached property phát xung scale ngắn khi phiên bản snapshot hoặc hành động diễn giải thay đổi; tắt theo `SystemParameters.ClientAreaAnimation` | Implemented |
+| `BankerRagProjector`, `BankerRagGraphVisual`, `BankerRagNodeVisual`, `BankerGraphEdgeVisual` | Wpf/ViewModels | Chiếu snapshot Banker thành RAG ba dải resource/process/resource; tối ưu thứ tự nút, chia resource cân bằng hai bên, cho kéo thả node trong dải và tính lại cạnh trực tiếp, lưu vị trí qua playback trong cùng kịch bản; lọc cạnh, biểu diễn instance bằng chấm và tạo pha hạt theo safety trace; không tính lại safety algorithm | Implemented |
+| `RagNodeDragBehavior`, `BankerRagNodeDragDelta` | Wpf/Interactions + Wpf/ViewModels | Nhận DragDelta từ Thumb và chuyển thành lệnh di chuyển node cho BankerViewModel; không gọi/sửa Domain hay session; node được giới hạn trong dải và canvas của nó | Implemented |
+| `BankerProcessVisual` | Wpf/ViewModels | Projection một hàng matrix chi tiết Banker và pulse khi process hoàn tất | Implemented |
+| `PulseAnimation.PulseVersion`, `PulseAnimation.DelayMilliseconds` | Wpf/Animations | Attached property phát xung scale ngắn theo phiên bản, có thể trễ để theo sau hạt Need đến tiến trình; tắt theo `SystemParameters.ClientAreaAnimation` | Implemented |
+| `EdgeTravelAnimation` | Wpf/Animations | Di chuyển ellipse dọc `PathGeometry` theo `MotionVersion`, chiều thuận/ngược, thời gian chờ và thời lượng; chỉ trình bày snapshot, tôn trọng thiết lập tắt animation của Windows | Implemented |
 | `ProgressValueAnimation.TargetValue` | Wpf/Animations | Attached property làm mượt `ProgressBar.Value` tới giá trị chiếu từ snapshot; tắt theo `SystemParameters.ClientAreaAnimation` | Implemented |
-| `CpuProcessVisual` | Wpf/ViewModels | Observable display model giữ thẻ tiến trình ổn định giữa các snapshot để thanh tiến độ nội suy được giá trị | Implemented |
-| `GanttSegmentVisual`, `SynchronizationActorDisplay`, `SynchronizationResourceDisplay`, `BufferSlotVisual`, `MemoryFlowStageVisual` | Wpf/ViewModels | Projection chỉ dành cho UI: đoạn Gantt, actor/tài nguyên, ô buffer hữu hạn và bước dịch địa chỉ có trạng thái hiển thị | Implemented |
-| Lưu/mở phiên playback, persistence | Ngoài phạm vi v1 | Chưa lưu/khôi phục session đầy đủ | Planned |
-| Xuất báo cáo benchmark CPU | Application | `CpuBenchmarkService.ToCsv`, `ToJson`; kết quả kèm workload tái lập | Implemented |
+| `CpuProcessVisual` | Wpf/ViewModels | Observable display model giữ thẻ tiến trình ổn định giữa các snapshot, thứ tự trong ready queue và palette index theo input order | Implemented |
+| `GanttSegmentVisual`, `SynchronizationActorDisplay`, `SynchronizationResourceDisplay`, `BufferSlotVisual`, `MemoryFlowStageVisual` | Wpf/ViewModels | Projection chỉ dành cho UI: đoạn Gantt có palette index, tooltip, vị trí cursor và thời điểm tua; actor/tài nguyên, ô buffer hữu hạn và bước dịch địa chỉ có trạng thái hiển thị | Implemented |
+| Mở/xuất kịch bản CPU → bộ nhớ | Application/CpuMemoryFiles + Wpf | Schema JSON v1, CSV trace/KPI/benchmark, PNG tổng quan | Implemented |
 
 Không có API `Deprecated` trong v1. Nếu API bị thay, giữ dòng registry ở trạng thái Deprecated cho đến khi caller được di chuyển và mã cũ được gỡ.
 
@@ -166,19 +173,18 @@ Không có API `Deprecated` trong v1. Nếu API bị thay, giữ dòng registry 
 | `VirtualMemoryModule` | Tách địa chỉ, page table/frame/TLB/swap, metrics và trace truy cập | Dùng `IPageReplacementPolicy`; tạo timeline và theo dõi các trang page-out/page-in | Implemented |
 | `FifoPageReplacementPolicy`, `LruPageReplacementPolicy`, `OptimalPageReplacementPolicy`, `ClockPageReplacementPolicy` | Chọn frame nạn nhân | `SelectVictim`; không quản lý page table/TLB | Implemented |
 | `SimulationCatalog` | Điểm vào Application cho UI | Tạo bốn loại session; `TestBankerRequest` | Implemented |
-| `ISimulationModuleFactory` | Hợp đồng tạo module | Tạo CPU, đồng bộ, Banker và bộ nhớ ảo qua các contract Domain | Implemented |
-| `DefaultSimulationModuleFactory` | Factory mặc định | Tạo implementation chuẩn cho bốn module mô phỏng | Implemented |
-| `PlaybackController<T>` | Timer, play/pause, forward/back/reset, tua trace cố định, nhịp phát và nhãn timeline | Gọi `ISimulationSession<T>`; tua theo cursor rồi chỉ phát snapshot cuối cho ViewModel; UI dùng một implementation chung | Implemented |
-| `MainWindowViewModel` | Điều hướng và composition bốn ViewModel mô-đun | Đổi `SelectedArea`, cung cấp `ISimulationAreaViewModel` cho DataTemplate; không tạo hoặc sửa session mô phỏng | Implemented |
+| `PlaybackController<T>` | Timer, play/pause, forward/back/reset, tua trace cố định hoặc tới giá trị ảo, nhịp phát và nhãn timeline | Gọi `ISimulationSession<T>`; tua theo cursor/giá trị đơn điệu rồi chỉ phát snapshot cuối cho ViewModel; UI dùng một implementation chung | Implemented |
+| `MainWindowViewModel` | Điều hướng và composition năm ViewModel | Đổi `SelectedArea` và cung cấp `ISimulationAreaViewModel` cho DataTemplate | Implemented |
+| `SynchronizationViewModel.DispatchActor` | WPF điều phối thao tác trên actor card | Chỉ nhận actor có trong `ReadyActorIds`, đặt `SelectedActorId`, rồi gọi lệnh tiến bước playback dùng chung | Implemented |
+| `VirtualMemoryViewModel.SelectReference` | WPF điều phối thao tác trên tham chiếu bộ nhớ | Tạm dừng và chuyển cursor playback tới vị trí tham chiếu được chọn | Implemented |
 | `ISimulationAreaViewModel` | Hợp đồng viewmodel của một mô-đun ở lớp WPF | Cung cấp `Area`; các module ViewModel thực thi để MainWindow chọn đúng DataTemplate | Implemented |
 | `SimulationNavigationItem` | Label và selected state của một mục sidebar | Được `MainWindowViewModel` sở hữu; không chứa logic mô phỏng | Implemented |
-| `CpuSchedulerViewModel`, `SynchronizationViewModel`, `VirtualMemoryViewModel`, `BankerViewModel` | Tạo kịch bản mẫu mặc định, parse input, gọi catalog, chiếu snapshot/event/metrics thành binding và display record | Không chứa thuật toán mô phỏng; lỗi parse trả `SimulationError` | Implemented |
-| `MetricCardVisual`, `SimulationActionVisual`, `MemoryReferenceVisual`, `MemoryFrameVisual`, `WaitGraphEdgeVisual`, `BankerProcessVisual`, `BankerRagGraphVisual`, `BankerRagNodeVisual`, `BankerGraphEdgeVisual` | Projection UI; gắn nhãn/trạng thái, diễn giải hành động và pulse khi bước thay đổi | Chỉ được ViewModel dùng làm đầu vào binding; Domain không tham chiếu | Implemented |
-| `CpuProcessVisual`, `GanttSegmentVisual`, `SynchronizationActorDisplay`, `BufferSlotVisual`, `MemoryFlowStageVisual` | Mô hình hiển thị của WPF, gồm label/trạng thái và `PulseVersion` nếu cần; `CpuProcessVisual` giữ binding ổn định để nội suy progress | Chiếu từ snapshot; không được Domain dùng làm đầu vào | Implemented |
+| `CpuSchedulerViewModel`, `SynchronizationViewModel`, `VirtualMemoryViewModel`, `BankerViewModel` | Tạo kịch bản mẫu mặc định, parse input, gọi catalog, chiếu snapshot/event/metrics thành binding và display record; cung cấp preset CPU, tua Gantt, dispatch actor, chọn tham chiếu hoặc sắp vị trí node RAG | Không chứa thuật toán mô phỏng; lỗi parse trả `SimulationError`; lệnh tương tác gọi playback/session hiện có hoặc chỉ cập nhật vị trí hiển thị RAG | Implemented |
+| `MetricCardVisual`, `SimulationActionVisual`, `MemoryReferenceVisual`, `MemoryFrameVisual`, `WaitGraphEdgeVisual`, `BankerProcessVisual`, `BankerRagGraphVisual`, `BankerRagNodeVisual`, `BankerGraphEdgeVisual` | Projection UI; gắn nhãn/trạng thái, diễn giải hành động và pulse khi bước thay đổi; tham chiếu bộ nhớ mang vị trí có thể chọn | Actor card mang ID Domain và trạng thái được phép dispatch; Domain không tham chiếu các projection | Implemented |
+| `CpuProcessVisual`, `GanttSegmentVisual`, `SynchronizationActorDisplay`, `BufferSlotVisual`, `MemoryFlowStageVisual` | Mô hình hiển thị của WPF; `CpuProcessVisual` giữ binding ổn định, palette index và thứ tự queue; `GanttSegmentVisual` giữ màu PID, ranh giới thời gian, tooltip, trạng thái cursor và pulse | Chiếu từ snapshot; không được Domain dùng làm đầu vào | Implemented |
 | `PulseAnimation` | Hiệu ứng trình bày dùng attached property | Scale pulse tối đa 6% trong 150 ms mỗi chiều, không lặp; áp dụng cho visual bị tác động và thẻ diễn giải hiện tại; tôn trọng thiết lập Windows tắt animation | Implemented |
 | `ProgressValueAnimation` | Hiệu ứng trình bày cho tiến độ CPU | Nội suy ProgressBar trong 220 ms; không đổi thời gian hoặc kết quả mô phỏng; tôn trọng thiết lập Windows tắt animation | Implemented |
-| `CpuSchedulerView` | Hiển thị CPU, playback và benchmark sáu policy/sáu preset; xuất CSV/JSON | Binding tới `CpuSchedulerViewModel`; không chạy thuật toán trong code-behind | Implemented |
-| `SynchronizationView`, `VirtualMemoryView`, `BankerView`, `PlaybackControls` | Hiển thị và binding | Không sở hữu trạng thái domain | Implemented |
+| `MainWindow`, `CpuSchedulerView`, `SynchronizationView`, `VirtualMemoryView`, `BankerView`, `CpuMemoryView`, `PlaybackControls` | Hiển thị vùng mô phỏng rộng, thẻ diễn giải/KPI gọn bên cạnh và gallery điều hướng phía dưới; binding actor card/tham chiếu gọi lệnh ViewModel | Không sở hữu trạng thái domain | Implemented |
 
 DTO đầu vào/đầu ra là immutable record: `CpuSchedulingInput`/`CpuSimulationSnapshot`, `SynchronizationInput`/`SynchronizationSnapshot`, `VirtualMemoryInput`/`VirtualMemorySnapshot`, `BankerInput`/`BankerSnapshot`. Snapshot và các collection tạo từ Domain cần giữ bất biến với caller; không thay đổi collection history của session từ bên ngoài.
 
@@ -187,9 +193,6 @@ DTO đầu vào/đầu ra là immutable record: `CpuSchedulingInput`/`CpuSimulat
 ```text
 Sidebar button → MainWindowViewModel.SelectedArea → ContentControl DataTemplate → ViewModel mô-đun
 Form → Module ViewModel → SimulationCatalog → ISimulationModule → ISimulationSession
-CPU benchmark → CpuBenchmarkService → cùng workload × 6 policy → metrics → CSV/JSON
-Composition Root → DefaultSimulationModuleFactory → SimulationCatalog → module contracts
-CPU → bộ nhớ → CpuMemoryStudy → CpuMemoryModule → CPU/Memory contracts → comparison, playback và local exports
 Banker request → BankerViewModel → SimulationCatalog → IBankerModule.TestRequest → immutable tentative state → safety result
 Khi ViewModel được tạo, nó nạp kịch bản mẫu xác định trước; người học bấm playback để tiến/lùi hoặc phát.
 Playback button/timer/timeline → PlaybackController → ISimulationSession.StepForward/StepBackward/Reset
@@ -207,7 +210,6 @@ Timer thuộc WPF Dispatcher. Bước tay, tua và timer gọi cùng hợp đồ
 | Dining Philosophers | 3–20 triết gia; 1–100 bữa mỗi người; chỉ chấp nhận hai mode đã định nghĩa. |
 | Banker | 1–8 tài nguyên, 1–20 tiến trình; vector đủ chiều, ID không trùng; đơn vị không âm; Allocation ≤ Max; request không vượt Need; request vượt Available trả `WaitForResources`. |
 | Bộ nhớ ảo | Có 1–5,000 tham chiếu; địa chỉ 1–64 bit; page size lũy thừa 2 và không vượt không gian địa chỉ; 1–1,024 frame; TLB 0–4,096; địa chỉ trong miền; policy đã hỗ trợ. |
-| CPU → bộ nhớ | 1–50 tiến trình; tổng tick 1–1,024; VPN theo tiến trình; quantum, frame count và policy kế thừa validation từ module CPU/bộ nhớ. |
 | Lệnh/session | Actor chỉ được chọn khi Ready; lệnh tay cần actor ID; step ở biên trả typed error; lỗi lệnh không làm đổi snapshot hoặc xóa nhánh tương lai. |
 
 Khi lùi rồi tiến bằng command khác, session tương tác bỏ nhánh lịch sử phía trước chỉ sau khi transition mới thành công. Reset đưa cursor về trạng thái đầu. Cùng input và cùng command sequence phải cho cùng snapshot/event.
@@ -225,8 +227,6 @@ Khi lùi rồi tiến bằng command khác, session tương tác bỏ nhánh l�
 | `process-state.puml` | Trạng thái tiến trình CPU, actor đồng bộ và trạng thái deadlock của scenario |
 | `ui-hierarchy.puml` | Phân cấp MainWindow → sidebar/app bar → ContentControl/DataTemplate → view/ViewModel/control dùng chung |
 | `ui-animation-sequence.puml` | Snapshot → view projection → pulse minh họa; animation không điều khiển Domain |
-| `cpu-memory-sequence.puml` | Luồng tạo thí nghiệm liên hợp từ WPF qua Application đến CPU/bộ nhớ |
-| `cpu-memory-state.puml` | Trace trang, replacement, frame và playback của thí nghiệm liên hợp |
 
 Nếu UML và baseline không khớp, sửa cả hai cùng mã. Không để diagram mô tả trạng thái hoặc method không tồn tại trong contract.
 
@@ -238,7 +238,6 @@ Nếu UML và baseline không khớp, sửa cả hai cùng mã. Không để dia
 | Đồng bộ | Buffer đầy/rỗng; đánh thức FIFO; chọn actor tay/tự động; deadlock và wait cycle; resource ordering; lệnh actor sai không đổi state. |
 | Banker | Safe/unsafe state; Need/Work/Finish theo bước; request được cấp, phải chờ, gây unsafe và sai chiều; trạng thái gốc không đổi sau request test. |
 | Bộ nhớ | Tách/dịch địa chỉ; 4 replacement policies; TLB hit/miss tách page fault; xóa mapping cũ; swap-out/in; TLB tắt; đầu vào sai. |
-| CPU → bộ nhớ | Đối chứng tính tay, thứ tự truy cập, mapping `(PID, VPN)`, bốn tổ hợp policy, playback đồng bộ, giữ session khi input sai và xuất tệp tại cursor. |
 | Session | Forward/back/reset; chạy lại xác định; branch mới sau rewind; failed command bảo toàn history và snapshot. |
 | Tích hợp | Mỗi mô-đun tạo đúng module; điều hướng không làm mất ViewModel phiên; play/pause/step/back/reset chỉ chiếu snapshot; không có luật nghiệp vụ trong code-behind. |
 
@@ -246,12 +245,11 @@ Nếu UML và baseline không khớp, sửa cả hai cùng mã. Không để dia
 
 1. Chốt tài liệu chuẩn, read-first rule, bảng phân cấp và UML.
 2. Dựng solution, contract và project skeleton.
-3. Dựng WPF shell và bốn màn hình MVVM đầu tiên.
+3. Dựng WPF shell và bốn màn hình MVVM.
 4. Tích hợp CPU, Banker, bộ nhớ và đồng bộ vào cùng ranh giới Application/Domain.
-5. Tích hợp thí nghiệm liên hợp CPU → bộ nhớ, preset, JSON/CSV/PNG và benchmark.
-6. Đồng bộ registry/UML với mã và kiểm tra build, test, luồng UI.
+5. Đồng bộ registry/UML với mã và kiểm tra build, test, luồng UI.
 
-Lưu/mở session playback, plug-in và chạy tiến trình hệ điều hành thật vẫn nằm ngoài phạm vi. CSV/JSON hiện xuất benchmark CPU và dữ liệu thí nghiệm CPU → bộ nhớ theo contract cục bộ.
+Phiên bản đầu gồm bốn màn hình độc lập. Phiên bản 1.3 ghép CPU → bộ nhớ và bổ sung trao đổi tệp cục bộ cho thí nghiệm.
 
 ## 14. Lộ trình phân tích thiết kế hướng đối tượng
 
@@ -260,10 +258,9 @@ Lưu/mở session playback, plug-in và chạy tiến trình hệ điều hành 
 | Đóng gói | `Domain/Cpu`, `Domain/Synchronization`, `Domain/ResourceAllocation`, `Domain/Memory`, `Domain/Simulation` | Module sở hữu luật chuyển trạng thái; session sở hữu cursor/history; snapshot công khai dưới dạng record và collection chỉ đọc. |
 | Trừu tượng | `ISimulationModule<TInput,TSnapshot>`, `ISimulationSession<TSnapshot>`, `ICpuSchedulingPolicy`, `IPageReplacementPolicy`, `IBankerModule`, `ISimulationAreaViewModel` | Caller dựa vào hợp đồng module/session/policy; shell dùng hợp đồng vùng mô phỏng để chọn DataTemplate; request test tách khỏi session playback. |
 | Đa hình | `CpuSchedulingPolicies.cs`, `PageReplacementPolicies.cs` | Module chọn chiến lược qua interface; FCFS/SJF/SRTF/Priority/Round Robin và FIFO/LRU/Optimal/Clock thay thế lẫn nhau trong vai trò policy tương ứng. |
-| Kết hợp đối tượng | `Wpf/ViewModels/MainWindowViewModel.cs`, `Application/SimulationCatalog.cs`, `Wpf/App.xaml.cs`, `Wpf/Playback/PlaybackController.cs` | Shell composition năm ViewModel mô-đun; Catalog nhận module qua constructor; composition root dựng ứng dụng; playback điều khiển mọi phiên qua `ISimulationSession<TSnapshot>`. |
+| Kết hợp đối tượng | `Wpf/ViewModels/MainWindowViewModel.cs`, `Application/SimulationCatalog.cs`, `Wpf/App.xaml.cs`, `Wpf/Playback/PlaybackController.cs` | Shell composition năm ViewModel. Catalog và pipeline dùng module do composition root truyền vào. Playback điều khiển phiên qua `ISimulationSession<TSnapshot>`. |
 | Trách nhiệm và phụ thuộc | Các project `OsSim.Domain`, `OsSim.Application`, `OsSim.Wpf` | Domain xử lý mô phỏng, Application tạo phiên, WPF nhận input/chiếu snapshot/điều khiển timer; phụ thuộc đi theo `Wpf → Application → Domain`. |
 | Kế thừa | `Wpf/ViewModels` | ViewModel kế thừa `ObservableObject` để hỗ trợ binding; Domain không thêm cây lớp cơ sở để chia sẻ thuật toán, mà dùng interface và composition. |
-| Design patterns | `Domain/Cpu`, `Domain/Memory`, `Application`, `Wpf/ViewModels` | Strategy: policy CPU/thay trang; Abstract Factory: `ISimulationModuleFactory` tạo nhóm module theo contract; Command: command MVVM; Observer: thông báo property/event cho binding. MVVM là kiến trúc trình bày, không tính là GoF pattern. |
 
 Sơ đồ `docs/uml/classes.puml` cho quan hệ contract–module–policy–session; `docs/uml/components.puml` cho hướng phụ thuộc giữa project. Bảng class ownership tại mục 8 vẫn là chuẩn khi cần xác định nơi sửa một trách nhiệm cụ thể.
 
@@ -307,3 +304,4 @@ Nạp một trong sáu preset, sửa workload, mở JSON, tạo bảng so sánh,
 | Lỗi đầu vào | Tạo so sánh với frame 0 trả lỗi có kiểu. Phiên đã gắn được giữ lại. |
 
 Sơ đồ `cpu-memory-sequence.puml` theo call flow từ WPF đến domain và hai mô-đun. `cpu-memory-state.puml` theo trace, tra trang, nạp trang và playback. `simulation-sequence.puml` mô tả Catalog gọi `CreateSession` và chính module gọi `Validate`.
+

@@ -1,0 +1,314 @@
+using System.Globalization;
+using System.IO;
+using System.Text.Json;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using OsSim.Application;
+using OsSim.Domain.Cpu;
+using OsSim.Domain.CpuMemory;
+using OsSim.Domain.Memory;
+using OsSim.Domain.Simulation;
+using OsSim.Avalonia.Playback;
+
+namespace OsSim.Avalonia.ViewModels;
+
+public sealed record CpuMemoryPresetItem(string Name, string Json);
+
+public sealed record CpuMemoryFrameSlot(string IndexLabel, string ContentLabel, string BgHex, string BorderHex, string FgHex, bool IsHitNow);
+
+public sealed record CpuMemoryCardModel(
+    string Variant,
+    string SchedulerLabel,
+    string ReplacementLabel,
+    decimal Time,
+    int Faults,
+    int Hits,
+    int ContextSwitches,
+    double HitPercent,
+    bool IsBestFault,
+    string CardBorderHex,
+    string CardBgHex,
+    string CurrentAccessBadge,
+    string CurrentAccessBg,
+    string CurrentAccessFg,
+    string EvictedNote,
+    IReadOnlyList<CpuMemoryFrameSlot> FrameSlots,
+    IReadOnlyList<GanttSegment> Gantt);
+
+public sealed record CpuMemoryLogEntry(string Variant, int Step, decimal Time, string Page, string Outcome, int Frame, string Evicted);
+
+public partial class CpuMemoryViewModel : ObservableObject, ISimulationAreaViewModel
+{
+    private static readonly string AssetsPath = Path.Combine(AppContext.BaseDirectory, "assets");
+    private static readonly string[] PidSolid = ["#5148D8", "#006D77", "#955196", "#A85A12", "#346B48", "#315F9B"];
+    private static readonly string[] PidSoft = ["#EEEDFF", "#E4F4F5", "#F5EBF5", "#FFF1E6", "#E9F3EC", "#EAF1F9"];
+
+    private readonly CpuMemoryStudy _study;
+    private CpuMemoryComparison? _comparison;
+    private CpuMemoryScenario? _scenario;
+    private QuizPromptVisual? _currentQuiz;
+
+    [ObservableProperty] private int frameCount = 3;
+    [ObservableProperty] private long timeQuantum = 2;
+    [ObservableProperty] private string contextSwitchOverhead = "0";
+    [ObservableProperty] private int tlbCapacity = 0;
+    [ObservableProperty] private int pageFaultPenalty = 0;
+    [ObservableProperty] private int randomSeed = 2026;
+    [ObservableProperty] private string status = "Đang đọc bộ kịch bản…";
+    [ObservableProperty] private bool busy;
+    [ObservableProperty] private IReadOnlyList<CpuMemoryPresetItem> presets = [];
+    [ObservableProperty] private IReadOnlyList<CpuMemoryCardModel> variantCards = [];
+    [ObservableProperty] private decimal axisEnd = 1m;
+    [ObservableProperty] private string stepStoryTitle = "Sẵn sàng mô phỏng";
+    [ObservableProperty] private string stepStoryDetail = "Mỗi bước = 1 tick CPU thực thi → 1 lượt truy cập trang vào RAM chung.";
+    [ObservableProperty] private string stepCpuBadge = "—";
+    [ObservableProperty] private string stepPageBadge = "—";
+    [ObservableProperty] private string stepOutcomeBadge = "Chờ bước đầu";
+    [ObservableProperty] private string stepOutcomeBg = "#F0F1FB";
+    [ObservableProperty] private string stepOutcomeFg = "#4338CA";
+    [ObservableProperty] private IReadOnlyList<CpuMemoryLogEntry> logRows = [];
+    [ObservableProperty] private IReadOnlyList<CpuMemoryBenchmarkRow> benchmarkRows = [];
+
+    public CpuMemoryViewModel(CpuMemoryStudy study)
+    {
+        _study = study;
+        Playback.SnapshotUpdated += RefreshSnapshot;
+    }
+
+    public PlaybackController<CpuMemoryComparisonStep> Playback { get; } = new();
+    public object ActivePlayback => Playback;
+    public SimulationArea Area => SimulationArea.CpuMemory;
+    public string Title => "CPU → Bộ nhớ ảo";
+    public string Subtitle => "Mỗi tick CPU sinh 1 truy cập trang → so sánh trực quan FCFS/RR × FIFO/LRU.";
+    public string VirtualClockLabel => Playback.CurrentSnapshot is { } s ? $"bước {s.Index}" : "bước 0";
+
+    public SimulationActionVisual CurrentAction
+    {
+        get
+        {
+            var cur = Playback.CurrentSnapshot;
+            if (cur is null || cur.Index == 0 || _comparison is null) return SimulationActionNarrator.Describe(Area, null);
+            return SimulationActionNarrator.Describe(Area, _comparison.Runs[0].Steps[cur.Index - 1].Event);
+        }
+    }
+
+    public IReadOnlyList<PseudocodeLineVisual> PseudocodeSteps => SimulationActionNarrator.GetPseudocode(Area, CurrentAction.ActivePseudocodeIndex);
+    public QuizPromptVisual? CurrentQuiz => _currentQuiz;
+    public IReadOnlyList<SimulationEvent> Events => Playback.CurrentSnapshot is { } cur && _comparison is not null
+        ? _comparison.Runs[0].Steps.Take(cur.Index).Select(s => s.Event).Reverse().ToArray() : [];
+
+    public IReadOnlyList<MetricCardVisual> MetricCards
+    {
+        get
+        {
+            var cur = Playback.CurrentSnapshot;
+            if (cur is null || cur.Runs.Count == 0) return [];
+            var best = cur.Runs.OrderBy(r => r.Memory.PageFaults).First();
+            var worst = cur.Runs.OrderByDescending(r => r.Memory.PageFaults).First();
+            return
+            [
+                new("ÍT LỖI TRANG NHẤT", $"{best.Memory.PageFaults} / {best.Memory.AccessCount}",
+                    best.Memory.TlbHits > 0 ? $"TLB hit: {best.Memory.TlbHits}" : "trong 4 tổ hợp", MetricTone.Success),
+                new("NHIỀU LỖI NHẤT", $"{worst.Memory.PageFaults} / {worst.Memory.AccessCount}",
+                    "tổ hợp kém nhất bước này", worst.Memory.PageFaults > best.Memory.PageFaults ? MetricTone.Warning : MetricTone.Primary),
+                new("TLB / PENALTY", $"TLB {TlbCapacity} · +{PageFaultPenalty}t",
+                    "tham số liên hợp", MetricTone.Primary)
+            ];
+        }
+    }
+
+    public void AnswerQuiz(string option)
+    {
+        if (_currentQuiz is null || _currentQuiz.IsAnswered) return;
+        var opts = _currentQuiz.Options.Select(o => o with { IsSelected = o.Key == option, IsRevealed = true }).ToArray();
+        var correct = opts.FirstOrDefault(o => o.IsCorrect);
+        _currentQuiz = _currentQuiz with
+        {
+            Options = opts, IsAnswered = true,
+            Feedback = correct?.Key == option ? $"Chính xác! {correct?.Label}." : $"Đáp án đúng: {correct?.Label}."
+        };
+        OnPropertyChanged(nameof(CurrentQuiz));
+    }
+
+    public async Task InitializeAsync()
+    {
+        Busy = true;
+        try
+        {
+            var presetDir = Path.Combine(AssetsPath, "presets");
+            if (!Directory.Exists(presetDir)) { Status = "Không tìm thấy thư mục presets."; return; }
+            var list = new List<CpuMemoryPresetItem>();
+            foreach (var file in Directory.GetFiles(presetDir, "*.json").Order(StringComparer.Ordinal))
+            {
+                var json = await File.ReadAllTextAsync(file);
+                if (CpuMemoryFiles.ParseScenario(json).Scenario is { } sc) list.Add(new(sc.Name, json));
+            }
+            Presets = list;
+            if (list.Count > 0) await LoadPreset(list[0]);
+        }
+        finally { Busy = false; }
+    }
+
+    [RelayCommand]
+    private async Task LoadPreset(CpuMemoryPresetItem preset)
+    {
+        var parsed = CpuMemoryFiles.ParseScenario(preset.Json);
+        if (parsed.Scenario is not { } sc) { Status = parsed.Error?.Message ?? "JSON lỗi."; return; }
+        FrameCount = sc.Workload.FrameCount; TimeQuantum = sc.Workload.TimeQuantum;
+        ContextSwitchOverhead = sc.Workload.ContextSwitchOverhead.ToString(CultureInfo.InvariantCulture);
+        TlbCapacity = sc.Workload.TlbCapacity; PageFaultPenalty = sc.Workload.PageFaultPenalty;
+        await RunWorkloadAsync(sc);
+    }
+
+    [RelayCommand]
+    private async Task RandomizeWorkload()
+    {
+        RandomSeed = RandomSeed == int.MaxValue ? 1 : RandomSeed + 1;
+        var ov = decimal.TryParse(ContextSwitchOverhead, NumberStyles.Number, CultureInfo.InvariantCulture, out var o) ? o : 0m;
+        var w = WorkloadGenerator.GenerateCpuMemoryWorkload(RandomSeed, 3, 6, FrameCount, (int)Math.Max(1, TimeQuantum), ov, TlbCapacity, PageFaultPenalty);
+        await RunWorkloadAsync(new CpuMemoryScenario(1, $"Ngẫu nhiên #{RandomSeed}", w));
+    }
+
+    [RelayCommand]
+    private async Task RunBenchmark()
+    {
+        Busy = true;
+        try
+        {
+            var path = Path.Combine(AssetsPath, "config", "benchmark.json");
+            var cfg = File.Exists(path) ? CpuMemoryFiles.ParseBenchmark(await File.ReadAllTextAsync(path)) : null;
+            cfg ??= new CpuMemoryBenchmark([16, 32, 64, 128], 2026, 3, 4, 2, 0.25m);
+            BenchmarkRows = await Task.Run(() => _study.Benchmark(cfg));
+            Status = $"Benchmark xong ({BenchmarkRows.Count} dòng).";
+        }
+        catch (Exception ex) when (ex is IOException or JsonException or InvalidOperationException) { Status = ex.Message; }
+        finally { Busy = false; }
+    }
+
+    private async Task RunWorkloadAsync(CpuMemoryScenario scenario)
+    {
+        Busy = true;
+        try
+        {
+            var result = await Task.Run(() => _study.Compare(scenario.Workload));
+            if (result.Comparison is not { } cmp) { Status = string.Join(" · ", result.Errors.Select(e => e.Message)); return; }
+            _comparison = cmp; _scenario = scenario;
+            Playback.Attach(cmp.CreatePlayback());
+            Playback.CurrentStepPosition = scenario.ViewStep;
+            Status = $"Đã nạp {scenario.Name} · {cmp.StepCount} lượt mỗi tổ hợp.";
+            RefreshSnapshot();
+        }
+        finally { Busy = false; }
+    }
+
+    private void RefreshSnapshot()
+    {
+        var cur = Playback.CurrentSnapshot;
+        if (cur is null || _comparison is null) return;
+
+        var pidOrder = _comparison.Runs[0].Initial.Cpu.Processes.Select(p => p.Id).ToList();
+        int PidIdx(string pid) => Math.Max(0, pidOrder.IndexOf(pid)) % PidSolid.Length;
+
+        var minFaults = cur.Runs.Min(r => r.Memory.PageFaults);
+        var hasAccess = cur.Index > 0;
+        AxisEnd = _comparison.Runs.Max(r => r.Steps[^1].Snapshot.Cpu.Time);
+
+        // Update top story pipeline (from FCFS × FIFO vs RR × LRU comparison)
+        if (!hasAccess)
+        {
+            StepStoryTitle = $"{_scenario?.Name} · Bắt đầu (0 / {_comparison.StepCount})";
+            StepStoryDetail = "Bấm Tiến hoặc Phát: cả 4 tổ hợp cùng thực thi 1 tick CPU và nạp trang tương ứng vào bộ nhớ chung.";
+            StepCpuBadge = "Chờ tick";
+            StepPageBadge = "Chưa có VPN";
+            StepOutcomeBadge = "Sẵn sàng";
+            StepOutcomeBg = "#F0F1FB";
+            StepOutcomeFg = "#4338CA";
+        }
+        else
+        {
+            var sample = cur.Runs[0].Access!;
+            var fcfsFaults = cur.Runs[0].Memory.PageFaults;
+            var rrFaults = cur.Runs.Count > 2 ? cur.Runs[2].Memory.PageFaults : fcfsFaults;
+            StepStoryTitle = $"Bước {cur.Index} / {_comparison.StepCount} · So sánh tại cùng số lượt truy cập";
+            StepStoryDetail = fcfsFaults == rrFaults
+                ? "Hai thuật toán CPU đang có cùng số lỗi trang ở bước này — tiến thêm để xem sự khác biệt."
+                : fcfsFaults < rrFaults
+                    ? $"FCFS đang giữ ít lỗi trang hơn ({fcfsFaults} vs {rrFaults} của RR) vì ít đổi tiến trình hơn!"
+                    : $"RR đang ít lỗi trang hơn ({rrFaults} vs {fcfsFaults} của FCFS) ở thời điểm này.";
+            StepCpuBadge = $"{sample.Reference.Tick.ProcessId} · t={sample.Reference.Tick.StartTime:0.##}";
+            StepPageBadge = $"{sample.Reference.Page.ProcessId} : VPN {sample.Reference.Page.VirtualPageNumber}";
+            var isFault = sample.Outcome == MemoryAccessOutcome.PageFault;
+            StepOutcomeBadge = isFault ? "FCFS: FAULT" : "FCFS: HIT";
+            StepOutcomeBg = isFault ? "#FDECEF" : "#E6F7F0";
+            StepOutcomeFg = isFault ? "#C83446" : "#057A55";
+        }
+
+        // Build 4 rich visual comparison cards
+        VariantCards = cur.Runs.Select((state, i) =>
+        {
+            var run = _comparison.Runs[i];
+            var sched = run.Scheduling == CpuAlgorithm.Fcfs ? "FCFS" : "RR";
+            var repl = run.Replacement.ToString().ToUpperInvariant();
+            var hits = state.Memory.AccessCount - state.Memory.PageFaults;
+            var faults = state.Memory.PageFaults;
+            var hitPct = state.Memory.AccessCount == 0 ? 0 : 100d * hits / state.Memory.AccessCount;
+            var isBest = hasAccess && faults == minFaults;
+
+            var access = state.Access;
+            var accessBadge = access is null
+                ? "Chưa chạy"
+                : access.Outcome == MemoryAccessOutcome.PageFault
+                    ? $"FAULT · {access.Reference.Page.ProcessId}:{access.Reference.Page.VirtualPageNumber} → F{access.FrameIndex}"
+                    : $"HIT · {access.Reference.Page.ProcessId}:{access.Reference.Page.VirtualPageNumber} (F{access.FrameIndex})";
+            var accessBg = access is null ? "#F1F5F9"
+                : access.Outcome == MemoryAccessOutcome.PageFault ? "#FDECEF" : "#E6F7F0";
+            var accessFg = access is null ? "#64748B"
+                : access.Outcome == MemoryAccessOutcome.PageFault ? "#C83446" : "#057A55";
+            var evicted = access?.EvictedPage is { } ev
+                ? $"Đẩy ra: {ev.ProcessId}:{ev.VirtualPageNumber}"
+                : string.Empty;
+
+            var slots = state.Frames.Select((fp, fi) =>
+            {
+                var isTarget = access?.FrameIndex == fi;
+                if (fp is null)
+                {
+                    return new CpuMemoryFrameSlot($"F{fi}", "Trống", "#F8FAFC", "#E2E8F0", "#94A3B8", false);
+                }
+                var idx = PidIdx(fp.ProcessId);
+                return new CpuMemoryFrameSlot(
+                    $"F{fi}",
+                    $"{fp.ProcessId}:{fp.VirtualPageNumber}",
+                    PidSoft[idx],
+                    isTarget && access!.Outcome == MemoryAccessOutcome.PageFault ? "#C83446" : PidSolid[idx],
+                    PidSolid[idx],
+                    isTarget);
+            }).ToArray();
+
+            return new CpuMemoryCardModel(
+                $"{sched} × {repl}", sched, repl,
+                state.Cpu.Time, faults, hits, state.Cpu.ContextSwitchCount, hitPct,
+                isBest,
+                isBest ? "#059669" : "#DCE2F2",
+                isBest ? "#F3FCF8" : "#FFFFFF",
+                accessBadge, accessBg, accessFg, evicted,
+                slots,
+                state.Cpu.GanttSegments);
+        }).ToArray();
+
+        LogRows = Enumerable.Range(0, cur.Index).Reverse().SelectMany(step => _comparison.Runs.Select(run =>
+        {
+            var a = run.Steps[step].Snapshot.Access!;
+            return new CpuMemoryLogEntry($"{run.Scheduling} × {run.Replacement}", step + 1, a.Reference.Tick.StartTime,
+                $"{a.Reference.Page.ProcessId} / {a.Reference.Page.VirtualPageNumber}",
+                a.Outcome == MemoryAccessOutcome.PageFault ? "Fault" : "Hit", a.FrameIndex,
+                a.EvictedPage is null ? "—" : $"{a.EvictedPage.ProcessId} / {a.EvictedPage.VirtualPageNumber}");
+        })).ToArray();
+
+        OnPropertyChanged(nameof(VirtualClockLabel));
+        OnPropertyChanged(nameof(CurrentAction));
+        OnPropertyChanged(nameof(PseudocodeSteps));
+        OnPropertyChanged(nameof(MetricCards));
+        OnPropertyChanged(nameof(Events));
+    }
+}

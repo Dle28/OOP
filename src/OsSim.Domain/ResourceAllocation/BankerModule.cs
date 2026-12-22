@@ -253,7 +253,14 @@ public sealed class BankerModule : IBankerModule
             frames.Add(new SimulationFrame<BankerSnapshot>(snapshot, stepEvent));
         }
 
-        return (initial, Array.AsReadOnly(frames.ToArray()));
+        var sharedEvents = Array.AsReadOnly(events.ToArray());
+        var compactInitial = initial with { Events = EventLogSlice.Empty };
+        var compactFrames = frames.Select(frame =>
+            new SimulationFrame<BankerSnapshot>(
+                frame.Snapshot with { Events = new EventLogSlice(sharedEvents, frame.Snapshot.Events.Count) },
+                frame.Event)).ToArray();
+
+        return (compactInitial, Array.AsReadOnly(compactFrames));
     }
 
     private static int FindRunnableProcess(BankerInput input, IReadOnlyList<int> work, IReadOnlyList<bool> finished)
@@ -311,8 +318,16 @@ public sealed class BankerModule : IBankerModule
             Array.AsReadOnly(safeSequence.ToArray()),
             state,
             lastCompletedProcessId,
-            Array.AsReadOnly(events.ToArray()),
+            new CountPlaceholderEvents(events.Count),
             state != BankerRunState.Running);
+    }
+
+    private sealed class CountPlaceholderEvents(int count) : IReadOnlyList<SimulationEvent>
+    {
+        public int Count => count;
+        public SimulationEvent this[int index] => throw new NotSupportedException();
+        public IEnumerator<SimulationEvent> GetEnumerator() => Enumerable.Empty<SimulationEvent>().GetEnumerator();
+        System.Collections.IEnumerator System.Collections.IEnumerable.GetEnumerator() => GetEnumerator();
     }
 
     private static BankerSnapshot FinalSnapshot(BankerInput input)

@@ -3,106 +3,48 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:views="clr-namespace:OsSim.Wpf.Views"
              xmlns:animations="clr-namespace:OsSim.Wpf.Animations">
-    <Grid Margin="9">
-            <Grid.RowDefinitions>
-                <RowDefinition Height="Auto" />
-                <RowDefinition Height="Auto" />
-                <RowDefinition Height="Auto" />
-                <RowDefinition Height="Auto" />
-                <RowDefinition Height="Auto" />
-                <RowDefinition Height="Auto" />
-                <RowDefinition Height="Auto" />
-                <RowDefinition Height="*" />
-            </Grid.RowDefinitions>
+    <StackPanel>
+        <!-- Quick Preset Chips (1-click switching) -->
+        <WrapPanel Margin="0,0,0,6" VerticalAlignment="Center">
+            <TextBlock Text="Mẫu:" FontSize="11" FontWeight="Bold" Foreground="{StaticResource MutedBrush}"
+                       VerticalAlignment="Center" Margin="2,0,6,0" />
+            <ItemsControl ItemsSource="{Binding Presets}">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Button Content="{Binding Label}" Style="{StaticResource ChipButtonStyle}"
+                                ToolTip="{Binding Description}"
+                                Command="{Binding DataContext.LoadPresetCommand, RelativeSource={RelativeSource AncestorType={x:Type ItemsControl}}}"
+                                CommandParameter="{Binding Key}" />
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </WrapPanel>
 
-            <StackPanel Grid.Row="0" Margin="4,2,4,5">
-                <TextBlock Text="Bộ nhớ ảo" FontSize="20" FontWeight="SemiBold" />
-                <TextBlock Text="Theo dõi kết quả TLB, bảng trang và thay trang."
-                           Foreground="{StaticResource MutedBrush}" Margin="0,2,0,0" />
-            </StackPanel>
-
-            <Expander Grid.Row="1" Header="Thiết lập kịch bản" IsExpanded="False" Margin="3">
-                <Border Style="{StaticResource SurfaceCardStyle}">
-                    <Grid>
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="1.2*" />
-                            <ColumnDefinition Width="1.8*" />
-                        </Grid.ColumnDefinitions>
-                        <StackPanel>
-                            <TextBlock Text="Chuỗi địa chỉ ảo" FontWeight="SemiBold" />
-                            <TextBlock Text="Thập phân hoặc 0x hex, phân tách bằng dấu phẩy hay khoảng trắng."
-                                       Foreground="{StaticResource MutedBrush}" Margin="0,2,0,4" />
-                            <TextBox Text="{Binding AddressInput, UpdateSourceTrigger=PropertyChanged}"
-                                     MinHeight="54" MaxHeight="78" AcceptsReturn="True" TextWrapping="Wrap" />
-                        </StackPanel>
-                        <Grid Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center">
-                            <Grid.RowDefinitions>
-                                <RowDefinition Height="Auto" />
-                                <RowDefinition Height="Auto" />
-                            </Grid.RowDefinitions>
-                            <WrapPanel Grid.Row="0">
-                                <StackPanel>
-                                    <TextBlock Text="Số bit địa chỉ" Foreground="{StaticResource MutedBrush}" Margin="4,0" />
-                                    <TextBox Text="{Binding VirtualAddressBits, UpdateSourceTrigger=PropertyChanged}" Width="100" />
-                                </StackPanel>
-                                <StackPanel>
-                                    <TextBlock Text="Kích thước trang" Foreground="{StaticResource MutedBrush}" Margin="4,0" />
-                                    <TextBox Text="{Binding PageSize, UpdateSourceTrigger=PropertyChanged}" Width="110" />
-                                </StackPanel>
-                                <StackPanel>
-                                    <TextBlock Text="Số frame" Foreground="{StaticResource MutedBrush}" Margin="4,0" />
-                                    <TextBox Text="{Binding FrameCount, UpdateSourceTrigger=PropertyChanged}" Width="95" />
-                                </StackPanel>
-                                <StackPanel>
-                                    <TextBlock Text="TLB (0 để tắt)" Foreground="{StaticResource MutedBrush}" Margin="4,0" />
-                                    <TextBox Text="{Binding TlbCapacity, UpdateSourceTrigger=PropertyChanged}" Width="105" />
-                                </StackPanel>
-                                <StackPanel>
-                                    <TextBlock Text="Chính sách thay trang" Foreground="{StaticResource MutedBrush}" Margin="4,0" />
-                                    <ComboBox ItemsSource="{Binding Algorithms}" DisplayMemberPath="Label"
-                                              SelectedValuePath="Value" SelectedValue="{Binding SelectedAlgorithm}" Width="190" />
-                                </StackPanel>
-                            </WrapPanel>
-                            <Button Grid.Row="1" Content="Tạo mô phỏng" Command="{Binding CreateSimulationCommand}"
-                                    HorizontalAlignment="Right" Margin="4,5,4,0" />
-                        </Grid>
-                    </Grid>
-                </Border>
-            </Expander>
-
-            <views:PlaybackControls Grid.Row="2" DataContext="{Binding Playback}" />
-
-            <GroupBox Grid.Row="4" Header="Chuỗi tham chiếu trang" Margin="3">
-                <Grid>
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="Auto" />
-                    </Grid.RowDefinitions>
-                    <DockPanel Margin="3,0,3,5">
-                        <TextBlock Text="{Binding ReferenceSequenceCaption}" Foreground="{StaticResource MutedBrush}"
-                                   VerticalAlignment="Center" />
-                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
-                            <TextBlock Text="HIT" Foreground="{StaticResource SuccessBrush}" FontWeight="Bold"
-                                       FontSize="10" Margin="8,0" />
-                            <TextBlock Text="FAULT" Foreground="{StaticResource DangerBrush}" FontWeight="Bold"
-                                       FontSize="10" Margin="8,0" />
-                            <TextBlock Text="CHỜ" Foreground="{StaticResource MutedBrush}" FontWeight="Bold"
-                                       FontSize="10" Margin="8,0" />
-                        </StackPanel>
-                    </DockPanel>
-                    <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Auto"
-                                  VerticalScrollBarVisibility="Disabled">
-                        <ItemsControl ItemsSource="{Binding ReferenceSequence}">
-                            <ItemsControl.ItemsPanel>
-                                <ItemsPanelTemplate><StackPanel Orientation="Horizontal" /></ItemsPanelTemplate>
-                            </ItemsControl.ItemsPanel>
-                            <ItemsControl.ItemTemplate>
-                                <DataTemplate>
-                                    <Button Padding="0" Margin="3" Background="Transparent" BorderThickness="0"
-                                            Command="{Binding DataContext.SelectReferenceCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
-                                            CommandParameter="{Binding}" ToolTip="Chọn lượt tham chiếu để xem">
-                                    <Border Width="62" MinHeight="74" Padding="6,5" CornerRadius="8"
-                                            ToolTip="{Binding Address}"
+        <!-- Reference Sequence Navigation Strip -->
+        <Border Style="{StaticResource SurfaceCardStyle}" Margin="0,0,0,8" Padding="11,8">
+            <StackPanel>
+                <DockPanel Margin="2,0,2,4">
+                    <TextBlock Text="{Binding ReferenceSequenceCaption}" FontWeight="SemiBold" />
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                        <TextBlock Text="TLB/PT HIT" Foreground="{StaticResource SuccessBrush}" FontWeight="Bold" FontSize="9.5" Margin="6,0" />
+                        <TextBlock Text="FAULT" Foreground="{StaticResource DangerBrush}" FontWeight="Bold" FontSize="9.5" Margin="6,0" />
+                        <TextBlock Text="CHỜ" Foreground="{StaticResource MutedBrush}" FontWeight="Bold" FontSize="9.5" Margin="6,0" />
+                    </StackPanel>
+                </DockPanel>
+                <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+                    <ItemsControl ItemsSource="{Binding ReferenceSequence}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate><StackPanel Orientation="Horizontal" /></ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Button Padding="0" Margin="2" Background="Transparent" BorderThickness="0"
+                                        Command="{Binding DataContext.SelectReferenceCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                        CommandParameter="{Binding}" ToolTip="Nhảy tới lượt truy cập này">
+                                    <Border Width="54" MinHeight="60" Padding="4,4" CornerRadius="7"
                                             RenderTransformOrigin="0.5,0.5"
                                             animations:PulseAnimation.PulseVersion="{Binding PulseVersion}">
                                         <Border.RenderTransform><ScaleTransform /></Border.RenderTransform>
@@ -128,142 +70,114 @@
                                             </Style>
                                         </Border.Style>
                                         <StackPanel HorizontalAlignment="Center">
-                                            <TextBlock Text="{Binding Position}" FontSize="10"
-                                                       Foreground="{StaticResource MutedBrush}" HorizontalAlignment="Center" />
-                                            <TextBlock Text="{Binding VirtualPageNumber}" FontSize="18" FontWeight="Bold"
-                                                       HorizontalAlignment="Center" />
-                                            <TextBlock Text="{Binding ResultLabel}" FontSize="10" FontWeight="SemiBold"
-                                                       HorizontalAlignment="Center" />
+                                            <TextBlock Text="{Binding Position}" FontSize="9" Foreground="{StaticResource MutedBrush}" HorizontalAlignment="Center" />
+                                            <TextBlock Text="{Binding VirtualPageNumber}" FontSize="15.5" FontWeight="Bold" HorizontalAlignment="Center" />
+                                            <TextBlock Text="{Binding ResultLabel}" FontSize="9" FontWeight="Bold" HorizontalAlignment="Center" />
                                         </StackPanel>
                                     </Border>
-                                    </Button>
+                                </Button>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+            </StackPanel>
+        </Border>
+
+        <!-- Branching Address Translation Diagram (TLB Hit shortcut vs Miss -> PT -> Swap) -->
+        <Border Style="{StaticResource SurfaceCardStyle}" Margin="0,0,0,8" Padding="10,8">
+            <StackPanel>
+                <TextBlock Text="Sơ đồ dịch địa chỉ ảo → vật lý (rẽ nhánh trực quan)" FontWeight="SemiBold" Margin="2,0,0,2" />
+                <views:VmTranslationDiagram Outcome="{Binding CurrentOutcome}"
+                                            VirtualAddressText="{Binding VirtualAddressText}"
+                                            VpnOffsetText="{Binding VpnOffsetText}"
+                                            PhysicalAddressText="{Binding PhysicalAddressText}"
+                                            Height="132" />
+            </StackPanel>
+        </Border>
+
+        <!-- 3 Parallel Columns visible simultaneously: TLB | Page Table | Frame RAM + Swap -->
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="0.85*" />
+                <ColumnDefinition Width="1*" />
+                <ColumnDefinition Width="1.35*" />
+            </Grid.ColumnDefinitions>
+
+            <!-- Col 1: TLB -->
+            <Border Grid.Column="0" Style="{StaticResource SurfaceCardStyle}" Margin="0,0,4,0" Padding="10,9">
+                <StackPanel>
+                    <TextBlock Text="TLB · Cache LRU" FontWeight="SemiBold" Margin="2,0,0,6" />
+                    <DataGrid ItemsSource="{Binding Tlb}" MinHeight="160" MaxHeight="260">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="VPN" Binding="{Binding VirtualPageNumber}" Width="*" />
+                            <DataGridTextColumn Header="Frame" Binding="{Binding FrameIndex}" Width="*" />
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </StackPanel>
+            </Border>
+
+            <!-- Col 2: Page Table -->
+            <Border Grid.Column="1" Style="{StaticResource SurfaceCardStyle}" Margin="4,0,4,0" Padding="10,9">
+                <StackPanel>
+                    <TextBlock Text="Bảng trang (Page Table)" FontWeight="SemiBold" Margin="2,0,0,6" />
+                    <DataGrid ItemsSource="{Binding PageTable}" MinHeight="160" MaxHeight="260">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="VPN" Binding="{Binding VirtualPageNumber}" Width="*" />
+                            <DataGridTextColumn Header="PFN" Binding="{Binding FrameIndex}" Width="0.8*" />
+                            <DataGridTextColumn Header="Dirty" Binding="{Binding Dirty}" Width="0.75*" />
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </StackPanel>
+            </Border>
+
+            <!-- Col 3: Frame RAM + Swap Disk -->
+            <StackPanel Grid.Column="2" Margin="4,0,0,0">
+                <Border Style="{StaticResource SurfaceCardStyle}" Margin="0,0,0,6" Padding="10,9">
+                    <StackPanel>
+                        <TextBlock Text="Frame RAM (bit R / Dirty M)" FontWeight="SemiBold" Margin="2,0,0,5" />
+                        <ItemsControl ItemsSource="{Binding FrameCards}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Width="98" MinHeight="60" Padding="6,5" Margin="2" CornerRadius="7"
+                                            RenderTransformOrigin="0.5,0.5"
+                                            animations:PulseAnimation.PulseVersion="{Binding PulseVersion}">
+                                        <Border.RenderTransform><ScaleTransform /></Border.RenderTransform>
+                                        <Border.Style>
+                                            <Style TargetType="{x:Type Border}">
+                                                <Setter Property="Background" Value="{StaticResource SurfaceSoftBrush}" />
+                                                <Setter Property="BorderBrush" Value="{StaticResource BorderBrushSoft}" />
+                                                <Setter Property="BorderThickness" Value="1" />
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding IsCurrent}" Value="True">
+                                                        <Setter Property="Background" Value="{StaticResource PrimarySoftBrush}" />
+                                                        <Setter Property="BorderBrush" Value="{StaticResource PrimaryBrush}" />
+                                                        <Setter Property="BorderThickness" Value="2" />
+                                                    </DataTrigger>
+                                                    <DataTrigger Binding="{Binding WasReplaced}" Value="True">
+                                                        <Setter Property="Background" Value="{StaticResource WarningSoftBrush}" />
+                                                        <Setter Property="BorderBrush" Value="{StaticResource WarningBrush}" />
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </Border.Style>
+                                        <StackPanel>
+                                            <TextBlock Text="{Binding Index, StringFormat={}F{0}}" FontSize="9.5" FontWeight="Bold" Foreground="{StaticResource MutedBrush}" />
+                                            <TextBlock Text="{Binding PageLabel}" FontSize="12" FontWeight="SemiBold" />
+                                            <TextBlock Text="{Binding StatusLabel}" FontSize="9.5" Foreground="{StaticResource MutedBrush}" />
+                                        </StackPanel>
+                                    </Border>
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
-                    </ScrollViewer>
-                </Grid>
-            </GroupBox>
+                    </StackPanel>
+                </Border>
 
-            <GroupBox Grid.Row="5" Header="Luồng dịch địa chỉ" Margin="3">
-                <StackPanel>
-                    <ItemsControl ItemsSource="{Binding TranslationFlow}">
-                        <ItemsControl.ItemsPanel>
-                            <ItemsPanelTemplate><UniformGrid Columns="6" /></ItemsPanelTemplate>
-                        </ItemsControl.ItemsPanel>
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate>
-                                <Border MinHeight="70" Padding="8,6" Margin="3" CornerRadius="9"
-                                        RenderTransformOrigin="0.5,0.5"
-                                        animations:PulseAnimation.PulseVersion="{Binding PulseVersion}">
-                                    <Border.RenderTransform><ScaleTransform /></Border.RenderTransform>
-                                    <Border.Style>
-                                        <Style TargetType="{x:Type Border}">
-                                            <Setter Property="Background" Value="{StaticResource SurfaceSoftBrush}" />
-                                            <Setter Property="BorderBrush" Value="{StaticResource BorderBrushSoft}" />
-                                            <Setter Property="BorderThickness" Value="1" />
-                                            <Style.Triggers>
-                                                <DataTrigger Binding="{Binding IsComplete}" Value="True">
-                                                    <Setter Property="Background" Value="#EAF3F8" />
-                                                    <Setter Property="BorderBrush" Value="{StaticResource PrimaryBrush}" />
-                                                </DataTrigger>
-                                                <DataTrigger Binding="{Binding IsSkipped}" Value="True">
-                                                    <Setter Property="Background" Value="#F1F4F7" />
-                                                    <Setter Property="BorderBrush" Value="{StaticResource BorderBrushSoft}" />
-                                                </DataTrigger>
-                                                <DataTrigger Binding="{Binding IsCurrent}" Value="True">
-                                                    <Setter Property="Background" Value="#E3F4F5" />
-                                                    <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}" />
-                                                    <Setter Property="BorderThickness" Value="2" />
-                                                </DataTrigger>
-                                            </Style.Triggers>
-                                        </Style>
-                                    </Border.Style>
-                                    <StackPanel>
-                                        <TextBlock Text="{Binding StepLabel}" FontSize="11" FontWeight="SemiBold"
-                                                   Foreground="{StaticResource MutedBrush}" />
-                                        <TextBlock Text="{Binding Label}" FontWeight="SemiBold" MinHeight="28"
-                                                   TextAlignment="Center" VerticalAlignment="Center" />
-                                        <TextBlock Text="{Binding StateLabel}" FontSize="11" FontWeight="SemiBold"
-                                                   TextAlignment="Center">
-                                            <TextBlock.Style>
-                                                <Style TargetType="{x:Type TextBlock}">
-                                                    <Setter Property="Foreground" Value="{StaticResource MutedBrush}" />
-                                                    <Style.Triggers>
-                                                        <DataTrigger Binding="{Binding IsComplete}" Value="True">
-                                                            <Setter Property="Foreground" Value="{StaticResource PrimaryBrush}" />
-                                                        </DataTrigger>
-                                                        <DataTrigger Binding="{Binding IsCurrent}" Value="True">
-                                                            <Setter Property="Foreground" Value="{StaticResource AccentBrush}" />
-                                                        </DataTrigger>
-                                                        <DataTrigger Binding="{Binding IsSkipped}" Value="True">
-                                                            <Setter Property="Foreground" Value="{StaticResource MutedBrush}" />
-                                                        </DataTrigger>
-                                                    </Style.Triggers>
-                                                </Style>
-                                            </TextBlock.Style>
-                                        </TextBlock>
-                                    </StackPanel>
-                                </Border>
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
-                </StackPanel>
-            </GroupBox>
-
-            <Grid Grid.Row="7" Margin="0,0,0,5">
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="Auto" />
-                    <RowDefinition Height="Auto" />
-                    <RowDefinition Height="Auto" />
-                </Grid.RowDefinitions>
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="1.05*" />
-                    <ColumnDefinition Width="0.85*" />
-                </Grid.ColumnDefinitions>
-                <GroupBox Grid.Row="0" Grid.Column="0" Header="Frame RAM">
-                    <ItemsControl ItemsSource="{Binding FrameCards}">
-                        <ItemsControl.ItemsPanel>
-                            <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
-                        </ItemsControl.ItemsPanel>
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate>
-                                <Border Width="112" MinHeight="72" Padding="8,6" Margin="3" CornerRadius="9"
-                                        RenderTransformOrigin="0.5,0.5"
-                                        animations:PulseAnimation.PulseVersion="{Binding PulseVersion}">
-                                    <Border.RenderTransform><ScaleTransform /></Border.RenderTransform>
-                                    <Border.Style>
-                                        <Style TargetType="{x:Type Border}">
-                                            <Setter Property="Background" Value="{StaticResource SurfaceSoftBrush}" />
-                                            <Setter Property="BorderBrush" Value="{StaticResource BorderBrushSoft}" />
-                                            <Setter Property="BorderThickness" Value="1" />
-                                            <Style.Triggers>
-                                                <DataTrigger Binding="{Binding IsCurrent}" Value="True">
-                                                    <Setter Property="Background" Value="{StaticResource PrimarySoftBrush}" />
-                                                    <Setter Property="BorderBrush" Value="{StaticResource PrimaryBrush}" />
-                                                </DataTrigger>
-                                                <DataTrigger Binding="{Binding WasReplaced}" Value="True">
-                                                    <Setter Property="Background" Value="{StaticResource WarningSoftBrush}" />
-                                                    <Setter Property="BorderBrush" Value="{StaticResource WarningBrush}" />
-                                                </DataTrigger>
-                                            </Style.Triggers>
-                                        </Style>
-                                    </Border.Style>
-                                    <StackPanel>
-                                        <TextBlock Text="{Binding Index}" FontSize="10"
-                                                   FontWeight="Bold" Foreground="{StaticResource MutedBrush}" />
-                                        <TextBlock Text="{Binding PageLabel}" FontWeight="SemiBold" Margin="0,2,0,0" />
-                                        <TextBlock Text="{Binding StatusLabel}" FontSize="10"
-                                                   Foreground="{StaticResource MutedBrush}" />
-                                    </StackPanel>
-                                </Border>
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
-                </GroupBox>
-                <GroupBox Grid.Row="0" Grid.Column="1" Header="Swap disk">
+                <Border Style="{StaticResource SurfaceCardStyle}" Margin="0" Padding="10,8">
                     <StackPanel>
-                        <TextBlock Text="{Binding SwapSummary}" FontSize="10"
-                                   Foreground="{StaticResource MutedBrush}" Margin="2,0,2,5" />
+                        <TextBlock Text="{Binding SwapSummary, StringFormat={}Swap Disk · {0}}" FontSize="11.5" FontWeight="SemiBold" Margin="2,0,0,4" />
                         <ItemsControl ItemsSource="{Binding SwapPages}">
                             <ItemsControl.ItemsPanel>
                                 <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
@@ -272,44 +186,16 @@
                                 <DataTemplate>
                                     <Border Background="{StaticResource WarningSoftBrush}"
                                             BorderBrush="{StaticResource WarningBrush}" BorderThickness="1"
-                                            CornerRadius="7" Padding="6,4" Margin="2">
-                                        <TextBlock Text="{Binding StringFormat=Trang {0}}"
-                                                   FontSize="11" FontWeight="SemiBold"
+                                            CornerRadius="6" Padding="6,2" Margin="2">
+                                        <TextBlock Text="{Binding StringFormat={}P{0}}" FontSize="10.5" FontWeight="Bold"
                                                    Foreground="{StaticResource WarningBrush}" />
                                     </Border>
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
                     </StackPanel>
-                </GroupBox>
-                <Expander Grid.Row="1" Grid.ColumnSpan="2" Header="Chi tiết bảng trang và TLB" IsExpanded="False">
-                    <Grid>
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="*" />
-                        </Grid.ColumnDefinitions>
-                        <GroupBox Header="Bảng trang" Margin="3">
-                            <DataGrid ItemsSource="{Binding PageTable}" MinHeight="140" MaxHeight="190">
-                                <DataGrid.Columns>
-                                    <DataGridTextColumn Header="Trang ảo" Binding="{Binding VirtualPageNumber}" Width="*" />
-                                    <DataGridTextColumn Header="Frame" Binding="{Binding FrameIndex}" Width="*" />
-                                </DataGrid.Columns>
-                            </DataGrid>
-                        </GroupBox>
-                        <GroupBox Grid.Column="1" Header="TLB · LRU" Margin="3">
-                            <DataGrid ItemsSource="{Binding Tlb}" MinHeight="140" MaxHeight="190">
-                                <DataGrid.Columns>
-                                    <DataGridTextColumn Header="VPN" Binding="{Binding VirtualPageNumber}" Width="*" />
-                                    <DataGridTextColumn Header="Frame" Binding="{Binding FrameIndex}" Width="*" />
-                                </DataGrid.Columns>
-                            </DataGrid>
-                        </GroupBox>
-                    </Grid>
-                </Expander>
-                <Expander Grid.Row="2" Grid.ColumnSpan="2" Header="Nhật ký truy cập" IsExpanded="False">
-                    <ListBox ItemsSource="{Binding Events}" DisplayMemberPath="Description" Height="96" />
-                </Expander>
-            </Grid>
+                </Border>
+            </StackPanel>
         </Grid>
+    </StackPanel>
 </UserControl>
-

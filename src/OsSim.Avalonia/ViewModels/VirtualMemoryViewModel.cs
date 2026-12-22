@@ -1,0 +1,220 @@
+using System.Globalization;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using OsSim.Application;
+using OsSim.Domain.Memory;
+using OsSim.Domain.Simulation;
+using OsSim.Avalonia.Playback;
+
+namespace OsSim.Avalonia.ViewModels;
+
+public sealed record VmReferenceItem(int Position, ulong Vpn, string Label, string BgHex, string BorderHex);
+public sealed record VmFrameItem(string Label, string PageText, string BitsText, string BgHex, string BorderHex);
+
+public partial class VirtualMemoryViewModel : ObservableObject, ISimulationAreaViewModel
+{
+    private readonly SimulationCatalog _catalog;
+    private IReadOnlyList<ulong> _addresses = [];
+    private MemoryAccessOutcome?[] _outcomes = [];
+    private int _activePageSize = 4;
+    private QuizPromptVisual? _currentQuiz;
+
+    [ObservableProperty] private string addressInput = "0, 4, 0, 8, 12, 4, 16, 0";
+    [ObservableProperty] private string accessKindsInput = "";
+    [ObservableProperty] private int virtualAddressBits = 16;
+    [ObservableProperty] private int pageSize = 4;
+    [ObservableProperty] private int frameCount = 4;
+    [ObservableProperty] private int tlbCapacity = 2;
+    [ObservableProperty] private PageReplacementAlgorithm selectedAlgorithm = PageReplacementAlgorithm.Lru;
+    [ObservableProperty] private int randomSeed = 101;
+    [ObservableProperty] private bool randomLocality = true;
+    [ObservableProperty] private string statusText = "Chọn mẫu nhanh hoặc mở Thiết lập kịch bản.";
+
+    public VirtualMemoryViewModel(SimulationCatalog catalog)
+    {
+        _catalog = catalog;
+        Playback.SnapshotUpdated += OnSnapshotUpdated;
+        LoadPreset("tlb");
+    }
+
+    public PlaybackController<VirtualMemorySnapshot> Playback { get; } = new();
+    public object ActivePlayback => Playback;
+    public SimulationArea Area => SimulationArea.Memory;
+    public string Title => "Bộ nhớ ảo";
+    public string Subtitle => "Dịch địa chỉ TLB → Bảng trang → Swap, bit R/M và Enhanced Clock.";
+    public string VirtualClockLabel => Snapshot is null ? "lượt 0" : $"lượt {Snapshot.AccessIndex}";
+    public IReadOnlyList<VirtualMemoryPreset> Presets => SimulationPresets.VirtualMemory;
+    public IReadOnlyList<SelectionOption<PageReplacementAlgorithm>> Algorithms { get; } =
+    [
+        new(PageReplacementAlgorithm.Fifo, "FIFO"),
+        new(PageReplacementAlgorithm.Lru, "LRU"),
+        new(PageReplacementAlgorithm.Optimal, "Optimal"),
+        new(PageReplacementAlgorithm.Clock, "Clock"),
+        new(PageReplacementAlgorithm.EnhancedClock, "Enhanced Clock (R, M)")
+    ];
+
+    public VirtualMemorySnapshot? Snapshot => Playback.CurrentSnapshot;
+    public SimulationActionVisual CurrentAction => SimulationActionNarrator.Describe(Area, Snapshot?.Events.LastOrDefault());
+    public IReadOnlyList<PseudocodeLineVisual> PseudocodeSteps => SimulationActionNarrator.GetPseudocode(Area, CurrentAction.ActivePseudocodeIndex);
+    public QuizPromptVisual? CurrentQuiz => _currentQuiz;
+    public IReadOnlyList<SimulationEvent> Events => Snapshot?.Events.Reverse().ToArray() ?? [];
+    public IReadOnlyList<PageTableEntry> PageTable => Snapshot?.PageTable ?? [];
+    public IReadOnlyList<TlbEntry> Tlb => Snapshot?.Tlb ?? [];
+    public IReadOnlyList<ulong> SwapPages => Snapshot?.SwapPages ?? [];
+    public string SwapSummary => Snapshot is null ? "" : $"{Snapshot.SwapPages.Count} trang · in {Snapshot.Metrics.SwapIns} / out {Snapshot.Metrics.SwapOuts}";
+
+    public string TranslationFlowSummary => Snapshot?.VirtualAddress is not { } va
+        ? "Chờ lượt truy cập đầu tiên…"
+        : Snapshot.Outcome switch
+        {
+            MemoryAccessOutcome.TlbHit => $"VA {va} → VPN {Snapshot.VirtualPageNumber} +{Snapshot.Offset}  ══[TLB HIT đi tắt]══►  PFN {Snapshot.FrameIndex} (PA {Snapshot.PhysicalAddress})",
+            MemoryAccessOutcome.PageTableHit => $"VA {va} → TLB Miss → [PT HIT] → PFN {Snapshot.FrameIndex} (PA {Snapshot.PhysicalAddress})",
+            _ => $"VA {va} → TLB Miss → PT Miss → [PAGE FAULT / SWAP] → PFN {Snapshot.FrameIndex} (PA {Snapshot.PhysicalAddress})"
+        };
+
+    public string TranslationBannerBg => Snapshot?.Outcome switch
+    {
+        MemoryAccessOutcome.TlbHit => "#E8F5EF",
+        MemoryAccessOutcome.PageTableHit => "#FFF3E7",
+        MemoryAccessOutcome.PageFault => "#FCEEEF",
+        _ => "#F0F1FB"
+    };
+
+    public IReadOnlyList<VmReferenceItem> References => Enumerable.Range(0, _addresses.Count).Select(i =>
+    {
+        var o = i < _outcomes.Length ? _outcomes[i] : null;
+        var current = i == (Snapshot?.Metrics.AccessCount ?? 0) - 1;
+        var bg = o is MemoryAccessOutcome.TlbHit or MemoryAccessOutcome.PageTableHit ? "#E8F5EF" : o == MemoryAccessOutcome.PageFault ? "#FCEEEF" : "#F0F1FB";
+        var border = current ? "#4035C8" : o is MemoryAccessOutcome.TlbHit or MemoryAccessOutcome.PageTableHit ? "#087A55" : o == MemoryAccessOutcome.PageFault ? "#B43B45" : "#DADDEF";
+        var lbl = o switch { MemoryAccessOutcome.TlbHit => "TLB", MemoryAccessOutcome.PageTableHit => "PT", MemoryAccessOutcome.PageFault => "FAULT", _ => "CHỜ" };
+        return new VmReferenceItem(i + 1, _addresses[i] / (ulong)Math.Max(1, _activePageSize), lbl, bg, border);
+    }).ToArray();
+
+    public IReadOnlyList<VmFrameItem> FrameCards => Snapshot?.Frames.Select(f =>
+    {
+        var cur = f.Index == Snapshot.FrameIndex;
+        return new VmFrameItem($"F{f.Index}", f.VirtualPageNumber is { } p ? $"Trang {p}" : "Trống",
+            f.VirtualPageNumber is null ? "Frame trống" : $"R={(f.Referenced ? 1 : 0)} · M={(f.Dirty ? 1 : 0)}",
+            cur ? "#EFEEFF" : "#F0F1FB", cur ? "#4035C8" : "#DADDEF");
+    }).ToArray() ?? [];
+
+    public IReadOnlyList<MetricCardVisual> MetricCards
+    {
+        get
+        {
+            var m = Snapshot?.Metrics;
+            var acc = m?.AccessCount ?? 0;
+            var hit = m is null ? 0 : m.TlbHits + m.PageTableHits;
+            return
+            [
+                new("TỶ LỆ HIT", acc == 0 ? "—" : $"{100d * hit / acc:F1}%", m is null ? "—" : $"TLB {m.TlbHits} · PT {m.PageTableHits}", MetricTone.Success),
+                new("LỖI TRANG", acc == 0 ? "—" : $"{100d * m!.PageFaults / acc:F1}%", m is null ? "—" : $"{m.PageFaults}/{acc}", MetricTone.Warning),
+                new("THAY / DIRTY", m?.Replacements.ToString() ?? "—", m is null ? "—" : $"dirty {m.DirtyEvictions} · clean {m.CleanEvictions}", MetricTone.Primary)
+            ];
+        }
+    }
+
+    public void AnswerQuiz(string option)
+    {
+        if (_currentQuiz is null || _currentQuiz.IsAnswered) return;
+        var opts = _currentQuiz.Options.Select(o => o with { IsSelected = o.Key == option, IsRevealed = true }).ToArray();
+        var correct = opts.FirstOrDefault(o => o.IsCorrect);
+        _currentQuiz = _currentQuiz with
+        {
+            Options = opts, IsAnswered = true,
+            Feedback = correct?.Key == option ? $"Chính xác! {correct?.Label}." : $"Đáp án đúng: {correct?.Label}."
+        };
+        OnPropertyChanged(nameof(CurrentQuiz));
+    }
+
+    [RelayCommand]
+    private void SelectReference(VmReferenceItem item)
+    {
+        Playback.PauseCommand.Execute(null);
+        Playback.CurrentStepPosition = Math.Clamp(item.Position, 0, Playback.TimelineMaximum);
+    }
+
+    [RelayCommand]
+    private void LoadPreset(string key)
+    {
+        var p = SimulationPresets.VirtualMemory.FirstOrDefault(x => x.Key == key);
+        if (p is null) return;
+        AddressInput = string.Join(", ", p.Input.VirtualAddresses);
+        AccessKindsInput = p.Input.AccessKinds is { Count: > 0 } k ? string.Join("", k.Select(x => x == MemoryAccessKind.Write ? 'W' : 'R')) : "";
+        VirtualAddressBits = p.Input.VirtualAddressBits; PageSize = p.Input.PageSize; FrameCount = p.Input.FrameCount;
+        TlbCapacity = p.Input.TlbCapacity; SelectedAlgorithm = p.Input.ReplacementAlgorithm;
+        CreateSimulation();
+    }
+
+    [RelayCommand]
+    private void RandomizeTrace()
+    {
+        RandomSeed = RandomSeed == int.MaxValue ? 1 : RandomSeed + 1;
+        var (addr, kinds) = WorkloadGenerator.GenerateVirtualMemoryTrace(RandomSeed, 16, Math.Max(1, PageSize), 8, RandomLocality, 0.3);
+        AddressInput = string.Join(", ", addr);
+        AccessKindsInput = string.Join("", kinds.Select(k => k == MemoryAccessKind.Write ? 'W' : 'R'));
+        CreateSimulation();
+    }
+
+    [RelayCommand]
+    private void CreateSimulation()
+    {
+        var addrs = new List<ulong>();
+        foreach (var tok in AddressInput.Split([',', ';', ' ', '\r', '\n', '\t'], StringSplitOptions.RemoveEmptyEntries))
+        {
+            var ok = tok.StartsWith("0x", StringComparison.OrdinalIgnoreCase)
+                ? ulong.TryParse(tok[2..], NumberStyles.HexNumber, CultureInfo.InvariantCulture, out var hx) ? (ulong?)hx : null
+                : ulong.TryParse(tok, NumberStyles.Integer, CultureInfo.InvariantCulture, out var dec) ? dec : null;
+            if (ok is null) { StatusText = $"Địa chỉ '{tok}' không hợp lệ."; return; }
+            addrs.Add(ok.Value);
+        }
+        IReadOnlyList<MemoryAccessKind>? kinds = null;
+        if (!string.IsNullOrWhiteSpace(AccessKindsInput))
+        {
+            var chars = AccessKindsInput.Where(c => c is 'R' or 'r' or 'W' or 'w').ToArray();
+            if (chars.Length != addrs.Count) { StatusText = $"Cờ R/W ({chars.Length}) không khớp số địa chỉ ({addrs.Count})."; return; }
+            kinds = chars.Select(c => c is 'W' or 'w' ? MemoryAccessKind.Write : MemoryAccessKind.Read).ToArray();
+        }
+        var res = _catalog.CreateVirtualMemorySession(new VirtualMemoryInput(addrs, VirtualAddressBits, PageSize, FrameCount, SelectedAlgorithm, TlbCapacity) { AccessKinds = kinds });
+        if (!res.Succeeded) { StatusText = string.Join(" · ", res.Errors.Select(e => e.Message)); return; }
+        _addresses = addrs; _outcomes = new MemoryAccessOutcome?[addrs.Count]; _activePageSize = PageSize;
+        Playback.Attach(res.Session!);
+        StatusText = $"Đã tạo {SelectedAlgorithm} ({addrs.Count} lượt).";
+        BuildQuiz();
+        NotifyAll();
+    }
+
+    private void BuildQuiz()
+    {
+        var s = Snapshot;
+        if (s?.Outcome is not { } o) { _currentQuiz = null; return; }
+        _currentQuiz = new($"Lượt VPN {s.VirtualPageNumber} vừa kết thúc thế nào?",
+        [
+            new("tlb", "TLB Hit", o == MemoryAccessOutcome.TlbHit, false, false),
+            new("pt", "Page Table Hit", o == MemoryAccessOutcome.PageTableHit, false, false),
+            new("fault", "Page Fault", o == MemoryAccessOutcome.PageFault, false, false)
+        ], null, false);
+    }
+
+    private void OnSnapshotUpdated()
+    {
+        var s = Snapshot;
+        var count = s?.Metrics.AccessCount ?? 0;
+        if (count > 0 && s?.Outcome is { } o && count <= _outcomes.Length) _outcomes[count - 1] = o;
+        for (var i = count; i < _outcomes.Length; i++) _outcomes[i] = null;
+        BuildQuiz();
+        NotifyAll();
+    }
+
+    private void NotifyAll()
+    {
+        OnPropertyChanged(nameof(Snapshot)); OnPropertyChanged(nameof(VirtualClockLabel));
+        OnPropertyChanged(nameof(CurrentAction)); OnPropertyChanged(nameof(PseudocodeSteps));
+        OnPropertyChanged(nameof(CurrentQuiz)); OnPropertyChanged(nameof(MetricCards));
+        OnPropertyChanged(nameof(TranslationFlowSummary)); OnPropertyChanged(nameof(TranslationBannerBg));
+        OnPropertyChanged(nameof(References)); OnPropertyChanged(nameof(FrameCards));
+        OnPropertyChanged(nameof(PageTable)); OnPropertyChanged(nameof(Tlb));
+        OnPropertyChanged(nameof(SwapPages)); OnPropertyChanged(nameof(SwapSummary));
+        OnPropertyChanged(nameof(Events));
+    }
+}
