@@ -15,8 +15,6 @@
 
         <!-- Compact Presets + Export bar -->
         <DockPanel Margin="0,0,0,6">
-            <Button DockPanel.Dock="Right" Content="Xuất CSV/PNG/JSON…" Command="{Binding ExportScenarioCommand}"
-                    Style="{StaticResource SecondaryButtonStyle}" Padding="10,4" />
             <WrapPanel VerticalAlignment="Center">
                 <TextBlock Text="Mẫu:" FontSize="11" FontWeight="Bold" Foreground="{StaticResource MutedBrush}"
                            VerticalAlignment="Center" Margin="2,0,6,0" />
@@ -26,14 +24,16 @@
                     </ItemsControl.ItemsPanel>
                     <ItemsControl.ItemTemplate>
                         <DataTemplate>
-                            <Button Content="{Binding Name}" Style="{StaticResource ChipButtonStyle}"
-                                    CommandParameter="{Binding}"
+                            <Button Content="{Binding Label}" Style="{StaticResource PresetChipButtonStyle}"
+                                    ToolTip="Kịch bản CPU–Memory hiện có. Chỉ đánh dấu sau khi áp dụng thành công."
+                                    CommandParameter="{Binding Value}"
                                     Command="{Binding DataContext.LoadPresetCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}" />
                         </DataTemplate>
                     </ItemsControl.ItemTemplate>
                 </ItemsControl>
             </WrapPanel>
         </DockPanel>
+        <views:SimulationExportBar />
 
         <TabControl>
             <TabItem Header="Mô phỏng so sánh">

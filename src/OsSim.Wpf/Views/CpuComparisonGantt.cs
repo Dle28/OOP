@@ -1,6 +1,8 @@
 using System.Globalization;
+using System.IO;
 using System.Windows;
 using System.Windows.Media;
+using System.Windows.Media.Imaging;
 using OsSim.Application;
 using OsSim.Domain.Cpu;
 
@@ -12,6 +14,11 @@ namespace OsSim.Wpf.Views;
 /// </summary>
 public sealed class CpuComparisonGantt : FrameworkElement
 {
+    private const double LabelWidth = 100;
+    private const double RightPadding = 20;
+    private const double PixelsPerTimeUnit = 34;
+    private const double MaxImageWidth = 32000;
+
     public static readonly DependencyProperty ComparisonProperty = DependencyProperty.Register(
         nameof(Comparison), typeof(CpuComparisonResult), typeof(CpuComparisonGantt),
         new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender | FrameworkPropertyMetadataOptions.AffectsMeasure));
@@ -35,7 +42,35 @@ public sealed class CpuComparisonGantt : FrameworkElement
     protected override Size MeasureOverride(Size availableSize)
     {
         var rows = Comparison?.Rows.Count ?? 0;
-        return new Size(double.IsInfinity(availableSize.Width) ? 700 : availableSize.Width, Math.Max(80, rows * 32 + 44));
+        return new Size(ChartWidth(Comparison), Math.Max(92, rows * 36 + 56));
+    }
+
+    public static byte[] RenderPng(CpuComparisonResult comparison)
+    {
+        if (!comparison.Succeeded || comparison.Rows.Count == 0 || comparison.AxisEnd <= 0)
+            throw new ArgumentException("Không có Gantt hợp lệ để xuất PNG.", nameof(comparison));
+
+        var width = ChartWidth(comparison);
+        var height = Math.Max(92, comparison.Rows.Count * 36 + 56);
+        var chart = new CpuComparisonGantt { Comparison = comparison, Width = width, Height = height };
+        chart.Measure(new Size(width, height));
+        chart.Arrange(new Rect(0, 0, width, height));
+        chart.UpdateLayout();
+
+        var bitmap = new RenderTargetBitmap((int)Math.Ceiling(width), (int)Math.Ceiling((double)height), 96, 96, PixelFormats.Pbgra32);
+        bitmap.Render(chart);
+        var encoder = new PngBitmapEncoder();
+        encoder.Frames.Add(BitmapFrame.Create(bitmap));
+        using var stream = new MemoryStream();
+        encoder.Save(stream);
+        return stream.ToArray();
+    }
+
+    private static double ChartWidth(CpuComparisonResult? comparison)
+    {
+        var axis = comparison?.AxisEnd ?? 0m;
+        var plot = Math.Clamp((double)axis * PixelsPerTimeUnit, 700, MaxImageWidth - LabelWidth - RightPadding);
+        return LabelWidth + plot + RightPadding;
     }
 
     protected override void OnRender(DrawingContext drawing)
@@ -46,13 +81,14 @@ public sealed class CpuComparisonGantt : FrameworkElement
             return;
         }
 
-        const double left = 96;
-        var plotWidth = ActualWidth - left - 20;
+        const double left = LabelWidth;
+        var plotWidth = ActualWidth - left - RightPadding;
         if (plotWidth <= 0) return;
 
         var scale = plotWidth / (double)cmp.AxisEnd;
         var gridPen = new Pen(new SolidColorBrush(Color.FromRgb(0xDA, 0xDD, 0xEF)), 1);
-        var axisBottom = cmp.Rows.Count * 32 + 4;
+        var rowHeight = 36;
+        var axisBottom = cmp.Rows.Count * rowHeight + 8;
 
         // Build stable process color map
         var pidList = cmp.Rows.SelectMany(r => r.Metrics.Processes.Select(p => p.ProcessId)).Distinct(StringComparer.Ordinal).ToList();
@@ -60,13 +96,23 @@ public sealed class CpuComparisonGantt : FrameworkElement
             .ToDictionary(x => x.id, x => x.brush, StringComparer.Ordinal);
 
         // Draw vertical tick grid and bottom ruler labels
-        var maxTicks = Math.Max(4, Math.Min(16, (int)(plotWidth / 52)));
-        var step = Math.Max(1m, Math.Ceiling(cmp.AxisEnd / maxTicks));
-        for (var t = 0m; t <= cmp.AxisEnd; t += step)
+        var maxTicks = Math.Max(4, Math.Min(24, (int)(plotWidth / 64)));
+        var step = Math.Max(0.1m, Math.Ceiling(cmp.AxisEnd / maxTicks));
+        decimal lastTick = -1m;
+        for (var t = 0m; ; t += step)
         {
+            if (t > cmp.AxisEnd) break;
             var x = left + (double)t * scale;
             drawing.DrawLine(gridPen, new Point(x, 4), new Point(x, axisBottom));
             DrawLabel(drawing, t.ToString("0.##", CultureInfo.InvariantCulture), x - 5, axisBottom + 4, Brushes.DimGray, 10);
+            lastTick = t;
+            if (cmp.AxisEnd - t < step) break;
+        }
+        if (lastTick < cmp.AxisEnd)
+        {
+            var x = left + plotWidth;
+            drawing.DrawLine(gridPen, new Point(x, 4), new Point(x, axisBottom));
+            DrawLabel(drawing, cmp.AxisEnd.ToString("0.##", CultureInfo.InvariantCulture), x - 5, axisBottom + 4, Brushes.DimGray, 10);
         }
 
         drawing.DrawLine(new Pen(Brushes.SlateGray, 1), new Point(left, axisBottom), new Point(left + plotWidth, axisBottom));
@@ -74,7 +120,7 @@ public sealed class CpuComparisonGantt : FrameworkElement
         for (var i = 0; i < cmp.Rows.Count; i++)
         {
             var row = cmp.Rows[i];
-            var y = 6 + i * 32;
+            var y = 8 + i * rowHeight;
             DrawLabel(drawing, row.Label, 4, y + 3, Brushes.Black, 11.5, FontWeights.SemiBold);
 
             foreach (var seg in row.GanttSegments)
@@ -95,7 +141,7 @@ public sealed class CpuComparisonGantt : FrameworkElement
                     _ => "Rỗi"
                 };
                 var x = left + (double)seg.Start * scale;
-                var w = Math.Max(1.5, (double)seg.Duration * scale);
+                var w = (double)seg.Duration * scale;
                 drawing.DrawRoundedRectangle(brush, null, new Rect(x, y, w, 22), 3, 3);
                 var ft = Format(label, fg, 10, FontWeights.SemiBold);
                 if (ft.Width + 6 <= w)

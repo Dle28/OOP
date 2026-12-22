@@ -86,12 +86,18 @@
             <Border Grid.Row="0" Background="{DynamicResource SurfaceBrush}"
                     BorderBrush="{DynamicResource BorderBrushSoft}" BorderThickness="0,0,0,1" Padding="18,8"
                     BoxShadow="0 1 8 0 #07111827">
-                <Grid ColumnDefinitions="*,Auto">
+                <Grid ColumnDefinitions="*,Auto,Auto">
                     <StackPanel VerticalAlignment="Center">
                         <TextBlock Text="{Binding ActiveViewModel.Title}" FontSize="17" FontWeight="Bold" />
                         <TextBlock Text="{Binding ActiveViewModel.Subtitle}" FontSize="10.5" Foreground="{DynamicResource MutedBrush}" />
                     </StackPanel>
-                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="7" VerticalAlignment="Center">
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="7" VerticalAlignment="Center" Margin="0,0,8,0">
+                        <Border Background="{Binding ActiveViewModel.ConfigurationStatusColor}" CornerRadius="999" Padding="9,4">
+                            <TextBlock Text="{Binding ActiveViewModel.ConfigurationStatusLabel}" Foreground="White" FontSize="10" FontWeight="SemiBold" />
+                        </Border>
+                        <TextBlock Text="{Binding ActiveViewModel.ConfigurationWarningText}" Foreground="{DynamicResource WarningBrush}" FontSize="10.5" VerticalAlignment="Center" TextWrapping="Wrap" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="7" VerticalAlignment="Center">
                         <Button Classes="secondary" Command="{Binding ToggleThemeCommand}" Padding="10,6"
                                 ToolTip.Tip="Chuyển đổi giao diện Sáng / Tối">
                             <StackPanel Orientation="Horizontal" Spacing="5">

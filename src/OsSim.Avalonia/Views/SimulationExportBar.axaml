@@ -1,0 +1,9 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="OsSim.Avalonia.Views.SimulationExportBar">
+    <WrapPanel HorizontalAlignment="Right" Margin="0,4,0,4">
+        <Button x:Name="CsvButton" Classes="chip" Content="Xuất CSV" Click="ExportCsv" Margin="3" />
+        <Button x:Name="JsonButton" Classes="chip" Content="Xuất JSON" Click="ExportJson" Margin="3" />
+        <Button x:Name="PngButton" Classes="chip" Content="Xuất PNG" Click="ExportPng" Margin="3" />
+    </WrapPanel>
+</UserControl>

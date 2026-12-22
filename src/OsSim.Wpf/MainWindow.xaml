@@ -212,10 +212,16 @@
                         </Border>
                     </StackPanel>
 
-                    <StackPanel VerticalAlignment="Center">
-                        <TextBlock Text="{Binding ActiveViewModel.Title}" FontSize="16" FontWeight="Bold" TextWrapping="NoWrap" />
-                        <TextBlock Text="{Binding ActiveViewModel.Subtitle}" FontSize="10.5"
-                                   Foreground="{StaticResource MutedBrush}" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" />
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="{Binding ActiveViewModel.Title}" FontSize="16" FontWeight="Bold" TextWrapping="NoWrap" />
+                            <TextBlock Text="{Binding ActiveViewModel.Subtitle}" FontSize="10.5"
+                                       Foreground="{StaticResource MutedBrush}" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" />
+                        </StackPanel>
+                        <Border Background="{Binding ActiveViewModel.ConfigurationStatusColor}" CornerRadius="999" Padding="9,4" VerticalAlignment="Center" Margin="12,0,0,0">
+                            <TextBlock Text="{Binding ActiveViewModel.ConfigurationStatusLabel}" Foreground="White" FontSize="10" FontWeight="SemiBold" />
+                        </Border>
+                        <TextBlock Text="{Binding ActiveViewModel.ConfigurationWarningText}" Foreground="{StaticResource WarningBrush}" FontSize="10.5" VerticalAlignment="Center" Margin="8,0,0,0" TextWrapping="Wrap" />
                     </StackPanel>
                 </DockPanel>
             </Border>

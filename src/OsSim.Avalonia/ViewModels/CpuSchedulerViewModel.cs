@@ -1,11 +1,15 @@
 using System.Collections.ObjectModel;
 using System.Globalization;
+using System.IO;
+using System.Text;
+using Avalonia.Platform.Storage;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using OsSim.Application;
 using OsSim.Domain.Cpu;
 using OsSim.Domain.Simulation;
 using OsSim.Avalonia.Playback;
+using OsSim.Avalonia.Controls;
 
 namespace OsSim.Avalonia.ViewModels;
 
@@ -28,14 +32,16 @@ public sealed record CpuProcessCard(
     string BadgeFgHex,
     bool IsRunning);
 
-public partial class CpuSchedulerViewModel : ObservableObject, ISimulationAreaViewModel
+public partial class CpuSchedulerViewModel : ObservableObject, ISimulationAreaViewModel, ISimulationExportContext
 {
     private static readonly string[] SoftColorsLight = ["#EEEDFF", "#E4F4F5", "#F5EBF5", "#FFF1E6", "#E9F3EC", "#EAF1F9"];
     private static readonly string[] SoftColorsDark = ["#25264A", "#153038", "#34223B", "#3A2818", "#173324", "#182940"];
     private static readonly string[] SolidColorsLight = ["#4F46E5", "#0E7490", "#9333EA", "#B45309", "#15803D", "#1D4ED8"];
     private static readonly string[] SolidColorsDark = ["#818CF8", "#22D3EE", "#C084FC", "#FBBF24", "#4ADE80", "#60A5FA"];
     private readonly SimulationCatalog _catalog;
+    private readonly SimulationConfigurationPresenter<CpuSchedulingInput> _configuration;
     private QuizPromptVisual? _currentQuiz;
+    private CpuSchedulingInput? _comparisonInput;
 
     [ObservableProperty] private CpuAlgorithm selectedAlgorithm = CpuAlgorithm.Fcfs;
     [ObservableProperty] private string processInput = "P1, 0, 7, 2\nP2, 2, 4, 1\nP3, 4, 1, 0";
@@ -52,6 +58,9 @@ public partial class CpuSchedulerViewModel : ObservableObject, ISimulationAreaVi
     public CpuSchedulerViewModel(SimulationCatalog catalog)
     {
         _catalog = catalog;
+        _configuration = new(SimulationResultExportService.ConfigurationEquals,
+            input => $"{input.Algorithm} · {input.Processes.Count} tiến trình · Q={input.TimeQuantum} · CS={input.ContextSwitchOverhead}");
+        _configuration.Changed += (_, _) => NotifyConfigurationProperties();
         Playback.SnapshotUpdated += OnSnapshotUpdated;
         Themes.AppTheme.ThemeChanged += NotifyAll;
         LoadPreset("basic");
@@ -60,10 +69,18 @@ public partial class CpuSchedulerViewModel : ObservableObject, ISimulationAreaVi
     public PlaybackController<CpuSimulationSnapshot> Playback { get; } = new();
     public object ActivePlayback => Playback;
     public SimulationArea Area => SimulationArea.Cpu;
+    public IStorageProvider? StorageProvider { get; set; }
     public string Title => "Lập lịch CPU";
     public string Subtitle => "Lõi CPU, Ready Queue, I/O Burst, MLFQ, Aging & so sánh 6 thuật toán.";
     public string VirtualClockLabel => Snapshot is null ? "t = 0" : $"t = {Snapshot.Time:0.##}";
-    public IReadOnlyList<CpuPreset> Presets => SimulationPresets.Cpu;
+    public SimulationConfigurationStatus ConfigurationStatus => _configuration.Status;
+    public string ConfigurationStatusLabel => _configuration.StatusLabel;
+    public string ConfigurationStatusColor => _configuration.StatusColor;
+    public string ConfigurationWarningText => _configuration.WarningText;
+    public string AppliedConfigurationSummary => _configuration.AppliedSummary;
+    public string ConfigurationChangesSummary => _configuration.ChangesSummary;
+    public IReadOnlyList<PresetChoice<CpuPreset>> Presets { get; } = SimulationPresets.Cpu
+        .Select(preset => new PresetChoice<CpuPreset>(preset.Key, preset.Label, preset.Description, preset)).ToArray();
     public IReadOnlyList<SelectionOption<CpuAlgorithm>> Algorithms { get; } =
     [
         new(CpuAlgorithm.Fcfs, "FCFS"),
@@ -75,14 +92,39 @@ public partial class CpuSchedulerViewModel : ObservableObject, ISimulationAreaVi
         new(CpuAlgorithm.Mlfq, "MLFQ (3 hàng đợi)"),
         new(CpuAlgorithm.AgingPriority, "Priority Aging")
     ];
+    public bool IsTimeQuantumEnabled => SelectedAlgorithm == CpuAlgorithm.RoundRobin;
+    public bool IsMlfqEnabled => SelectedAlgorithm == CpuAlgorithm.Mlfq;
+    public bool IsAgingEnabled => SelectedAlgorithm == CpuAlgorithm.AgingPriority;
 
     public CpuSimulationSnapshot? Snapshot => Playback.CurrentSnapshot;
+    public bool CanExportResult(string target) => target == "cpu" && Snapshot is not null && _comparisonInput is not null &&
+        TryParse(out var current, out _) && SimulationResultExportService.ConfigurationEquals(_comparisonInput, current);
+
+    public bool TryCaptureExportData(string target, out SimulationExportData? data, out string? error)
+    {
+        data = null;
+        if (target != "cpu" || Snapshot is null || _comparisonInput is null)
+        {
+            error = "Chưa có kết quả CPU hợp lệ. Hãy chạy lại mô phỏng trước khi xuất.";
+            return false;
+        }
+        if (!TryParse(out var current, out var parseError)) { error = parseError; return false; }
+        if (!SimulationResultExportService.ConfigurationEquals(_comparisonInput, current))
+        { error = "Workload hoặc tham số đã đổi. Hãy chạy lại mô phỏng trước khi xuất."; return false; }
+        data = new("cpu-scheduling", "CPU Scheduling", _comparisonInput, Snapshot);
+        error = SimulationResultExportService.Validate(data);
+        return error is null;
+    }
+
+    public void SetExportStatus(string message) => StatusText = message;
     public SimulationActionVisual CurrentAction => SimulationActionNarrator.Describe(Area, Snapshot?.Events.LastOrDefault());
     public IReadOnlyList<PseudocodeLineVisual> PseudocodeSteps => SimulationActionNarrator.GetPseudocode(Area, CurrentAction.ActivePseudocodeIndex);
     public QuizPromptVisual? CurrentQuiz => _currentQuiz;
     public IReadOnlyList<SimulationEvent> Events => Snapshot?.Events.Reverse().ToArray() ?? [];
     public IReadOnlyList<CpuProcessMetrics> ProcessMetrics => Snapshot?.Metrics?.Processes ?? [];
     public IReadOnlyList<CpuAlgorithmComparisonRow> ComparisonRows => ComparisonResult?.Rows ?? [];
+    public bool CanExportComparison => ComparisonResult is { Succeeded: true } && _comparisonInput is not null &&
+        TryParse(out var current, out _) && SimulationResultExportService.ConfigurationEquals(_comparisonInput, current);
 
     public string RunningProcessStatus => Snapshot?.DispatchingProcessId is { } d
         ? $"Đổi ngữ cảnh → {d}"
@@ -223,16 +265,153 @@ public partial class CpuSchedulerViewModel : ObservableObject, ISimulationAreaVi
     [RelayCommand]
     private void CreateSimulation()
     {
-        if (!TryParse(out var input, out var err)) { StatusText = err!; return; }
+        if (!TryParse(out var input, out var err)) { StatusText = err!; _configuration.FailDraft(err!); return; }
+        var ticket = _configuration.BeginApply(input!);
         var created = _catalog.CreateCpuSession(input!);
-        if (!created.Succeeded) { StatusText = string.Join(" · ", created.Errors.Select(e => e.Message)); return; }
-        Playback.Attach(created.Session!);
-        ComparisonResult = CpuComparisonService.CompareAll(_catalog, input!.Processes, input.TimeQuantum,
+        if (!created.Succeeded)
+        {
+            var message = string.Join(" · ", created.Errors.Select(e => e.Message));
+            StatusText = message;
+            _configuration.FailApply(ticket, message);
+            return;
+        }
+        var comparison = CpuComparisonService.CompareAll(_catalog, input!.Processes, input.TimeQuantum,
             input.ContextSwitchOverhead, input.AgingInterval, input.MlfqQuantum0, input.MlfqQuantum1);
+        if (!comparison.Succeeded)
+        {
+            var message = string.Join(" · ", comparison.Errors.Select(item => item.Message));
+            StatusText = message;
+            _configuration.FailApply(ticket, message);
+            return;
+        }
+        Playback.Attach(created.Session!);
+        ComparisonResult = comparison;
+        _comparisonInput = CopyInput(input);
+        _configuration.CompleteApply(ticket, _comparisonInput);
+        PresetChoice<CpuPreset>.SelectOnly(Presets, preset => SimulationResultExportService.ConfigurationEquals(preset.Input, _comparisonInput));
         StatusText = $"Đã tạo {SelectedAlgorithm} ({input.Processes.Count} tiến trình).";
         BuildQuiz();
         NotifyAll();
     }
+
+    [RelayCommand]
+    private Task ExportComparisonCsvAsync() => ExportComparisonTextAsync(
+        "cpu-comparison.csv", "CSV", "text/csv", "csv", data => CpuComparisonExportService.ToCsv(data));
+
+    [RelayCommand]
+    private Task ExportComparisonJsonAsync() => ExportComparisonTextAsync(
+        "cpu-comparison-result.json", "JSON", "application/json", "json", data => CpuComparisonExportService.ToJson(data));
+
+    [RelayCommand]
+    private async Task ExportComparisonPngAsync()
+    {
+        if (!TryGetComparisonExportData(out var data, out var error)) { StatusText = error!; return; }
+        if (StorageProvider is null) { StatusText = "Không truy cập được bộ chọn file của Avalonia."; return; }
+        try
+        {
+            var file = await StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
+            {
+                Title = "Xuất Gantt CPU thành PNG",
+                SuggestedFileName = "cpu-comparison-gantt.png",
+                DefaultExtension = "png",
+                FileTypeChoices = [new FilePickerFileType("PNG image") { Patterns = ["*.png"], MimeTypes = ["image/png"] }]
+            });
+            if (file is null) return;
+            var png = CpuComparisonGantt.RenderPng(data!.Comparison);
+            await using var stream = await file.OpenWriteAsync();
+            await stream.WriteAsync(png);
+            StatusText = $"Đã xuất {file.Name}.";
+        }
+        catch (OperationCanceledException) { }
+        catch (Exception ex) when (IsExpectedFileOrRenderFailure(ex))
+        {
+            StatusText = $"Không thể xuất PNG: {ex.Message}";
+        }
+    }
+
+    private async Task ExportComparisonTextAsync(string fileName, string typeName, string mimeType, string extension,
+        Func<CpuComparisonExportData, string> serialize)
+    {
+        if (!TryGetComparisonExportData(out var data, out var error)) { StatusText = error!; return; }
+        if (StorageProvider is null) { StatusText = "Không truy cập được bộ chọn file của Avalonia."; return; }
+        try
+        {
+            var file = await StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
+            {
+                Title = $"Xuất kết quả CPU thành {typeName}",
+                SuggestedFileName = fileName,
+                DefaultExtension = extension,
+                FileTypeChoices = [new FilePickerFileType(typeName) { Patterns = [$"*.{extension}"], MimeTypes = [mimeType] }]
+            });
+            if (file is null) return;
+            var text = serialize(data!);
+            await using var stream = await file.OpenWriteAsync();
+            await using var writer = new StreamWriter(stream, new UTF8Encoding(false));
+            await writer.WriteAsync(text);
+            StatusText = $"Đã xuất {file.Name}.";
+        }
+        catch (OperationCanceledException) { }
+        catch (Exception ex) when (IsExpectedFileOrRenderFailure(ex))
+        {
+            StatusText = $"Không thể xuất file: {ex.Message}";
+        }
+    }
+
+    private bool TryGetComparisonExportData(out CpuComparisonExportData? data, out string? error)
+    {
+        data = null;
+        if (!TryParse(out var input, out var parseError)) { error = parseError; return false; }
+        if (ComparisonResult is null || _comparisonInput is null)
+        {
+            error = "Hãy chạy lại so sánh CPU trước khi xuất.";
+            return false;
+        }
+        if (!CpuComparisonExportService.ConfigurationEquals(_comparisonInput, input))
+        {
+            InvalidateComparison();
+            error = "Workload hoặc tham số đã đổi. Hãy chạy lại so sánh trước khi xuất.";
+            return false;
+        }
+        data = new CpuComparisonExportData(_comparisonInput, ComparisonResult);
+        error = CpuComparisonExportService.Validate(data);
+        return error is null;
+    }
+
+    private void InvalidateComparison()
+    {
+        RefreshConfigurationState();
+        OnPropertyChanged(nameof(ComparisonRows));
+        OnPropertyChanged(nameof(CanExportComparison));
+    }
+
+    private void RefreshConfigurationState()
+    {
+        if (TryParse(out var input, out var error)) _configuration.ObserveDraft(input!);
+        else _configuration.FailDraft(error ?? "Cấu hình lập lịch CPU không hợp lệ.");
+    }
+
+    private void NotifyConfigurationProperties()
+    {
+        OnPropertyChanged(nameof(ConfigurationStatus));
+        OnPropertyChanged(nameof(ConfigurationStatusLabel));
+        OnPropertyChanged(nameof(ConfigurationStatusColor));
+        OnPropertyChanged(nameof(ConfigurationWarningText));
+        OnPropertyChanged(nameof(AppliedConfigurationSummary));
+        OnPropertyChanged(nameof(ConfigurationChangesSummary));
+        OnPropertyChanged(nameof(CanExportComparison));
+        OnPropertyChanged(nameof(CanExportResult));
+    }
+
+    private static CpuSchedulingInput CopyInput(CpuSchedulingInput input) => input with
+    {
+        Processes = Array.AsReadOnly(input.Processes.Select(process => process with
+        {
+            BurstSequence = process.BurstSequence is null ? null : Array.AsReadOnly(process.BurstSequence.ToArray())
+        }).ToArray())
+    };
+
+    private static bool IsExpectedFileOrRenderFailure(Exception exception) =>
+        exception is IOException or UnauthorizedAccessException or ArgumentException or InvalidOperationException or NotSupportedException;
 
     private bool TryParse(out CpuSchedulingInput? input, out string? error)
     {
@@ -245,20 +424,30 @@ public partial class CpuSchedulerViewModel : ObservableObject, ISimulationAreaVi
             {
                 input = null; error = $"Dòng sai định dạng: '{raw}'."; return false;
             }
-            var prio = cols.Length >= 4 && int.TryParse(cols[3], NumberStyles.Integer, CultureInfo.InvariantCulture, out var pr) ? pr : 0;
+            var prio = 0;
+            if (cols.Length >= 4 && !string.IsNullOrWhiteSpace(cols[3]) &&
+                !int.TryParse(cols[3], NumberStyles.Integer, CultureInfo.InvariantCulture, out prio))
+            { input = null; error = $"Priority không hợp lệ trong dòng '{raw}'."; return false; }
             long[]? seq = null;
             if (cols.Length >= 5 && !string.IsNullOrWhiteSpace(cols[4]))
             {
                 var toks = cols[4].Split([' ', ';'], StringSplitOptions.RemoveEmptyEntries);
+                if (toks.Any(token => !long.TryParse(token, NumberStyles.Integer, CultureInfo.InvariantCulture, out var value) || value <= 0))
+                { input = null; error = $"Chuỗi I/O của '{cols[0]}' phải là các số nguyên dương."; return false; }
                 seq = toks.Select(t => long.Parse(t, CultureInfo.InvariantCulture)).ToArray();
             }
             list.Add(new CpuProcessInput(cols[0], arr, burst, prio) { BurstSequence = seq });
         }
-        var q = long.TryParse(TimeQuantum, NumberStyles.Integer, CultureInfo.InvariantCulture, out var qv) ? qv : 2;
-        var ov = decimal.TryParse(ContextSwitchOverhead, NumberStyles.Number, CultureInfo.InvariantCulture, out var ovv) ? ovv : 0m;
-        var ag = long.TryParse(AgingInterval, NumberStyles.Integer, CultureInfo.InvariantCulture, out var agv) ? agv : 4;
-        var q0 = long.TryParse(MlfqQuantum0, NumberStyles.Integer, CultureInfo.InvariantCulture, out var q0v) ? q0v : 2;
-        var q1 = long.TryParse(MlfqQuantum1, NumberStyles.Integer, CultureInfo.InvariantCulture, out var q1v) ? q1v : 4;
+        if (!long.TryParse(TimeQuantum, NumberStyles.Integer, CultureInfo.InvariantCulture, out var q) || q <= 0)
+        { input = null; error = "Quantum phải là số nguyên dương."; return false; }
+        if (!decimal.TryParse(ContextSwitchOverhead, NumberStyles.Number, CultureInfo.InvariantCulture, out var ov) || ov < 0)
+        { input = null; error = "Overhead phải là số không âm."; return false; }
+        if (!long.TryParse(AgingInterval, NumberStyles.Integer, CultureInfo.InvariantCulture, out var ag) || ag <= 0)
+        { input = null; error = "Chu kỳ Aging phải là số nguyên dương."; return false; }
+        if (!long.TryParse(MlfqQuantum0, NumberStyles.Integer, CultureInfo.InvariantCulture, out var q0) || q0 <= 0)
+        { input = null; error = "MLFQ Q0 phải là số nguyên dương."; return false; }
+        if (!long.TryParse(MlfqQuantum1, NumberStyles.Integer, CultureInfo.InvariantCulture, out var q1) || q1 <= 0)
+        { input = null; error = "MLFQ Q1 phải là số nguyên dương."; return false; }
         input = new CpuSchedulingInput(list, SelectedAlgorithm, q, ov) { AgingInterval = ag, MlfqQuantum0 = q0, MlfqQuantum1 = q1 };
         error = null; return true;
     }
@@ -274,6 +463,20 @@ public partial class CpuSchedulerViewModel : ObservableObject, ISimulationAreaVi
 
     private void OnSnapshotUpdated() { BuildQuiz(); NotifyAll(); }
 
+    partial void OnSelectedAlgorithmChanged(CpuAlgorithm value)
+    {
+        OnPropertyChanged(nameof(IsTimeQuantumEnabled));
+        OnPropertyChanged(nameof(IsMlfqEnabled));
+        OnPropertyChanged(nameof(IsAgingEnabled));
+        InvalidateComparison();
+    }
+    partial void OnProcessInputChanged(string value) => InvalidateComparison();
+    partial void OnTimeQuantumChanged(string value) => InvalidateComparison();
+    partial void OnContextSwitchOverheadChanged(string value) => InvalidateComparison();
+    partial void OnAgingIntervalChanged(string value) => InvalidateComparison();
+    partial void OnMlfqQuantum0Changed(string value) => InvalidateComparison();
+    partial void OnMlfqQuantum1Changed(string value) => InvalidateComparison();
+
     private void NotifyAll()
     {
         OnPropertyChanged(nameof(Snapshot));
@@ -288,6 +491,7 @@ public partial class CpuSchedulerViewModel : ObservableObject, ISimulationAreaVi
         OnPropertyChanged(nameof(MetricCards));
         OnPropertyChanged(nameof(ProcessMetrics));
         OnPropertyChanged(nameof(ComparisonRows));
+        OnPropertyChanged(nameof(CanExportComparison));
         OnPropertyChanged(nameof(Events));
     }
 }

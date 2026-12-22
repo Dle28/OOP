@@ -1,6 +1,8 @@
 @startuml
 actor "Người học" as Student
 participant "Module ViewModel" as VM
+participant "SimulationConfigurationPresenter<T>" as Config
+participant "SimulationConfigurationState<T>" as ConfigState
 participant "SimulationCatalog" as Catalog
 participant "Domain Module" as Module
 participant "IBankerModule" as Banker
@@ -8,6 +10,11 @@ participant "ISimulationSession" as Session
 participant "PlaybackController<T>" as Playback
 
 Student -> VM: Nhập cấu hình / chọn thuật toán
+VM -> Config: ObserveDraft(input)
+Config -> ConfigState: cập nhật draft / Dirty hoặc Applied
+Student -> VM: Áp dụng & Tạo mô phỏng
+VM -> Config: BeginApply(input)
+Config -> ConfigState: Applying(ticket)
 VM -> Catalog: Create...Session(input)
 Catalog -> Module: CreateSession(input)
 Module -> Module: Validate(input)
@@ -16,6 +23,8 @@ alt hợp lệ
   Module --> Catalog: SimulationCreationResult(session)
   Catalog --> VM: Session thành công
   VM -> Playback: Attach(session, commandFactory?)
+  VM -> Config: CompleteApply(ticket, applied input)
+  Config -> ConfigState: lưu cấu hình applied; so draft hiện tại
   Playback --> VM: Snapshot hiện tại
   VM --> Student: Hiển thị trạng thái ban đầu
   Student -> Playback: Play / Step / Back / Reset
@@ -23,19 +32,42 @@ alt hợp lệ
   Session --> Playback: SimulationStepResult(snapshot,event,error?)
   Playback --> VM: SnapshotUpdated
   VM --> Student: Chiếu snapshot lên giao diện
+  opt Tua trong timeline/lịch sử đã ghi
+    Student -> Playback: Chọn step hợp lệ
+    Playback -> Session: SeekToStep(position)
+    Session --> Playback: snapshot chính xác tại history[position]
+    Playback --> VM: cập nhật cursor/range/snapshot
+  end
+  opt Thực thi từ vị trí trong quá khứ
+    Student -> Playback: Tiến / chọn actor / Phát
+    Playback -> Session: StepForward(command?)
+    Session -> Session: bỏ các transition sau cursor và tạo nhánh mới
+  end
 else đầu vào không hợp lệ
   Module --> Catalog: SimulationCreationResult(errors)
   Catalog --> VM: SimulationCreationResult(errors)
   VM --> Student: Hiển thị lỗi, giữ phiên hiện tại
+  VM -> Config: FailApply(ticket, error)
+  Config -> ConfigState: Error; giữ applied trước đó
 end
+note over Playback,Session
+  StepCount là tổng số bước chỉ với trace xác định.
+  HistoryStepCount cho biết số bước đã ghi tới lúc này.
+  Luồng tương tác không dùng StepPosition làm tổng bước.
+  Deadlock là terminal error; completion thành công là trạng thái riêng.
+end note
 opt Banker request test
-  Student -> VM: Nhập process và request vector
-  VM -> Catalog: TestBankerRequest(input, request)
+  Student -> VM: Chọn PID từ applied list và nhập request vector
+  VM -> Catalog: TestBankerRequest(applied input, request)
   Catalog -> Banker: TestRequest(currentState, request)
   Banker -> Banker: Kiểm tra trên trạng thái tạm
   Banker --> Catalog: BankerRequestResult
   Catalog --> VM: Granted / Wait / WouldBeUnsafe hoặc typed errors
   VM --> Student: Hiển thị kết quả; session playback không đổi
+  opt Xuất UC-08
+    Student -> VM: Xuất CSV / JSON / PNG
+    VM --> Student: Cấu hình applied, request, kết quả và vector trước/sau
+  end
 end
 @enduml
 

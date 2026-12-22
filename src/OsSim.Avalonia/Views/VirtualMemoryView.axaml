@@ -1,7 +1,9 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:views="using:OsSim.Avalonia.Views"
              x:Class="OsSim.Avalonia.Views.VirtualMemoryView">
     <StackPanel Spacing="10">
+        <views:SimulationExportBar />
         <!-- Preset Pill Bar -->
         <WrapPanel>
             <TextBlock Text="MẪU NHANH" FontSize="10" FontWeight="Bold" LetterSpacing="0.7"
@@ -10,7 +12,7 @@
                 <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
                 <ItemsControl.ItemTemplate>
                     <DataTemplate>
-                        <Button Classes="chip" Content="{Binding Label}" ToolTip.Tip="{Binding Description}"
+                        <Button Classes="chip preset" Classes.selected="{Binding IsSelected}" Content="{Binding Label}" ToolTip.Tip="{Binding Description}"
                                 Command="{Binding $parent[ItemsControl].DataContext.LoadPresetCommand}"
                                 CommandParameter="{Binding Key}" />
                     </DataTemplate>

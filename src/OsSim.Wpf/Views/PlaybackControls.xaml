@@ -80,7 +80,7 @@
                     Minimum="0" Maximum="{Binding TimelineMaximum}" SmallChange="1" LargeChange="1"
                     TickFrequency="1" IsSnapToTickEnabled="True" IsEnabled="{Binding CanSeek}"
                     Value="{Binding CurrentStepPosition, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                    ToolTip="Kéo để tua tới một bước của trace dựng sẵn"
+                    ToolTip="Kéo để tua trong timeline hoặc lịch sử tương tác đã ghi nhận"
                     AutomationProperties.Name="Dòng thời gian mô phỏng" />
 
             <!-- Step Badge -->

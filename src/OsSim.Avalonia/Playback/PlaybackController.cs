@@ -34,14 +34,16 @@ public partial class PlaybackController<TSnapshot> : ObservableObject, IDisposab
     public bool CanStepBackward => _session?.CanStepBackward ?? false;
     public bool CanPlay => CanStepForward && !IsPlaying;
     public int? StepCount => _session?.StepCount;
-    public int TimelineMaximum => Math.Max(1, StepCount ?? CurrentStepPosition);
-    public bool CanSeek => StepCount is > 0;
+    public int HistoryStepCount => _session?.HistoryStepCount ?? 0;
+    public SimulationError? CurrentTerminalError => _session?.CurrentTerminalError;
+    public int TimelineMaximum => Math.Max(1, StepCount ?? HistoryStepCount);
+    public bool CanSeek => StepCount is > 0 || HistoryStepCount > 0;
 
     public string TimelineLabel => _session is null
         ? "Chưa có timeline"
         : StepCount is int totalSteps
             ? CurrentStepPosition == 0 ? $"Bắt đầu / {totalSteps}" : $"Bước {CurrentStepPosition} / {totalSteps}"
-            : CurrentStepPosition == 0 ? "Sẵn sàng" : $"Bước {CurrentStepPosition} · tương tác";
+            : HistoryStepCount == 0 ? "Tương tác · chưa ghi nhận bước" : $"Bước {CurrentStepPosition} · lịch sử {HistoryStepCount} · tương tác";
 
     public string IntervalLabel => $"{IntervalMilliseconds / 1000d:0.0}s / bước";
 
@@ -62,16 +64,17 @@ public partial class PlaybackController<TSnapshot> : ObservableObject, IDisposab
         if (_session is null || CurrentSnapshot is null) return;
         Pause();
         var currentValue = valueSelector(CurrentSnapshot);
+        var position = _session.StepPosition;
         SimulationStepResult<TSnapshot>? latestResult = null;
-        while (currentValue < targetValue && _session.CanStepForward)
+        while (currentValue < targetValue && position < (_session.StepCount ?? _session.HistoryStepCount))
         {
-            latestResult = _session.StepForward(_commandFactory?.Invoke(true));
+            latestResult = _session.SeekToStep(++position);
             if (!latestResult.Succeeded) break;
             currentValue = valueSelector(latestResult.Snapshot);
         }
-        while (currentValue > targetValue && _session.CanStepBackward)
+        while (currentValue > targetValue && position > 0)
         {
-            latestResult = _session.StepBackward();
+            latestResult = _session.SeekToStep(--position);
             if (!latestResult.Succeeded) break;
             currentValue = valueSelector(latestResult.Snapshot);
         }
@@ -167,8 +170,10 @@ public partial class PlaybackController<TSnapshot> : ObservableObject, IDisposab
     private void Apply(SimulationStepResult<TSnapshot> result)
     {
         CurrentSnapshot = result.Snapshot;
+        RefreshTimelineRange();
         SynchronizePosition();
-        StatusMessage = result.Error?.Message ?? (result.IsCompleted ? "Mô phỏng hoàn tất." : IsPlaying ? "Đang phát." : "Đang xem bước hiện tại.");
+        StatusMessage = result.Error?.Message ?? (result.IsCompleted ? "Mô phỏng hoàn tất." :
+            _session?.CurrentTerminalError?.Message ?? (IsPlaying ? "Đang phát." : "Đang xem bước hiện tại."));
         RefreshState();
         SnapshotUpdated?.Invoke();
     }
@@ -176,6 +181,8 @@ public partial class PlaybackController<TSnapshot> : ObservableObject, IDisposab
     private void RefreshState()
     {
         OnPropertyChanged(nameof(StepCount));
+        OnPropertyChanged(nameof(HistoryStepCount));
+        OnPropertyChanged(nameof(CurrentTerminalError));
         OnPropertyChanged(nameof(TimelineMaximum));
         OnPropertyChanged(nameof(CanSeek));
         OnPropertyChanged(nameof(TimelineLabel));
@@ -187,25 +194,22 @@ public partial class PlaybackController<TSnapshot> : ObservableObject, IDisposab
         PlayCommand.NotifyCanExecuteChanged();
     }
 
+    private void RefreshTimelineRange()
+    {
+        OnPropertyChanged(nameof(StepCount));
+        OnPropertyChanged(nameof(HistoryStepCount));
+        OnPropertyChanged(nameof(TimelineMaximum));
+        OnPropertyChanged(nameof(CanSeek));
+        OnPropertyChanged(nameof(TimelineLabel));
+    }
+
     private void Seek(int requestedPosition)
     {
-        if (_session?.StepCount is not int stepCount) { SynchronizePosition(); return; }
-        var target = Math.Clamp(requestedPosition, 0, stepCount);
+        if (_session is null) { SynchronizePosition(); return; }
+        var target = Math.Clamp(requestedPosition, 0, _session.StepCount ?? _session.HistoryStepCount);
         if (target == _session.StepPosition) { SynchronizePosition(); return; }
         Pause();
-        SimulationStepResult<TSnapshot>? latest = null;
-        while (_session.StepPosition < target && _session.CanStepForward)
-        {
-            latest = _session.StepForward(_commandFactory?.Invoke(true));
-            if (!latest.Succeeded) break;
-        }
-        while (_session.StepPosition > target && _session.CanStepBackward)
-        {
-            latest = _session.StepBackward();
-            if (!latest.Succeeded) break;
-        }
-        if (latest is not null) Apply(latest);
-        else SynchronizePosition();
+        Apply(_session.SeekToStep(target));
     }
 
     private void SynchronizePosition()

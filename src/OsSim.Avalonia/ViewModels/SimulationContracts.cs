@@ -39,6 +39,11 @@ public interface ISimulationAreaViewModel
     string Title { get; }
     string Subtitle { get; }
     string VirtualClockLabel { get; }
+    string ConfigurationStatusLabel { get; }
+    string ConfigurationStatusColor { get; }
+    string ConfigurationWarningText { get; }
+    string AppliedConfigurationSummary { get; }
+    string ConfigurationChangesSummary { get; }
     object ActivePlayback { get; }
     SimulationActionVisual CurrentAction { get; }
     IReadOnlyList<MetricCardVisual> MetricCards { get; }

@@ -19,6 +19,10 @@ public sealed class TimelineSimulationSession<TSnapshot> : ISimulationSession<TS
 
     public int? StepCount => _frames.Count;
 
+    public int HistoryStepCount => _frames.Count;
+
+    public SimulationError? CurrentTerminalError => null;
+
     public bool CanStepForward => _cursor < _frames.Count;
 
     public bool CanStepBackward => _cursor > 0;
@@ -43,6 +47,19 @@ public sealed class TimelineSimulationSession<TSnapshot> : ISimulationSession<TS
 
         _cursor--;
         return new(true, false, CurrentSnapshot, null, null);
+    }
+
+    public SimulationStepResult<TSnapshot> SeekToStep(int stepPosition)
+    {
+        if (stepPosition < 0 || stepPosition > _frames.Count)
+        {
+            return Failed(SimulationErrorCode.BoundaryReached,
+                $"Có thể tua từ bước 0 đến {_frames.Count}.");
+        }
+
+        _cursor = stepPosition;
+        return new(true, !CanStepForward, CurrentSnapshot,
+            stepPosition == 0 ? null : _frames[stepPosition - 1].Event, null);
     }
 
     public SimulationStepResult<TSnapshot> Reset()

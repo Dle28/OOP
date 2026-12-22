@@ -1,7 +1,9 @@
 <UserControl x:Class="OsSim.Wpf.Views.BankerView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:views="clr-namespace:OsSim.Wpf.Views">
     <StackPanel>
+        <views:SimulationExportBar />
         <!-- Quick Preset Chips -->
         <WrapPanel Margin="0,0,0,6" VerticalAlignment="Center">
             <TextBlock Text="Mẫu:" FontSize="11" FontWeight="Bold" Foreground="{StaticResource MutedBrush}"
@@ -12,7 +14,7 @@
                 </ItemsControl.ItemsPanel>
                 <ItemsControl.ItemTemplate>
                     <DataTemplate>
-                        <Button Content="{Binding Label}" Style="{StaticResource ChipButtonStyle}"
+                        <Button Content="{Binding Label}" Style="{StaticResource PresetChipButtonStyle}"
                                 ToolTip="{Binding Description}"
                                 Command="{Binding DataContext.LoadPresetCommand, RelativeSource={RelativeSource AncestorType={x:Type ItemsControl}}}"
                                 CommandParameter="{Binding Key}" />
@@ -44,13 +46,14 @@
                     <Border Style="{StaticResource SurfaceCardStyle}" Margin="0,0,0,8" Padding="12,10">
                         <StackPanel>
                             <TextBlock Text="Ma trận Allocation · Max · Need (Need = Max − Allocation)" FontWeight="SemiBold" Margin="0,0,0,6" />
-                            <DataGrid ItemsSource="{Binding ProcessRows}" MinHeight="160" MaxHeight="280">
+                            <TextBlock Text="{Binding ResourceVectorOrder}" FontSize="10.5" Foreground="{StaticResource MutedBrush}" Margin="2,0,0,5" />
+                            <DataGrid ItemsSource="{Binding ProcessRows}" IsReadOnly="True" MinHeight="160" MaxHeight="280">
                                 <DataGrid.Columns>
-                                    <DataGridTextColumn Header="Tiến trình" Binding="{Binding Id}" Width="0.75*" />
-                                    <DataGridTextColumn Header="Allocation" Binding="{Binding AllocationText}" Width="1.4*" />
-                                    <DataGridTextColumn Header="Max" Binding="{Binding MaxText}" Width="1.4*" />
-                                    <DataGridTextColumn Header="Need" Binding="{Binding NeedText}" Width="1.4*" />
-                                    <DataGridTextColumn Header="Finish" Binding="{Binding FinishLabel}" Width="0.65*" />
+                                    <DataGridTextColumn Binding="{Binding Id}" Width="0.75*"><DataGridTextColumn.Header><TextBlock Text="PID" ToolTip="Mã tiến trình." /></DataGridTextColumn.Header></DataGridTextColumn>
+                                    <DataGridTextColumn Binding="{Binding AllocationText}" Width="1.4*"><DataGridTextColumn.Header><TextBlock Text="Allocation" ToolTip="Tài nguyên đã cấp phát theo thứ tự vector bên trên." /></DataGridTextColumn.Header></DataGridTextColumn>
+                                    <DataGridTextColumn Binding="{Binding MaxText}" Width="1.4*"><DataGridTextColumn.Header><TextBlock Text="Max" ToolTip="Nhu cầu tài nguyên tối đa theo thứ tự vector bên trên." /></DataGridTextColumn.Header></DataGridTextColumn>
+                                    <DataGridTextColumn Binding="{Binding NeedText}" Width="1.4*"><DataGridTextColumn.Header><TextBlock Text="Need" ToolTip="Nhu cầu còn lại, tính bằng Max − Allocation." /></DataGridTextColumn.Header></DataGridTextColumn>
+                                    <DataGridTextColumn Binding="{Binding FinishLabel}" Width="0.65*"><DataGridTextColumn.Header><TextBlock Text="Finish" ToolTip="Cho biết tiến trình đã hoàn tất trong safety check." /></DataGridTextColumn.Header></DataGridTextColumn>
                                 </DataGrid.Columns>
                             </DataGrid>
                         </StackPanel>
@@ -58,27 +61,68 @@
 
                     <Border Style="{StaticResource SurfaceCardStyle}" Margin="0" Padding="12,10">
                         <StackPanel>
-                            <TextBlock Text="Thử yêu cầu cấp phát (Request Test — không sửa trạng thái playback)"
-                                       FontWeight="SemiBold" Margin="0,0,0,8" />
+                            <TextBlock Text="UC-08 · Kiểm tra yêu cầu cấp phát tài nguyên"
+                                       FontSize="14" FontWeight="Bold" Margin="0,0,0,3" />
+                            <TextBlock Text="Kiểm tra trên cấu hình Banker đã áp dụng, bằng trạng thái tạm. Phiên playback không bị thay đổi."
+                                       FontSize="10.5" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,0,0,8" />
+                            <TextBlock Text="{Binding RequestConfigurationNotice}" FontSize="10.5" Foreground="{DynamicResource WarningBrush}"
+                                       TextWrapping="Wrap" Margin="2,0,2,8" />
                             <Grid>
                                 <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="120" />
+                                    <ColumnDefinition Width="150" />
                                     <ColumnDefinition Width="*" />
                                     <ColumnDefinition Width="Auto" />
                                 </Grid.ColumnDefinitions>
                                 <StackPanel>
-                                    <TextBlock Text="Process" FontSize="11" Foreground="{StaticResource MutedBrush}" />
-                                    <TextBox Text="{Binding RequestProcessId, UpdateSourceTrigger=PropertyChanged}" />
+                                    <TextBlock Text="Tiến trình yêu cầu" FontSize="11" Foreground="{StaticResource MutedBrush}" />
+                                    <ComboBox ItemsSource="{Binding AppliedProcessIds}" SelectedItem="{Binding RequestProcessId, UpdateSourceTrigger=PropertyChanged}"
+                                              ToolTip="Chỉ gồm tiến trình thuộc cấu hình Banker đã áp dụng." />
                                 </StackPanel>
                                 <StackPanel Grid.Column="1" Margin="8,0,0,0">
-                                    <TextBlock Text="Request vector" FontSize="11" Foreground="{StaticResource MutedBrush}" />
-                                    <TextBox Text="{Binding RequestAmountsInput, UpdateSourceTrigger=PropertyChanged}" FontFamily="Consolas" />
+                                    <TextBlock Text="Request vector" FontSize="11" Foreground="{StaticResource MutedBrush}"
+                                               ToolTip="Số lượng tài nguyên được yêu cầu, theo đúng thứ tự tài nguyên đã áp dụng." />
+                                    <TextBox Text="{Binding RequestAmountsInput, UpdateSourceTrigger=PropertyChanged}" FontFamily="Consolas"
+                                             ToolTip="Nhập một số nguyên không âm cho mỗi tài nguyên, theo thứ tự bên dưới." />
                                 </StackPanel>
-                                <Button Grid.Column="2" Content="Kiểm tra an toàn" Command="{Binding TestRequestCommand}"
+                                <Button Grid.Column="2" Content="Kiểm tra yêu cầu cấp phát" Command="{Binding TestRequestCommand}"
                                         VerticalAlignment="Bottom" Margin="8,2,0,2" />
                             </Grid>
-                            <TextBlock Text="{Binding RequestStatus}" FontWeight="SemiBold" Margin="2,8,0,2" />
-                            <TextBlock Text="{Binding RequestSafeSequence}" Foreground="{StaticResource AccentBrush}" Margin="2,0,0,0" />
+                            <TextBlock Text="Available" FontSize="11" FontWeight="SemiBold" Margin="2,8,0,2"
+                                       ToolTip="Tài nguyên còn khả dụng trong cấu hình đã áp dụng." />
+                            <TextBlock Text="{Binding AppliedResourceVectorOrder}" FontSize="10.5" Foreground="{StaticResource MutedBrush}" Margin="2,0,0,2" TextWrapping="Wrap" />
+                            <Grid Margin="2,2,2,6">
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                                <StackPanel><TextBlock Text="Available trước" FontSize="10.5" Foreground="{DynamicResource MutedBrush}" /><TextBlock Text="{Binding RequestAvailableBeforeText}" FontFamily="Consolas" /></StackPanel>
+                                <StackPanel Grid.Column="1" Margin="8,0,0,0"><TextBlock Text="Available sau cấp phát giả định" FontSize="10.5" Foreground="{DynamicResource MutedBrush}" /><TextBlock Text="{Binding RequestAvailableAfterText}" FontFamily="Consolas" /></StackPanel>
+                            </Grid>
+                            <TextBlock Text="Thông tin tiến trình được chọn · Allocation / Max / Need" FontSize="11" FontWeight="SemiBold" Margin="2,4,0,2" />
+                            <Grid Margin="2,0,2,6">
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                                <StackPanel><TextBlock Text="Allocation trước → sau" FontSize="10.5" Foreground="{DynamicResource MutedBrush}" /><TextBlock Text="{Binding RequestProcessAllocationText}" FontFamily="Consolas" /><TextBlock Text="{Binding RequestProcessAllocationAfterText}" FontFamily="Consolas" Foreground="{DynamicResource AccentBrush}" /></StackPanel>
+                                <StackPanel Grid.Column="1" Margin="8,0,0,0"><TextBlock Text="Max" FontSize="10.5" Foreground="{DynamicResource MutedBrush}" /><TextBlock Text="{Binding RequestProcessMaxText}" FontFamily="Consolas" /></StackPanel>
+                                <StackPanel Grid.Column="2" Margin="8,0,0,0"><TextBlock Text="Need trước → sau" FontSize="10.5" Foreground="{DynamicResource MutedBrush}" /><TextBlock Text="{Binding RequestProcessNeedText}" FontFamily="Consolas" /><TextBlock Text="{Binding RequestProcessNeedAfterText}" FontFamily="Consolas" Foreground="{DynamicResource AccentBrush}" /></StackPanel>
+                            </Grid>
+                            <Border BorderThickness="1" CornerRadius="8" Padding="10,8" Margin="0,2,0,0">
+                                <Border.Style>
+                                    <Style TargetType="Border">
+                                        <Setter Property="Background" Value="{DynamicResource SurfaceSoftBrush}" />
+                                        <Setter Property="BorderBrush" Value="{DynamicResource BorderBrushSoft}" />
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding RequestOutcomeKind}" Value="Granted"><Setter Property="Background" Value="{DynamicResource SuccessSoftBrush}" /><Setter Property="BorderBrush" Value="{DynamicResource SuccessBrush}" /></DataTrigger>
+                                            <DataTrigger Binding="{Binding RequestOutcomeKind}" Value="WaitForResources"><Setter Property="Background" Value="{DynamicResource WarningSoftBrush}" /><Setter Property="BorderBrush" Value="{DynamicResource WarningBrush}" /></DataTrigger>
+                                            <DataTrigger Binding="{Binding RequestOutcomeKind}" Value="WouldBeUnsafe"><Setter Property="Background" Value="{DynamicResource DangerSoftBrush}" /><Setter Property="BorderBrush" Value="{DynamicResource DangerBrush}" /></DataTrigger>
+                                            <DataTrigger Binding="{Binding RequestOutcomeKind}" Value="InvalidInput"><Setter Property="Background" Value="{DynamicResource DangerSoftBrush}" /><Setter Property="BorderBrush" Value="{DynamicResource DangerBrush}" /></DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Border.Style>
+                                <StackPanel>
+                                    <TextBlock Text="{Binding RequestOutcomeLabel}" FontWeight="Bold" Margin="0,0,0,3" />
+                                    <TextBlock Text="{Binding RequestStatus}" TextWrapping="Wrap" />
+                                    <TextBlock Text="{Binding RequestSafeSequence}" Foreground="{DynamicResource AccentBrush}" TextWrapping="Wrap" Margin="0,3,0,0" />
+                                </StackPanel>
+                            </Border>
+                            <TextBlock Text="Xuất kết quả UC-08" FontSize="10.5" Foreground="{DynamicResource MutedBrush}" Margin="2,8,2,0" />
+                            <views:SimulationExportBar Target="banker-request" HorizontalAlignment="Right" />
                         </StackPanel>
                     </Border>
                 </StackPanel>

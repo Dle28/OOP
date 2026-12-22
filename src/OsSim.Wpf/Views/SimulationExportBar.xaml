@@ -1,0 +1,9 @@
+<UserControl x:Class="OsSim.Wpf.Views.SimulationExportBar"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <WrapPanel HorizontalAlignment="Right" Margin="0,4,0,4">
+        <Button x:Name="CsvButton" Content="Xuất CSV" Click="ExportCsv" Margin="3,0" Padding="10,5" />
+        <Button x:Name="JsonButton" Content="Xuất JSON" Click="ExportJson" Margin="3,0" Padding="10,5" />
+        <Button x:Name="PngButton" Content="Xuất PNG" Click="ExportPng" Margin="3,0" Padding="10,5" />
+    </WrapPanel>
+</UserControl>

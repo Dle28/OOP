@@ -79,6 +79,11 @@ public sealed class SynchronizationTests
 
         Assert.True(session.CurrentSnapshot.IsCompleted);
         Assert.False(session.CurrentSnapshot.IsDeadlocked);
+        Assert.Null(session.CurrentTerminalError);
+        var terminalStep = session.StepForward();
+        Assert.False(terminalStep.Succeeded);
+        Assert.True(terminalStep.IsCompleted);
+        Assert.Equal(SimulationErrorCode.BoundaryReached, terminalStep.Error?.Code);
         Assert.All(session.CurrentSnapshot.Actors, actor => Assert.Equal(2, actor.CompletedWork));
     }
 

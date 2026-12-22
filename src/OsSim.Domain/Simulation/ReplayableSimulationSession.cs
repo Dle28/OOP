@@ -38,6 +38,11 @@ public sealed class ReplayableSimulationSession<TSnapshot> : ISimulationSession<
 
     public int? StepCount => null;
 
+    public int HistoryStepCount => _history.Count;
+
+    public SimulationError? CurrentTerminalError =>
+        CanStepForward || _isCompleted(CurrentSnapshot) ? null : _terminalError(CurrentSnapshot);
+
     public bool CanStepForward => _canContinue(CurrentSnapshot);
 
     public bool CanStepBackward => _cursor > 0;
@@ -46,7 +51,11 @@ public sealed class ReplayableSimulationSession<TSnapshot> : ISimulationSession<
     {
         if (!CanStepForward)
         {
-            return new(false, true, CurrentSnapshot, null, _terminalError(CurrentSnapshot));
+            var completed = _isCompleted(CurrentSnapshot);
+            var error = completed
+                ? new SimulationError(SimulationErrorCode.BoundaryReached, "Mô phỏng đã hoàn tất.")
+                : CurrentTerminalError;
+            return new(false, completed, CurrentSnapshot, null, error);
         }
 
         var transition = _advance(CurrentSnapshot, command);
@@ -75,6 +84,21 @@ public sealed class ReplayableSimulationSession<TSnapshot> : ISimulationSession<
 
         _cursor--;
         return new(true, _isCompleted(CurrentSnapshot), CurrentSnapshot, null, null);
+    }
+
+    public SimulationStepResult<TSnapshot> SeekToStep(int stepPosition)
+    {
+        if (stepPosition < 0 || stepPosition > _history.Count)
+        {
+            return new(false, _isCompleted(CurrentSnapshot), CurrentSnapshot, null,
+                new SimulationError(SimulationErrorCode.BoundaryReached,
+                    $"Có thể tua trong lịch sử từ bước 0 đến {_history.Count}."));
+        }
+
+        _cursor = stepPosition;
+        var snapshot = CurrentSnapshot;
+        return new(true, _isCompleted(snapshot), snapshot,
+            stepPosition == 0 ? null : _history[stepPosition - 1].Event, null);
     }
 
     public SimulationStepResult<TSnapshot> Reset()

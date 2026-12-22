@@ -17,6 +17,7 @@ package "OsSim.Wpf — Windows UI (EnableWindowsTargeting)" {
 }
 package "OsSim.Application — use cases" {
   [SimulationCatalog] as Catalog
+  [SimulationConfigurationState / Presenter / Text] as ConfigState
   [ISimulationModuleFactory / DefaultSimulationModuleFactory] as Factory
   [CpuBenchmarkService / CpuComparisonService] as CpuCompare
   [WorkloadGenerator / SimulationPresets] as Generators
@@ -39,6 +40,7 @@ AvViewModels --> Catalog
 AvViewModels --> CpuCompare
 AvViewModels --> Generators
 AvViewModels --> Study
+AvViewModels --> ConfigState
 
 WpfViews --> WpfViewModels
 WpfViews ..> WpfAssets
@@ -49,6 +51,7 @@ WpfViewModels --> CpuCompare
 WpfViewModels --> Generators
 WpfViewModels --> Files
 WpfViewModels --> Study
+WpfViewModels --> ConfigState
 
 Catalog --> Factory
 Factory --> CPU

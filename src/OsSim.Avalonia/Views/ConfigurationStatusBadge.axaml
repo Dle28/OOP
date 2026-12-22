@@ -1,0 +1,7 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="OsSim.Avalonia.Views.ConfigurationStatusBadge">
+    <Border Background="{Binding ConfigurationStatusColor}" CornerRadius="999" Padding="9,4" VerticalAlignment="Center">
+        <TextBlock Text="{Binding ConfigurationStatusLabel}" Foreground="White" FontSize="10" FontWeight="SemiBold" />
+    </Border>
+</UserControl>

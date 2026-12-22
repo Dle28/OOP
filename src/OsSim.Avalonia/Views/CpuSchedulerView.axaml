@@ -1,5 +1,7 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="using:OsSim.Avalonia.Controls"
+             xmlns:views="using:OsSim.Avalonia.Views"
              x:Class="OsSim.Avalonia.Views.CpuSchedulerView">
     <StackPanel Spacing="10">
         <!-- Preset Pill Bar -->
@@ -10,7 +12,7 @@
                 <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
                 <ItemsControl.ItemTemplate>
                     <DataTemplate>
-                        <Button Classes="chip" Content="{Binding Label}"
+                        <Button Classes="chip preset" Classes.selected="{Binding IsSelected}" Content="{Binding Label}"
                                 ToolTip.Tip="{Binding Description}"
                                 Command="{Binding $parent[ItemsControl].DataContext.LoadPresetCommand}"
                                 CommandParameter="{Binding Key}" />
@@ -22,6 +24,7 @@
         <TabControl>
             <TabItem Header="Mô phỏng trực quan">
                 <StackPanel Spacing="10" Margin="0,8,0,0">
+                    <views:SimulationExportBar Target="cpu" />
                     <!-- Hero Status Card with Animated Pulsing CPU Core Aura -->
                     <Border Classes="card" Padding="15,13">
                         <Grid ColumnDefinitions="Auto,*,1.3*">
@@ -192,26 +195,52 @@
 
             <TabItem Header="So sánh đa thuật toán">
                 <Border Classes="card" Margin="0,8,0,0">
-                    <StackPanel Spacing="8">
-                        <TextBlock Text="Đối chiếu FCFS · SJF · SRTF · RR · MLFQ · Aging trên cùng bảng tiến trình" FontSize="13.5" FontWeight="Bold" />
-                        <ItemsControl ItemsSource="{Binding ComparisonRows}">
-                            <ItemsControl.ItemTemplate>
-                                <DataTemplate>
-                                    <Border Classes="metric-row" Padding="12,9" Margin="0,3">
-                                        <Grid ColumnDefinitions="115,90,100,115,105,*">
-                                            <Border Background="{DynamicResource PrimarySoftBrush}" CornerRadius="999" Padding="9,3" HorizontalAlignment="Left">
-                                                <TextBlock Text="{Binding Label}" FontWeight="Bold" FontSize="11.5" Foreground="{DynamicResource PrimaryBrush}" />
+                    <StackPanel Spacing="10">
+                        <TextBlock Text="So sánh các thuật toán trên cùng workload" FontSize="13.5" FontWeight="Bold" />
+                        <TextBlock Text="Gantt chart tổng hợp" FontSize="12" FontWeight="Bold" Foreground="{DynamicResource MutedBrush}" />
+                        <Border Background="{DynamicResource SurfaceSoftBrush}" CornerRadius="10" Padding="8,10">
+                            <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+                                <controls:CpuComparisonGantt Comparison="{Binding ComparisonResult}" />
+                            </ScrollViewer>
+                        </Border>
+
+                        <TextBlock Text="Bảng KPI" FontSize="12" FontWeight="Bold" Foreground="{DynamicResource MutedBrush}" />
+                        <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+                            <StackPanel MinWidth="760">
+                                <Grid ColumnDefinitions="140,95,100,115,105,100,70" Margin="8,0,8,3">
+                                    <TextBlock Text="Thuật toán" FontWeight="Bold" />
+                                    <TextBlock Grid.Column="1" Text="Makespan" FontWeight="Bold" />
+                                    <TextBlock Grid.Column="2" Text="WT TB" FontWeight="Bold" />
+                                    <TextBlock Grid.Column="3" Text="TAT TB" FontWeight="Bold" />
+                                    <TextBlock Grid.Column="4" Text="RT TB" FontWeight="Bold" />
+                                    <TextBlock Grid.Column="5" Text="CPU %" FontWeight="Bold" />
+                                    <TextBlock Grid.Column="6" Text="CS" FontWeight="Bold" />
+                                </Grid>
+                                <ItemsControl ItemsSource="{Binding ComparisonRows}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Border Classes="metric-row" Padding="8,7" Margin="0,2">
+                                                <Grid ColumnDefinitions="140,95,100,115,105,100,70">
+                                                    <TextBlock Text="{Binding Label}" FontWeight="Bold" />
+                                                    <TextBlock Grid.Column="1" Text="{Binding FinishTime, StringFormat='{}{0:0.##}'}" />
+                                                    <TextBlock Grid.Column="2" Text="{Binding Metrics.AverageWaitingTime, StringFormat='{}{0:F2}'}" />
+                                                    <TextBlock Grid.Column="3" Text="{Binding Metrics.AverageTurnaroundTime, StringFormat='{}{0:F2}'}" />
+                                                    <TextBlock Grid.Column="4" Text="{Binding Metrics.AverageResponseTime, StringFormat='{}{0:F2}'}" />
+                                                    <TextBlock Grid.Column="5" Text="{Binding Metrics.CpuUtilizationPercent, StringFormat='{}{0:F1}%'}" Foreground="{DynamicResource AccentBrush}" FontWeight="SemiBold" />
+                                                    <TextBlock Grid.Column="6" Text="{Binding Metrics.ContextSwitchCount}" Foreground="{DynamicResource MutedBrush}" />
+                                                </Grid>
                                             </Border>
-                                            <TextBlock Grid.Column="1" Text="{Binding FinishTime, StringFormat='T = {0:0.##}'}" VerticalAlignment="Center" FontWeight="SemiBold" />
-                                            <TextBlock Grid.Column="2" Text="{Binding Metrics.AverageWaitingTime, StringFormat='WT = {0:F2}'}" VerticalAlignment="Center" />
-                                            <TextBlock Grid.Column="3" Text="{Binding Metrics.AverageTurnaroundTime, StringFormat='TAT = {0:F2}'}" VerticalAlignment="Center" />
-                                            <TextBlock Grid.Column="4" Text="{Binding Metrics.CpuUtilizationPercent, StringFormat='CPU = {0:F1}%'}" VerticalAlignment="Center" Foreground="{DynamicResource AccentBrush}" FontWeight="SemiBold" />
-                                            <TextBlock Grid.Column="5" Text="{Binding Metrics.ContextSwitchCount, StringFormat='CS = {0}'}" VerticalAlignment="Center" Foreground="{DynamicResource MutedBrush}" />
-                                        </Grid>
-                                    </Border>
-                                </DataTemplate>
-                            </ItemsControl.ItemTemplate>
-                        </ItemsControl>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                        </ScrollViewer>
+
+                        <WrapPanel HorizontalAlignment="Right">
+                            <Button Classes="chip" Content="Xuất CSV" Command="{Binding ExportComparisonCsvCommand}" IsEnabled="{Binding CanExportComparison}" Margin="3" />
+                            <Button Classes="chip" Content="Xuất PNG" Command="{Binding ExportComparisonPngCommand}" IsEnabled="{Binding CanExportComparison}" Margin="3" />
+                            <Button Classes="chip" Content="Xuất JSON" Command="{Binding ExportComparisonJsonCommand}" IsEnabled="{Binding CanExportComparison}" Margin="3" />
+                        </WrapPanel>
                     </StackPanel>
                 </Border>
             </TabItem>

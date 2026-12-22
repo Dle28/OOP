@@ -50,6 +50,12 @@ public interface ISimulationSession<TSnapshot>
     /// <summary>Total transitions for a fixed trace, or null when the trace grows interactively.</summary>
     int? StepCount { get; }
 
+    /// <summary>Number of transitions currently available for exact timeline navigation.</summary>
+    int HistoryStepCount { get; }
+
+    /// <summary>Terminal state reason when the session cannot advance and is not successfully complete.</summary>
+    SimulationError? CurrentTerminalError { get; }
+
     bool CanStepForward { get; }
 
     bool CanStepBackward { get; }
@@ -57,6 +63,9 @@ public interface ISimulationSession<TSnapshot>
     SimulationStepResult<TSnapshot> StepForward(SimulationCommand? command = null);
 
     SimulationStepResult<TSnapshot> StepBackward();
+
+    /// <summary>Moves to an already-created step without executing a new transition.</summary>
+    SimulationStepResult<TSnapshot> SeekToStep(int stepPosition);
 
     SimulationStepResult<TSnapshot> Reset();
 }

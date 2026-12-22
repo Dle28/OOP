@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.IO;
 using System.Text.Json;
+using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using OsSim.Application;
@@ -37,7 +38,14 @@ public sealed record CpuMemoryCardModel(
 
 public sealed record CpuMemoryLogEntry(string Variant, int Step, decimal Time, string Page, string Outcome, int Frame, string Evicted);
 
-public partial class CpuMemoryViewModel : ObservableObject, ISimulationAreaViewModel
+public sealed partial class CpuMemoryProcessRow : ObservableObject
+{
+    [ObservableProperty] private string processId = "P1";
+    [ObservableProperty] private long arrivalTime;
+    [ObservableProperty] private string pagesInput = "0, 1, 0, 2";
+}
+
+public partial class CpuMemoryViewModel : ObservableObject, ISimulationAreaViewModel, ISimulationExportContext
 {
     private static readonly string AssetsPath = Path.Combine(AppContext.BaseDirectory, "assets");
     private static readonly string[] PidSolidLight = ["#4F46E5", "#0E7490", "#9333EA", "#B45309", "#15803D", "#1D4ED8"];
@@ -46,19 +54,21 @@ public partial class CpuMemoryViewModel : ObservableObject, ISimulationAreaViewM
     private static readonly string[] PidSoftDark = ["#25264A", "#153038", "#34223B", "#3A2818", "#173324", "#182940"];
 
     private readonly CpuMemoryStudy _study;
+    private readonly SimulationConfigurationPresenter<CpuMemoryWorkload> _configuration;
     private CpuMemoryComparison? _comparison;
     private CpuMemoryScenario? _scenario;
     private QuizPromptVisual? _currentQuiz;
 
     [ObservableProperty] private int frameCount = 3;
     [ObservableProperty] private long timeQuantum = 2;
+    [ObservableProperty] private string scenarioName = "Kịch bản tùy chỉnh";
     [ObservableProperty] private string contextSwitchOverhead = "0";
     [ObservableProperty] private int tlbCapacity = 0;
     [ObservableProperty] private int pageFaultPenalty = 0;
     [ObservableProperty] private int randomSeed = 2026;
     [ObservableProperty] private string status = "Đang đọc bộ kịch bản…";
     [ObservableProperty] private bool busy;
-    [ObservableProperty] private IReadOnlyList<CpuMemoryPresetItem> presets = [];
+    [ObservableProperty] private IReadOnlyList<PresetChoice<CpuMemoryPresetItem>> presets = [];
     [ObservableProperty] private IReadOnlyList<CpuMemoryCardModel> variantCards = [];
     [ObservableProperty] private decimal axisEnd = 1m;
     [ObservableProperty] private string stepStoryTitle = "Sẵn sàng mô phỏng";
@@ -74,6 +84,15 @@ public partial class CpuMemoryViewModel : ObservableObject, ISimulationAreaViewM
     public CpuMemoryViewModel(CpuMemoryStudy study)
     {
         _study = study;
+        _configuration = new(SimulationResultExportService.ConfigurationEquals,
+            workload => $"{workload.Processes.Count} tiến trình · {workload.Processes.Sum(process => process.Pages.Count)} lượt · {workload.FrameCount} frames · Q={workload.TimeQuantum} · TLB {workload.TlbCapacity}");
+        _configuration.Changed += (_, _) => NotifyConfigurationProperties();
+        PropertyChanged += (_, args) =>
+        {
+            if (args.PropertyName is nameof(ScenarioName) or nameof(FrameCount) or nameof(TimeQuantum) or nameof(ContextSwitchOverhead) or nameof(TlbCapacity) or nameof(PageFaultPenalty))
+                RefreshConfigurationState();
+        };
+        WorkloadRows.CollectionChanged += OnWorkloadRowsChanged;
         Playback.SnapshotUpdated += RefreshSnapshot;
         Themes.AppTheme.ThemeChanged += RefreshSnapshot;
     }
@@ -84,6 +103,121 @@ public partial class CpuMemoryViewModel : ObservableObject, ISimulationAreaViewM
     public string Title => "CPU → Bộ nhớ ảo";
     public string Subtitle => "Mỗi tick CPU sinh 1 truy cập trang → so sánh trực quan FCFS/RR × FIFO/LRU.";
     public string VirtualClockLabel => Playback.CurrentSnapshot is { } s ? $"bước {s.Index}" : "bước 0";
+    public SimulationConfigurationStatus ConfigurationStatus => _configuration.Status;
+    public string ConfigurationStatusLabel => _configuration.StatusLabel;
+    public string ConfigurationStatusColor => _configuration.StatusColor;
+    public string ConfigurationWarningText => _configuration.WarningText;
+    public string AppliedConfigurationSummary => _configuration.AppliedSummary;
+    public string ConfigurationChangesSummary => _configuration.ChangesSummary;
+    public ObservableCollection<CpuMemoryProcessRow> WorkloadRows { get; } = [];
+    public CpuMemoryProcessRow? SelectedWorkloadRow { get; set; }
+
+    public bool CanExportResult(string target) => target == "default" && CurrentWorkloadMatches() && _scenario is not null && _comparison is not null;
+
+    public bool TryCaptureExportData(string target, out SimulationExportData? data, out string? error)
+    {
+        data = null;
+        if (target != "default" || !CurrentWorkloadMatches() || _scenario is null || _comparison is null)
+        { error = "Hãy áp dụng lại workload CPU–Memory hiện tại trước khi xuất."; return false; }
+        var step = Playback.CurrentStepPosition;
+        var scenario = _scenario with { ViewStep = step };
+        data = new("cpu-memory", $"CPU–Memory · {scenario.Name}", scenario, new CpuMemoryExportResult(scenario, _comparison, step));
+        error = SimulationResultExportService.Validate(data);
+        return error is null;
+    }
+
+    public void SetExportStatus(string message) => Status = message;
+
+    private void RefreshConfigurationState()
+    {
+        if (TryBuildWorkload(out var workload, out var error)) _configuration.ObserveDraft(workload!);
+        else _configuration.FailDraft(error ?? "Workload CPU–Memory không hợp lệ.");
+        OnPropertyChanged(nameof(CanExportResult));
+    }
+
+    private void NotifyConfigurationProperties()
+    {
+        OnPropertyChanged(nameof(ConfigurationStatus)); OnPropertyChanged(nameof(ConfigurationStatusLabel));
+        OnPropertyChanged(nameof(ConfigurationStatusColor)); OnPropertyChanged(nameof(ConfigurationWarningText));
+        OnPropertyChanged(nameof(AppliedConfigurationSummary)); OnPropertyChanged(nameof(ConfigurationChangesSummary));
+        OnPropertyChanged(nameof(CanExportResult));
+    }
+
+    private void OnWorkloadRowsChanged(object? sender, System.Collections.Specialized.NotifyCollectionChangedEventArgs args)
+    {
+        if (args.OldItems is not null)
+            foreach (CpuMemoryProcessRow row in args.OldItems) row.PropertyChanged -= OnWorkloadRowChanged;
+        if (args.NewItems is not null)
+            foreach (CpuMemoryProcessRow row in args.NewItems) row.PropertyChanged += OnWorkloadRowChanged;
+        RefreshConfigurationState();
+    }
+
+    private void OnWorkloadRowChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs args) => RefreshConfigurationState();
+
+    [RelayCommand]
+    private void AddWorkloadRow() => WorkloadRows.Add(new CpuMemoryProcessRow { ProcessId = $"P{WorkloadRows.Count + 1}" });
+
+    [RelayCommand]
+    private void RemoveWorkloadRow(CpuMemoryProcessRow? row)
+    {
+        var target = row ?? SelectedWorkloadRow;
+        if (target is not null && WorkloadRows.Count > 1) WorkloadRows.Remove(target);
+    }
+
+    [RelayCommand]
+    private async Task ApplyFormWorkload()
+    {
+        if (!TryBuildWorkload(out var workload, out var error))
+        {
+            Status = error!;
+            _configuration.FailDraft(error!);
+            return;
+        }
+        await RunWorkloadAsync(new CpuMemoryScenario(1, ScenarioName, workload!));
+    }
+
+    private bool TryBuildWorkload(out CpuMemoryWorkload? workload, out string? error)
+    {
+        if (!decimal.TryParse(ContextSwitchOverhead, NumberStyles.Number, CultureInfo.InvariantCulture, out var overhead))
+        { workload = null; error = "Overhead phải là số không âm (dùng dấu chấm thập phân)."; return false; }
+        var processes = new List<ProcessWorkload>();
+        foreach (var row in WorkloadRows)
+        {
+            var pages = new List<ulong>();
+            foreach (var token in row.PagesInput.Split([',', ';', ' '], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+            {
+                if (!ulong.TryParse(token, NumberStyles.Integer, CultureInfo.InvariantCulture, out var page))
+                { workload = null; error = $"Tiến trình {row.ProcessId}: VPN '{token}' không hợp lệ."; return false; }
+                pages.Add(page);
+            }
+            if (pages.Count == 0)
+            { workload = null; error = $"Tiến trình {row.ProcessId} cần ít nhất một VPN."; return false; }
+            processes.Add(new(row.ProcessId.Trim(), row.ArrivalTime, pages));
+        }
+        workload = new CpuMemoryWorkload(processes, FrameCount, TimeQuantum, overhead)
+        { TlbCapacity = TlbCapacity, PageFaultPenalty = PageFaultPenalty };
+        error = null;
+        return true;
+    }
+
+    private void LoadWorkloadIntoForm(string name, CpuMemoryWorkload workload)
+    {
+        ScenarioName = name;
+        FrameCount = workload.FrameCount;
+        TimeQuantum = workload.TimeQuantum;
+        ContextSwitchOverhead = workload.ContextSwitchOverhead.ToString(CultureInfo.InvariantCulture);
+        TlbCapacity = workload.TlbCapacity;
+        PageFaultPenalty = workload.PageFaultPenalty;
+        WorkloadRows.Clear();
+        foreach (var process in workload.Processes)
+            WorkloadRows.Add(new CpuMemoryProcessRow { ProcessId = process.Id, ArrivalTime = process.ArrivalTime, PagesInput = string.Join(", ", process.Pages) });
+    }
+
+    private bool CurrentWorkloadMatches()
+    {
+        return _scenario is not null && StringComparer.Ordinal.Equals(_scenario.Name, ScenarioName) &&
+            TryBuildWorkload(out var current, out _) && SimulationResultExportService.ConfigurationEquals(_scenario.Workload, current);
+    }
 
     public SimulationActionVisual CurrentAction
     {
@@ -114,8 +248,8 @@ public partial class CpuMemoryViewModel : ObservableObject, ISimulationAreaViewM
                     best.Memory.TlbHits > 0 ? $"TLB hit: {best.Memory.TlbHits}" : "trong 4 tổ hợp", MetricTone.Success),
                 new("NHIỀU LỖI NHẤT", $"{worst.Memory.PageFaults} / {worst.Memory.AccessCount}",
                     "tổ hợp kém nhất bước này", worst.Memory.PageFaults > best.Memory.PageFaults ? MetricTone.Warning : MetricTone.Primary),
-                new("TLB / PENALTY", $"TLB {TlbCapacity} · +{PageFaultPenalty}t",
-                    "tham số liên hợp", MetricTone.Primary)
+                new("TLB / PENALTY", $"TLB {_scenario?.Workload.TlbCapacity ?? TlbCapacity} · +{_scenario?.Workload.PageFaultPenalty ?? PageFaultPenalty}t",
+                    "tham số của kết quả đã áp dụng", MetricTone.Primary)
             ];
         }
     }
@@ -146,7 +280,8 @@ public partial class CpuMemoryViewModel : ObservableObject, ISimulationAreaViewM
                 var json = await File.ReadAllTextAsync(file);
                 if (CpuMemoryFiles.ParseScenario(json).Scenario is { } sc) list.Add(new(sc.Name, json));
             }
-            Presets = list;
+            Presets = list.Select(preset => new PresetChoice<CpuMemoryPresetItem>(preset.Name, preset.Name,
+                "Kịch bản CPU–Memory có sẵn", preset)).ToArray();
             if (list.Count > 0) await LoadPreset(list[0]);
         }
         finally { Busy = false; }
@@ -157,9 +292,7 @@ public partial class CpuMemoryViewModel : ObservableObject, ISimulationAreaViewM
     {
         var parsed = CpuMemoryFiles.ParseScenario(preset.Json);
         if (parsed.Scenario is not { } sc) { Status = parsed.Error?.Message ?? "JSON lỗi."; return; }
-        FrameCount = sc.Workload.FrameCount; TimeQuantum = sc.Workload.TimeQuantum;
-        ContextSwitchOverhead = sc.Workload.ContextSwitchOverhead.ToString(CultureInfo.InvariantCulture);
-        TlbCapacity = sc.Workload.TlbCapacity; PageFaultPenalty = sc.Workload.PageFaultPenalty;
+        LoadWorkloadIntoForm(sc.Name, sc.Workload);
         await RunWorkloadAsync(sc);
     }
 
@@ -169,7 +302,9 @@ public partial class CpuMemoryViewModel : ObservableObject, ISimulationAreaViewM
         RandomSeed = RandomSeed == int.MaxValue ? 1 : RandomSeed + 1;
         var ov = decimal.TryParse(ContextSwitchOverhead, NumberStyles.Number, CultureInfo.InvariantCulture, out var o) ? o : 0m;
         var w = WorkloadGenerator.GenerateCpuMemoryWorkload(RandomSeed, 3, 6, FrameCount, (int)Math.Max(1, TimeQuantum), ov, TlbCapacity, PageFaultPenalty);
-        await RunWorkloadAsync(new CpuMemoryScenario(1, $"Ngẫu nhiên #{RandomSeed}", w));
+        var scenario = new CpuMemoryScenario(1, $"Ngẫu nhiên #{RandomSeed}", w);
+        LoadWorkloadIntoForm(scenario.Name, w);
+        await RunWorkloadAsync(scenario);
     }
 
     [RelayCommand]
@@ -190,16 +325,35 @@ public partial class CpuMemoryViewModel : ObservableObject, ISimulationAreaViewM
 
     private async Task RunWorkloadAsync(CpuMemoryScenario scenario)
     {
+        var ticket = _configuration.BeginApply(scenario.Workload);
         Busy = true;
         try
         {
             var result = await Task.Run(() => _study.Compare(scenario.Workload));
-            if (result.Comparison is not { } cmp) { Status = string.Join(" · ", result.Errors.Select(e => e.Message)); return; }
+            if (result.Comparison is not { } cmp)
+            {
+                Status = string.Join(" · ", result.Errors.Select(e => e.Message));
+                _configuration.FailApply(ticket, Status);
+                return;
+            }
             _comparison = cmp; _scenario = scenario;
+            _configuration.CompleteApply(ticket, scenario.Workload);
+            PresetChoice<CpuMemoryPresetItem>.SelectOnly(Presets, preset =>
+            {
+                var presetScenario = CpuMemoryFiles.ParseScenario(preset.Json).Scenario;
+                return presetScenario is not null &&
+                    SimulationResultExportService.ConfigurationEquals(presetScenario.Name, scenario.Name) &&
+                    SimulationResultExportService.ConfigurationEquals(presetScenario.Workload, scenario.Workload);
+            });
             Playback.Attach(cmp.CreatePlayback());
             Playback.CurrentStepPosition = scenario.ViewStep;
             Status = $"Đã nạp {scenario.Name} · {cmp.StepCount} lượt mỗi tổ hợp.";
             RefreshSnapshot();
+        }
+        catch (InvalidOperationException error)
+        {
+            Status = $"Lỗi mô phỏng. {error.Message}";
+            _configuration.FailApply(ticket, Status);
         }
         finally { Busy = false; }
     }

@@ -44,12 +44,14 @@ public sealed record SyncBufferSlot(
     string ContentLabel,
     bool IsOccupied);
 
-public partial class SynchronizationViewModel : ObservableObject, ISimulationAreaViewModel
+public partial class SynchronizationViewModel : ObservableObject, ISimulationAreaViewModel, ISimulationExportContext
 {
     private const int MaximumVisibleBufferSlots = 20;
     private readonly SimulationCatalog _catalog;
+    private readonly SimulationConfigurationPresenter<SynchronizationInput> _configuration;
     private int _activeBufferCapacity;
     private QuizPromptVisual? _currentQuiz;
+    private SynchronizationInput? _simulationInput;
 
     [ObservableProperty] private SynchronizationScenario selectedScenario = SynchronizationScenario.ProducerConsumer;
     [ObservableProperty] private DiningPhilosophersMode selectedDiningMode = DiningPhilosophersMode.NaiveLeftFirst;
@@ -74,6 +76,14 @@ public partial class SynchronizationViewModel : ObservableObject, ISimulationAre
     public SynchronizationViewModel(SimulationCatalog catalog)
     {
         _catalog = catalog;
+        _configuration = new(SimulationResultExportService.ConfigurationEquals,
+            input => $"{input.Scenario} · Producer {input.ProducerCount}/Consumer {input.ConsumerCount} · Reader {input.ReaderCount}/Writer {input.WriterCount}");
+        _configuration.Changed += (_, _) => NotifyConfigurationProperties();
+        PropertyChanged += (_, args) =>
+        {
+            if (args.PropertyName is nameof(SelectedScenario) or nameof(SelectedDiningMode) or nameof(BufferCapacity) or nameof(ProducerCount) or nameof(ConsumerCount) or nameof(ItemsPerProducer) or nameof(ItemsPerConsumer) or nameof(PhilosopherCount) or nameof(MealsPerPhilosopher) or nameof(ReaderCount) or nameof(WriterCount) or nameof(OperationsPerReader) or nameof(OperationsPerWriter) or nameof(CustomerCount) or nameof(WaitingChairs))
+                _configuration.ObserveDraft(BuildInput());
+        };
         Playback.SnapshotUpdated += OnSnapshotUpdated;
         Themes.AppTheme.ThemeChanged += NotifyAll;
         LoadPreset("pc");
@@ -85,7 +95,14 @@ public partial class SynchronizationViewModel : ObservableObject, ISimulationAre
     public string Title => "Đồng bộ tiến trình";
     public string Subtitle => "Quan sát Mutex, Semaphore, vùng găng và cách phát hiện / tránh Deadlock.";
     public string VirtualClockLabel => Snapshot is null ? "bước 0" : $"bước {Snapshot.StepNumber}";
-    public IReadOnlyList<SynchronizationPreset> Presets => SimulationPresets.Synchronization;
+    public SimulationConfigurationStatus ConfigurationStatus => _configuration.Status;
+    public string ConfigurationStatusLabel => _configuration.StatusLabel;
+    public string ConfigurationStatusColor => _configuration.StatusColor;
+    public string ConfigurationWarningText => _configuration.WarningText;
+    public string AppliedConfigurationSummary => _configuration.AppliedSummary;
+    public string ConfigurationChangesSummary => _configuration.ChangesSummary;
+    public IReadOnlyList<PresetChoice<SynchronizationPreset>> Presets { get; } = SimulationPresets.Synchronization
+        .Select(preset => new PresetChoice<SynchronizationPreset>(preset.Key, preset.Label, preset.Description, preset)).ToArray();
 
     public IReadOnlyList<SelectionOption<SynchronizationScenario>> Scenarios { get; } =
     [
@@ -101,7 +118,32 @@ public partial class SynchronizationViewModel : ObservableObject, ISimulationAre
         new(DiningPhilosophersMode.ResourceOrdering, "Sắp thứ tự tài nguyên (An toàn)")
     ];
 
+    public bool IsProducerConsumerSelected => SelectedScenario == SynchronizationScenario.ProducerConsumer;
+    public bool IsDiningSelected => SelectedScenario == SynchronizationScenario.DiningPhilosophers;
+    public bool IsReadersWritersSelected => SelectedScenario == SynchronizationScenario.ReadersWriters;
+    public bool IsSleepingBarberSelected => SelectedScenario == SynchronizationScenario.SleepingBarber;
+
     public SynchronizationSnapshot? Snapshot => Playback.CurrentSnapshot;
+    private SynchronizationScenario ResultScenario => _simulationInput?.Scenario ?? SelectedScenario;
+    private DiningPhilosophersMode ResultDiningMode => _simulationInput?.DiningMode ?? SelectedDiningMode;
+    public bool CanExportResult(string target) => target == "default" && Snapshot is not null &&
+        SimulationResultExportService.ConfigurationEquals(_simulationInput, BuildInput());
+
+    public bool TryCaptureExportData(string target, out SimulationExportData? data, out string? error)
+    {
+        data = null;
+        var input = BuildInput();
+        if (target != "default" || Snapshot is null || !SimulationResultExportService.ConfigurationEquals(_simulationInput, input))
+        {
+            error = "Cấu hình đã thay đổi hoặc chưa có snapshot. Hãy tạo lại mô phỏng trước khi xuất.";
+            return false;
+        }
+        data = new("synchronization", Scenarios.Single(item => item.Value == input.Scenario).Label, _simulationInput!, Snapshot);
+        error = SimulationResultExportService.Validate(data);
+        return error is null;
+    }
+
+    public void SetExportStatus(string message) => StatusText = message;
     public SimulationActionVisual CurrentAction =>
         SimulationActionNarrator.Describe(Area, Snapshot?.Events.LastOrDefault(), Snapshot?.IsDeadlocked == true);
     public IReadOnlyList<PseudocodeLineVisual> PseudocodeSteps =>
@@ -111,12 +153,12 @@ public partial class SynchronizationViewModel : ObservableObject, ISimulationAre
 
     public bool HasDeadlock => Snapshot?.DeadlockCycles.Count > 0;
     public bool UsesBuffer => _activeBufferCapacity > 0;
-    public bool IsDiningScenario => SelectedScenario == SynchronizationScenario.DiningPhilosophers;
+    public bool IsDiningScenario => ResultScenario == SynchronizationScenario.DiningPhilosophers;
 
-    public string ScenarioGoalTitle => SelectedScenario switch
+    public string ScenarioGoalTitle => ResultScenario switch
     {
         SynchronizationScenario.ProducerConsumer => "Bài toán Sản xuất – Tiêu thụ (Vùng đệm hữu hạn)",
-        SynchronizationScenario.DiningPhilosophers => SelectedDiningMode == DiningPhilosophersMode.NaiveLeftFirst
+        SynchronizationScenario.DiningPhilosophers => ResultDiningMode == DiningPhilosophersMode.NaiveLeftFirst
             ? "Bài toán Triết gia ăn tối (Lấy đũa trái trước)"
             : "Bài toán Triết gia ăn tối (Sắp thứ tự tài nguyên)",
         SynchronizationScenario.ReadersWriters => "Bài toán Đọc – Ghi chung (Readers – Writers)",
@@ -124,11 +166,11 @@ public partial class SynchronizationViewModel : ObservableObject, ISimulationAre
         _ => "Đồng bộ tiến trình"
     };
 
-    public string ScenarioGoalDescription => SelectedScenario switch
+    public string ScenarioGoalDescription => ResultScenario switch
     {
         SynchronizationScenario.ProducerConsumer =>
             "Người sản xuất đặt hàng vào ô trống; người tiêu thụ lấy hàng từ ô có hàng. Dùng semaphore empty/full để đếm ô và khóa mutex để tránh ghi đè đồng thời.",
-        SynchronizationScenario.DiningPhilosophers => SelectedDiningMode == DiningPhilosophersMode.NaiveLeftFirst
+        SynchronizationScenario.DiningPhilosophers => ResultDiningMode == DiningPhilosophersMode.NaiveLeftFirst
             ? "Mỗi triết gia cần cả 2 chiếc đũa để ăn. Nếu tất cả đều cầm đũa trái trước rồi chờ đũa phải, hệ thống sẽ rơi vào vòng chờ chết (Deadlock)."
             : "Mọi triết gia luôn lấy đũa có số nhỏ trước rồi mới lấy đũa lớn, phá vỡ điều kiện chờ vòng tròn nên không bao giờ bị Deadlock.",
         SynchronizationScenario.ReadersWriters =>
@@ -152,7 +194,7 @@ public partial class SynchronizationViewModel : ObservableObject, ISimulationAre
         }
     }
 
-    public string ScenarioExtraBadge => Snapshot is null ? string.Empty : SelectedScenario switch
+    public string ScenarioExtraBadge => Snapshot is null ? string.Empty : ResultScenario switch
     {
         SynchronizationScenario.ReadersWriters => $"Đang đọc: {Snapshot.ActiveReaders}",
         SynchronizationScenario.SleepingBarber => $"Từ chối: {Snapshot.RejectedCustomers}",
@@ -213,7 +255,7 @@ public partial class SynchronizationViewModel : ObservableObject, ISimulationAre
                 : ("#4338CA", "#F5F7FF", "#C7D2FE", "#E0E7FF", "#3730A3", "Sẵn sàng")
         };
 
-        var workText = SelectedScenario switch
+        var workText = ResultScenario switch
         {
             SynchronizationScenario.DiningPhilosophers => $"Đã ăn: {a.CompletedWork} bữa",
             SynchronizationScenario.ProducerConsumer when a.Role == "Producer" => $"Đã tạo: {a.CompletedWork} SP",
@@ -263,11 +305,11 @@ public partial class SynchronizationViewModel : ObservableObject, ISimulationAre
             isAvailable ? (dark ? "#6EE7B7" : "#065F46") : hasWaiters ? (dark ? "#FCD34D" : "#92400E") : (dark ? "#C7D2FE" : "#4338CA"));
     }).ToArray() ?? [];
 
-    public string BufferTitle => SelectedScenario == SynchronizationScenario.SleepingBarber
+    public string BufferTitle => ResultScenario == SynchronizationScenario.SleepingBarber
         ? "Hàng ghế chờ của tiệm cắt tóc"
         : "Vùng đệm dùng chung (Buffer)";
 
-    public string BufferSummary => Snapshot is null ? string.Empty : SelectedScenario switch
+    public string BufferSummary => Snapshot is null ? string.Empty : ResultScenario switch
     {
         SynchronizationScenario.SleepingBarber =>
             $"{Snapshot.WaitingCustomers}/{_activeBufferCapacity} ghế đang có khách · Đã từ chối: {Snapshot.RejectedCustomers}",
@@ -286,7 +328,7 @@ public partial class SynchronizationViewModel : ObservableObject, ISimulationAre
             return Enumerable.Range(0, visibleCount).Select(index =>
             {
                 var occupied = index < snapshot.Buffer.Count;
-                var slotName = SelectedScenario == SynchronizationScenario.SleepingBarber ? $"Ghế {index + 1}" : $"Ô {index + 1}";
+                var slotName = ResultScenario == SynchronizationScenario.SleepingBarber ? $"Ghế {index + 1}" : $"Ô {index + 1}";
                 var content = occupied ? ItemLabel(snapshot.Buffer[index]) : "Trống";
                 return new SyncBufferSlot(slotName, content, occupied);
             }).ToArray();
@@ -333,24 +375,19 @@ public partial class SynchronizationViewModel : ObservableObject, ISimulationAre
     [RelayCommand]
     private void CreateSimulation()
     {
-        var input = new SynchronizationInput(
-            SelectedScenario, BufferCapacity, ProducerCount, ConsumerCount,
-            ItemsPerProducer, ItemsPerConsumer, PhilosopherCount, MealsPerPhilosopher, SelectedDiningMode)
-        {
-            ReaderCount = ReaderCount,
-            WriterCount = WriterCount,
-            OperationsPerReader = OperationsPerReader,
-            OperationsPerWriter = OperationsPerWriter,
-            CustomerCount = CustomerCount,
-            WaitingChairs = WaitingChairs
-        };
+        var input = BuildInput();
+        var ticket = _configuration.BeginApply(input);
         var res = _catalog.CreateSynchronizationSession(input);
         if (!res.Succeeded)
         {
             StatusText = string.Join(" · ", res.Errors.Select(e => e.Message));
+            _configuration.FailApply(ticket, StatusText);
             return;
         }
 
+        _simulationInput = input;
+        _configuration.CompleteApply(ticket, input);
+        PresetChoice<SynchronizationPreset>.SelectOnly(Presets, preset => SimulationResultExportService.ConfigurationEquals(preset.Input, input));
         Playback.Attach(res.Session!, auto => auto ? new SimulationCommand(AutomaticDispatch: true) : new SimulationCommand(SelectedActorId, false));
         _activeBufferCapacity = SelectedScenario switch
         {
@@ -363,6 +400,34 @@ public partial class SynchronizationViewModel : ObservableObject, ISimulationAre
         StatusText = $"Đã tạo kịch bản: {scenarioLabel}.";
         BuildQuiz();
         NotifyAll();
+    }
+
+    private SynchronizationInput BuildInput() => new(
+            SelectedScenario, BufferCapacity, ProducerCount, ConsumerCount,
+            ItemsPerProducer, ItemsPerConsumer, PhilosopherCount, MealsPerPhilosopher, SelectedDiningMode)
+        {
+            ReaderCount = ReaderCount,
+            WriterCount = WriterCount,
+            OperationsPerReader = OperationsPerReader,
+            OperationsPerWriter = OperationsPerWriter,
+            CustomerCount = CustomerCount,
+            WaitingChairs = WaitingChairs
+        };
+
+    partial void OnSelectedScenarioChanged(SynchronizationScenario value)
+    {
+        OnPropertyChanged(nameof(IsProducerConsumerSelected));
+        OnPropertyChanged(nameof(IsDiningSelected));
+        OnPropertyChanged(nameof(IsReadersWritersSelected));
+        OnPropertyChanged(nameof(IsSleepingBarberSelected));
+    }
+
+    private void NotifyConfigurationProperties()
+    {
+        OnPropertyChanged(nameof(ConfigurationStatus)); OnPropertyChanged(nameof(ConfigurationStatusLabel));
+        OnPropertyChanged(nameof(ConfigurationStatusColor)); OnPropertyChanged(nameof(ConfigurationWarningText));
+        OnPropertyChanged(nameof(AppliedConfigurationSummary)); OnPropertyChanged(nameof(ConfigurationChangesSummary));
+        OnPropertyChanged(nameof(CanExportResult));
     }
 
     [RelayCommand]

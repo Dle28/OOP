@@ -99,7 +99,7 @@ Overhead được cộng khi CPU chuyển trực tiếp từ một tiến trình
 | R-RES-02 | Thử request mà không sửa trạng thái mô phỏng | `BankerResourceRequest` → `BankerRequestResult` | `IBankerModule.TestRequest` | Granted/Wait/WouldBeUnsafe và safe sequence giả định |
 | R-MEM-01 | Dịch địa chỉ và phân biệt TLB hit/page-table hit/page fault | `VirtualMemoryInput` → snapshot | `VirtualMemoryModule` | Chuỗi tham chiếu, dịch địa chỉ, KPI, frame, page table |
 | R-MEM-02 | So sánh FIFO/LRU/Optimal/Clock, TLB và swap | `IPageReplacementPolicy` | Bốn policy; `VirtualMemoryModule` | Frame RAM, swap disk, mục TLB và nhật ký I/O |
-| R-PLAY-01 | Đầu/đặt lại, phát/tạm dừng, tiến/lùi, tua timeline trace cố định và chỉnh nhịp diễn giải | `ISimulationSession<T>` | `PlaybackController<T>` | `PlaybackControls` dùng chung ở năm màn hình. Trace tương tác cho xem số bước đã chạy và giới hạn tua trong trace cố định. |
+| R-PLAY-01 | Đầu/đặt lại, phát/tạm dừng, tiến/lùi, tua trace xác định và lịch sử tương tác đã ghi, chỉnh nhịp diễn giải | `ISimulationSession<T>` | `PlaybackController<T>` | `PlaybackControls` dùng chung ở năm màn hình. Timeline tương tác chỉ tua trong lịch sử đã ghi; tương tác mới từ quá khứ tạo nhánh theo session. |
 | R-ERR-01 | Báo lỗi đầu vào/lệnh mà không đổi trạng thái | `ValidationResult`, `SimulationError`, `SimulationStepResult<T>` | Module/session tương ứng | Status text của từng ViewModel |
 
 ## 6. Phân cấp màn hình và trách nhiệm UI
@@ -121,31 +121,38 @@ Các API bên dưới là hợp đồng nội bộ ổn định của v1. API c�
 | API | Owner | Chữ ký / trách nhiệm chính | Trạng thái |
 |---|---|---|---|
 | `ISimulationModule<TInput, TSnapshot>` | Domain/Simulation | `Validate(TInput)`; `CreateSession(TInput)` | Implemented |
-| `ISimulationSession<TSnapshot>` | Domain/Simulation | Snapshot hiện tại; cờ tiến/lùi; `StepForward(command?)`, `StepBackward()`, `Reset()` | Implemented |
+| `ISimulationSession<TSnapshot>` | Domain/Simulation | Snapshot hiện tại; `StepCount` tổng bước cố định hoặc null, `StepPosition`, `HistoryStepCount`, `CurrentTerminalError`; cờ tiến/lùi; `StepForward`, `StepBackward`, `SeekToStep`, `Reset` | Implemented |
 | `SimulationCreationResult<T>` | Domain/Simulation | Session thành công hoặc danh sách lỗi có kiểu | Implemented |
 | `SimulationStepResult<T>` | Domain/Simulation | Thành công, hoàn tất, snapshot, event và lỗi tùy chọn | Implemented |
 | `SimulationError`, `SimulationErrorCode`, `ValidationResult` | Domain/Simulation | Mã lỗi: InvalidInput, InvalidCommand, BoundaryReached, Deadlocked, InvariantViolation | Implemented |
 | `SimulationEvent`, `SimulationCommand`, `SimulationFrame<T>` | Domain/Simulation | Event có thứ tự/thời điểm ảo dạng decimal; command dispatch; frame của timeline | Implemented |
-| `TimelineSimulationSession<T>` | Domain/Simulation | Phát lại trace dựng sẵn, lùi và reset | Implemented |
-| `ReplayableSimulationSession<T>` | Domain/Simulation | Chạy chuyển trạng thái theo command; lùi; bỏ nhánh tương lai khi tiến lại bằng lệnh mới | Implemented |
+| `TimelineSimulationSession<T>` | Domain/Simulation | Phát lại trace dựng sẵn; tua chính xác tới frame hợp lệ, lùi và reset; `StepCount == HistoryStepCount` | Implemented |
+| `ReplayableSimulationSession<T>` | Domain/Simulation | Chạy chuyển trạng thái theo command; lưu `HistoryStepCount`; tua chính xác trong history không dispatch actor; `StepForward` từ quá khứ bỏ nhánh cũ; công bố deadlock qua `CurrentTerminalError` riêng với completion | Implemented |
 | `CpuSchedulingInput`, `CpuSimulationSnapshot`, `CpuProcessState`, `GanttSegment`, `GanttSegmentKind`, `CpuMetrics` | Domain/Cpu | Thời gian CPU decimal; process state có ContextSwitching; Gantt phân biệt execution/idle/context switch; metrics số lượt và tổng overhead | Implemented |
 | `CpuSchedulingModule`, `ICpuSchedulingPolicy` | Domain/Cpu | Validate/tạo timeline; chọn tiến trình, quyết định ngắt và áp overhead khi đổi tiến trình | Implemented |
-| `SynchronizationModule` | Domain/Synchronization | Validate/tạo replayable session cho hai scenario | Implemented |
+| `SynchronizationModule` | Domain/Synchronization | Validate/tạo replayable session cho Producer–Consumer, Dining Philosophers (naive/resource-ordering), Readers–Writers và Sleeping Barber | Implemented |
 | `BankerInput`, `BankerProcessInput`, `BankerResourceRequest`, `BankerProcessSnapshot`, `BankerSnapshot`, `BankerRunState`, `BankerRequestDisposition`, `BankerRequestResult` | Domain/ResourceAllocation | Ma trận cấp phát, trạng thái Work/Finish, safe sequence và kết quả request test có kiểu | Implemented |
 | `IBankerModule`, `BankerModule` | Domain/ResourceAllocation | Safety algorithm theo từng bước; kiểm tra request trên bản sao trạng thái | Implemented |
 | `VirtualMemoryModule`, `IPageReplacementPolicy` | Domain/Memory | Validate/tạo trace truy cập; chọn victim trang; theo dõi swap-in/out | Implemented |
 | `MemoryMetrics`, `VirtualMemorySnapshot` | Domain/Memory | Đếm swap-in/out và công khai danh sách trang hiện đang ở swap disk | Implemented |
 | `SimulationCatalog` | Application | Tạo session theo module và gọi Banker request test; constructor cho composition/injection | Implemented |
-| `PlaybackController<T>` | Wpf/Playback | Điều khiển timer, đồng bộ timeline của trace cố định, hiển thị vị trí luồng tương tác và phát snapshot cuối sau thao tác tua | Implemented |
+| `BankerRequestExportResult`, `BankerRequestVectorSnapshot` | Application | Kết quả xuất UC-08 gồm cấu hình đã áp dụng, request gốc, disposition/lý do/safe sequence cùng vector trước và vector cấp phát giả định sau nếu có | Implemented |
+| `SimulationResultExportService` | Application | Dùng chung mapping kết quả sang CSV/JSON/visual model; UC-08 có target riêng, dùng chung renderer PNG của từng framework; không thay schema JSON cấu hình | Implemented |
+| `SimulationConfigurationStatus`, `SimulationConfigurationApplyTicket<T>`, `SimulationConfigurationState<T>`, `SimulationConfigurationPresenter<T>`, `SimulationConfigurationText` | Application | Theo dõi draft, cấu hình gắn với session, lỗi và revision khi bất đồng bộ; cung cấp nhãn/màu/cảnh báo/tóm tắt dùng chung, không phụ thuộc UI | Implemented |
+| `PlaybackController<T>` | Wpf/Playback | Điều khiển timer và timeline; tua trace cố định hoặc history đã ghi; đồng bộ giới hạn trước khi đổi slider value; tự dừng khi hoàn tất/deadlock | Implemented |
 | `SynchronizationViewModel.DispatchActorCommand` | Wpf/ViewModels | Bấm actor Ready; chọn ID rồi dùng `Playback.StepForwardCommand`; lệnh không tự mô phỏng hay thay luật Domain | Implemented |
 | `VirtualMemoryViewModel.SelectReferenceCommand` | Wpf/ViewModels | Chọn ô tham chiếu và tua `Playback.CurrentStepPosition` tới lượt tương ứng trong trace dựng sẵn | Implemented |
 | `CpuSchedulerViewModel.LoadPresetCommand` | Wpf/ViewModels | Nạp một workload mẫu có sẵn và tạo phiên mới qua catalog; không bổ sung quy tắc lập lịch | Implemented |
 | `CpuSchedulerViewModel.SeekGanttSegmentCommand` | Wpf/ViewModels | Bấm đoạn Gantt để tua `PlaybackController` đến thời điểm cuối của đoạn; chỉ công bố snapshot đích | Implemented |
 | `MainWindowViewModel`, `SimulationArea`, `SimulationNavigationItem`, `ISimulationAreaViewModel` | Wpf/ViewModels | Composition năm ViewModel, chọn vùng đang xem và cung cấp interface cho DataTemplate | Implemented |
+| `ISimulationAreaViewModel.ConfigurationStatus*`, Avalonia `ISimulationAreaViewModel` | Wpf/Avalonia ViewModels | Công khai trạng thái cấu hình, cảnh báo và tóm tắt applied/draft để header hiển thị | Implemented |
+| `PresetChoice<T>` | Wpf/Avalonia ViewModels | Giữ key, nhãn, mô tả, giá trị preset và cờ selected cho binding. Mỗi module chỉ đánh dấu preset khớp cấu hình sau khi áp dụng mô phỏng thành công; cùng collection được hiển thị ở view chính và drawer | Implemented |
 | `MetricCardVisual`, `MetricTone` | Wpf/ViewModels | Projection chung cho một KPI có nhãn, giá trị, ghi chú và sắc thái hiển thị | Implemented |
 | `SimulationActionVisual`, `SimulationActionNarrator` | Wpf/ViewModels | Chuyển event Domain mới nhất thành tiêu đề, mô tả nguyên nhân, sắc thái trình bày và phiên bản pulse; chỉ dùng cho binding, không thay đổi session | Implemented |
 | `MemoryReferenceVisual`, `MemoryFrameVisual` | Wpf/ViewModels | Projection UI của chuỗi địa chỉ/trang theo access và các frame RAM hiện tại | Implemented |
 | `WaitGraphEdgeVisual` | Wpf/ViewModels | Projection cạnh yêu cầu actor→resource và cạnh đang giữ resource→actor; không sở hữu luật deadlock | Implemented |
+| `BankerViewModel` | Wpf/Avalonia ViewModels | UC-08 dùng danh sách PID từ Banker input đã áp dụng; gửi request qua `SimulationCatalog`; hiển thị disposition và vector giả định; không đổi session playback | Implemented |
+| `SimulationExportBar` | Wpf/Avalonia Views | CSV/JSON/PNG qua `ISimulationExportContext`; Banker dùng target `banker-request` cho kết quả UC-08, còn target `default` giữ nguyên xuất UC-07 | Implemented |
 | `BankerRagProjector`, `BankerRagGraphVisual`, `BankerRagNodeVisual`, `BankerGraphEdgeVisual` | Wpf/ViewModels | Chiếu snapshot Banker thành RAG ba dải resource/process/resource; tối ưu thứ tự nút, chia resource cân bằng hai bên, cho kéo thả node trong dải và tính lại cạnh trực tiếp, lưu vị trí qua playback trong cùng kịch bản; lọc cạnh, biểu diễn instance bằng chấm và tạo pha hạt theo safety trace; không tính lại safety algorithm | Implemented |
 | `RagNodeDragBehavior`, `BankerRagNodeDragDelta` | Wpf/Interactions + Wpf/ViewModels | Nhận DragDelta từ Thumb và chuyển thành lệnh di chuyển node cho BankerViewModel; không gọi/sửa Domain hay session; node được giới hạn trong dải và canvas của nó | Implemented |
 | `BankerProcessVisual` | Wpf/ViewModels | Projection một hàng matrix chi tiết Banker và pulse khi process hoàn tất | Implemented |
@@ -163,9 +170,9 @@ Không có API `Deprecated` trong v1. Nếu API bị thay, giữ dòng registry 
 | Namespace / class | Sở hữu | Hàm / cộng tác viên chính | Trạng thái |
 |---|---|---|---|
 | `Domain.Simulation.ISimulationModule<TInput,T>` | Vòng đời module | `Validate`, `CreateSession`; trả `ValidationResult`/`SimulationCreationResult<T>` | Implemented |
-| `Domain.Simulation.ISimulationSession<T>` | Điều khiển snapshot và vị trí phát lại | `CurrentSnapshot`, `StepPosition`, `StepCount?`, cờ CanStep, `StepForward`, `StepBackward`, `Reset` | Implemented |
-| `TimelineSimulationSession<T>` | Cursor trên trace dựng sẵn | Công khai vị trí hiện tại và tổng số frame để player hiển thị/tua timeline; không chứa luật module | Implemented |
-| `ReplayableSimulationSession<T>` | History và cursor của chuyển trạng thái tương tác | Công khai vị trí đã chạy; `StepCount` là null vì trace tương lai chưa được tạo trước | Implemented |
+| `Domain.Simulation.ISimulationSession<T>` | Điều khiển snapshot và vị trí phát lại | `StepCount?` (tổng cố định), `StepPosition`, `HistoryStepCount`, `CurrentTerminalError`, cờ CanStep, `SeekToStep` và điều khiển bước | Implemented |
+| `TimelineSimulationSession<T>` | Cursor trên trace dựng sẵn | `StepCount == HistoryStepCount`; seek đổi cursor và snapshot mà không chạy lại thuật toán | Implemented |
+| `ReplayableSimulationSession<T>` | History và cursor của chuyển trạng thái tương tác | `StepCount == null`; history count tăng theo transition đã tạo; seek khôi phục transition đã ghi; dispatch từ quá khứ tạo nhánh mới; deadlock không báo completed | Implemented |
 | `CpuSchedulingModule` | Validate CPU, mô phỏng từng đơn vị CPU và overhead đổi tiến trình, tính Gantt/metrics | Dùng policy qua `ICpuSchedulingPolicy`; context switch được ghi thành segment/event riêng | Implemented |
 | `FcfsSchedulingPolicy`, `SjfSchedulingPolicy`, `SrtfSchedulingPolicy`, `PrioritySchedulingPolicy`, `RoundRobinSchedulingPolicy` | Thứ tự chọn tiến trình và điều kiện preempt | `SelectNext`, `ShouldPreempt`; do module gọi | Implemented |
 | `SynchronizationModule` | Mô hình Producer–Consumer, Dining Philosophers, semaphore/mutex, FIFO wait queue, cycle detection | Tạo `ReplayableSimulationSession<SynchronizationSnapshot>`; nhận `SimulationCommand`; ghi `LastDispatchedActorId` trong snapshot để UI nêu rõ actor vừa chạy | Implemented |
@@ -173,13 +180,16 @@ Không có API `Deprecated` trong v1. Nếu API bị thay, giữ dòng registry 
 | `VirtualMemoryModule` | Tách địa chỉ, page table/frame/TLB/swap, metrics và trace truy cập | Dùng `IPageReplacementPolicy`; tạo timeline và theo dõi các trang page-out/page-in | Implemented |
 | `FifoPageReplacementPolicy`, `LruPageReplacementPolicy`, `OptimalPageReplacementPolicy`, `ClockPageReplacementPolicy` | Chọn frame nạn nhân | `SelectVictim`; không quản lý page table/TLB | Implemented |
 | `SimulationCatalog` | Điểm vào Application cho UI | Tạo bốn loại session; `TestBankerRequest` | Implemented |
-| `PlaybackController<T>` | Timer, play/pause, forward/back/reset, tua trace cố định hoặc tới giá trị ảo, nhịp phát và nhãn timeline | Gọi `ISimulationSession<T>`; tua theo cursor/giá trị đơn điệu rồi chỉ phát snapshot cuối cho ViewModel; UI dùng một implementation chung | Implemented |
+| `PlaybackController<T>` | Timer, play/pause, forward/back/reset, tua trace/history đã ghi và tới giá trị ảo, nhịp phát và nhãn timeline | Dùng `SeekToStep` để tua snapshot có sẵn, không dùng bước hiện tại làm tổng số bước; cập nhật slider range trước cursor để tránh coercion; tự dừng và hiển thị `CurrentTerminalError` | Implemented |
 | `MainWindowViewModel` | Điều hướng và composition năm ViewModel | Đổi `SelectedArea` và cung cấp `ISimulationAreaViewModel` cho DataTemplate | Implemented |
 | `SynchronizationViewModel.DispatchActor` | WPF điều phối thao tác trên actor card | Chỉ nhận actor có trong `ReadyActorIds`, đặt `SelectedActorId`, rồi gọi lệnh tiến bước playback dùng chung | Implemented |
 | `VirtualMemoryViewModel.SelectReference` | WPF điều phối thao tác trên tham chiếu bộ nhớ | Tạm dừng và chuyển cursor playback tới vị trí tham chiếu được chọn | Implemented |
 | `ISimulationAreaViewModel` | Hợp đồng viewmodel của một mô-đun ở lớp WPF | Cung cấp `Area`; các module ViewModel thực thi để MainWindow chọn đúng DataTemplate | Implemented |
 | `SimulationNavigationItem` | Label và selected state của một mục sidebar | Được `MainWindowViewModel` sở hữu; không chứa logic mô phỏng | Implemented |
 | `CpuSchedulerViewModel`, `SynchronizationViewModel`, `VirtualMemoryViewModel`, `BankerViewModel` | Tạo kịch bản mẫu mặc định, parse input, gọi catalog, chiếu snapshot/event/metrics thành binding và display record; cung cấp preset CPU, tua Gantt, dispatch actor, chọn tham chiếu hoặc sắp vị trí node RAG | Không chứa thuật toán mô phỏng; lỗi parse trả `SimulationError`; lệnh tương tác gọi playback/session hiện có hoặc chỉ cập nhật vị trí hiển thị RAG | Implemented |
+| Năm ViewModel module của WPF và Avalonia | Mỗi module giữ `SimulationConfigurationPresenter<TInput>` riêng, theo dõi thay đổi draft và chỉ cập nhật applied sau khi tạo session thành công; kết quả chiếu từ input/session đã áp dụng | Playback, benchmark, xuất file/ảnh và tùy chọn trình bày không đánh dấu draft là applied; lỗi giữ session hợp lệ trước đó | Implemented |
+| `CpuMemoryViewModel` (WPF/Avalonia) | `ApplyFormWorkloadCommand` tạo lại bốn tổ hợp FCFS/RR × FIFO/LRU từ workload đang có cùng tiến trình/arrival/reference string và tham số draft | Avalonia áp dụng workload đang sửa mà không sinh ngẫu nhiên; session/playback mới chỉ gắn sau khi so sánh thành công | Implemented |
+| `ConfigurationStatusBadge`, `ScenarioSetupControl`, `MainWindow` | WPF/Avalonia hiển thị trạng thái cấu hình cạnh lệnh áp dụng và trong header module, cùng warning, applied summary và danh sách trường thay đổi | Dùng cùng nhãn/màu/trạng thái từ Application; nhãn nút áp dụng thống nhất | Implemented |
 | `MetricCardVisual`, `SimulationActionVisual`, `MemoryReferenceVisual`, `MemoryFrameVisual`, `WaitGraphEdgeVisual`, `BankerProcessVisual`, `BankerRagGraphVisual`, `BankerRagNodeVisual`, `BankerGraphEdgeVisual` | Projection UI; gắn nhãn/trạng thái, diễn giải hành động và pulse khi bước thay đổi; tham chiếu bộ nhớ mang vị trí có thể chọn | Actor card mang ID Domain và trạng thái được phép dispatch; Domain không tham chiếu các projection | Implemented |
 | `CpuProcessVisual`, `GanttSegmentVisual`, `SynchronizationActorDisplay`, `BufferSlotVisual`, `MemoryFlowStageVisual` | Mô hình hiển thị của WPF; `CpuProcessVisual` giữ binding ổn định, palette index và thứ tự queue; `GanttSegmentVisual` giữ màu PID, ranh giới thời gian, tooltip, trạng thái cursor và pulse | Chiếu từ snapshot; không được Domain dùng làm đầu vào | Implemented |
 | `PulseAnimation` | Hiệu ứng trình bày dùng attached property | Scale pulse tối đa 6% trong 150 ms mỗi chiều, không lặp; áp dụng cho visual bị tác động và thẻ diễn giải hiện tại; tôn trọng thiết lập Windows tắt animation | Implemented |
@@ -193,10 +203,13 @@ DTO đầu vào/đầu ra là immutable record: `CpuSchedulingInput`/`CpuSimulat
 ```text
 Sidebar button → MainWindowViewModel.SelectedArea → ContentControl DataTemplate → ViewModel mô-đun
 Form → Module ViewModel → SimulationCatalog → ISimulationModule → ISimulationSession
+Form draft → SimulationConfigurationPresenter<TInput> → SimulationConfigurationState<TInput>
+Áp dụng → Applying(ticket) → tạo session/so sánh → CompleteApply(config) hoặc FailApply(error); kết quả UI tiếp tục chiếu applied session khi draft lỗi/dirty
 Banker request → BankerViewModel → SimulationCatalog → IBankerModule.TestRequest → immutable tentative state → safety result
 Khi ViewModel được tạo, nó nạp kịch bản mẫu xác định trước; người học bấm playback để tiến/lùi hoặc phát.
-Playback button/timer/timeline → PlaybackController → ISimulationSession.StepForward/StepBackward/Reset
-ISimulationSession result + StepPosition/StepCount → PlaybackController timeline label → ViewModel projection → visual + SimulationActionNarrator → WPF binding
+Playback button/timer → PlaybackController → ISimulationSession.StepForward/StepBackward/Reset
+Timeline slider → PlaybackController → ISimulationSession.SeekToStep → snapshot đã ghi (không chạy transition mới)
+`StepCount` + `HistoryStepCount` + `StepPosition` + terminal reason → PlaybackController timeline/status → ViewModel projection → visual + SimulationActionNarrator → UI binding
 ```
 
 Timer thuộc WPF Dispatcher. Bước tay, tua và timer gọi cùng hợp đồng session; chỉ command factory cho biết dispatch actor tay hay tự động. Tua chỉ áp dụng cho trace có tổng số bước cố định; luồng tương tác báo vị trí đang chạy và không hứa trước thời lượng. Nhịp mặc định 1.8 giây mỗi bước, cho phép điều chỉnh 0.5–5 giây để đọc phần diễn giải. Domain không ngủ, không biết dispatcher, và không tự chạy nền.

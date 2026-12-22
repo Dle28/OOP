@@ -14,7 +14,7 @@
                 </ItemsControl.ItemsPanel>
                 <ItemsControl.ItemTemplate>
                     <DataTemplate>
-                        <Button Content="{Binding Label}" Style="{StaticResource ChipButtonStyle}"
+                        <Button Content="{Binding Label}" Style="{StaticResource PresetChipButtonStyle}"
                                 ToolTip="{Binding Description}"
                                 Command="{Binding DataContext.LoadPresetCommand, RelativeSource={RelativeSource AncestorType={x:Type ItemsControl}}}"
                                 CommandParameter="{Binding Key}" />
@@ -27,6 +27,7 @@
             <!-- Tab 1: Live Simulation Stage -->
             <TabItem Header="Mô phỏng trực quan">
                 <StackPanel Margin="0,6,0,0">
+                    <views:SimulationExportBar Target="cpu" />
                     <!-- Compact Combined Status Strip: CPU Core + Ready Queue -->
                     <Border Style="{StaticResource SurfaceCardStyle}" Margin="0,0,0,8" Padding="12,10">
                         <Grid>
@@ -160,15 +161,24 @@
                 <StackPanel Margin="0,6,0,0">
                     <Border Style="{StaticResource SurfaceCardStyle}" Margin="0,0,0,8" Padding="12,10">
                         <StackPanel>
-                            <TextBlock Text="So sánh FCFS · SJF · SRTF · RR · MLFQ · Aging trên cùng bảng tiến trình"
+                            <TextBlock Text="Gantt tổng hợp · dùng chung thang thời gian cho mọi thuật toán"
                                        FontWeight="SemiBold" Margin="0,0,0,6" />
-                            <views:CpuComparisonGantt Comparison="{Binding ComparisonResult}" />
+                            <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+                                <views:CpuComparisonGantt Comparison="{Binding ComparisonResult}" />
+                            </ScrollViewer>
                         </StackPanel>
                     </Border>
 
                     <Border Style="{StaticResource SurfaceCardStyle}" Margin="0" Padding="10,8">
                         <StackPanel>
-                            <TextBlock Text="Bảng KPI đối chiếu" FontWeight="SemiBold" Margin="0,0,0,6" />
+                            <DockPanel Margin="0,0,0,6" LastChildFill="False">
+                                <TextBlock Text="Bảng KPI đối chiếu" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                <WrapPanel DockPanel.Dock="Right" HorizontalAlignment="Right">
+                                    <Button Content="Xuất CSV" Command="{Binding ExportComparisonCsvCommand}" IsEnabled="{Binding CanExportComparison}" Margin="3,0" Padding="10,5" />
+                                    <Button Content="Xuất PNG" Command="{Binding ExportComparisonPngCommand}" IsEnabled="{Binding CanExportComparison}" Margin="3,0" Padding="10,5" />
+                                    <Button Content="Xuất JSON" Command="{Binding ExportComparisonJsonCommand}" IsEnabled="{Binding CanExportComparison}" Margin="3,0" Padding="10,5" />
+                                </WrapPanel>
+                            </DockPanel>
                             <DataGrid ItemsSource="{Binding ComparisonRows}" MaxHeight="240">
                                 <DataGrid.Columns>
                                     <DataGridTextColumn Header="Thuật toán" Binding="{Binding Label}" Width="1.1*" />

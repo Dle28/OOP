@@ -11,6 +11,7 @@ rectangle "OS Simulation Studio" {
   usecase "Choose runnable actor" as Actor
   usecase "Inspect Banker safety sequence" as Banker
   usecase "Test resource request" as Request
+  usecase "Export UC-08 request result CSV / JSON / PNG" as RequestExport
   usecase "Configure context-switch overhead" as Overhead
   usecase "Inspect swap-in / swap-out" as Swap
   usecase "Load one-click CPU–memory preset" as Preset
@@ -29,6 +30,7 @@ Student --> Inspect
 Student --> Actor
 Student --> Banker
 Student --> Request
+Student --> RequestExport
 Student --> Overhead
 Student --> Swap
 Student --> Preset

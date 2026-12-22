@@ -10,10 +10,13 @@ interface "ISimulationSession<TSnapshot>" as ISimulationSession {
   +CurrentSnapshot: TSnapshot
   +StepPosition: int
   +StepCount: int?
+  +HistoryStepCount: int
+  +CurrentTerminalError: SimulationError?
   +CanStepForward: bool
   +CanStepBackward: bool
   +StepForward(command?: SimulationCommand): SimulationStepResult<TSnapshot>
   +StepBackward(): SimulationStepResult<TSnapshot>
+  +SeekToStep(stepPosition: int): SimulationStepResult<TSnapshot>
   +Reset(): SimulationStepResult<TSnapshot>
 }
 class "SimulationCreationResult<TSnapshot>" as CreationResult {
@@ -131,6 +134,26 @@ interface ISimulationModuleFactory {
 }
 class DefaultSimulationModuleFactory
 class SimulationCatalog
+class "BankerRequestExportResult" as BankerRequestExportResult {
+  +ProcessId: string
+  +RequestInputText: string
+  +Request: BankerResourceRequest?
+  +Result: BankerRequestResult
+  +Before: BankerRequestVectorSnapshot?
+  +After: BankerRequestVectorSnapshot?
+  +Create(input, processId, requestInputText, request, result)
+}
+class BankerRequestVectorSnapshot {
+  +Available: IReadOnlyList<int>
+  +Allocation: IReadOnlyList<int>
+  +MaxDemand: IReadOnlyList<int>
+  +Need: IReadOnlyList<int>
+}
+class SimulationResultExportService {
+  +ToCsv(data): string
+  +ToJson(data): string
+  +CreateVisualModel(data): SimulationExportVisualModel
+}
 class CpuBenchmarkService {
   +Presets: IReadOnlyList<CpuBenchmarkPreset>
   +RunAllPresetsAsync(cancellationToken): Task<CpuBenchmarkReport>
@@ -227,6 +250,14 @@ package "WPF presentation" {
   class CpuSchedulerViewModel {
     +LoadPresetCommand(preset: string)
     +SeekGanttSegmentCommand(segment: GanttSegmentVisual)
+  }
+  class "PresetChoice<T>" as PresetChoice {
+    +Key: string
+    +Label: string
+    +Description: string
+    +Value: T
+    +IsSelected: bool
+    +SelectOnly(choices, matches)
   }
   class CpuMemoryViewModel
   class CpuMemoryView
@@ -460,6 +491,11 @@ CpuSchedulerViewModel ..> CpuProcessVisual
 CpuSchedulerViewModel ..> GanttSegmentVisual
 CpuSchedulerViewModel ..> MetricCardVisual
 CpuSchedulerViewModel ..> SimulationError : raw input parse failure
+CpuSchedulerViewModel "1" o-- "0..*" PresetChoice : preset choices
+SynchronizationViewModel "1" o-- "0..*" PresetChoice
+VirtualMemoryViewModel "1" o-- "0..*" PresetChoice
+BankerViewModel "1" o-- "0..*" PresetChoice
+CpuMemoryViewModel "1" o-- "0..*" PresetChoice
 SynchronizationViewModel ..> SynchronizationActorDisplay
 SynchronizationViewModel ..> SynchronizationResourceDisplay
 SynchronizationViewModel ..> BufferSlotVisual
@@ -485,6 +521,9 @@ BankerViewModel ..> RagNodeDragBehavior : command binding
 BankerViewModel ..> BankerRagNodeDragDelta : MoveRagNodeCommand
 BankerViewModel ..> BankerSnapshot : projects
 BankerViewModel ..> BankerRequestResult : request display
+BankerViewModel ..> BankerRequestExportResult : UC-08 CSV/JSON/PNG capture
+BankerRequestExportResult *-- BankerRequestVectorSnapshot : before / after
+SimulationResultExportService ..> BankerRequestExportResult
 PlaybackController ..> ISimulationSession : calls
 CpuSimulationSnapshot o-- CpuExecutionTick : zero or one
 CpuMemoryInput --> CpuMemoryWorkload

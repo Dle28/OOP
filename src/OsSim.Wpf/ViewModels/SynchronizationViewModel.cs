@@ -10,12 +10,14 @@ using OsSim.Wpf.Playback;
 
 namespace OsSim.Wpf.ViewModels;
 
-public partial class SynchronizationViewModel : ObservableObject, ISimulationAreaViewModel
+public partial class SynchronizationViewModel : ObservableObject, ISimulationAreaViewModel, ISimulationExportContext
 {
     private const int MaximumVisibleBufferSlots = 20;
     private readonly SimulationCatalog _catalog;
+    private readonly SimulationConfigurationPresenter<SynchronizationInput> _configuration;
     private int _activeBufferCapacity;
     private QuizPromptVisual? _currentQuiz;
+    private SynchronizationInput? _simulationInput;
 
     [ObservableProperty] private SynchronizationScenario selectedScenario = SynchronizationScenario.ProducerConsumer;
     [ObservableProperty] private DiningPhilosophersMode selectedDiningMode = DiningPhilosophersMode.NaiveLeftFirst;
@@ -38,6 +40,14 @@ public partial class SynchronizationViewModel : ObservableObject, ISimulationAre
     public SynchronizationViewModel(SimulationCatalog catalog)
     {
         _catalog = catalog;
+        _configuration = new(SimulationResultExportService.ConfigurationEquals,
+            input => $"{input.Scenario} · Producer {input.ProducerCount}/Consumer {input.ConsumerCount} · Reader {input.ReaderCount}/Writer {input.WriterCount}");
+        _configuration.Changed += (_, _) => NotifyConfigurationProperties();
+        PropertyChanged += (_, args) =>
+        {
+            if (args.PropertyName is nameof(SelectedScenario) or nameof(SelectedDiningMode) or nameof(BufferCapacity) or nameof(ProducerCount) or nameof(ConsumerCount) or nameof(ItemsPerProducer) or nameof(ItemsPerConsumer) or nameof(PhilosopherCount) or nameof(MealsPerPhilosopher) or nameof(ReaderCount) or nameof(WriterCount) or nameof(OperationsPerReader) or nameof(OperationsPerWriter) or nameof(CustomerCount) or nameof(WaitingChairs))
+                RefreshConfigurationState();
+        };
         Playback = new PlaybackController<SynchronizationSnapshot>();
         Playback.SnapshotUpdated += OnSnapshotUpdated;
         CreateSimulation();
@@ -49,8 +59,15 @@ public partial class SynchronizationViewModel : ObservableObject, ISimulationAre
     public string Title => "Đồng bộ tiến trình";
     public string Subtitle => "Quan sát Mutex, Semaphore, vùng găng và cách phát hiện / tránh Deadlock.";
     public string VirtualClockLabel => Snapshot is null ? "bước 0" : $"bước {Snapshot.StepNumber}";
+    public SimulationConfigurationStatus ConfigurationStatus => _configuration.Status;
+    public string ConfigurationStatusLabel => _configuration.StatusLabel;
+    public string ConfigurationStatusColor => _configuration.StatusColor;
+    public string ConfigurationWarningText => _configuration.WarningText;
+    public string AppliedConfigurationSummary => _configuration.AppliedSummary;
+    public string ConfigurationChangesSummary => _configuration.ChangesSummary;
 
-    public IReadOnlyList<SynchronizationPreset> Presets => SimulationPresets.Synchronization;
+    public IReadOnlyList<PresetChoice<SynchronizationPreset>> Presets { get; } = SimulationPresets.Synchronization
+        .Select(preset => new PresetChoice<SynchronizationPreset>(preset.Key, preset.Label, preset.Description, preset)).ToArray();
 
     public IReadOnlyList<SelectionOption<SynchronizationScenario>> Scenarios { get; } =
     [
@@ -73,6 +90,35 @@ public partial class SynchronizationViewModel : ObservableObject, ISimulationAre
     public Visibility BufferSectionVisibility => SelectedScenario is SynchronizationScenario.ProducerConsumer or SynchronizationScenario.SleepingBarber ? Visibility.Visible : Visibility.Collapsed;
 
     public SynchronizationSnapshot? Snapshot => Playback.CurrentSnapshot;
+    private SynchronizationScenario ResultScenario => _simulationInput?.Scenario ?? SelectedScenario;
+    public bool CanExportResult(string target) => target == "default" && Snapshot is not null &&
+        SimulationResultExportService.ConfigurationEquals(_simulationInput, BuildInput());
+
+    public bool TryCaptureExportData(string target, out SimulationExportData? data, out string? error)
+    {
+        data = null;
+        var currentInput = BuildInput();
+        if (target != "default" || Snapshot is null || !SimulationResultExportService.ConfigurationEquals(_simulationInput, currentInput))
+        {
+            error = "Cấu hình đã thay đổi hoặc chưa có snapshot. Hãy tạo lại mô phỏng trước khi xuất.";
+            return false;
+        }
+        data = new("synchronization", Scenarios.Single(item => item.Value == currentInput.Scenario).Label, _simulationInput!, Snapshot);
+        error = SimulationResultExportService.Validate(data);
+        return error is null;
+    }
+
+    public void SetExportStatus(string message) => StatusText = message;
+
+    private void RefreshConfigurationState() => _configuration.ObserveDraft(BuildInput());
+
+    private void NotifyConfigurationProperties()
+    {
+        OnPropertyChanged(nameof(ConfigurationStatus)); OnPropertyChanged(nameof(ConfigurationStatusLabel));
+        OnPropertyChanged(nameof(ConfigurationStatusColor)); OnPropertyChanged(nameof(ConfigurationWarningText));
+        OnPropertyChanged(nameof(AppliedConfigurationSummary)); OnPropertyChanged(nameof(ConfigurationChangesSummary));
+        OnPropertyChanged(nameof(CanExportResult));
+    }
 
     public SimulationActionVisual CurrentAction =>
         SimulationActionNarrator.Describe(Area, Snapshot?.Events.LastOrDefault(), Snapshot?.IsDeadlocked == true);
@@ -154,7 +200,7 @@ public partial class SynchronizationViewModel : ObservableObject, ISimulationAre
         {
             var snapshot = Snapshot;
             if (snapshot is null) return "Chưa có buffer.";
-            if (SelectedScenario == SynchronizationScenario.SleepingBarber)
+            if (ResultScenario == SynchronizationScenario.SleepingBarber)
                 return $"Ghế chờ: {snapshot.WaitingCustomers}/{_activeBufferCapacity} · Từ chối: {snapshot.RejectedCustomers}";
             if (_activeBufferCapacity == 0)
                 return "Không dùng buffer trong kịch bản này.";
@@ -173,7 +219,7 @@ public partial class SynchronizationViewModel : ObservableObject, ISimulationAre
             {
                 var isOccupied = index < snapshot.Buffer.Count;
                 return new BufferSlotVisual(
-                    SelectedScenario == SynchronizationScenario.SleepingBarber ? $"Ghế {index + 1}" : $"Ô {index + 1}",
+                    ResultScenario == SynchronizationScenario.SleepingBarber ? $"Ghế {index + 1}" : $"Ô {index + 1}",
                     isOccupied ? ItemLabel(snapshot.Buffer[index]) : "Trống",
                     isOccupied,
                     -1);
@@ -213,10 +259,12 @@ public partial class SynchronizationViewModel : ObservableObject, ISimulationAre
     private void CreateSimulation()
     {
         var input = BuildInput();
+        var ticket = _configuration.BeginApply(input);
         var result = _catalog.CreateSynchronizationSession(input);
         if (!result.Succeeded)
         {
             StatusText = string.Join(Environment.NewLine, result.Errors.Select(error => error.Message));
+            _configuration.FailApply(ticket, StatusText);
             return;
         }
 
@@ -229,6 +277,9 @@ public partial class SynchronizationViewModel : ObservableObject, ISimulationAre
             SynchronizationScenario.SleepingBarber => WaitingChairs,
             _ => 0
         };
+        _simulationInput = input;
+        _configuration.CompleteApply(ticket, input);
+        PresetChoice<SynchronizationPreset>.SelectOnly(Presets, preset => SimulationResultExportService.ConfigurationEquals(preset.Input, input));
         SelectedActorId = result.Session!.CurrentSnapshot.ReadyActorIds.FirstOrDefault();
         var scenarioLabel = Scenarios.Single(option => option.Value == SelectedScenario).Label;
         StatusText = $"Đã tạo {scenarioLabel}.";
@@ -351,11 +402,28 @@ public partial class SynchronizationViewModel : ObservableObject, ISimulationAre
         OnPropertyChanged(nameof(SleepingBarberVisibility));
         OnPropertyChanged(nameof(BufferSectionVisibility));
         SelectedActorId = null;
+        OnPropertyChanged(nameof(CanExportResult));
     }
+
+    partial void OnSelectedDiningModeChanged(DiningPhilosophersMode value) => OnPropertyChanged(nameof(CanExportResult));
+    partial void OnBufferCapacityChanged(int value) => OnPropertyChanged(nameof(CanExportResult));
+    partial void OnProducerCountChanged(int value) => OnPropertyChanged(nameof(CanExportResult));
+    partial void OnConsumerCountChanged(int value) => OnPropertyChanged(nameof(CanExportResult));
+    partial void OnItemsPerProducerChanged(int value) => OnPropertyChanged(nameof(CanExportResult));
+    partial void OnItemsPerConsumerChanged(int value) => OnPropertyChanged(nameof(CanExportResult));
+    partial void OnPhilosopherCountChanged(int value) => OnPropertyChanged(nameof(CanExportResult));
+    partial void OnMealsPerPhilosopherChanged(int value) => OnPropertyChanged(nameof(CanExportResult));
+    partial void OnReaderCountChanged(int value) => OnPropertyChanged(nameof(CanExportResult));
+    partial void OnWriterCountChanged(int value) => OnPropertyChanged(nameof(CanExportResult));
+    partial void OnOperationsPerReaderChanged(int value) => OnPropertyChanged(nameof(CanExportResult));
+    partial void OnOperationsPerWriterChanged(int value) => OnPropertyChanged(nameof(CanExportResult));
+    partial void OnCustomerCountChanged(int value) => OnPropertyChanged(nameof(CanExportResult));
+    partial void OnWaitingChairsChanged(int value) => OnPropertyChanged(nameof(CanExportResult));
 
     private void NotifySnapshotProperties()
     {
         OnPropertyChanged(nameof(Snapshot));
+        OnPropertyChanged(nameof(CanExportResult));
         OnPropertyChanged(nameof(VirtualClockLabel));
         OnPropertyChanged(nameof(CurrentAction));
         OnPropertyChanged(nameof(PseudocodeSteps));

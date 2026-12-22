@@ -11,13 +11,15 @@ namespace OsSim.Avalonia.ViewModels;
 public sealed record VmReferenceItem(int Position, ulong Vpn, string Label, string BgHex, string BorderHex);
 public sealed record VmFrameItem(string Label, string PageText, string BitsText, string BgHex, string BorderHex);
 
-public partial class VirtualMemoryViewModel : ObservableObject, ISimulationAreaViewModel
+public partial class VirtualMemoryViewModel : ObservableObject, ISimulationAreaViewModel, ISimulationExportContext
 {
     private readonly SimulationCatalog _catalog;
+    private readonly SimulationConfigurationPresenter<VirtualMemoryInput> _configuration;
     private IReadOnlyList<ulong> _addresses = [];
     private MemoryAccessOutcome?[] _outcomes = [];
     private int _activePageSize = 4;
     private QuizPromptVisual? _currentQuiz;
+    private VirtualMemoryInput? _simulationInput;
 
     [ObservableProperty] private string addressInput = "0, 4, 0, 8, 12, 4, 16, 0";
     [ObservableProperty] private string accessKindsInput = "";
@@ -33,6 +35,17 @@ public partial class VirtualMemoryViewModel : ObservableObject, ISimulationAreaV
     public VirtualMemoryViewModel(SimulationCatalog catalog)
     {
         _catalog = catalog;
+        _configuration = new(SimulationResultExportService.ConfigurationEquals,
+            input => $"{input.ReplacementAlgorithm} · {input.VirtualAddresses.Count} truy cập · {input.FrameCount} frames · TLB {input.TlbCapacity}");
+        _configuration.Changed += (_, _) => NotifyConfigurationProperties();
+        PropertyChanged += (sender, args) =>
+        {
+            if (args.PropertyName is nameof(AddressInput) or nameof(AccessKindsInput) or nameof(VirtualAddressBits) or nameof(PageSize) or nameof(FrameCount) or nameof(TlbCapacity) or nameof(SelectedAlgorithm))
+            {
+                if (TryBuildInput(out var current, out var error)) _configuration.ObserveDraft(current!);
+                else _configuration.FailDraft(error ?? "Cấu hình bộ nhớ ảo không hợp lệ.");
+            }
+        };
         Playback.SnapshotUpdated += OnSnapshotUpdated;
         Themes.AppTheme.ThemeChanged += NotifyAll;
         LoadPreset("tlb");
@@ -44,7 +57,14 @@ public partial class VirtualMemoryViewModel : ObservableObject, ISimulationAreaV
     public string Title => "Bộ nhớ ảo";
     public string Subtitle => "Dịch địa chỉ TLB → Bảng trang → Swap, bit R/M và Enhanced Clock.";
     public string VirtualClockLabel => Snapshot is null ? "lượt 0" : $"lượt {Snapshot.AccessIndex}";
-    public IReadOnlyList<VirtualMemoryPreset> Presets => SimulationPresets.VirtualMemory;
+    public SimulationConfigurationStatus ConfigurationStatus => _configuration.Status;
+    public string ConfigurationStatusLabel => _configuration.StatusLabel;
+    public string ConfigurationStatusColor => _configuration.StatusColor;
+    public string ConfigurationWarningText => _configuration.WarningText;
+    public string AppliedConfigurationSummary => _configuration.AppliedSummary;
+    public string ConfigurationChangesSummary => _configuration.ChangesSummary;
+    public IReadOnlyList<PresetChoice<VirtualMemoryPreset>> Presets { get; } = SimulationPresets.VirtualMemory
+        .Select(preset => new PresetChoice<VirtualMemoryPreset>(preset.Key, preset.Label, preset.Description, preset)).ToArray();
     public IReadOnlyList<SelectionOption<PageReplacementAlgorithm>> Algorithms { get; } =
     [
         new(PageReplacementAlgorithm.Fifo, "FIFO"),
@@ -55,6 +75,30 @@ public partial class VirtualMemoryViewModel : ObservableObject, ISimulationAreaV
     ];
 
     public VirtualMemorySnapshot? Snapshot => Playback.CurrentSnapshot;
+    public bool CanExportResult(string target) => target == "default" && Snapshot is not null &&
+        TryBuildInput(out var current, out _) && SimulationResultExportService.ConfigurationEquals(_simulationInput, current);
+
+    public bool TryCaptureExportData(string target, out SimulationExportData? data, out string? error)
+    {
+        data = null;
+        if (target != "default") { error = "Không hỗ trợ loại kết quả yêu cầu."; return false; }
+        if (!TryBuildInput(out var input, out error)) return false;
+        if (Snapshot is null || !SimulationResultExportService.ConfigurationEquals(_simulationInput, input))
+        { error = "Workload hoặc tham số đã đổi. Hãy tạo lại mô phỏng trước khi xuất."; return false; }
+        data = new("virtual-memory", "Virtual Memory", _simulationInput!, Snapshot);
+        error = SimulationResultExportService.Validate(data);
+        return error is null;
+    }
+
+    public void SetExportStatus(string message) => StatusText = message;
+
+    private void NotifyConfigurationProperties()
+    {
+        OnPropertyChanged(nameof(ConfigurationStatus)); OnPropertyChanged(nameof(ConfigurationStatusLabel));
+        OnPropertyChanged(nameof(ConfigurationStatusColor)); OnPropertyChanged(nameof(ConfigurationWarningText));
+        OnPropertyChanged(nameof(AppliedConfigurationSummary)); OnPropertyChanged(nameof(ConfigurationChangesSummary));
+        OnPropertyChanged(nameof(CanExportResult));
+    }
     public SimulationActionVisual CurrentAction => SimulationActionNarrator.Describe(Area, Snapshot?.Events.LastOrDefault());
     public IReadOnlyList<PseudocodeLineVisual> PseudocodeSteps => SimulationActionNarrator.GetPseudocode(Area, CurrentAction.ActivePseudocodeIndex);
     public QuizPromptVisual? CurrentQuiz => _currentQuiz;
@@ -173,29 +217,48 @@ public partial class VirtualMemoryViewModel : ObservableObject, ISimulationAreaV
     [RelayCommand]
     private void CreateSimulation()
     {
+        if (!TryBuildInput(out var input, out var error)) { StatusText = error!; _configuration.FailDraft(error!); return; }
+        var ticket = _configuration.BeginApply(input!);
+        var res = _catalog.CreateVirtualMemorySession(input!);
+        if (!res.Succeeded)
+        {
+            var message = string.Join(" · ", res.Errors.Select(e => e.Message));
+            StatusText = message; _configuration.FailApply(ticket, message); return;
+        }
+        _simulationInput = input;
+        _configuration.CompleteApply(ticket, input!);
+        PresetChoice<VirtualMemoryPreset>.SelectOnly(Presets, preset => SimulationResultExportService.ConfigurationEquals(preset.Input, input));
+        _addresses = input!.VirtualAddresses;
+        _outcomes = new MemoryAccessOutcome?[_addresses.Count]; _activePageSize = input.PageSize;
+        Playback.Attach(res.Session!);
+        StatusText = $"Đã tạo {input.ReplacementAlgorithm} ({_addresses.Count} lượt).";
+        BuildQuiz();
+        NotifyAll();
+    }
+
+    private bool TryBuildInput(out VirtualMemoryInput? input, out string? error)
+    {
         var addrs = new List<ulong>();
         foreach (var tok in AddressInput.Split([',', ';', ' ', '\r', '\n', '\t'], StringSplitOptions.RemoveEmptyEntries))
         {
             var ok = tok.StartsWith("0x", StringComparison.OrdinalIgnoreCase)
                 ? ulong.TryParse(tok[2..], NumberStyles.HexNumber, CultureInfo.InvariantCulture, out var hx) ? (ulong?)hx : null
                 : ulong.TryParse(tok, NumberStyles.Integer, CultureInfo.InvariantCulture, out var dec) ? dec : null;
-            if (ok is null) { StatusText = $"Địa chỉ '{tok}' không hợp lệ."; return; }
+            if (ok is null) { input = null; error = $"Địa chỉ '{tok}' không hợp lệ."; return false; }
             addrs.Add(ok.Value);
         }
         IReadOnlyList<MemoryAccessKind>? kinds = null;
         if (!string.IsNullOrWhiteSpace(AccessKindsInput))
         {
+            if (AccessKindsInput.Any(c => !char.IsWhiteSpace(c) && c is not ('R' or 'r' or 'W' or 'w')))
+            { input = null; error = "Chuỗi R/W chỉ được chứa R hoặc W."; return false; }
             var chars = AccessKindsInput.Where(c => c is 'R' or 'r' or 'W' or 'w').ToArray();
-            if (chars.Length != addrs.Count) { StatusText = $"Cờ R/W ({chars.Length}) không khớp số địa chỉ ({addrs.Count})."; return; }
+            if (chars.Length != addrs.Count) { input = null; error = $"Cờ R/W ({chars.Length}) không khớp số địa chỉ ({addrs.Count})."; return false; }
             kinds = chars.Select(c => c is 'W' or 'w' ? MemoryAccessKind.Write : MemoryAccessKind.Read).ToArray();
         }
-        var res = _catalog.CreateVirtualMemorySession(new VirtualMemoryInput(addrs, VirtualAddressBits, PageSize, FrameCount, SelectedAlgorithm, TlbCapacity) { AccessKinds = kinds });
-        if (!res.Succeeded) { StatusText = string.Join(" · ", res.Errors.Select(e => e.Message)); return; }
-        _addresses = addrs; _outcomes = new MemoryAccessOutcome?[addrs.Count]; _activePageSize = PageSize;
-        Playback.Attach(res.Session!);
-        StatusText = $"Đã tạo {SelectedAlgorithm} ({addrs.Count} lượt).";
-        BuildQuiz();
-        NotifyAll();
+        input = new VirtualMemoryInput(addrs, VirtualAddressBits, PageSize, FrameCount, SelectedAlgorithm, TlbCapacity) { AccessKinds = kinds };
+        error = null;
+        return true;
     }
 
     private void BuildQuiz()

@@ -3,6 +3,7 @@
              xmlns:views="using:OsSim.Avalonia.Views"
              x:Class="OsSim.Avalonia.Views.BankerView">
     <StackPanel Spacing="10">
+        <views:SimulationExportBar />
         <!-- Preset Pill Bar -->
         <WrapPanel>
             <TextBlock Text="MẪU NHANH" FontSize="10" FontWeight="Bold" LetterSpacing="0.7"
@@ -11,7 +12,7 @@
                 <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
                 <ItemsControl.ItemTemplate>
                     <DataTemplate>
-                        <Button Classes="chip" Content="{Binding Label}" ToolTip.Tip="{Binding Description}"
+                        <Button Classes="chip preset" Classes.selected="{Binding IsSelected}" Content="{Binding Label}" ToolTip.Tip="{Binding Description}"
                                 Command="{Binding $parent[ItemsControl].DataContext.LoadPresetCommand}"
                                 CommandParameter="{Binding Key}" />
                     </DataTemplate>
@@ -94,6 +95,16 @@
                     <Border Classes="card">
                         <StackPanel Spacing="8">
                             <TextBlock Text="Ma trận Allocation · Max · Need (Need = Max − Allocation)" FontSize="13.5" FontWeight="Bold" />
+                            <TextBlock Text="{Binding ResourceVectorOrder}" FontSize="10.5" Foreground="{DynamicResource MutedBrush}" />
+                            <Border Background="{DynamicResource SurfaceSoftBrush}" BorderBrush="{DynamicResource BorderBrushSoft}" BorderThickness="1" CornerRadius="7" Padding="8,5">
+                                <Grid ColumnDefinitions="72,*,*,*,82">
+                                    <TextBlock Text="PID" FontWeight="Bold" FontSize="10.5" ToolTip.Tip="Mã tiến trình." />
+                                    <TextBlock Grid.Column="1" Text="Allocation" FontWeight="Bold" FontSize="10.5" ToolTip.Tip="Tài nguyên đã cấp phát theo thứ tự vector bên trên." />
+                                    <TextBlock Grid.Column="2" Text="Max" FontWeight="Bold" FontSize="10.5" ToolTip.Tip="Nhu cầu tài nguyên tối đa theo thứ tự vector bên trên." />
+                                    <TextBlock Grid.Column="3" Text="Need" FontWeight="Bold" FontSize="10.5" ToolTip.Tip="Nhu cầu còn lại, tính bằng Max − Allocation." />
+                                    <TextBlock Grid.Column="4" Text="Finish" FontWeight="Bold" FontSize="10.5" ToolTip.Tip="Trạng thái hoàn tất trong safety check." />
+                                </Grid>
+                            </Border>
                             <ItemsControl ItemsSource="{Binding ProcessRows}">
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate>
@@ -118,15 +129,43 @@
 
                     <Border Classes="card">
                         <StackPanel Spacing="8">
-                            <TextBlock Text="Kiểm tra Request (trên bản sao trạng thái đầu vào — không sửa session)" FontSize="13.5" FontWeight="Bold" />
-                            <Grid ColumnDefinitions="120,*,Auto">
-                                <TextBox Text="{Binding RequestProcessId}" />
-                                <TextBox Grid.Column="1" Text="{Binding RequestAmountsInput}" Margin="8,0" />
-                                <Button Grid.Column="2" Content="Kiểm tra an toàn" Command="{Binding TestRequestCommand}" />
+                            <TextBlock Text="UC-08 · Kiểm tra yêu cầu cấp phát tài nguyên" FontSize="14" FontWeight="Bold" />
+                            <TextBlock Text="Kiểm tra trên cấu hình Banker đã áp dụng bằng trạng thái tạm. Phiên playback không bị thay đổi."
+                                       FontSize="10.5" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" />
+                            <TextBlock Text="{Binding RequestConfigurationNotice}" FontSize="10.5" Foreground="{DynamicResource WarningBrush}" TextWrapping="Wrap" />
+                            <Grid ColumnDefinitions="160,*,Auto" ColumnSpacing="8">
+                                <StackPanel Spacing="3">
+                                    <TextBlock Text="Tiến trình yêu cầu" FontSize="10.5" Foreground="{DynamicResource MutedBrush}" />
+                                    <ComboBox ItemsSource="{Binding AppliedProcessIds}" SelectedItem="{Binding RequestProcessId}" ToolTip.Tip="Tiến trình thuộc cấu hình Banker đã áp dụng." />
+                                </StackPanel>
+                                <StackPanel Grid.Column="1" Spacing="3">
+                                    <TextBlock Text="Request vector" FontSize="10.5" Foreground="{DynamicResource MutedBrush}" ToolTip.Tip="Số lượng yêu cầu theo thứ tự tài nguyên đã áp dụng." />
+                                    <TextBox Text="{Binding RequestAmountsInput}" PlaceholderText="Ví dụ: 1, 0, 2" ToolTip.Tip="Nhập số nguyên không âm cho từng tài nguyên theo thứ tự bên dưới." />
+                                </StackPanel>
+                                <Button Grid.Column="2" Content="Kiểm tra yêu cầu cấp phát" Command="{Binding TestRequestCommand}" VerticalAlignment="Bottom" />
                             </Grid>
-                            <Border Background="{DynamicResource SurfaceSoftBrush}" CornerRadius="8" Padding="10,7">
-                                <TextBlock Text="{Binding RequestStatus}" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}" />
+                            <TextBlock Text="Available" FontSize="11" FontWeight="SemiBold" Margin="2,4,0,0" ToolTip.Tip="Tài nguyên còn khả dụng trong cấu hình đã áp dụng." />
+                            <TextBlock Text="{Binding AppliedResourceVectorOrder}" FontSize="10.5" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" />
+                            <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+                                <StackPanel Spacing="2"><TextBlock Text="Available trước" FontSize="10.5" Foreground="{DynamicResource MutedBrush}" /><TextBlock Text="{Binding RequestAvailableBeforeText}" FontFamily="Consolas" /></StackPanel>
+                                <StackPanel Grid.Column="1" Spacing="2"><TextBlock Text="Available sau cấp phát giả định" FontSize="10.5" Foreground="{DynamicResource MutedBrush}" /><TextBlock Text="{Binding RequestAvailableAfterText}" FontFamily="Consolas" /></StackPanel>
+                            </Grid>
+                            <TextBlock Text="Thông tin tiến trình được chọn · Allocation / Max / Need" FontSize="11" FontWeight="SemiBold" Margin="2,4,0,0" />
+                            <Grid ColumnDefinitions="*,*,*" ColumnSpacing="10">
+                                <StackPanel Spacing="2"><TextBlock Text="Allocation trước → sau" FontSize="10.5" Foreground="{DynamicResource MutedBrush}" /><TextBlock Text="{Binding RequestProcessAllocationText}" FontFamily="Consolas" /><TextBlock Text="{Binding RequestProcessAllocationAfterText}" FontFamily="Consolas" Foreground="{DynamicResource AccentBrush}" /></StackPanel>
+                                <StackPanel Grid.Column="1" Spacing="2"><TextBlock Text="Max" FontSize="10.5" Foreground="{DynamicResource MutedBrush}" /><TextBlock Text="{Binding RequestProcessMaxText}" FontFamily="Consolas" /></StackPanel>
+                                <StackPanel Grid.Column="2" Spacing="2"><TextBlock Text="Need trước → sau" FontSize="10.5" Foreground="{DynamicResource MutedBrush}" /><TextBlock Text="{Binding RequestProcessNeedText}" FontFamily="Consolas" /><TextBlock Text="{Binding RequestProcessNeedAfterText}" FontFamily="Consolas" Foreground="{DynamicResource AccentBrush}" /></StackPanel>
+                            </Grid>
+                            <Border Classes="request-result" Classes.granted="{Binding IsRequestGranted}" Classes.waiting="{Binding IsRequestWaiting}"
+                                    Classes.unsafe="{Binding IsRequestUnsafe}" Classes.invalid="{Binding IsRequestInvalid}" Padding="10,8" Margin="0,2,0,0">
+                                <StackPanel Spacing="3">
+                                    <TextBlock Text="{Binding RequestOutcomeLabel}" FontWeight="Bold" />
+                                    <TextBlock Text="{Binding RequestStatus}" TextWrapping="Wrap" />
+                                    <TextBlock Text="{Binding RequestSafeSequence}" Foreground="{DynamicResource AccentBrush}" TextWrapping="Wrap" />
+                                </StackPanel>
                             </Border>
+                            <TextBlock Text="Xuất kết quả UC-08" FontSize="10.5" Foreground="{DynamicResource MutedBrush}" Margin="2,5,2,0" />
+                            <views:SimulationExportBar Target="banker-request" HorizontalAlignment="Right" />
                         </StackPanel>
                     </Border>
                 </StackPanel>

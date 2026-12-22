@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using System.Collections.Specialized;
 using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -20,16 +21,23 @@ public sealed partial class BankerMatrixRowItem : ObservableObject
     [ObservableProperty] private bool hasError;
 }
 
-public partial class BankerViewModel : ObservableObject, ISimulationAreaViewModel
+public partial class BankerViewModel : ObservableObject, ISimulationAreaViewModel, ISimulationExportContext
 {
     private readonly SimulationCatalog _catalog;
+    private readonly SimulationConfigurationPresenter<BankerInput> _configuration;
     private QuizPromptVisual? _currentQuiz;
+    private BankerInput? _simulationInput;
+    private BankerResourceRequest? _lastRequest;
+    private BankerRequestResult? _lastRequestResult;
 
     [ObservableProperty] private string resourceNamesInput = "A, B, C, D";
     [ObservableProperty] private string availableInput = "1, 5, 2, 0";
     [ObservableProperty] private string requestProcessId = "P1";
     [ObservableProperty] private string requestAmountsInput = "0, 0, 2, 0";
     [ObservableProperty] private string requestStatus = "Kiểm tra request trên bản sao trạng thái đầu vào.";
+    [ObservableProperty] private string requestOutcomeKind = "NotChecked";
+    [ObservableProperty] private string requestOutcomeLabel = "Chưa kiểm tra";
+    [ObservableProperty] private string requestSafeSequence = string.Empty;
     [ObservableProperty] private bool showAllocationEdges = true;
     [ObservableProperty] private bool showNeedEdges = true;
     [ObservableProperty] private bool showEdgeLabels = true;
@@ -42,6 +50,17 @@ public partial class BankerViewModel : ObservableObject, ISimulationAreaViewMode
     public BankerViewModel(SimulationCatalog catalog)
     {
         _catalog = catalog;
+        _configuration = new(SimulationResultExportService.ConfigurationEquals,
+            input => $"{input.Processes.Count} tiến trình · {input.ResourceNames.Count} tài nguyên · Available [{string.Join(",", input.Available)}]");
+        _configuration.Changed += (_, _) => NotifyConfigurationProperties();
+        PropertyChanged += (_, args) =>
+        {
+            if (args.PropertyName == nameof(ResourceNamesInput)) OnPropertyChanged(nameof(ResourceVectorOrder));
+            if (args.PropertyName is nameof(ResourceNamesInput) or nameof(AvailableInput)) RefreshConfigurationState();
+            if (args.PropertyName == nameof(RequestProcessId)) NotifyRequestProcessProperties();
+            if (args.PropertyName is nameof(RequestProcessId) or nameof(RequestAmountsInput)) ClearRequestResult();
+        };
+        MatrixRows.CollectionChanged += OnMatrixRowsChanged;
         Playback.SnapshotUpdated += OnSnapshotUpdated;
         LoadPreset("safe");
     }
@@ -52,9 +71,100 @@ public partial class BankerViewModel : ObservableObject, ISimulationAreaViewMode
     public string Title => "Cấp phát tài nguyên · Banker";
     public string Subtitle => "Safety algorithm, kiểm tra Request và đồ thị Need/Allocation.";
     public string VirtualClockLabel => Snapshot is null ? "bước 0" : $"bước {Snapshot.StepNumber}";
-    public IReadOnlyList<BankerPreset> Presets => SimulationPresets.Banker;
+    public SimulationConfigurationStatus ConfigurationStatus => _configuration.Status;
+    public string ConfigurationStatusLabel => _configuration.StatusLabel;
+    public string ConfigurationStatusColor => _configuration.StatusColor;
+    public string ConfigurationWarningText => _configuration.WarningText;
+    public string AppliedConfigurationSummary => _configuration.AppliedSummary;
+    public string ConfigurationChangesSummary => _configuration.ChangesSummary;
+    public string ResourceVectorOrder => Split(ResourceNamesInput).Length == 0
+        ? "Thứ tự vector: chưa có tài nguyên"
+        : "Thứ tự vector: " + string.Join(" → ", Split(ResourceNamesInput));
+    public string AppliedResourceVectorOrder => _simulationInput is null ? "Thứ tự tài nguyên đã áp dụng: —"
+        : "Thứ tự tài nguyên đã áp dụng: " + string.Join(" → ", _simulationInput.ResourceNames);
+    public IReadOnlyList<PresetChoice<BankerPreset>> Presets { get; } = SimulationPresets.Banker
+        .Select(preset => new PresetChoice<BankerPreset>(preset.Key, preset.Label, preset.Description, preset)).ToArray();
     public ObservableCollection<BankerMatrixRowItem> MatrixRows { get; } = [];
     public BankerSnapshot? Snapshot => Playback.CurrentSnapshot;
+    public IReadOnlyList<string> AppliedProcessIds => _simulationInput?.Processes.Select(process => process.Id).ToArray() ?? [];
+    public string RequestConfigurationNotice => _simulationInput is null
+        ? "Tạo mô phỏng Banker để kiểm tra request."
+        : TryBuild(out var draft, out _) && SimulationResultExportService.ConfigurationEquals(_simulationInput, draft)
+            ? "Request sử dụng cấu hình Banker đã áp dụng."
+            : "Có thay đổi Banker chưa áp dụng. Request vẫn dùng cấu hình đã áp dụng bên dưới.";
+    public string RequestProcessAllocationText => FormatSelectedRequestVector(static process => process.Allocation);
+    public string RequestProcessMaxText => FormatSelectedRequestVector(static process => process.MaxDemand);
+    public string RequestProcessNeedText => FormatSelectedRequestVector(process => process.MaxDemand.Select((value, index) => value - process.Allocation[index]).ToArray());
+    public string RequestAvailableBeforeText => _simulationInput is null ? "—" : Fmt(_simulationInput.ResourceNames, _simulationInput.Available);
+    public string RequestAvailableAfterText => _lastRequestResult?.Disposition is BankerRequestDisposition.Granted or BankerRequestDisposition.WouldBeUnsafe
+        ? Fmt(_simulationInput!.ResourceNames, _lastRequestResult.AvailableAfterEvaluation) : "—";
+    public string RequestProcessAllocationAfterText => RequestProcessAfterVector(need: false);
+    public string RequestProcessNeedAfterText => RequestProcessAfterVector(need: true);
+    public bool IsRequestGranted => RequestOutcomeKind == "Granted";
+    public bool IsRequestWaiting => RequestOutcomeKind == "WaitForResources";
+    public bool IsRequestUnsafe => RequestOutcomeKind == "WouldBeUnsafe";
+    public bool IsRequestInvalid => RequestOutcomeKind == "InvalidInput";
+    public bool CanExportResult(string target) => target switch
+    {
+        "banker-request" => _simulationInput is not null && _lastRequestResult is not null,
+        "default" => Snapshot is not null && TryBuild(out var current, out _) && SimulationResultExportService.ConfigurationEquals(_simulationInput, current),
+        _ => false
+    };
+
+    public bool TryCaptureExportData(string target, out SimulationExportData? data, out string? error)
+    {
+        data = null;
+        if (target == "banker-request")
+        {
+            if (_simulationInput is null || _lastRequestResult is null)
+            { error = "Hãy kiểm tra một Resource Request trước khi xuất UC-08."; return false; }
+            data = new("banker-request", $"Resource Request · {RequestProcessId}", _simulationInput,
+                BankerRequestExportResult.Create(_simulationInput, RequestProcessId, RequestAmountsInput, _lastRequest, _lastRequestResult));
+            error = SimulationResultExportService.Validate(data);
+            return error is null;
+        }
+        if (target != "default") { error = "Không hỗ trợ loại kết quả yêu cầu."; return false; }
+        if (!TryBuild(out var input, out error)) return false;
+        if (Snapshot is null || !SimulationResultExportService.ConfigurationEquals(_simulationInput, input))
+        { error = "Ma trận tài nguyên đã thay đổi. Hãy tạo lại mô phỏng trước khi xuất."; return false; }
+        BankerResourceRequest? request = null;
+        BankerRequestResult? requestResult = null;
+        if (TryVec(RequestAmountsInput, input!.ResourceNames.Count, out var amounts) && _lastRequest is not null &&
+            _lastRequestResult is not null && _lastRequest.ProcessId == RequestProcessId && _lastRequest.Amounts.SequenceEqual(amounts))
+        { request = _lastRequest; requestResult = _lastRequestResult; }
+        data = new("banker", "Banker and Resource Request", input, new BankerExportResult(Snapshot, request, requestResult));
+        error = SimulationResultExportService.Validate(data);
+        return error is null;
+    }
+
+    public void SetExportStatus(string message) => StatusText = message;
+
+    private void RefreshConfigurationState()
+    {
+        if (TryBuild(out var input, out var error)) _configuration.ObserveDraft(input!);
+        else _configuration.FailDraft(error ?? "Ma trận Banker không hợp lệ.");
+    }
+
+    private void NotifyConfigurationProperties()
+    {
+        OnPropertyChanged(nameof(ConfigurationStatus)); OnPropertyChanged(nameof(ConfigurationStatusLabel));
+        OnPropertyChanged(nameof(ConfigurationStatusColor)); OnPropertyChanged(nameof(ConfigurationWarningText));
+        OnPropertyChanged(nameof(AppliedConfigurationSummary)); OnPropertyChanged(nameof(ConfigurationChangesSummary));
+        OnPropertyChanged(nameof(CanExportResult));
+        OnPropertyChanged(nameof(RequestConfigurationNotice));
+        OnPropertyChanged(nameof(AppliedResourceVectorOrder));
+    }
+
+    private void OnMatrixRowsChanged(object? sender, NotifyCollectionChangedEventArgs args)
+    {
+        if (args.OldItems is not null)
+            foreach (BankerMatrixRowItem row in args.OldItems) row.PropertyChanged -= OnMatrixRowChanged;
+        if (args.NewItems is not null)
+            foreach (BankerMatrixRowItem row in args.NewItems) row.PropertyChanged += OnMatrixRowChanged;
+        RefreshConfigurationState();
+    }
+
+    private void OnMatrixRowChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs args) => RefreshConfigurationState();
     public SimulationActionVisual CurrentAction => SimulationActionNarrator.Describe(Area, Snapshot?.Events.LastOrDefault());
     public IReadOnlyList<PseudocodeLineVisual> PseudocodeSteps => SimulationActionNarrator.GetPseudocode(Area, CurrentAction.ActivePseudocodeIndex);
     public QuizPromptVisual? CurrentQuiz => _currentQuiz;
@@ -126,12 +236,41 @@ public partial class BankerViewModel : ObservableObject, ISimulationAreaViewMode
     }
 
     [RelayCommand]
+    private void RemoveMatrixRow(BankerMatrixRowItem? row)
+    {
+        if (row is not null && MatrixRows.Count > 1) MatrixRows.Remove(row);
+    }
+
+    [RelayCommand]
     private void CreateSimulation()
     {
-        if (!TryBuild(out var input, out var err)) { StatusText = err!; return; }
+        if (!TryBuild(out var input, out var err)) { StatusText = err!; _configuration.FailDraft(err!); return; }
+        var ticket = _configuration.BeginApply(input!);
         var res = _catalog.CreateBankerSession(input!);
-        if (!res.Succeeded) { StatusText = string.Join(" · ", res.Errors.Select(e => e.Message)); return; }
+        if (!res.Succeeded)
+        {
+            var message = string.Join(" · ", res.Errors.Select(e => e.Message));
+            StatusText = message; _configuration.FailApply(ticket, message); return;
+        }
+        _simulationInput = input;
+        _lastRequest = null;
+        _lastRequestResult = null;
+        if (!input!.Processes.Any(process => StringComparer.OrdinalIgnoreCase.Equals(process.Id, RequestProcessId)))
+            RequestProcessId = input.Processes.FirstOrDefault()?.Id ?? string.Empty;
+        _configuration.CompleteApply(ticket, input!);
+        PresetChoice<BankerPreset>.SelectOnly(Presets, preset => SimulationResultExportService.ConfigurationEquals(preset.Input, input));
         Playback.Attach(res.Session!);
+        RequestAmountsInput = string.Join(", ", Enumerable.Repeat(0, input.ResourceNames.Count));
+        RequestOutcomeKind = "NotChecked";
+        NotifyRequestOutcomeFlags();
+        RequestOutcomeLabel = "Chưa kiểm tra";
+        RequestSafeSequence = string.Empty;
+        RequestStatus = "Request test sử dụng cấu hình Banker đã áp dụng và không sửa phiên playback.";
+        OnPropertyChanged(nameof(AppliedProcessIds));
+        OnPropertyChanged(nameof(AppliedResourceVectorOrder));
+        NotifyRequestProcessProperties();
+        OnPropertyChanged(nameof(CanExportResult));
+        OnPropertyChanged(nameof(RequestConfigurationNotice));
         StatusText = $"Đã tạo Banker ({input!.Processes.Count} × {input.ResourceNames.Count}).";
         BuildQuiz();
         NotifyAll();
@@ -140,10 +279,93 @@ public partial class BankerViewModel : ObservableObject, ISimulationAreaViewMode
     [RelayCommand]
     private void TestRequest()
     {
-        if (!TryBuild(out var input, out var err)) { RequestStatus = err!; return; }
-        if (!TryVec(RequestAmountsInput, input!.ResourceNames.Count, out var req)) { RequestStatus = "Vector request không hợp lệ."; return; }
-        var res = _catalog.TestBankerRequest(input, new BankerResourceRequest(RequestProcessId, req));
-        RequestStatus = res.Succeeded ? res.Message : string.Join(" · ", res.Errors.Select(e => e.Message));
+        var input = _simulationInput;
+        if (input is null) { SetInvalidRequest("Hãy tạo mô phỏng Banker trước khi kiểm tra request."); return; }
+        if (!TryVec(RequestAmountsInput, input.ResourceNames.Count, out var req))
+        { SetInvalidRequest($"Request cần đúng {input.ResourceNames.Count} số nguyên không âm."); return; }
+        var request = new BankerResourceRequest(RequestProcessId, req);
+        var result = _catalog.TestBankerRequest(input, request);
+        _lastRequest = request;
+        _lastRequestResult = result;
+        SetRequestOutcome(result);
+        OnPropertyChanged(nameof(CanExportResult));
+    }
+
+    private void SetInvalidRequest(string message)
+    {
+        _lastRequest = null;
+        _lastRequestResult = new BankerRequestResult(false, null, Array.Empty<string>(), Array.Empty<int>(),
+            [new SimulationError(SimulationErrorCode.InvalidInput, message)], message);
+        SetRequestOutcome(_lastRequestResult);
+        OnPropertyChanged(nameof(CanExportResult));
+    }
+
+    private void SetRequestOutcome(BankerRequestResult result)
+    {
+        var kind = result.Disposition switch
+        {
+            BankerRequestDisposition.Granted => "Granted",
+            BankerRequestDisposition.WaitForResources => "WaitForResources",
+            BankerRequestDisposition.WouldBeUnsafe => "WouldBeUnsafe",
+            _ => "InvalidInput"
+        };
+        RequestOutcomeKind = kind;
+        NotifyRequestOutcomeFlags();
+        RequestOutcomeLabel = kind switch
+        {
+            "Granted" => "Granted · Yêu cầu được chấp nhận",
+            "WaitForResources" => "WaitForResources · Tiến trình phải chờ tài nguyên",
+            "WouldBeUnsafe" => "WouldBeUnsafe · Từ chối vì trạng thái không an toàn",
+            _ => "InvalidInput · Yêu cầu không hợp lệ hoặc vượt quá Need"
+        };
+        RequestStatus = result.Succeeded ? result.Message : string.Join(Environment.NewLine, result.Errors.Select(item => item.Message));
+        RequestSafeSequence = result.SafeSequence.Count == 0 ? string.Empty
+            : $"{(result.Disposition == BankerRequestDisposition.WaitForResources ? "Safe sequence hiện tại" : "Safe sequence sau cấp phát giả định")}: {string.Join(" → ", result.SafeSequence)}";
+        OnPropertyChanged(nameof(RequestAvailableAfterText));
+        OnPropertyChanged(nameof(RequestProcessAllocationAfterText));
+        OnPropertyChanged(nameof(RequestProcessNeedAfterText));
+    }
+
+    private string FormatSelectedRequestVector(Func<BankerProcessInput, IEnumerable<int>> selector)
+    {
+        var process = _simulationInput?.Processes.FirstOrDefault(item => StringComparer.OrdinalIgnoreCase.Equals(item.Id, RequestProcessId));
+        return process is null ? "—" : Fmt(_simulationInput!.ResourceNames, selector(process).ToArray());
+    }
+
+    private void NotifyRequestProcessProperties()
+    {
+        OnPropertyChanged(nameof(RequestAvailableBeforeText)); OnPropertyChanged(nameof(RequestAvailableAfterText));
+        OnPropertyChanged(nameof(RequestProcessAllocationText)); OnPropertyChanged(nameof(RequestProcessMaxText));
+        OnPropertyChanged(nameof(RequestProcessNeedText)); OnPropertyChanged(nameof(RequestProcessAllocationAfterText));
+        OnPropertyChanged(nameof(RequestProcessNeedAfterText));
+    }
+
+    private void ClearRequestResult()
+    {
+        if (_lastRequestResult is null) return;
+        _lastRequest = null; _lastRequestResult = null;
+        RequestOutcomeKind = "NotChecked"; RequestOutcomeLabel = "Chưa kiểm tra";
+        NotifyRequestOutcomeFlags();
+        RequestStatus = "Thay đổi tiến trình hoặc Request. Hãy kiểm tra lại."; RequestSafeSequence = string.Empty;
+        OnPropertyChanged(nameof(CanExportResult)); OnPropertyChanged(nameof(RequestAvailableAfterText));
+        OnPropertyChanged(nameof(RequestProcessAllocationAfterText)); OnPropertyChanged(nameof(RequestProcessNeedAfterText));
+    }
+
+    private string RequestProcessAfterVector(bool need)
+    {
+        var process = _simulationInput?.Processes.FirstOrDefault(item => StringComparer.OrdinalIgnoreCase.Equals(item.Id, RequestProcessId));
+        if (process is null || _lastRequest is null || _lastRequestResult?.Disposition is not (BankerRequestDisposition.Granted or BankerRequestDisposition.WouldBeUnsafe) || _lastRequest.Amounts.Count != _simulationInput!.ResourceNames.Count)
+            return "—";
+        var values = process.Allocation.Select((value, index) => need
+            ? process.MaxDemand[index] - value - _lastRequest.Amounts[index]
+            : value + _lastRequest.Amounts[index]).ToArray();
+        return Fmt(_simulationInput.ResourceNames, values);
+    }
+
+    private void NotifyRequestOutcomeFlags()
+    {
+        OnPropertyChanged(nameof(IsRequestGranted)); OnPropertyChanged(nameof(IsRequestWaiting));
+        OnPropertyChanged(nameof(IsRequestUnsafe)); OnPropertyChanged(nameof(IsRequestInvalid));
     }
 
     private void ApplyInput(BankerInput input)
