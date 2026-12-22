@@ -7,11 +7,11 @@
 | Quyết định | Chuẩn hiện tại |
 |---|---|
 | Mục tiêu | Ứng dụng học tập mô phỏng lập lịch CPU, đồng bộ tiến trình, cấp phát tài nguyên Banker và bộ nhớ ảo. |
-| Nền tảng | C# WPF, Windows, `net10.0-windows`; solution `OsSim.slnx`. |
-| SDK | `global.json` pin .NET SDK `10.0.404`, cho phép roll-forward trong feature band. |
-| Kiến trúc | Modular monolith gồm `OsSim.Domain`, `OsSim.Application`, `OsSim.Wpf`; kiểm thử Domain và Application. |
-| UI | MVVM với CommunityToolkit.Mvvm 8.4.0; resource dictionary của WPF giữ palette/control style; không chứa nghiệp vụ mô phỏng trong code-behind. |
-| Trạng thái | Trong bộ nhớ; chưa có lưu/mở kịch bản, cơ sở dữ liệu hay dịch vụ mạng. |
+| Nền tảng | C# WPF trên Windows và Avalonia trên Linux/Windows; solution `OsSim.slnx`, ứng dụng cross-platform target `net10.0`. |
+| SDK | `global.json` chọn .NET SDK `10.0.116` làm baseline, cho phép roll-forward trong feature band. |
+| Kiến trúc | Modular monolith gồm `OsSim.Domain`, `OsSim.Application`, `OsSim.Wpf`, `OsSim.Avalonia`; kiểm thử Domain và Application. |
+| UI | WPF và Avalonia dùng các adapter MVVM riêng trên cùng Application/Domain; timer và file picker nằm trong presentation layer. |
+| Trạng thái | Snapshot phiên ở bộ nhớ; CPU–Memory hỗ trợ import/export JSON scenario; chưa lưu session đầy đủ, cơ sở dữ liệu hay dịch vụ mạng. |
 | Thời gian | Thời gian ảo, có thể lặp lại; actor mô phỏng không phải OS process/thread. |
 | Tích hợp | Không điều khiển tiến trình thật hay truy cập bộ nhớ thật của hệ điều hành. |
 
@@ -22,7 +22,7 @@
 3. Mỗi nghiệp vụ có một chủ sở hữu. Hợp đồng chung thuộc `Domain/Simulation`; luật riêng giữ trong module tương ứng.
 4. Cập nhật tài liệu chuẩn, API registry và sơ đồ UML liên quan trong cùng thay đổi với hợp đồng, phụ thuộc, class ownership, thuật toán hoặc luồng UI.
 5. Trạng thái API: `Planned` là thiết kế chưa có mã; `Implemented` có mã tương ứng; `Deprecated` không dùng cho mã mới và cần kế hoạch di chuyển. Không trình bày API Planned như thể đã chạy được.
-6. `Domain` và `Application` không tham chiếu WPF. Timer và hiển thị thuộc `Wpf`.
+6. `Domain` và `Application` không tham chiếu framework giao diện. Timer và hiển thị thuộc WPF hoặc Avalonia.
 7. Đầu vào hoặc lệnh không hợp lệ trả lỗi có kiểu và không làm đổi snapshot hiện tại. Exception chỉ dành cho lỗi bất biến nội bộ.
 8. Không thêm trạng thái global mutable, randomness ẩn, thread/process thật, cơ sở dữ liệu hoặc một playback controller thứ hai.
 9. Thay đổi thứ tự ưu tiên, quy tắc hòa, thứ tự hàng đợi, hoặc cách tính số liệu là thay đổi hợp đồng: cập nhật baseline, kiểm thử và UML liên quan.
@@ -31,9 +31,10 @@
 
 ```text
 OsSim.slnx
-├── src/OsSim.Domain                         # Không phụ thuộc WPF
+├── src/OsSim.Domain                         # Không phụ thuộc framework giao diện
 │   ├── Simulation                           # Contract, lỗi, event, session
 │   ├── Cpu                                  # Policy, lịch chạy, Gantt, metrics
+│   ├── CpuMemory                            # Ghép tick CPU với tham chiếu trang và frame
 │   ├── Synchronization                      # Actor ảo, tài nguyên, wait graph
 │   ├── ResourceAllocation                   # Banker safety algorithm và kiểm tra request
 │   └── Memory                               # Dịch địa chỉ, page table, TLB, thay trang
@@ -45,18 +46,20 @@ OsSim.slnx
 │   ├── Views                                # MainWindow shell và 4 màn hình mô phỏng
 │   ├── ViewModels                           # Điều hướng shell, từng mô-đun, model hiển thị
 │   └── Playback                             # PlaybackController dùng chung
+├── src/OsSim.Avalonia                       # Composition root, UI, MVVM và playback cross-platform
 └── tests
     ├── OsSim.Domain.Tests
     └── OsSim.Application.Tests
 ```
 
-Phụ thuộc được phép: `Wpf → Application → Domain`. Mỗi project kiểm thử tham chiếu project sản phẩm cần kiểm tra. `Domain` không tham chiếu `CommunityToolkit.Mvvm`; package MVVM chỉ ở WPF.
+Phụ thuộc được phép: `Wpf → Application → Domain` và `Avalonia → Application → Domain`. WPF và Avalonia không tham chiếu lẫn nhau. Mỗi project kiểm thử tham chiếu project sản phẩm cần kiểm tra. Domain và Application không tham chiếu framework UI.
 
 ## 4. Bảng mô-đun, thuật toán và hợp đồng vào/ra
 
 | Mô-đun | Thuật toán / kịch bản | Đầu vào chính | Đầu ra chính | Chủ sở hữu |
 |---|---|---|---|---|
 | Lập lịch CPU | FCFS; SJF không ngắt; SRTF; Priority không ngắt/có ngắt; Round Robin | Danh sách mã tiến trình, thời điểm đến, CPU burst, độ ưu tiên; quantum cho RR; overhead chuyển ngữ cảnh dạng số thập phân | Snapshot theo tick CPU và đoạn context switch, Gantt gồm đoạn rỗi/CS, hàng đợi ready, completion/turnaround/waiting/response, số lần/ tổng overhead chuyển ngữ cảnh | `CpuSchedulingModule`, `ICpuSchedulingPolicy` |
+| Thí nghiệm CPU–Memory | FCFS/RR × FIFO/LRU | Mỗi tiến trình có thời điểm đến và chuỗi VPN riêng; số frame, quantum, overhead | Tick CPU → `CpuExecutionTick` → `CpuPageTraceAdapter` → truy cập trang; snapshot Gantt, resident frames, hit/fault | `CpuMemoryModule`, `CpuPageTraceAdapter`, `CpuMemoryStudy` |
 | Đồng bộ tiến trình | Producer–Consumer với buffer hữu hạn, semaphore và mutex; Dining Philosophers kiểu lấy trái trước hoặc phân cấp tài nguyên | Sức chứa; số producer/consumer và số sản phẩm; hoặc số triết gia/bữa; lệnh chọn actor tùy chọn | Trạng thái actor, buffer/tài nguyên/hàng đợi, event, wait-for graph, chu trình deadlock | `SynchronizationModule`, `SynchronizationSnapshot` |
 | Cấp phát tài nguyên | Banker safety algorithm; kiểm tra cấp phát request trên trạng thái tạm | Tên tài nguyên, Available, Allocation, Max và request theo tiến trình | Need, Work, Finish, safe sequence hoặc unsafe state; kết quả request Granted/Wait/WouldBeUnsafe | `BankerModule`, `IBankerModule` |
 | Bộ nhớ ảo | Paging, dịch địa chỉ, TLB bật/tắt; FIFO, LRU, Optimal, Clock; TLB LRU; swap-in/out các trang bị thay | Chuỗi địa chỉ ảo, số bit địa chỉ, page size, frame count, chính sách, sức chứa TLB | VPN/offset/PFN/địa chỉ vật lý, page table, frame, TLB, swap pages, hit/miss/fault, replacement và swap I/O | `VirtualMemoryModule`, `IPageReplacementPolicy` |
@@ -78,6 +81,7 @@ Overhead được cộng khi CPU chuyển trực tiếp từ một tiến trình
 | R-CPU-01 | Chọn một trong sáu biến thể lập lịch | `CpuSchedulingInput` → `CpuSimulationSnapshot` | `CpuSchedulingModule`, các `ICpuSchedulingPolicy` | `CpuSchedulerView`, `CpuSchedulerViewModel` |
 | R-CPU-02 | Xem từng bước, CPU rỗi, Gantt và metric | `ISimulationSession<CpuSimulationSnapshot>` | `TimelineSimulationSession<T>` | Playback chung, KPI, Gantt, ready queue, bảng metric, nhật ký |
 | R-CPU-03 | So sánh sáu policy trên cùng dữ liệu và benchmark sáu preset từ 4 đến 48 tiến trình | `CpuBenchmarkService`, `CpuBenchmarkReport` | `CpuSchedulingModule`, sáu `ICpuSchedulingPolicy` | Bảng so sánh waiting/turnaround/response/utilization, thời gian chạy; xuất CSV/JSON kèm cấu hình workload |
+| R-INT-01 | Liên kết CPU Scheduling với bộ nhớ ảo theo từng tick CPU | `CpuMemoryInput` → `CpuMemorySnapshot` | `CpuSchedulingModule`, `CpuPageTraceAdapter`, `VirtualMemoryModule` | `CpuMemoryStudy` so FCFS/RR × FIFO/LRU trên cùng workload |
 | R-SYNC-01 | Minh họa producer/consumer, buffer đầy/rỗng và FIFO wake-up | `SynchronizationInput` scenario Producer–Consumer | `SynchronizationModule` | Actor, buffer, semaphore/mutex và wait queue |
 | R-SYNC-02 | So sánh deadlock và tránh deadlock | Dining Philosophers naive/resource-ordering | `SynchronizationModule` | Actor, forks, wait-for edges, deadlock cycles |
 | R-SYNC-03 | Chọn actor bằng tay hoặc chạy tự động xác định | `SimulationCommand` | `ReplayableSimulationSession<T>` | Chọn actor Ready; timer dùng dispatch tự động |
@@ -97,6 +101,8 @@ Overhead được cộng khi CPU chuyển trực tiếp từ một tiến trình
 | Đồng bộ tiến trình | Kịch bản mẫu tải sẵn → playback/chọn actor → diễn giải hành động → actor/resource/buffer/wait graph; tham số, metric và event log thu gọn | Producer/consumer hoặc philosopher trong mục cấu hình | Actor vừa dispatch pulse; buffer và hàng đợi phản ánh snapshot; thẻ diễn giải giải thích produce/consume/block/wake; RAG lấy từ `WaitForEdge` |
 | Cấp phát tài nguyên | Kịch bản mẫu tải sẵn → playback → diễn giải hành động → matrix/RAG; cấu hình, metric, request test và step log thu gọn | Resource names, Available, process IDs, Allocation/Max, request vector trong mục cấu hình/chi tiết | RAG có nút tiến trình/tài nguyên; cạnh liền `R → P` là Allocation, cạnh đứt `P → R` là Need claim chứ không phải request đang chờ; Work/tổng hiển thị trên nút tài nguyên; process vừa hoàn tất được pulse |
 | Bộ nhớ ảo | Kịch bản mẫu tải sẵn → playback → diễn giải hành động → chuỗi tham chiếu/luồng dịch/frame/swap; cấu hình, metric và event log thu gọn | Địa chỉ thập phân hoặc `0x` hex, cấu hình địa chỉ trong mục thiết lập | Thẻ diễn giải phân biệt TLB hit, page-table hit, page fault, replacement và swap; frame và swap disk phản ánh snapshot |
+| CPU–Memory | Chọn một trong sáu preset hoặc mở JSON → playback chung → bảng bốn tổ hợp scheduler/replacement → trạng thái CPU và frame | JSON workload có process ID, arrival, VPN sequence, frame count, quantum và context overhead | Mỗi bước ghép đúng CPU execution tick với hit/fault, frame và victim; xuất trace CSV hoặc scenario JSON |
+| Avalonia shell | Tab cho năm phân hệ, playback chung, mở/lưu JSON và xuất CSV/PNG cho CPU–Memory | Cấu hình trực tiếp trong tab hoặc scenario JSON | Dùng `SimulationCatalog` và `CpuMemoryStudy` từ Application; đổi tab sẽ dừng timer và đóng cửa sổ dispose playback |
 
 Code-behind hiện chỉ được dùng cho hook vòng đời của view khi binding không đáp ứng được. Parse input đơn giản, gọi use case, quản lý timer và chuyển snapshot sang chuỗi hiển thị thuộc ViewModel/controller; lỗi parse đầu vào được biểu diễn bằng `SimulationError` mã `InvalidInput`, còn thuật toán và luật validation vẫn ở Domain.
 
@@ -116,6 +122,10 @@ Các API bên dưới là hợp đồng nội bộ ổn định của v1. API c�
 | `ReplayableSimulationSession<T>` | Domain/Simulation | Chạy chuyển trạng thái theo command; lùi; bỏ nhánh tương lai khi tiến lại bằng lệnh mới | Implemented |
 | `CpuSchedulingInput`, `CpuSimulationSnapshot`, `CpuProcessState`, `GanttSegment`, `GanttSegmentKind`, `CpuMetrics` | Domain/Cpu | Thời gian CPU decimal; process state có ContextSwitching; Gantt phân biệt execution/idle/context switch; metrics số lượt và tổng overhead | Implemented |
 | `CpuSchedulingModule`, `ICpuSchedulingPolicy` | Domain/Cpu | Validate/tạo timeline; chọn tiến trình, quyết định ngắt và áp overhead khi đổi tiến trình | Implemented |
+| `CpuExecutionTick` | Domain/Cpu | PID, tick cục bộ và thời điểm bắt đầu của một đơn vị CPU đã chạy | Implemented |
+| `CpuMemoryInput`, `CpuMemoryWorkload`, `ProcessWorkload`, `CpuMemorySnapshot`, `CpuMemoryAccess`, `ScheduledPageAccess`, `ProcessPage` | Domain/CpuMemory | DTO immutable mô tả workload và kết quả CPU–Memory | Implemented |
+| `CpuMemoryModule` | Domain/CpuMemory | Tạo timeline CPU, chuyển execution tick thành page trace và chạy module Memory trên trace đó | Implemented |
+| `CpuPageTraceAdapter` | Domain/CpuMemory | Giữ thứ tự tick CPU và ánh xạ cặp PID/VPN sang địa chỉ thí nghiệm | Implemented |
 | `SynchronizationModule` | Domain/Synchronization | Validate/tạo replayable session cho hai scenario | Implemented |
 | `BankerInput`, `BankerProcessInput`, `BankerResourceRequest`, `BankerProcessSnapshot`, `BankerSnapshot`, `BankerRunState`, `BankerRequestDisposition`, `BankerRequestResult` | Domain/ResourceAllocation | Ma trận cấp phát, trạng thái Work/Finish, safe sequence và kết quả request test có kiểu | Implemented |
 | `IBankerModule`, `BankerModule` | Domain/ResourceAllocation | Safety algorithm theo từng bước; kiểm tra request trên bản sao trạng thái | Implemented |
@@ -124,6 +134,12 @@ Các API bên dưới là hợp đồng nội bộ ổn định của v1. API c�
 | `SimulationCatalog` | Application | Tạo session theo module, cung cấp Banker request test và tạo CPU benchmark service; constructor cho composition/injection | Implemented |
 | `CpuBenchmarkPreset`, `CpuBenchmarkResult`, `CpuBenchmarkReport` | Application | Sáu workload xác định, metrics so sánh theo policy, số tiến trình và thời gian chạy | Implemented |
 | `CpuBenchmarkService` | Application | So sánh 6 policy trên cùng workload; chạy 6 preset bất đồng bộ; xuất CSV/JSON có cấu hình tái lập | Implemented |
+| `CpuMemoryStudy` | Application | So sánh FCFS/RR × FIFO/LRU và benchmark bốn cỡ N xác định | Implemented |
+| `CpuMemoryFiles`, `CpuMemoryScenario`, `CpuMemoryBenchmark` | Application | Parse/serialize JSON scenario, xuất trace/summary/benchmark CSV | Implemented |
+| `CpuMemoryViewModel`, `CpuMemoryView` | Wpf/ViewModels, Wpf/Views | Chọn preset, mở/lưu scenario JSON, chạy lại so sánh, playback và xuất trace CSV | Implemented |
+| `OsSim.Avalonia.MainWindowViewModel` | Avalonia/ViewModels | Parse cấu hình giao diện, gọi `SimulationCatalog` cho bốn module và `CpuMemoryStudy` cho tích hợp; chiếu snapshot thành dòng trạng thái | Implemented |
+| `AvaloniaPlaybackController` | Avalonia/Playback | Timer trên Avalonia Dispatcher; play/pause/step/back/reset; một session đang hoạt động; dừng khi đổi tab hoặc đóng cửa sổ | Implemented |
+| `OsSim.Avalonia.MainWindow` | Avalonia | Tab CPU, Synchronization, Banker, Memory và CPU–Memory; dùng Avalonia StorageProvider và RenderTargetBitmap cho file picker/PNG | Implemented |
 | `ISimulationModuleFactory`, `DefaultSimulationModuleFactory` | Application | Tạo bộ bốn module Domain cho composition root; có thể thay factory để cung cấp module khác | Implemented |
 | `PlaybackController<T>` | Wpf/Playback | Điều khiển timer, đồng bộ timeline của trace cố định, hiển thị vị trí luồng tương tác và phát snapshot cuối sau thao tác tua | Implemented |
 | `MainWindowViewModel`, `SimulationArea`, `SimulationNavigationItem`, `ISimulationAreaViewModel` | Wpf/ViewModels | Composition bốn ViewModel mô-đun; chọn vùng đang xem; interface xác định vùng cho DataTemplate | Implemented |
@@ -179,6 +195,10 @@ DTO đầu vào/đầu ra là immutable record: `CpuSchedulingInput`/`CpuSimulat
 Sidebar button → MainWindowViewModel.SelectedArea → ContentControl DataTemplate → ViewModel mô-đun
 Form → Module ViewModel → SimulationCatalog → ISimulationModule → ISimulationSession
 CPU benchmark → CpuBenchmarkService → cùng workload × 6 policy → metrics → CSV/JSON
+CPU–Memory → CpuMemoryModule → CPU execution ticks → CpuPageTraceAdapter → VirtualMemoryModule → fault/hit/frame snapshot
+CPU–Memory comparison → CpuMemoryStudy → cùng workload × FCFS/RR × FIFO/LRU → playback, CSV/JSON/PNG
+WPF ViewModel / Avalonia ViewModel → SimulationCatalog → cùng Domain modules → cùng snapshot contract
+Avalonia playback timer → ISimulationSession → Avalonia ViewModel projection → Avalonia binding
 Composition Root → DefaultSimulationModuleFactory → SimulationCatalog → module contracts
 Banker request → BankerViewModel → SimulationCatalog → IBankerModule.TestRequest → immutable tentative state → safety result
 Khi ViewModel được tạo, nó nạp kịch bản mẫu xác định trước; người học bấm playback để tiến/lùi hoặc phát.
@@ -186,7 +206,7 @@ Playback button/timer/timeline → PlaybackController → ISimulationSession.Ste
 ISimulationSession result + StepPosition/StepCount → PlaybackController timeline label → ViewModel projection → visual + SimulationActionNarrator → WPF binding
 ```
 
-Timer thuộc WPF Dispatcher. Bước tay, tua và timer gọi cùng hợp đồng session; chỉ command factory cho biết dispatch actor tay hay tự động. Tua chỉ áp dụng cho trace có tổng số bước cố định; luồng tương tác báo vị trí đang chạy và không hứa trước thời lượng. Nhịp mặc định 1.8 giây mỗi bước, cho phép điều chỉnh 0.5–5 giây để đọc phần diễn giải. Domain không ngủ, không biết dispatcher, và không tự chạy nền.
+WPF timer thuộc Dispatcher của WPF, còn Avalonia timer thuộc Avalonia Dispatcher. Cả hai gọi cùng hợp đồng session. Avalonia giữ một playback controller dùng chung giữa các tab và dừng khi đổi phân hệ hoặc đóng cửa sổ. Domain không ngủ, không biết dispatcher, và không tự chạy nền.
 
 ## 10. Kiểm tra đầu vào và biên phiên
 

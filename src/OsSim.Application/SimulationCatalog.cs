@@ -1,4 +1,5 @@
 using OsSim.Domain.Cpu;
+using OsSim.Domain.CpuMemory;
 using OsSim.Domain.Memory;
 using OsSim.Domain.ResourceAllocation;
 using OsSim.Domain.Simulation;
@@ -41,6 +42,11 @@ public sealed class SimulationCatalog
 
     public SimulationCreationResult<CpuSimulationSnapshot> CreateCpuSession(CpuSchedulingInput input) =>
         _cpu.CreateSession(input);
+
+    public SimulationCreationResult<CpuMemorySnapshot> CreateCpuMemorySession(CpuMemoryInput input) =>
+        new CpuMemoryModule(_cpu, _memory).CreateSession(input);
+
+    public CpuMemoryStudy CreateCpuMemoryStudy() => new(new CpuMemoryModule(_cpu, _memory));
 
     public SimulationCreationResult<SynchronizationSnapshot> CreateSynchronizationSession(SynchronizationInput input) =>
         _synchronization.CreateSession(input);

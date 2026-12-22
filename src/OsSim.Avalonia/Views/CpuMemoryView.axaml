@@ -1,0 +1,28 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:controls="using:OsSim.Avalonia.Controls" x:Class="OsSim.Avalonia.Views.CpuMemoryView">
+  <ScrollViewer HorizontalScrollBarVisibility="Auto"><StackPanel Margin="22" Spacing="14"><controls:PlaybackControls DataContext="{Binding CpuMemoryPlayback}"/><StackPanel Margin="12" Spacing="8">
+          <TextBlock Text="Runs shared CPU execution ticks through the existing VirtualMemoryModule for FCFS/RR × FIFO/LRU." TextWrapping="Wrap" />
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <ComboBox ItemsSource="{Binding Presets}" SelectedItem="{Binding SelectedPreset}" Width="290">
+              <ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding Name}" /></DataTemplate></ComboBox.ItemTemplate>
+            </ComboBox>
+            <Button Content="Load preset" Command="{Binding LoadSelectedPresetCommand}" />
+            <Button Content="Run integration" Command="{Binding RunCpuMemoryCommand}" />
+            <Button Content="Benchmark N=8,16,32,64" Command="{Binding RunBenchmarkCommand}" />
+            <Button Content="Open JSON…" Click="OnOpenCpuMemoryJson" />
+            <Button Content="Save JSON…" Click="OnSaveCpuMemoryJson" />
+            <Button Content="Export CSV…" Click="OnExportCpuMemoryCsv" />
+            <Button Content="Capture PNG…" Click="OnCapturePng" />
+          </StackPanel>
+          <Expander Header="Scenario JSON" IsExpanded="False"><TextBox Text="{Binding CpuMemoryJson, Mode=TwoWay}" AcceptsReturn="True" Height="170" TextWrapping="Wrap"/></Expander>
+          <Border x:Name="CpuMemoryReport" Classes="card"><StackPanel Spacing="12">
+            <TextBlock Text="CPU–MEMORY COMPARISON" FontSize="18" FontWeight="Bold"/>
+            <TextBlock Text="Bốn kết hợp chính sách dùng chung workload và cùng bước playback." Classes="muted"/>
+            <Grid ColumnDefinitions="130,70,70,*,200" Margin="4,6"><TextBlock Text="POLICY" FontWeight="Bold"/><TextBlock Grid.Column="1" Text="FAULTS" FontWeight="Bold"/><TextBlock Grid.Column="2" Text="HITS" FontWeight="Bold"/><TextBlock Grid.Column="3" Text="FRAME STATE" FontWeight="Bold"/><TextBlock Grid.Column="4" Text="LATEST ACCESS" FontWeight="Bold"/></Grid>
+            <ItemsControl ItemsSource="{Binding CpuMemoryRows}"><ItemsControl.ItemTemplate><DataTemplate><StackPanel><Grid ColumnDefinitions="130,70,70,*,200" Margin="4,5"><TextBlock Text="{Binding Policy}" FontWeight="SemiBold"/><TextBlock Grid.Column="1" Text="{Binding PageFaults}"/><TextBlock Grid.Column="2" Text="{Binding PageHits}"/><TextBlock Grid.Column="3" Text="{Binding Frames}" TextWrapping="Wrap"/><TextBlock Grid.Column="4" Text="{Binding LatestAccess}" TextWrapping="Wrap"/></Grid><Border Height="8" Width="{Binding BarWidth}" HorizontalAlignment="Left" Background="{DynamicResource PrimaryContainerBrush}" CornerRadius="4" Margin="4,0,0,4"/></StackPanel></DataTemplate></ItemsControl.ItemTemplate></ItemsControl>
+            <TextBlock Text="Integrated trace and current access" FontWeight="Bold"/><ItemsControl ItemsSource="{Binding CpuMemoryPlayback.OutputLines}"/>
+            <TextBlock Text="Benchmark" FontSize="16" FontWeight="Bold" Margin="0,8,0,0"/><TextBlock Text="{Binding BenchmarkStatus}" Classes="muted"/>
+            <Grid ColumnDefinitions="55,125,125,100,100,140" Margin="4,3"><TextBlock Text="N" FontWeight="Bold"/><TextBlock Grid.Column="1" Text="CPU" FontWeight="Bold"/><TextBlock Grid.Column="2" Text="Memory" FontWeight="Bold"/><TextBlock Grid.Column="3" Text="Faults" FontWeight="Bold"/><TextBlock Grid.Column="4" Text="Virtual time" FontWeight="Bold"/><TextBlock Grid.Column="5" Text="Median ms" FontWeight="Bold"/></Grid>
+            <ItemsControl ItemsSource="{Binding BenchmarkRows}"><ItemsControl.ItemTemplate><DataTemplate><Grid ColumnDefinitions="55,125,125,100,100,140" Margin="4,3"><TextBlock Text="{Binding N}"/><TextBlock Grid.Column="1" Text="{Binding Scheduling}"/><TextBlock Grid.Column="2" Text="{Binding Replacement}"/><TextBlock Grid.Column="3" Text="{Binding PageFaults}"/><TextBlock Grid.Column="4" Text="{Binding VirtualTime}"/><TextBlock Grid.Column="5" Text="{Binding MedianMilliseconds, StringFormat={}{0:F3}}"/></Grid></DataTemplate></ItemsControl.ItemTemplate></ItemsControl>
+          </StackPanel></Border>
+        </StackPanel></StackPanel></ScrollViewer>
+</UserControl>

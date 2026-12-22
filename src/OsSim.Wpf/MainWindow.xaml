@@ -24,6 +24,9 @@
         <DataTemplate DataType="{x:Type viewModels:BankerViewModel}">
             <views:BankerView />
         </DataTemplate>
+        <DataTemplate DataType="{x:Type viewModels:CpuMemoryViewModel}">
+            <views:CpuMemoryView />
+        </DataTemplate>
     </Window.Resources>
 
     <Grid>

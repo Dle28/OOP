@@ -1,6 +1,6 @@
 # OS Simulation Studio
 
-Educational Windows desktop application for CPU scheduling, process synchronization, Banker resource allocation, and virtual memory.
+Educational desktop application for CPU scheduling, process synchronization, Banker resource allocation, virtual memory, and integrated CPU–Memory studies.
 
 ## Read first
 
@@ -13,18 +13,34 @@ Read [`docs/00-BASELINE.md`](docs/00-BASELINE.md) before changing code. It is th
 | `src/OsSim.Domain` | Simulation contracts, CPU/synchronization/Banker/memory rules, sessions, and snapshots. |
 | `src/OsSim.Application` | Module catalog and application-facing session creation/use cases. |
 | `src/OsSim.Wpf` | WPF views, MVVM view models, playback timer, and composition root. |
+| `src/OsSim.Avalonia` | Cross-platform Avalonia views, MVVM adapter, playback timer, storage pickers, and composition root. |
 | `tests/OsSim.Domain.Tests` | Algorithm, validation, state-transition, and session contract tests. |
 | `tests/OsSim.Application.Tests` | Catalog and module wiring tests. |
 
 ## Build and run
 
-Requires the .NET 10 SDK and Windows Desktop targeting support.
+Requires .NET SDK 10.0.116 or a newer .NET 10 feature band. `global.json` allows feature-band roll-forward. WPF runs on Windows. Avalonia runs on Linux and Windows.
+
+### Windows and WPF
 
 ```powershell
+dotnet restore OsSim.slnx
 dotnet build OsSim.slnx
 dotnet test OsSim.slnx
-dotnet run --project src/OsSim.Wpf/OsSim.Wpf.csproj
+dotnet run --project .\src\OsSim.Wpf\OsSim.Wpf.csproj
 ```
+
+### Linux and Avalonia
+
+```bash
+dotnet restore ./src/OsSim.Avalonia/OsSim.Avalonia.csproj
+dotnet build ./src/OsSim.Avalonia/OsSim.Avalonia.csproj
+dotnet run --project ./src/OsSim.Avalonia/OsSim.Avalonia.csproj
+dotnet test ./tests/OsSim.Domain.Tests/OsSim.Domain.Tests.csproj
+dotnet test ./tests/OsSim.Application.Tests/OsSim.Application.Tests.csproj
+```
+
+On Linux, build and test the cross-platform projects directly. The WPF project cannot launch there.
 
 The backend is an in-process modular domain/application layer; no web API, database, or external service is required. The application uses deterministic in-memory scenarios only. It does not start real OS processes or access real virtual memory.
 

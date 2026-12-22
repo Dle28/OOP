@@ -1,0 +1,14 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" x:Class="OsSim.Avalonia.Controls.PlaybackControls">
+  <Border Classes="card" Padding="12,10">
+    <Grid RowDefinitions="Auto,Auto" ColumnDefinitions="Auto,Auto,Auto,Auto,Auto,*,Auto">
+      <Button Content="⟲ Đầu" Command="{Binding ResetCommand}" Margin="2"/>
+      <Button Grid.Column="1" Content="◀ Lùi" Command="{Binding StepBackwardCommand}" Margin="2"/>
+      <Button Grid.Column="2" Content="▶ Phát" Command="{Binding PlayCommand}" Margin="2"/>
+      <Button Grid.Column="3" Content="Ⅱ Dừng" Command="{Binding PauseCommand}" Margin="2"/>
+      <Button Grid.Column="4" Content="Tiến ▶" Command="{Binding StepForwardCommand}" Margin="2"/>
+      <TextBlock Grid.Column="6" Text="{Binding TimelineLabel}" VerticalAlignment="Center" Margin="12,0,4,0" FontWeight="SemiBold"/>
+      <Slider Grid.Row="1" Grid.ColumnSpan="6" Minimum="0" Maximum="{Binding TimelineMaximum}" Value="{Binding TimelinePosition, Mode=TwoWay}" IsEnabled="{Binding HasTimeline}" TickFrequency="1" IsSnapToTickEnabled="True" Margin="3,8,18,0"/>
+      <StackPanel Grid.Row="1" Grid.Column="6" Orientation="Horizontal" Spacing="6" Margin="8,8,0,0" VerticalAlignment="Center"><TextBlock Text="Tốc độ" Classes="muted" VerticalAlignment="Center"/><Slider Minimum="0.25" Maximum="5" Width="110" Value="{Binding PlaybackSpeed, Mode=TwoWay}"/><TextBlock Text="{Binding StatusMessage}" Classes="muted" VerticalAlignment="Center"/></StackPanel>
+    </Grid>
+  </Border>
+</UserControl>

@@ -1,0 +1,15 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:controls="using:OsSim.Avalonia.Controls" x:Class="OsSim.Avalonia.Views.VirtualMemoryView">
+  <ScrollViewer HorizontalScrollBarVisibility="Auto"><StackPanel Margin="22" Spacing="14"><controls:PlaybackControls DataContext="{Binding MemoryPlayback}"/><StackPanel Margin="12" Spacing="8">
+          <TextBlock Text="Page references (decimal or 0x hexadecimal; comma, semicolon, or whitespace separated)" FontWeight="SemiBold" />
+          <TextBox Text="{Binding MemoryReferences}" />
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <TextBlock Text="Algorithm" VerticalAlignment="Center" /><ComboBox ItemsSource="{Binding MemoryAlgorithms}" SelectedItem="{Binding SelectedMemoryAlgorithm}" Width="150" />
+            <TextBlock Text="Frames" VerticalAlignment="Center" /><TextBox Text="{Binding MemoryFrames}" Width="55" />
+            <TextBlock Text="TLB capacity" VerticalAlignment="Center" /><TextBox Text="{Binding MemoryTlbCapacity}" Width="55" />
+            <TextBlock Text="Page size" VerticalAlignment="Center" /><TextBox Text="{Binding MemoryPageSize}" Width="55" />
+            <TextBlock Text="Address bits" VerticalAlignment="Center" /><TextBox Text="{Binding MemoryAddressBits}" Width="55" />
+            <Button Content="Run memory" Command="{Binding RunMemoryCommand}" />
+          </StackPanel>
+          <Border Classes="card"><StackPanel Spacing="8"><TextBlock Text="RAM FRAMES" FontWeight="Bold"/><ItemsControl ItemsSource="{Binding MemorySnapshot.Frames}"><ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel ItemWidth="145" ItemHeight="85"/></ItemsPanelTemplate></ItemsControl.ItemsPanel><ItemsControl.ItemTemplate><DataTemplate><Border Background="{DynamicResource PrimarySoftBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="8" Padding="10" Margin="3"><StackPanel><TextBlock Text="{Binding Index, StringFormat=Frame {0}}" FontWeight="Bold"/><TextBlock Text="{Binding VirtualPageNumber, StringFormat=VPN {0}}"/></StackPanel></Border></DataTemplate></ItemsControl.ItemTemplate></ItemsControl><TextBlock Text="TLB" FontWeight="Bold"/><ItemsControl ItemsSource="{Binding MemorySnapshot.Tlb}"/><TextBlock Text="PAGE TABLE" FontWeight="Bold"/><ItemsControl ItemsSource="{Binding MemorySnapshot.PageTable}"><ItemsControl.ItemTemplate><DataTemplate><Grid ColumnDefinitions="100,100,100,120" Margin="3"><TextBlock Text="{Binding VirtualPageNumber, StringFormat=VPN {0}}"/><TextBlock Grid.Column="1" Text="{Binding FrameIndex, StringFormat=Frame {0}}"/><TextBlock Grid.Column="2" Text="{Binding IsPresent, StringFormat=Present: {0}}"/><TextBlock Grid.Column="3" Text="{Binding IsDirty, StringFormat=Dirty: {0}}"/></Grid></DataTemplate></ItemsControl.ItemTemplate></ItemsControl><TextBlock Text="Page table and swap state follow the current simulation snapshot." Classes="muted"/></StackPanel></Border><ItemsControl ItemsSource="{Binding MemoryPlayback.OutputLines}" />
+        </StackPanel></StackPanel></ScrollViewer>
+</UserControl>

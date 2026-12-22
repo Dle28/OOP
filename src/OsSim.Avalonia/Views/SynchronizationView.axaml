@@ -1,0 +1,21 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:controls="using:OsSim.Avalonia.Controls" x:Class="OsSim.Avalonia.Views.SynchronizationView">
+  <ScrollViewer HorizontalScrollBarVisibility="Auto"><StackPanel Margin="22" Spacing="14"><controls:PlaybackControls DataContext="{Binding SynchronizationPlayback}"/><StackPanel Margin="12" Spacing="8">
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <TextBlock Text="Scenario" VerticalAlignment="Center" /><ComboBox ItemsSource="{Binding SynchronizationScenarios}" SelectedItem="{Binding SelectedSynchronizationScenario}" Width="220" />
+            <TextBlock Text="Dining mode" VerticalAlignment="Center" /><ComboBox ItemsSource="{Binding DiningModes}" SelectedItem="{Binding SelectedDiningMode}" Width="190" />
+            <Button Content="Run synchronization" Command="{Binding RunSynchronizationCommand}" />
+          </StackPanel>
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <TextBlock Text="Buffer" VerticalAlignment="Center" /><TextBox Text="{Binding SyncBufferCapacity}" Width="55" />
+            <TextBlock Text="Producers" VerticalAlignment="Center" /><TextBox Text="{Binding SyncProducerCount}" Width="55" />
+            <TextBlock Text="Consumers" VerticalAlignment="Center" /><TextBox Text="{Binding SyncConsumerCount}" Width="55" />
+            <TextBlock Text="Items / actor" VerticalAlignment="Center" /><TextBox Text="{Binding SyncItemsPerActor}" Width="55" />
+            <TextBlock Text="Philosophers" VerticalAlignment="Center" /><TextBox Text="{Binding SyncPhilosopherCount}" Width="55" />
+            <TextBlock Text="Meals" VerticalAlignment="Center" /><TextBox Text="{Binding SyncMeals}" Width="55" />
+          </StackPanel>
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <TextBlock Text="Actor từng bước" VerticalAlignment="Center" /><ComboBox ItemsSource="{Binding SyncActorOptions}" SelectedItem="{Binding ManualActorId}" Width="240"/>
+          </StackPanel>
+          <Border Classes="card"><StackPanel Spacing="8"><TextBlock Text="ACTORS" FontWeight="Bold"/><ItemsControl ItemsSource="{Binding SynchronizationSnapshot.Actors}"><ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel><ItemsControl.ItemTemplate><DataTemplate><Border Background="{DynamicResource PrimarySoftBrush}" CornerRadius="8" Padding="10" Margin="3" Width="175"><StackPanel><TextBlock Text="{Binding Id}" FontWeight="Bold"/><TextBlock Text="{Binding Role}"/><TextBlock Text="{Binding State}"/><TextBlock Text="{Binding CompletedWork, StringFormat=Completed: {0}}" Classes="muted"/><TextBlock Text="{Binding WaitingFor, StringFormat=Waiting for: {0}}" Classes="muted"/></StackPanel></Border></DataTemplate></ItemsControl.ItemTemplate></ItemsControl><TextBlock Text="BUFFER" FontWeight="Bold"/><ItemsControl ItemsSource="{Binding SynchronizationSnapshot.Buffer}"><ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel><ItemsControl.ItemTemplate><DataTemplate><Border Background="{DynamicResource PrimaryContainerBrush}" CornerRadius="6" Padding="12" Margin="3"><TextBlock Text="{Binding}" Foreground="White" FontWeight="Bold"/></Border></DataTemplate></ItemsControl.ItemTemplate></ItemsControl><TextBlock Text="RESOURCES AND WAITER QUEUES" FontWeight="Bold"/><ItemsControl ItemsSource="{Binding SynchronizationSnapshot.Resources}"/><TextBlock Text="WAIT-FOR GRAPH · actual snapshot edges" FontWeight="Bold"/><ItemsControl ItemsSource="{Binding SyncWaitGraphRows}"/><ItemsControl ItemsSource="{Binding SyncDeadlockCycles}"/></StackPanel></Border><ItemsControl ItemsSource="{Binding SynchronizationPlayback.OutputLines}" />
+        </StackPanel></StackPanel></ScrollViewer>
+</UserControl>

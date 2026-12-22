@@ -10,21 +10,34 @@ package "OsSim.Wpf — presentation" {
   [ProgressValueAnimation] as ProgressAnimation
   [Composition Root] as Composition
 }
+package "OsSim.Avalonia — cross-platform presentation" {
+  [Avalonia MainWindow / Tabs] as AvaloniaViews
+  [Avalonia MainWindowViewModel] as AvaloniaViewModel
+  [AvaloniaPlaybackController] as AvaloniaPlayback
+  [Avalonia StorageProvider / PNG capture] as AvaloniaStorage
+}
 package "OsSim.Application — use cases" {
   [ISimulationModuleFactory] as ModuleFactoryContract
   [DefaultSimulationModuleFactory] as ModuleFactory
   [SimulationCatalog] as Catalog
   [CpuBenchmarkService] as CpuBenchmark
+  [CpuMemoryStudy / CpuMemoryFiles] as CpuMemoryUseCase
 }
 package "OsSim.Domain — simulation rules" {
   [Simulation Contracts / Sessions] as Contracts
   [CPU Scheduling] as CPU
+  [CPU–Memory Integration] as CpuMemory
   [Process Synchronization] as Sync
   [Banker Resource Allocation] as Banker
   [Virtual Memory] as Memory
 }
 
 Views --> ViewModels : binding / commands
+AvaloniaViews --> AvaloniaViewModel : binding / commands
+AvaloniaViews --> AvaloniaStorage : JSON / CSV / PNG
+AvaloniaViewModel --> AvaloniaPlayback : one active session
+AvaloniaViewModel --> Catalog : shared module access
+AvaloniaPlayback --> Contracts : same session contracts
 ViewModels --> Playback : attach and project snapshots
 ViewModels --> Catalog : create session
 ViewModels --> CpuBenchmark : compare policies / export report
@@ -36,6 +49,10 @@ ModuleFactory --> Banker : creates
 ModuleFactory --> Memory : creates
 Catalog --> ModuleFactoryContract : injected
 Catalog --> CpuBenchmark : create benchmark service
+ViewModels --> CpuMemoryUseCase : compare / export integrated study
+CpuMemoryUseCase --> CpuMemory : orchestrate four variants
+CpuMemory --> CPU : consumes CPU execution ticks
+CpuMemory --> Memory : executes adapted page trace
 CpuBenchmark --> CPU : run policies on equal input
 Playback --> Contracts : session commands
 Views ..> Pulse : attached property
@@ -46,8 +63,8 @@ Banker --> Contracts
 Memory --> Contracts
 
 note bottom of Contracts
-  Domain has no WPF dependency.
-  DispatcherTimer and animations belong to Wpf.
+  Domain and Application have no UI dependency.
+  WPF and Avalonia are separate presentation adapters.
 end note
 @enduml
 

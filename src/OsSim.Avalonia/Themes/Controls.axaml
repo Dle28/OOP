@@ -1,0 +1,15 @@
+<Styles xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <Style Selector="Window"><Setter Property="Foreground" Value="{DynamicResource TextBrush}"/><Setter Property="FontFamily" Value="Inter"/></Style>
+  <Style Selector="Button"><Setter Property="Background" Value="{DynamicResource PrimaryBrush}"/><Setter Property="Foreground" Value="White"/><Setter Property="BorderThickness" Value="0"/><Setter Property="Padding" Value="14,9"/><Setter Property="CornerRadius" Value="8"/><Setter Property="FontWeight" Value="SemiBold"/></Style>
+  <Style Selector="Button:pointerover"><Setter Property="Background" Value="{DynamicResource PrimaryContainerBrush}"/></Style>
+  <Style Selector="Button:disabled"><Setter Property="Opacity" Value="0.48"/></Style>
+  <Style Selector="Button.navigation"><Setter Property="Background" Value="Transparent"/><Setter Property="Foreground" Value="{DynamicResource TextBrush}"/><Setter Property="HorizontalContentAlignment" Value="Stretch"/><Setter Property="Padding" Value="10,9"/><Setter Property="CornerRadius" Value="9"/></Style>
+  <Style Selector="Button.navigation.active"><Setter Property="Background" Value="{DynamicResource PrimarySoftBrush}"/><Setter Property="Foreground" Value="{DynamicResource PrimaryBrush}"/></Style>
+  <Style Selector="Border.navbadge"><Setter Property="Width" Value="27"/><Setter Property="Height" Value="27"/><Setter Property="CornerRadius" Value="7"/><Setter Property="Background" Value="{DynamicResource PrimarySoftBrush}"/><Setter Property="VerticalAlignment" Value="Center"/></Style>
+  <Style Selector="Border.navbadge TextBlock"><Setter Property="Foreground" Value="{DynamicResource PrimaryBrush}"/><Setter Property="FontSize" Value="11"/><Setter Property="FontWeight" Value="Bold"/><Setter Property="HorizontalAlignment" Value="Center"/><Setter Property="VerticalAlignment" Value="Center"/></Style>
+  <Style Selector="TextBox"><Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}"/><Setter Property="BorderThickness" Value="1"/><Setter Property="CornerRadius" Value="7"/><Setter Property="Padding" Value="9,7"/><Setter Property="Background" Value="{DynamicResource SurfaceBrush}"/></Style>
+  <Style Selector="ComboBox"><Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}"/><Setter Property="CornerRadius" Value="7"/><Setter Property="Padding" Value="7,5"/></Style>
+  <Style Selector="Border.card"><Setter Property="Background" Value="{DynamicResource SurfaceBrush}"/><Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}"/><Setter Property="BorderThickness" Value="1"/><Setter Property="CornerRadius" Value="10"/><Setter Property="Padding" Value="14"/></Style>
+  <Style Selector="TextBlock.heading"><Setter Property="FontSize" Value="20"/><Setter Property="FontWeight" Value="SemiBold"/></Style>
+  <Style Selector="TextBlock.muted"><Setter Property="Foreground" Value="{DynamicResource MutedBrush}"/></Style>
+</Styles>

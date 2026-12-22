@@ -1,0 +1,7 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <SolidColorBrush x:Key="CanvasBrush" Color="#F5F6FC"/><SolidColorBrush x:Key="SurfaceBrush" Color="#FFFFFF"/>
+  <SolidColorBrush x:Key="PrimaryBrush" Color="#4035C8"/><SolidColorBrush x:Key="PrimaryContainerBrush" Color="#5148D8"/>
+  <SolidColorBrush x:Key="PrimarySoftBrush" Color="#EFEEFF"/><SolidColorBrush x:Key="TextBrush" Color="#171B2D"/>
+  <SolidColorBrush x:Key="MutedBrush" Color="#5D6277"/><SolidColorBrush x:Key="BorderBrush" Color="#DADDEF"/>
+  <SolidColorBrush x:Key="SuccessBrush" Color="#087A55"/><SolidColorBrush x:Key="WarningBrush" Color="#A85A12"/><SolidColorBrush x:Key="DangerBrush" Color="#B43B45"/>
+</ResourceDictionary>

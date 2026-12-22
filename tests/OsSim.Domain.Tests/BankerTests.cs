@@ -17,6 +17,28 @@ public sealed class BankerTests
         Assert.Equal(BankerRunState.Safe, session.CurrentSnapshot.State);
         Assert.Equal(new[] { "P1", "P3", "P0", "P2", "P4" }, session.CurrentSnapshot.SafeSequence);
         Assert.Equal(new[] { 10, 5, 7 }, session.CurrentSnapshot.Work);
+        AssertSafeSequence(ClassicSafeState(), session.CurrentSnapshot);
+    }
+
+    [Fact]
+    public void Validation_rejects_null_collections_and_null_process_entries()
+    {
+        var module = new BankerModule();
+        var invalidInputs = new[]
+        {
+            new BankerInput(null!, [1], [new BankerProcessInput("P0", [0], [1])]),
+            new BankerInput(["A"], null!, [new BankerProcessInput("P0", [0], [1])]),
+            new BankerInput(["A"], [1], null!),
+            new BankerInput(["A"], [1], [null!])
+        };
+
+        foreach (var input in invalidInputs)
+        {
+            var result = module.CreateSession(input);
+            Assert.False(result.Succeeded);
+            Assert.Null(result.Session);
+            Assert.Contains(result.Errors, error => error.Code == SimulationErrorCode.InvalidInput);
+        }
     }
 
     [Fact]
@@ -127,5 +149,23 @@ public sealed class BankerTests
         }
 
         Assert.False(session.CanStepForward);
+    }
+
+    private static void AssertSafeSequence(BankerInput input, BankerSnapshot snapshot)
+    {
+        var work = input.Available.ToArray();
+        foreach (var processId in snapshot.SafeSequence)
+        {
+            var process = input.Processes.Single(item => item.Id == processId);
+            var need = process.MaxDemand.Select((maximum, index) => maximum - process.Allocation[index]).ToArray();
+            for (var index = 0; index < work.Length; index++)
+            {
+                Assert.True(need[index] <= work[index], $"{processId} must fit within current Work.");
+                work[index] += process.Allocation[index];
+            }
+        }
+
+        Assert.Equal(input.Processes.Count, snapshot.SafeSequence.Count);
+        Assert.Equal(work, snapshot.Work);
     }
 }

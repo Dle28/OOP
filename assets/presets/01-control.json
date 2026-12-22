@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "name": "Đối chứng hai tiến trình",
+  "workload": {
+    "frameCount": 1,
+    "timeQuantum": 1,
+    "contextSwitchOverhead": 0,
+    "processes": [
+      {
+        "id": "P1",
+        "arrivalTime": 0,
+        "pages": [0, 0]
+      },
+      {
+        "id": "P2",
+        "arrivalTime": 0,
+        "pages": [0, 0]
+      }
+    ]
+  },
+  "expectedFaults": [
+    2,
+    2,
+    4,
+    4
+  ],
+  "reference": "Tính tay. FCFS A,A,B,B → F,H,F,H. RR A,B,A,B → F,F,F,F."
+}

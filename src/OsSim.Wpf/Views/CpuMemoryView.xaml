@@ -1,0 +1,78 @@
+<UserControl x:Class="OsSim.Wpf.Views.CpuMemoryView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:views="clr-namespace:OsSim.Wpf.Views">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="24">
+            <TextBlock Text="CPU → BỘ NHỚ ẢO" FontSize="24" FontWeight="Bold" />
+            <TextBlock Text="Mỗi CPU tick thực thi tham chiếu đúng một trang của tiến trình; cùng workload được chạy qua bốn tổ hợp chính sách."
+                       TextWrapping="Wrap" Margin="0,8,0,18" Foreground="{StaticResource MutedBrush}" />
+
+            <DockPanel Margin="0,0,0,10">
+                <StackPanel Orientation="Horizontal" DockPanel.Dock="Right">
+                    <Button Content="Mở JSON" Command="{Binding OpenScenarioCommand}"
+                            Style="{StaticResource SecondaryButtonStyle}" />
+                    <Button Content="Lưu JSON" Command="{Binding ExportScenarioCommand}"
+                            Style="{StaticResource SecondaryButtonStyle}" />
+                    <Button Content="Chạy lại" Command="{Binding RunStudyCommand}"
+                            Style="{StaticResource SecondaryButtonStyle}" />
+                    <Button Content="Xuất CSV" Command="{Binding ExportCsvCommand}" />
+                </StackPanel>
+                <StackPanel VerticalAlignment="Center">
+                    <TextBlock Text="{Binding Status}" TextWrapping="Wrap" />
+                    <ComboBox ItemsSource="{Binding Presets}" SelectedItem="{Binding SelectedPreset}"
+                              DisplayMemberPath="Name" Width="300" HorizontalAlignment="Left" Margin="0,6,0,0" />
+                </StackPanel>
+            </DockPanel>
+
+            <views:PlaybackControls DataContext="{Binding Playback}" />
+
+            <Border Style="{StaticResource SurfaceCardStyle}" Padding="12" Margin="3,12,3,0">
+                <StackPanel>
+                    <TextBlock Text="CÙNG LUỒNG CPU · TRẠNG THÁI BỘ NHỚ SAU MỖI THAM CHIẾU"
+                               FontSize="11" FontWeight="Bold" Margin="3,2,3,10" />
+                    <Grid Margin="4,0,4,8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="1.2*" />
+                            <ColumnDefinition Width="70" />
+                            <ColumnDefinition Width="70" />
+                            <ColumnDefinition Width="70" />
+                            <ColumnDefinition Width="1.8*" />
+                            <ColumnDefinition Width="2.5*" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="POLICY" FontWeight="SemiBold" />
+                        <TextBlock Grid.Column="1" Text="CPU" FontWeight="SemiBold" />
+                        <TextBlock Grid.Column="2" Text="FAULTS" FontWeight="SemiBold" />
+                        <TextBlock Grid.Column="3" Text="HITS" FontWeight="SemiBold" />
+                        <TextBlock Grid.Column="4" Text="FRAMES" FontWeight="SemiBold" />
+                        <TextBlock Grid.Column="5" Text="LATEST ACCESS" FontWeight="SemiBold" />
+                    </Grid>
+                    <ItemsControl ItemsSource="{Binding Results}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border BorderBrush="{StaticResource BorderBrushSoft}" BorderThickness="0,1,0,0" Padding="4,9">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="1.2*" />
+                                            <ColumnDefinition Width="70" />
+                                            <ColumnDefinition Width="70" />
+                                            <ColumnDefinition Width="70" />
+                                            <ColumnDefinition Width="1.8*" />
+                                            <ColumnDefinition Width="2.5*" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Text="{Binding Policy}" FontWeight="SemiBold" />
+                                        <TextBlock Grid.Column="1" Text="{Binding CpuTime, StringFormat=F2}" />
+                                        <TextBlock Grid.Column="2" Text="{Binding PageFaults}" />
+                                        <TextBlock Grid.Column="3" Text="{Binding PageHits}" />
+                                        <ItemsControl Grid.Column="4" ItemsSource="{Binding Frames}" />
+                                        <TextBlock Grid.Column="5" Text="{Binding LastAccess}" TextWrapping="Wrap" />
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

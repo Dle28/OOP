@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "name": "Địa phương và tái sử dụng",
+  "workload": {
+    "frameCount": 2,
+    "timeQuantum": 1,
+    "contextSwitchOverhead": 0,
+    "processes": [
+      {
+        "id": "P1",
+        "arrivalTime": 0,
+        "pages": [0, 1, 0, 2, 0, 1]
+      }
+    ]
+  },
+  "expectedFaults": [
+    5,
+    4,
+    5,
+    4
+  ],
+  "reference": "Tính tay chuỗi 0,1,0,2,0,1. FIFO F,F,H,F,F,F. LRU F,F,H,F,H,F."
+}

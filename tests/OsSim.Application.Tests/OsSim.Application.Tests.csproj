@@ -22,4 +22,8 @@
     <ProjectReference Include="..\..\src\OsSim.Application\OsSim.Application.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <None Include="..\..\assets\presets\*.json" Link="presets\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
 </Project>

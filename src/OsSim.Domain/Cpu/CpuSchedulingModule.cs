@@ -252,6 +252,10 @@ public sealed class CpuSchedulingModule : ISimulationModule<CpuSchedulingInput, 
             }
 
             var start = now;
+            var executionTick = new CpuExecutionTick(
+                running.Id,
+                running.BurstTime - running.RemainingTime,
+                start);
             running.RemainingTime--;
             now += 1m;
             quantumUsed++;
@@ -274,7 +278,10 @@ public sealed class CpuSchedulingModule : ISimulationModule<CpuSchedulingInput, 
             var eventForFrame = events[^1];
             frames.Add(new SimulationFrame<CpuSimulationSnapshot>(
                 CreateSnapshot(now, states, ready, running, gantt, events,
-                    contextSwitchCount, contextSwitchTime, dispatchingProcessId: null), eventForFrame));
+                    contextSwitchCount, contextSwitchTime, dispatchingProcessId: null) with
+                {
+                    ExecutionTick = executionTick
+                }, eventForFrame));
         }
 
         return (initial, Array.AsReadOnly(frames.ToArray()));

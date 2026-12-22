@@ -12,12 +12,14 @@ public partial class MainWindowViewModel : ObservableObject
         Synchronization = new SynchronizationViewModel(catalog);
         Memory = new VirtualMemoryViewModel(catalog);
         ResourceAllocation = new BankerViewModel(catalog);
+        CpuMemory = new CpuMemoryViewModel(catalog.CreateCpuMemoryStudy());
         NavigationItems =
         [
             new SimulationNavigationItem(SimulationArea.Cpu, "01", "Lập lịch CPU", "Gantt · ready queue"),
             new SimulationNavigationItem(SimulationArea.Synchronization, "02", "Đồng bộ", "Actor · buffer"),
             new SimulationNavigationItem(SimulationArea.Memory, "03", "Bộ nhớ ảo", "MMU · swap"),
-            new SimulationNavigationItem(SimulationArea.ResourceAllocation, "04", "Khóa & Deadlock", "Banker · RAG")
+            new SimulationNavigationItem(SimulationArea.ResourceAllocation, "04", "Khóa & Deadlock", "Banker · RAG"),
+            new SimulationNavigationItem(SimulationArea.CpuMemory, "05", "CPU → Bộ nhớ", "Tích hợp · so sánh")
         ];
         NavigationItems[0].SetSelected(true);
     }
@@ -30,6 +32,8 @@ public partial class MainWindowViewModel : ObservableObject
 
     public BankerViewModel ResourceAllocation { get; }
 
+    public CpuMemoryViewModel CpuMemory { get; }
+
     public IReadOnlyList<SimulationNavigationItem> NavigationItems { get; }
 
     [ObservableProperty]
@@ -40,6 +44,7 @@ public partial class MainWindowViewModel : ObservableObject
         SimulationArea.Synchronization => Synchronization,
         SimulationArea.Memory => Memory,
         SimulationArea.ResourceAllocation => ResourceAllocation,
+        SimulationArea.CpuMemory => CpuMemory,
         _ => Cpu
     };
 

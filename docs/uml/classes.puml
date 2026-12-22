@@ -53,6 +53,11 @@ class CpuSimulationSnapshot {
   +ContextSwitchTime: decimal
   +DispatchingProcessId: string?
 }
+class CpuExecutionTick {
+  +ProcessId: string
+  +ProcessTick: long
+  +StartTime: decimal
+}
 class GanttSegment {
   +Start: decimal
   +End: decimal
@@ -92,6 +97,14 @@ class MemoryMetrics {
 }
 interface IPageReplacementPolicy
 class "Page replacement policies" as PagePolicies
+class CpuMemoryModule
+class CpuPageTraceAdapter
+class CpuMemoryStudy
+class CpuMemoryInput
+class CpuMemoryWorkload
+class ProcessWorkload
+class CpuMemorySnapshot
+class CpuMemoryAccess
 interface IBankerModule {
   +TestRequest(currentState: BankerInput, request: BankerResourceRequest): BankerRequestResult
 }
@@ -296,6 +309,28 @@ package "WPF presentation" {
   }
 }
 
+package "Avalonia presentation" {
+  class "OsSim.Avalonia.MainWindow" as AvaloniaMainWindow
+  class "Avalonia MainWindowViewModel" as AvaloniaMainWindowViewModel {
+    +SelectedTabIndex: int
+    +RunCpuCommand
+    +RunSynchronizationCommand
+    +RunBankerCommand
+    +RunMemoryCommand
+    +RunCpuMemoryCommand
+  }
+  class "AvaloniaPlaybackController" as AvaloniaPlayback {
+    +IsPlaying: bool
+    +StepPosition: int
+    +Play()
+    +Pause()
+    +StepForward(automatic: bool)
+    +StepBackward()
+    +Reset()
+  }
+  class "RelayCommand" as AvaloniaRelayCommand
+}
+
 ISimulationModule <|.. CpuSchedulingModule
 ISimulationModule <|.. SynchronizationModule
 ISimulationModule <|.. VirtualMemoryModule
@@ -404,6 +439,22 @@ MemoryReferenceVisual ..> PulseAnimation : PulseVersion
 MemoryFrameVisual ..> PulseAnimation : PulseVersion
 BufferSlotVisual ..> PulseAnimation : PulseVersion
 CpuProcessVisual ..> ProgressValueAnimation : progress value
+CpuSchedulingModule ..> CpuExecutionTick : publishes each executed unit
+CpuMemoryModule --> CpuSchedulingModule : uses CPU contract
+CpuMemoryModule --> CpuPageTraceAdapter : adapts scheduled ticks
+CpuPageTraceAdapter ..> CpuExecutionTick
+CpuMemoryModule --> VirtualMemoryModule : executes page trace
+CpuMemoryModule ..> CpuMemorySnapshot : produces frames
+CpuMemoryStudy --> CpuMemoryModule : compares same workload
+AvaloniaMainWindow --> AvaloniaMainWindowViewModel : binding
+AvaloniaMainWindowViewModel --> SimulationCatalog : same Application entry point
+AvaloniaMainWindowViewModel --> CpuMemoryStudy : same integrated use case
+AvaloniaMainWindowViewModel --> AvaloniaPlayback : owns one active session
+AvaloniaPlayback ..> ISimulationSession : step, rewind, reset
+AvaloniaMainWindowViewModel ..> CpuSchedulingModule : through SimulationCatalog
+AvaloniaMainWindowViewModel ..> SynchronizationModule : through SimulationCatalog
+AvaloniaMainWindowViewModel ..> BankerModule : through SimulationCatalog
+AvaloniaMainWindowViewModel ..> VirtualMemoryModule : through SimulationCatalog
 
 note right of PulseAnimation
   Presentation only.

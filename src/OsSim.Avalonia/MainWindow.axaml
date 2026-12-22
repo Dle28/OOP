@@ -1,0 +1,39 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:views="using:OsSim.Avalonia.Views"
+        x:Class="OsSim.Avalonia.MainWindow"
+        Title="OS Lab Studio · Mô phỏng hệ điều hành"
+        Width="1360" Height="900" MinWidth="980" MinHeight="660"
+        Background="{DynamicResource CanvasBrush}">
+  <Grid ColumnDefinitions="232,*">
+    <Border Grid.Column="0" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,0,1,0">
+      <Grid RowDefinitions="Auto,*,Auto">
+        <Grid Margin="18,20,16,24" ColumnDefinitions="38,*">
+          <Border Width="34" Height="34" CornerRadius="9" Background="{DynamicResource PrimaryContainerBrush}" VerticalAlignment="Center"><TextBlock Text="OS" Foreground="White" FontSize="12" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center" /></Border>
+          <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="8,0,0,0"><TextBlock Text="OS LAB STUDIO" FontSize="13" FontWeight="Bold"/><TextBlock Text="MÔ PHỎNG HỆ ĐIỀU HÀNH" FontSize="10" Foreground="{DynamicResource MutedBrush}"/></StackPanel>
+        </Grid>
+        <StackPanel Grid.Row="1" Margin="12,0" Spacing="4">
+          <TextBlock Text="PHÒNG THỰC HÀNH" FontSize="10" FontWeight="SemiBold" Foreground="{DynamicResource MutedBrush}" Margin="8,0,8,9"/>
+          <Button Classes="navigation" Command="{Binding NavigateCommand}" CommandParameter="0" Classes.active="{Binding IsCpuSelected}"><Grid ColumnDefinitions="32,*"><Border Classes="navbadge"><TextBlock Text="1"/></Border><StackPanel Grid.Column="1" Margin="8,0,0,0"><TextBlock Text="CPU Scheduling" FontSize="12" FontWeight="SemiBold"/><TextBlock Text="Điều phối tiến trình" FontSize="10" Foreground="{DynamicResource MutedBrush}"/></StackPanel></Grid></Button>
+          <Button Classes="navigation" Command="{Binding NavigateCommand}" CommandParameter="1" Classes.active="{Binding IsSynchronizationSelected}"><Grid ColumnDefinitions="32,*"><Border Classes="navbadge"><TextBlock Text="2"/></Border><StackPanel Grid.Column="1" Margin="8,0,0,0"><TextBlock Text="Synchronization" FontSize="12" FontWeight="SemiBold"/><TextBlock Text="Actor và tài nguyên" FontSize="10" Foreground="{DynamicResource MutedBrush}"/></StackPanel></Grid></Button>
+          <Button Classes="navigation" Command="{Binding NavigateCommand}" CommandParameter="2" Classes.active="{Binding IsMemorySelected}"><Grid ColumnDefinitions="32,*"><Border Classes="navbadge"><TextBlock Text="3"/></Border><StackPanel Grid.Column="1" Margin="8,0,0,0"><TextBlock Text="Virtual Memory" FontSize="12" FontWeight="SemiBold"/><TextBlock Text="Địa chỉ và thay trang" FontSize="10" Foreground="{DynamicResource MutedBrush}"/></StackPanel></Grid></Button>
+          <Button Classes="navigation" Command="{Binding NavigateCommand}" CommandParameter="3" Classes.active="{Binding IsBankerSelected}"><Grid ColumnDefinitions="32,*"><Border Classes="navbadge"><TextBlock Text="4"/></Border><StackPanel Grid.Column="1" Margin="8,0,0,0"><TextBlock Text="Banker" FontSize="12" FontWeight="SemiBold"/><TextBlock Text="Phân bổ tài nguyên" FontSize="10" Foreground="{DynamicResource MutedBrush}"/></StackPanel></Grid></Button>
+          <Button Classes="navigation" Command="{Binding NavigateCommand}" CommandParameter="4" Classes.active="{Binding IsCpuMemorySelected}"><Grid ColumnDefinitions="32,*"><Border Classes="navbadge"><TextBlock Text="5"/></Border><StackPanel Grid.Column="1" Margin="8,0,0,0"><TextBlock Text="CPU–Memory" FontSize="12" FontWeight="SemiBold"/><TextBlock Text="Mô phỏng tích hợp" FontSize="10" Foreground="{DynamicResource MutedBrush}"/></StackPanel></Grid></Button>
+        </StackPanel>
+        <Border Grid.Row="2" Margin="12" Padding="12,10" CornerRadius="10" Background="{DynamicResource PrimarySoftBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1"><StackPanel><TextBlock Text="SIMULATION MODE" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource MutedBrush}"/><TextBlock Text="Thời gian ảo · dữ liệu cục bộ" FontSize="11" Margin="0,5,0,0"/></StackPanel></Border>
+      </Grid>
+    </Border>
+    <Grid Grid.Column="1" RowDefinitions="64,*">
+      <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,0,0,1" Padding="22,8">
+        <Grid ColumnDefinitions="*,Auto"><StackPanel VerticalAlignment="Center"><TextBlock Text="{Binding SectionTitle}" FontSize="17" FontWeight="SemiBold"/><TextBlock Text="{Binding Status}" FontSize="10" Foreground="{DynamicResource MutedBrush}"/></StackPanel><Border Grid.Column="1" Background="{DynamicResource PrimarySoftBrush}" CornerRadius="9" Padding="10,6" VerticalAlignment="Center"><StackPanel Orientation="Horizontal" Spacing="7"><Ellipse Width="7" Height="7" Fill="{DynamicResource SuccessBrush}"/><TextBlock Text="VIRTUAL CLOCK" FontSize="10" FontWeight="SemiBold" Foreground="{DynamicResource PrimaryBrush}"/></StackPanel></Border></Grid>
+      </Border>
+      <Grid Grid.Row="1">
+        <views:CpuSchedulerView IsVisible="{Binding IsCpuSelected}"/>
+        <views:SynchronizationView IsVisible="{Binding IsSynchronizationSelected}"/>
+        <views:VirtualMemoryView IsVisible="{Binding IsMemorySelected}"/>
+        <views:BankerView IsVisible="{Binding IsBankerSelected}"/>
+        <views:CpuMemoryView IsVisible="{Binding IsCpuMemorySelected}"/>
+      </Grid>
+    </Grid>
+  </Grid>
+</Window>

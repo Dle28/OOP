@@ -37,5 +37,16 @@ opt Banker request test
   Catalog --> VM: Granted / Wait / WouldBeUnsafe hoặc typed errors
   VM --> Student: Hiển thị kết quả; session playback không đổi
 end
+opt Integrated CPU–Memory study
+  Student -> VM: Select CPU and memory policies
+  VM -> Catalog: CreateCpuMemoryStudy / Compare(workload)
+  Catalog -> Module: Create CpuMemoryModule(CPU, Memory)
+  Module -> Module: Create CPU session
+  Module -> Module: CpuPageTraceAdapter translates each executed tick
+  Module -> Module: Run translated references through VirtualMemoryModule
+  Module --> VM: Four snapshots per access step
+  VM -> Playback: Attach comparison playback
+  VM --> Student: Display CPU timeline and page hit/fault/frame state
+end
 @enduml
 
