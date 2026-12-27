@@ -241,6 +241,26 @@ public partial class BankerViewModel : ObservableObject, ISimulationAreaViewMode
         if (row is not null && MatrixRows.Count > 1) MatrixRows.Remove(row);
     }
 
+    public bool TryExportScenarioJson(out string? json, out string? error)
+    {
+        json = null;
+        if (!TryBuild(out var input, out error)) { StatusText = error!; return false; }
+        json = ScenarioJsonFiles.SerializeBanker("Banker Scenario", input!);
+        return true;
+    }
+
+    public void ImportScenarioJson(string json)
+    {
+        var parsed = ScenarioJsonFiles.ParseBanker(json);
+        if (parsed.Error is not null || parsed.Input is null)
+        {
+            StatusText = parsed.Error?.Message ?? "Không đọc được kịch bản JSON.";
+            return;
+        }
+        ApplyInput(parsed.Input);
+        CreateSimulation();
+    }
+
     [RelayCommand]
     private void CreateSimulation()
     {

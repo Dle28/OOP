@@ -1,0 +1,44 @@
+% Diagram 3: Strategy Pattern runtime selection & execution for CPU Scheduling
+\begin{tikzpicture}[
+  x=1cm, y=1cm, font=\scriptsize, >=Stealth,
+  line cap=round, line join=round,
+  cfg/.style={draw=gray!65!black, fill=gray!6, rounded corners=2pt, minimum width=4.6cm, minimum height=0.72cm, align=center, line width=0.6pt},
+  ctx/.style={draw=blue!55!black, fill=blue!5, rounded corners=2pt, minimum width=4.6cm, minimum height=0.76cm, align=center, line width=0.65pt},
+  strat/.style={draw=teal!60!black, fill=teal!6, rounded corners=2pt, minimum width=4.6cm, minimum height=0.76cm, align=center, line width=0.65pt},
+  conc/.style={draw=orange!65!black, fill=white, rounded corners=1.5pt, minimum width=3.55cm, minimum height=0.62cm, align=center, line width=0.55pt},
+  concsel/.style={conc, fill=orange!10, draw=orange!75!black, line width=0.8pt},
+  outbox/.style={draw=purple!55!black, fill=purple!4, rounded corners=2pt, minimum width=4.6cm, minimum height=0.72cm, align=center, line width=0.6pt},
+  arr/.style={->, line width=0.65pt, draw=black!75},
+  darr/.style={->, dashed, line width=0.55pt, draw=orange!70!black}
+]
+
+% Left main vertical flow
+\node[cfg]    (cfg)  at (0,  3.60) {\textbf{Cấu hình thuật toán}\\{\tiny (\texttt{CpuAlgorithm})}};
+\node[ctx]    (mod)  at (0,  2.35) {\textbf{CpuSchedulingModule}\\{\tiny (Context)}};
+\node[ctx]    (look) at (0,  1.15) {Tra cứu chính sách\\{\tiny dictionary theo khóa thuật toán}};
+\node[strat]  (ifc)  at (0, -0.08) {\textit{\guillemotleft interface\guillemotright}\ \textbf{ICpuSchedulingPolicy}\\{\tiny (Strategy)}};
+\node[strat]  (sel)  at (0, -1.35) {\textbf{Đối tượng chính sách được chọn}\\{\tiny (\texttt{SelectNext} / \texttt{ShouldPreempt})}};
+\node[outbox] (res)  at (0, -2.62) {\textbf{Quyết định lập lịch}\\{\tiny chọn tiến trình / kiểm tra ngắt}};
+
+\draw[arr] (cfg.south)  -- (mod.north);
+\draw[arr] (mod.south)  -- (look.north);
+\draw[arr] (look.south) -- (ifc.north);
+\draw[arr] (ifc.south)  -- (sel.north);
+\draw[arr] (sel.south)  -- (res.north);
+
+% Right box: Illustrative concrete strategies (only one chosen per run)
+\draw[draw=orange!50!black, fill=orange!2, dashed, rounded corners=2pt, line width=0.55pt]
+  (4.45, -2.05) rectangle (8.85, 0.82);
+\node[anchor=north west, font=\tiny\bfseries, text=orange!70!black] at (4.60, 0.72)
+  {Minh họa Concrete Strategy (chọn 1)};
+
+\node[conc]    (p1) at (6.65,  0.02) {\texttt{FcfsSchedulingPolicy}};
+\node[concsel] (p2) at (6.65, -0.82) {\texttt{SrtfSchedulingPolicy} {\tiny (ví dụ)}};
+\node[conc]    (p3) at (6.65, -1.66) {\texttt{RoundRobinSchedulingPolicy}};
+
+% Horizontal link from interface/selected policy to concrete strategies
+\draw[darr] (p2.west) -- (sel.east |- p2.west)
+  node[midway, above=2pt, font=\tiny, fill=white, inner sep=1pt, text=orange!75!black] {được ủy quyền};
+\draw[darr] (ifc.east) -- (4.45, -0.08);
+
+\end{tikzpicture}

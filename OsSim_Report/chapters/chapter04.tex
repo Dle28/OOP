@@ -1,0 +1,229 @@
+\chapter{Hiện thực hóa sản phẩm}
+\setstretch{1.08}
+\setlist[itemize]{leftmargin=*,topsep=3pt,itemsep=2pt,parsep=0pt}
+
+\section{Giao diện tổng quan}
+Ứng dụng được khởi chạy và minh họa trên Linux bằng giao diện Avalonia
+(\texttt{OsSim.Avalonia}). Toàn bộ năm phân hệ dùng chung một bố cục gồm bốn khu vực
+chính:
+
+\begin{itemize}
+  \item \textbf{Điều hướng:} Thanh bên trái cho phép chuyển đổi giữa năm phân hệ mô
+    phỏng (CPU Scheduling, Synchronization, Banker, Virtual Memory và CPU--Memory).
+  \item \textbf{Cấu hình:} Khu vực mẫu nhanh (\textit{preset}) và hộp thiết lập kịch
+    bản cho phép chọn thuật toán, nhập tham số đầu vào và áp dụng cấu hình.
+  \item \textbf{Điều khiển:} Thanh Playback cố định phía trên gồm các thao tác về đầu,
+    lùi, phát, tiến bước, thanh tua theo mốc và điều chỉnh nhịp phát.
+  \item \textbf{Kết quả:} Vùng trung tâm hiển thị biểu đồ Gantt, khung trang, đồ thị
+    tài nguyên, trạng thái tiến trình và các chỉ số KPI tương ứng.
+\end{itemize}
+
+\medskip
+\noindent Hình~\ref{fig:uc01-cpu} ghi nhận giao diện tổng quan trên Avalonia/Linux sau
+khi áp dụng mẫu \textit{Cơ bản} của phân hệ lập lịch CPU và chạy đến bước 5.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.98\linewidth]{figures/evidence/uc01_cpu_scheduling.png}
+\caption{Giao diện tổng quan OS Simulation Studio trên Avalonia/Linux}
+\label{fig:uc01-cpu}
+\end{figure}
+
+\section{Minh chứng các chức năng}
+Tám Use Case dưới đây được trình bày thống nhất theo cấu trúc \textit{Thiết lập --
+Thực hiện -- Kết quả}.
+
+% ---------------- UC-01 ----------------
+\addvspace{0.9\baselineskip}
+\noindent\textbf{UC-01 -- Mô phỏng lập lịch CPU}\par\nopagebreak
+\vspace{2pt}
+\noindent Chức năng cho phép theo dõi trực quan quá trình phân phối CPU theo từng bước
+trên danh sách tiến trình đã cấu hình.
+\begin{itemize}
+  \item \textbf{Thiết lập:} Chọn phân hệ \textit{Lập lịch CPU}, giữ chế độ \textit{Mô
+    phỏng trực quan} và áp dụng mẫu nhanh \textit{Cơ bản} (3 tiến trình P1, P2, P3).
+  \item \textbf{Thực hiện:} Tạo phiên mô phỏng và dùng thanh Playback tiến đến bước
+    5/14.
+  \item \textbf{Kết quả:} Giao diện hiển thị tiến trình đang chạy (P1), Ready Queue
+    (P2, P3), tiến độ burst của từng tiến trình và đoạn Gantt đã thực thi từ 0 đến 5
+    (Hình~\ref{fig:uc01-cpu}).
+\end{itemize}
+
+% ---------------- UC-02 ----------------
+\addvspace{0.9\baselineskip}
+\noindent\textbf{UC-02 -- So sánh thuật toán lập lịch CPU}\par\nopagebreak
+\vspace{2pt}
+\noindent Chức năng đối chiếu nhiều thuật toán lập lịch trên cùng một tập tiến trình để
+so sánh thứ tự thực thi và các chỉ số thời gian.
+\begin{itemize}
+  \item \textbf{Thiết lập:} Tại phân hệ \textit{Lập lịch CPU}, chuyển sang tab
+    \textit{So sánh đa thuật toán} trên cùng cấu hình mẫu đã áp dụng.
+  \item \textbf{Thực hiện:} Chạy so sánh và đưa phiên về bước hoàn tất 14/14.
+  \item \textbf{Kết quả:} Hiển thị đồng thời Gantt tổng hợp của sáu thuật toán
+    (\textit{FCFS, SJF, SRTF, RR (q=2), MLFQ, Aging}) cùng bảng KPI gồm Makespan, WT,
+    TAT, RT, CPU\% và số lần chuyển ngữ cảnh (Hình~\ref{fig:uc02-cpu}).
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.96\linewidth]{figures/uc-02-cpu-comparison-kpi.png}
+\caption{Gantt tổng hợp và bảng KPI của sáu thuật toán trong chế độ so sánh CPU (UC-02)}
+\label{fig:uc02-cpu}
+\end{figure}
+
+% ---------------- UC-03 ----------------
+\addvspace{0.9\baselineskip}
+\noindent\textbf{UC-03 -- Mô phỏng bộ nhớ ảo}\par\nopagebreak
+\vspace{2pt}
+\noindent Chức năng mô phỏng cơ chế dịch địa chỉ, tra cứu TLB, bảng trang và thay thế
+trang theo chuỗi truy cập bộ nhớ.
+\begin{itemize}
+  \item \textbf{Thiết lập:} Mở phân hệ \textit{Bộ nhớ ảo} và áp dụng mẫu \textit{Thân
+    thiện TLB} với chuỗi 12 lượt truy cập.
+  \item \textbf{Thực hiện:} Chạy mô phỏng qua các bước để quan sát hit/fault cho đến
+    bước cuối 12/12.
+  \item \textbf{Kết quả:} Ghi nhận tổng số lượt hit/fault, nội dung TLB, bảng trang,
+    các khung RAM và trạng thái swap tại bước hoàn tất (Hình~\ref{fig:uc03-vm}).
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.96\linewidth]{figures/evidence/uc03_virtual_memory.png}
+\caption{Giao diện bộ nhớ ảo tại bước 12/12 (UC-03)}
+\label{fig:uc03-vm}
+\end{figure}
+
+% ---------------- UC-04 ----------------
+\addvspace{0.9\baselineskip}
+\noindent\textbf{UC-04 -- Mô phỏng tích hợp CPU--Memory}\par\nopagebreak
+\vspace{2pt}
+\noindent Chức năng kết hợp lập lịch CPU với quản lý bộ nhớ ảo để quan sát đồng thời
+tiến độ thực thi và lỗi trang phát sinh.
+\begin{itemize}
+  \item \textbf{Thiết lập:} Mở phân hệ \textit{CPU $\rightarrow$ Bộ nhớ}, áp dụng mẫu
+    \textit{Địa phương và tái sử dụng} với \texttt{PageFaultPenalty = 4} tick.
+  \item \textbf{Thực hiện:} Chạy mô phỏng so sánh bốn tổ hợp thuật toán đến bước 6/6.
+  \item \textbf{Kết quả:} Hiển thị đối chiếu trực tiếp số hit/fault và trạng thái khung
+    RAM của bốn tổ hợp CPU--thay trang trên cùng workload (Hình~\ref{fig:uc04-cpumem}).
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.96\linewidth]{figures/evidence/uc04_cpu_memory.png}
+\caption{Giao diện tích hợp CPU--Memory tại bước 6/6 (UC-04)}
+\label{fig:uc04-cpumem}
+\end{figure}
+
+% ---------------- UC-05 ----------------
+\addvspace{0.9\baselineskip}
+\noindent\textbf{UC-05 -- Mô phỏng Producer--Consumer}\par\nopagebreak
+\vspace{2pt}
+\noindent Chức năng minh họa sự phối hợp giữa tiến trình sản xuất và tiêu thụ trên một
+bộ đệm hữu hạn dùng chung.
+\begin{itemize}
+  \item \textbf{Thiết lập:} Mở phân hệ \textit{Đồng bộ tiến trình} và chọn kịch bản
+    \textit{Producer--Consumer} với bộ đệm gồm ba ô.
+  \item \textbf{Thực hiện:} Phát tự động qua năm bước đầu để quan sát hoạt động truy
+    cập bộ đệm.
+  \item \textbf{Kết quả:} Bộ đệm đang chứa một sản phẩm trong ba ô; thẻ tác nhân và
+    bảng semaphore/mutex thể hiện trạng thái đồng bộ tương ứng (Hình~\ref{fig:uc05-sync}).
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.96\linewidth]{figures/evidence/uc05_producer_consumer.png}
+\caption{Giao diện Producer--Consumer sau năm bước (UC-05)}
+\label{fig:uc05-sync}
+\end{figure}
+
+% ---------------- UC-06 ----------------
+\addvspace{0.9\baselineskip}
+\noindent\textbf{UC-06 -- Mô phỏng Dining Philosophers}\par\nopagebreak
+\vspace{2pt}
+\noindent Chức năng minh họa tình huống cạnh tranh tài nguyên dùng chung giữa các triết
+gia và đồ thị chờ (\textit{Wait-for Graph}).
+\begin{itemize}
+  \item \textbf{Thiết lập:} Trong phân hệ \textit{Đồng bộ tiến trình}, chọn mẫu
+    \textit{Triết gia (Deadlock)}.
+  \item \textbf{Thực hiện:} Điều khiển mô phỏng đến bước 23 để theo dõi tranh chấp tài
+    nguyên.
+  \item \textbf{Kết quả:} Tại bước 23, đũa 4 do triết gia 4 giữ và hai tác nhân vẫn ở
+    trạng thái sẵn sàng, thể hiện diễn biến tranh chấp tài nguyên
+    (Hình~\ref{fig:uc06-dining}).
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.96\linewidth]{figures/evidence/uc06_dining_philosophers.png}
+\caption{Giao diện Dining Philosophers tại bước 23 (UC-06)}
+\label{fig:uc06-dining}
+\end{figure}
+
+% ---------------- UC-07 ----------------
+\addvspace{0.9\baselineskip}
+\noindent\textbf{UC-07 -- Kiểm tra an toàn Banker}\par\nopagebreak
+\vspace{2pt}
+\noindent Chức năng đánh giá trạng thái an toàn của hệ thống tài nguyên và xác định một
+chuỗi thực thi hợp lệ khi tồn tại.
+\begin{itemize}
+  \item \textbf{Thiết lập:} Mở phân hệ \textit{Khóa \& Deadlock} (Banker) và áp dụng
+    cấu hình ma trận Available, Allocation, Max mặc định.
+  \item \textbf{Thực hiện:} Chạy kiểm tra an toàn qua năm bước để hoàn tất chuỗi đánh
+    giá.
+  \item \textbf{Kết quả:} Hiển thị trạng thái \texttt{SAFE STATE}, đồ thị tài nguyên và
+    chuỗi an toàn \texttt{P0 $\rightarrow$ P2 $\rightarrow$ P1 $\rightarrow$ P3
+    $\rightarrow$ P4} (Hình~\ref{fig:uc07-banker}).
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.96\linewidth]{figures/evidence/uc07_banker_safety.png}
+\caption{Giao diện kiểm tra an toàn Banker sau năm bước (UC-07)}
+\label{fig:uc07-banker}
+\end{figure}
+
+% ---------------- UC-08 ----------------
+\addvspace{0.9\baselineskip}
+\noindent\textbf{UC-08 -- Kiểm tra Resource Request}\par\nopagebreak
+\vspace{2pt}
+\noindent Chức năng đánh giá một yêu cầu cấp phát tài nguyên bổ sung trên bản sao giả
+định mà không thay đổi phiên Banker gốc.
+\begin{itemize}
+  \item \textbf{Thiết lập:} Sử dụng cấu hình Banker đã áp dụng ở UC-07; chọn tiến trình
+    \texttt{P1} và nhập vector yêu cầu \texttt{(0, 1, 0, 0)}.
+  \item \textbf{Thực hiện:} Nhấn \textit{Kiểm tra yêu cầu cấp phát} tại khu vực UC-08.
+  \item \textbf{Kết quả:} Hệ thống trả về \texttt{Granted -- Yêu cầu được chấp nhận},
+    hiển thị Available, Allocation, Need trước/sau cấp phát giả định cùng chuỗi an toàn
+    \texttt{P0 $\rightarrow$ P2 $\rightarrow$ P1 $\rightarrow$ P3 $\rightarrow$ P4}
+    (Hình~\ref{fig:uc08-request}).
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.96\linewidth]{figures/evidence/uc08_resource_request.png}
+\caption{Kết quả Granted của Resource Request cho P1 (UC-08)}
+\label{fig:uc08-request}
+\end{figure}
+
+\section{Điều khiển phát lại và xuất kết quả}
+
+\subsection{Điều khiển phát lại (Playback)}
+Thanh điều khiển phía trên được cố định trong mọi phân hệ, cung cấp các thao tác
+(Hình~\ref{fig:uc01-cpu}):
+\begin{itemize}
+  \item \textbf{Đầu:} Đặt lại mô phỏng về bước đầu tiên.
+  \item \textbf{Lùi:} Quay về bước mô phỏng trước đó.
+  \item \textbf{Phát/Tạm dừng:} Chạy hoặc dừng tự động theo nhịp tùy chỉnh.
+  \item \textbf{Tiến:} Chuyển sang bước kế tiếp.
+  \item \textbf{Timeline:} Thanh trượt cho phép tua nhanh tới một mốc đã xác định hoặc đã ghi nhận.
+\end{itemize}
+
+\subsection{Xuất kết quả và lưu cấu hình}
+Các phân hệ hỗ trợ xuất dữ liệu và quản lý cấu hình mô phỏng
+(Hình~\ref{fig:uc01-cpu} và Hình~\ref{fig:uc02-cpu}):
+\begin{itemize}
+  \item \textbf{Xuất CSV:} Lưu dữ liệu kết quả mô phỏng dạng bảng.
+  \item \textbf{Xuất PNG:} Lưu ảnh chụp biểu đồ hoặc giao diện kết quả.
+  \item \textbf{Xuất JSON:} Lưu dữ liệu cấu trúc phục vụ tra cứu hoặc tái sử dụng.
+  \item \textbf{Quản lý kịch bản:} Nạp kịch bản mẫu và lưu/mở cấu hình mô phỏng.
+\end{itemize}

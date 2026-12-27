@@ -1,0 +1,240 @@
+\chapter{Khảo sát và xác định bài toán}
+
+\section{Bối cảnh và vấn đề đặt ra}
+Trong học phần Hệ điều hành, các cơ chế quản lý tài nguyên cốt lõi---gồm lập lịch CPU,
+quản lý bộ nhớ ảo, đồng bộ hóa tiến trình và tránh bế tắc (Banker)---đều vận hành qua
+chuỗi chuyển đổi trạng thái rời rạc \parencite{silberschatz-os-2018}. Sau mỗi sự kiện
+(\textit{event}), nhiều cấu trúc dữ liệu như hàng đợi sẵn sàng, khung trang, bộ đệm TLB,
+semaphore, đồ thị chờ và các ma trận cấp phát cùng thay đổi đồng thời.
+
+Việc quan sát các thuật toán này thuần túy bằng lý thuyết hoặc hình vẽ tĩnh có ba hạn chế
+chính: khó theo dõi diễn biến xen kẽ giữa nhiều tiến trình hoặc tác nhân; dễ sai sót khi
+tự tính lại biểu đồ Gantt, chuỗi an toàn hoặc số lỗi trang khi đổi tham số; và khó nhìn
+thấy mối liên hệ nhân--quả giữa các phân hệ khi chúng được trình bày tách rời. Đặc biệt,
+trong thực tế vận hành, lượt thực thi CPU làm phát sinh truy cập trang bộ nhớ và chi phí
+lỗi trang (\textit{page-fault penalty}) có thể tác động ngược lại lên lịch thực thi CPU.
+
+Do đó, người học cần một công cụ hỗ trợ cấu hình linh hoạt, thực thi mô phỏng theo từng
+bước và quan sát trực quan ảnh trạng thái (\textit{snapshot}) trong suốt quá trình chạy.
+
+\section{Phương pháp và quy trình khảo sát}
+
+\subsection{Mục đích và phạm vi khảo sát}
+Nhóm tiến hành khảo sát nhằm làm rõ ba nội dung: những khó khăn thường gặp khi theo dõi
+diễn biến thuật toán hệ điều hành, cách các công cụ mô phỏng hiện có trực quan hóa trạng
+thái và phạm vi chức năng phù hợp cho một bài tập lớn môn Lập trình hướng đối tượng.
+
+Nhóm đã khảo sát theo hai hình thức: khảo sát tài liệu (tìm hiểu thuật toán và mô hình mô
+phỏng) và khảo sát công cụ (so sánh các phần mềm đã công bố).
+
+\subsection{Phân tích bài toán theo 4W+1H}
+Khung câu hỏi 4W+1H được sử dụng để xác định rõ đối tượng, phạm vi, bối cảnh và cách
+thức hỗ trợ của hệ thống (Bảng~\ref{tab:ch1-4w1h}).
+
+{\small\renewcommand{\arraystretch}{1.18}\setlength{\tabcolsep}{5pt}\setlength{\LTleft}{0pt}\setlength{\LTright}{0pt}\setlength{\LTpre}{4pt}\setlength{\LTpost}{4pt}\setlength{\LTcapwidth}{\textwidth}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{.15\textwidth}>{\raggedright\arraybackslash}p{.27\textwidth}>{\raggedright\arraybackslash}p{\dimexpr\textwidth-.42\textwidth-4\tabcolsep\relax}@{}}
+\toprule
+\textbf{Thành phần} & \textbf{Câu hỏi} & \textbf{Nội dung phân tích} \\
+\midrule
+\endfirsthead
+\endhead
+\bottomrule
+\caption{Phân tích bài toán OS Simulation Studio theo 4W+1H}\label{tab:ch1-4w1h}\\
+\endlastfoot
+  \textbf{Who}
+  & Ai sử dụng hệ thống?
+  & Đối tượng hướng đến gồm sinh viên học các học phần liên quan đến hệ điều hành,
+    giảng viên minh họa ví dụ khi giảng dạy và người tự tìm hiểu hoạt động thuật toán. \\
+  \rowsep
+  \textbf{What}
+  & Hệ thống giải quyết vấn đề gì?
+  & Mô phỏng và trực quan hóa năm nhóm bài toán: lập lịch CPU, quản lý bộ nhớ ảo, đồng bộ
+    tiến trình, thuật toán Banker và tích hợp CPU--Memory, cho phép theo dõi từng bước
+    và kết quả tính toán. \\
+  \rowsep
+  \textbf{Where}
+  & Hệ thống được sử dụng ở đâu?
+  & Môi trường học tập, thực hành và tự học trên máy tính cá nhân dưới dạng ứng dụng
+    desktop, với WPF trên Windows và Avalonia trên Linux. \\
+  \rowsep
+  \textbf{When}
+  & Khi nào cần sử dụng?
+  & Khi tìm hiểu nguyên lý thuật toán, chạy thử dữ liệu mẫu, quan sát sự thay đổi trạng
+    thái, kiểm tra lại phép tính hoặc so sánh các chính sách xử lý. \\
+  \rowsep
+  \textbf{How}
+  & Hệ thống hỗ trợ như thế nào?
+  & Thông qua thiết lập cấu hình, chọn thuật toán, tạo phiên mô phỏng, điều khiển
+    Playback, hiển thị biểu đồ/bảng trạng thái và so sánh kết quả. \\
+\end{longtable}}
+\normalsize
+
+Từ bảng phân tích trên, OS Simulation Studio hướng tới việc hỗ trợ người học quan sát
+quá trình thực thi từng bước thay vì chỉ đọc kết quả cuối cùng. Định hướng này dẫn đến
+các yêu cầu trực tiếp về tính xác định của mô phỏng, khả năng điều khiển dòng thời gian
+và bố cục giao diện trực quan.
+
+\subsection{Quy trình khảo sát}
+Quá trình khảo sát của nhóm được tổ chức thành bốn bước liên tiếp:
+\begin{enumerate}\setlength{\itemsep}{3pt}
+  \item \textbf{Xác định vấn đề và mục tiêu:} Liệt kê năm nhóm bài toán hệ điều hành cần
+    mô phỏng và làm rõ mục tiêu trực quan hóa, kiểm tra từng bước và so sánh chính sách.
+  \item \textbf{Tìm hiểu các công cụ hiện có:} Tham khảo các công cụ mô phỏng trực tuyến
+    và mã nguồn mở tiêu biểu qua tài liệu chính thức nhằm nắm bắt cách tổ chức giao diện
+    và phạm vi thuật toán.
+  \item \textbf{Xây dựng tiêu chí đánh giá và so sánh:} Tổng hợp các tiêu chí chính gồm
+    phạm vi thuật toán hỗ trợ, khả năng trực quan hóa, điều khiển từng bước, so sánh
+    nhiều thuật toán và khả năng kết hợp nhiều phân hệ trong cùng ứng dụng.
+  \item \textbf{Tổng hợp kết quả và xác định yêu cầu:} Ghi nhận các khoảng trống về tính
+    thống nhất và khả năng tích hợp giữa các phân hệ để làm đầu vào cho việc xây dựng yêu
+    cầu chức năng, yêu cầu phi chức năng, phân rã chức năng và tám Use Case.
+\end{enumerate}
+
+\section{Khảo sát các công cụ mô phỏng hiện có}
+Áp dụng quy trình và các tiêu chí ở mục trên, một số công cụ trực tuyến và mã nguồn mở
+đã được khảo sát qua trang chủ chính thức (truy cập tháng 12/2026).
+Bảng~\ref{tab:tool-survey} tóm tắt phạm vi chức năng và những giới hạn liên quan trực
+tiếp đến định hướng của đề tài.
+
+{\small\setlength{\LTleft}{0pt}\setlength{\LTright}{0pt}\setlength{\LTpre}{6pt}\setlength{\LTpost}{4pt}\setlength{\LTcapwidth}{\textwidth}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{.21\textwidth}>{\raggedright\arraybackslash}p{.38\textwidth}>{\raggedright\arraybackslash}p{\dimexpr\textwidth-.59\textwidth-4\tabcolsep\relax}@{}}
+\toprule
+  \textbf{Công cụ}
+  & \textbf{Chức năng tiêu biểu}
+  & \textbf{Đặc điểm / giới hạn liên quan đề tài} \\
+\midrule
+\endfirsthead
+\endhead
+\bottomrule
+\caption{Khảo sát một số công cụ mô phỏng hệ điều hành hiện có}\label{tab:tool-survey}\\
+\endlastfoot
+  Smart CPU Scheduler \parencite{smart-cpu-scheduler}
+  & Mô phỏng lập lịch CPU (FCFS, SJF, Round Robin, Priority), sinh Gantt Chart động, tính
+    thời gian chờ/hoàn tất trung bình và xuất kết quả.
+  & Chỉ tập trung vào bài toán lập lịch CPU; không tích hợp bộ nhớ ảo, đồng bộ hóa hay
+    Banker. \\
+    \rowsep
+  Xikai OS Lab \parencite{xikai-os-lab}
+  & Ứng dụng web gồm nhiều mô-đun độc lập: lập lịch CPU (hỗ trợ FCFS, SJF, SRT, Priority,
+    RR, MLFQ, đa nhân, playback), quản lý bộ nhớ, lập lịch đĩa và thay thế trang (FIFO,
+    LRU, Clock).
+  & Các mô-đun hoạt động tách rời theo từng trang web; không mô phỏng đồng bộ hóa/Banker
+    và chưa liên kết trực tiếp lượt chạy CPU với truy cập trang bộ nhớ. \\
+    \rowsep
+  Semicolony \parencite{semicolony-dev}
+  & Cung cấp công cụ trình duyệt cho Page Replacement (FIFO, LRU, Optimal, Clock, so sánh
+    nhiều chính sách) và Banker (tính Need, kiểm tra an toàn, thử yêu cầu tài nguyên).
+  & Tách thành các công cụ tính toán riêng trên web; không cung cấp mô phỏng lập lịch CPU
+    hay đồng bộ hóa tiến trình trong cùng một phiên. \\
+    \rowsep
+  OS-Projects \parencite{os-projects-github}
+  & Tập hợp 30 mô phỏng hệ điều hành chạy trên trình duyệt bằng HTML/CSS/JS thuần, không
+    cần cài đặt hay bước build (gồm CPU, bộ nhớ, đồng bộ hóa, đĩa).
+  & Tổ chức thành các thư mục độc lập không dùng chung bộ điều khiển phiên, cấu trúc dữ
+    liệu hay cơ chế tích hợp giữa CPU và bộ nhớ. \\
+\end{longtable}}
+\normalsize
+
+Các công cụ được khảo sát đáp ứng tốt từng bài toán đơn lẻ nhưng phần lớn tách rời giữa
+lập lịch CPU, bộ nhớ ảo, đồng bộ hóa và Banker, đồng thời không dùng chung một cơ chế
+phiên hoặc liên kết dữ liệu giữa CPU và bộ nhớ. Do đó, nhóm lựa chọn xây dựng
+\textit{OS Simulation Studio} như một ứng dụng desktop thống nhất, gom năm nhóm bài toán
+dưới cùng cơ chế phiên (\textit{session}) và điều khiển phát lại theo bước
+(\textit{playback}).
+
+\section{Kết quả khảo sát và đầu ra cho bước phân tích}
+Để chuyển hóa kết quả khảo sát thành đầu vào cho bước phân tích yêu cầu và thiết kế hệ
+thống, các thông tin thu thập được tổ chức thành bốn nhóm đầu ra như
+Bảng~\ref{tab:ch1-survey-outputs}.
+
+{\small\renewcommand{\arraystretch}{1.18}\setlength{\tabcolsep}{5pt}\setlength{\LTleft}{0pt}\setlength{\LTright}{0pt}\setlength{\LTpre}{4pt}\setlength{\LTpost}{4pt}\setlength{\LTcapwidth}{\textwidth}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{.24\textwidth}>{\raggedright\arraybackslash}p{.40\textwidth}>{\raggedright\arraybackslash}p{\dimexpr\textwidth-.64\textwidth-4\tabcolsep\relax}@{}}
+\toprule
+\textbf{Nhóm đầu ra} & \textbf{Nội dung} & \textbf{Vai trò trong bước tiếp theo} \\
+\midrule
+\endfirsthead
+\endhead
+\bottomrule
+\caption{Các nhóm đầu ra từ khảo sát phục vụ phân tích và thiết kế}\label{tab:ch1-survey-outputs}\\
+\endlastfoot
+  Đặc tả bài toán và mô hình mô phỏng
+  & Năm nhóm bài toán (CPU Scheduling, Virtual Memory, Synchronization, Banker,
+    CPU--Memory) cùng đầu vào, trạng thái và kết quả cần quan sát.
+  & Làm cơ sở xác định các yêu cầu chức năng và phân rã phân hệ ở Chương~2. \\
+  \rowsep
+  Giả định và điều kiện ràng buộc
+  & Thời gian ảo rời rạc, tham số thuật toán, điều kiện dữ liệu hợp lệ, trạng thái ban
+    đầu và giới hạn mô phỏng.
+  & Định nghĩa quy tắc kiểm tra dữ liệu đầu vào và bất biến trong tầng Domain. \\
+  \rowsep
+  Dữ liệu mẫu và kết quả tham chiếu
+  & Các kịch bản mẫu (\textit{preset}) được khai báo sẵn (riêng CPU--Memory lưu bằng các
+    tệp JSON cùng cấu hình benchmark), workload thử nghiệm và kết quả đối chiếu độc lập.
+  & Hỗ trợ kiểm thử tự động, kiểm chứng thuật toán và tái lập thực nghiệm. \\
+  \rowsep
+  Kịch bản điều khiển và trực quan hóa
+  & Các thao tác phát, tạm dừng, tiến/lùi bước, đặt lại, thanh tua Playback; biểu đồ Gantt,
+    bảng trạng thái và so sánh nhiều chính sách.
+  & Làm cơ sở mô hình hóa tám Use Case và thiết kế bố cục giao diện. \\
+\end{longtable}}
+\normalsize
+
+Bốn nhóm đầu ra trên giúp tách bạch rõ phần bài toán nghiệp vụ với phần thiết kế kỹ
+thuật. Các đặc tả bài toán và giả định là cơ sở để xây dựng mô hình miền và các ràng buộc
+kiểm tra trong tầng Domain, trong khi dữ liệu mẫu và kịch bản điều khiển định hướng trực
+tiếp cho việc kiểm thử và thiết kế giao diện.
+
+Trên cơ sở đó, Chương~2 tiếp tục cụ thể hóa các yêu cầu chức năng, yêu cầu phi chức năng,
+sơ đồ phân rã chức năng và đặc tả chi tiết tám Use Case của hệ thống.
+
+\section{Mục tiêu và phạm vi}
+\noindent\textbf{Mục tiêu.} Bài tập lớn hướng tới năm mục tiêu chính:
+\begin{itemize}
+  \item Mô phỏng và trực quan hóa các thuật toán hệ điều hành theo thời gian ảo xác định.
+  \item Hỗ trợ điều khiển theo bước và quan sát \textit{snapshot} cùng lịch sử sự kiện.
+  \item So sánh nhiều chính sách trên cùng một \textit{workload}.
+  \item Mô phỏng tương tác dữ liệu giữa CPU và bộ nhớ ảo.
+  \item Áp dụng thiết kế hướng đối tượng để tổ chức, tái sử dụng lõi mô phỏng trên hai
+    nền tảng giao diện.
+\end{itemize}
+
+\noindent\textbf{Phạm vi.} Hệ thống gồm năm phân hệ được biểu diễn bởi tám Use Case
+(UC-01 đến UC-08):
+\begin{itemize}
+  \item \textbf{CPU Scheduling (UC-01, UC-02):} Mô phỏng từng chính sách và so sánh mặc
+    định sáu thuật toán trên cùng \textit{workload}.
+  \item \textbf{Virtual Memory (UC-03):} Dịch địa chỉ, tra cứu TLB/bảng trang và thay thế
+    trang.
+  \item \textbf{CPU--Memory Integration (UC-04):} Liên kết tick thực thi CPU với truy cập
+    trang, hỗ trợ \textit{page-fault penalty} và so sánh bốn tổ hợp chính sách.
+  \item \textbf{Synchronization (UC-05, UC-06):} Mô phỏng bài toán đồng bộ tiến trình
+    (trọng tâm là Producer--Consumer và Dining Philosophers) và phát hiện chu trình chờ.
+  \item \textbf{Banker (UC-07, UC-08):} Kiểm tra an toàn, tìm chuỗi an toàn và đánh giá
+    yêu cầu cấp phát tài nguyên trên bản sao cấu hình.
+\end{itemize}
+
+\noindent\textbf{Giới hạn mô phỏng.} Phần mềm chỉ mô phỏng trạng thái ảo rời rạc, không
+tạo hay điều khiển tiến trình thật của hệ điều hành. Các giới hạn chi tiết về xuất tệp,
+benchmark, kiểm thử giao diện và minh chứng deadlock trên giao diện được trình bày ở
+Chương~5 và Chương~6.
+
+\section{Định hướng giải pháp}
+\noindent\textbf{Ứng dụng desktop trực quan.} Sản phẩm được xây dựng dưới dạng ứng dụng
+desktop gồm bốn khu vực chức năng dùng chung: điều hướng giữa năm phân hệ, cấu hình tham
+số đầu vào hoặc chọn kịch bản mẫu, thanh điều khiển \textit{playback} (phát, tạm dừng,
+tiến/lùi bước và tua mốc thời gian) và vùng hiển thị kết quả trực quan (biểu đồ Gantt,
+bảng trang, đồ thị tài nguyên, chuỗi an toàn).
+
+\noindent\textbf{Thiết kế hướng đối tượng và phân tầng.} Hệ thống tách thành ba tầng
+\texttt{Presentation}, \texttt{Application} và \texttt{Domain}, trong đó phần xử lý mô
+phỏng nằm tại \texttt{Domain} và không phụ thuộc vào giao diện:
+\begin{itemize}
+  \item \textbf{Domain:} Đóng gói toàn bộ quy tắc thuật toán, kiểm tra đầu vào và quản lý
+    phiên mà không phụ thuộc giao diện.
+  \item \textbf{Application:} Điều phối tạo phiên, so sánh, benchmark và ánh xạ dữ liệu
+    xuất.
+  \item \textbf{Presentation:} Đảm nhận ràng buộc giao diện, điều khiển thời gian phát và
+    hiển thị trên hai nền tảng WPF và Avalonia dùng chung lõi \textit{Domain} và
+    \textit{Application}.
+\end{itemize}
+Kiến trúc chi tiết, sơ đồ UML và phân tích các mẫu thiết kế được trình bày ở Chương~3.

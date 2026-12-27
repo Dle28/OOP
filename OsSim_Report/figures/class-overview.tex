@@ -1,0 +1,200 @@
+% Redesigned Figure 3.7 — Portrait A4 hierarchical Class Diagram overview
+% Verified counts: 6 interfaces, 1 abstract class, 16 concrete classes, 6 records (23 class/record nodes, 29 total)
+% Strictly verified against OsSim.Domain, OsSim.Application, and PlaybackController<T>.
+% Every orthogonal connector is routed cleanly outside node borders with zero jogs or overlaps.
+\begin{tikzpicture}[
+  x=1cm, y=1cm,
+  font=\scriptsize,
+  >=Stealth,
+  line cap=round, line join=round,
+  % Node styles
+  cls/.style={
+    draw=blue!55!black, fill=white, line width=0.6pt, rounded corners=1.2pt,
+    minimum height=0.62cm, inner xsep=3pt, inner ysep=2.2pt,
+    align=center, font=\tiny\bfseries
+  },
+  intf/.style={
+    cls, draw=teal!60!black, fill=teal!6, font=\tiny\itshape
+  },
+  abstr/.style={
+    cls, draw=blue!60!black, fill=blue!5, font=\tiny\itshape
+  },
+  rec/.style={
+    cls, draw=gray!65!black, fill=gray!5, font=\tiny
+  },
+  % Group frame styles
+  tier/.style={
+    draw=gray!55, fill=none, line width=0.55pt, rounded corners=2pt
+  },
+  subbox/.style={
+    draw=blue!30!black, fill=blue!2, line width=0.45pt, dashed, rounded corners=1.5pt
+  },
+  tierlbl/.style={
+    font=\scriptsize\bfseries, anchor=north west, inner sep=2pt, text=black!85, fill=white
+  },
+  sublbl/.style={
+    font=\tiny\bfseries, anchor=north west, inner sep=2pt, text=blue!55!black
+  },
+  % UML relation styles
+  gen/.style={-{Triangle[open,length=1.8mm,width=1.6mm]}, line width=0.6pt, draw=blue!65!black},
+  real/.style={-{Triangle[open,length=1.8mm,width=1.6mm]}, dashed, dash pattern=on 3pt off 2pt, line width=0.55pt, draw=teal!65!black},
+  assoc/.style={-{Stealth[length=1.5mm,width=1.2mm]}, line width=0.55pt, draw=black!80},
+  dep/.style={-{Stealth[length=1.5mm,width=1.2mm]}, dashed, dash pattern=on 2.5pt off 2pt, line width=0.5pt, draw=gray!55!black},
+  comp/.style={{Diamond[fill=black,length=1.8mm,width=1.5mm]}-{Stealth[length=1.3mm,width=1.1mm]}, line width=0.55pt, draw=black!85},
+  bus/.style={-{Triangle[open,length=1.7mm,width=1.5mm]}, dashed, dash pattern=on 3pt off 2pt, line width=0.5pt, draw=purple!65!black},
+  mlbl/.style={font=\tiny, fill=white, inner sep=0.8pt, text=black!80}
+]
+
+% =========================================================================
+% TIER 1 — Application (y: 14.3 .. 17.35)
+% =========================================================================
+\draw[tier] (-7.2,14.3) rectangle (7.2,17.35);
+\node[tierlbl] at (-7.08,17.27) {1. Application};
+
+\node[cls, minimum width=3.1cm]  (catalog)  at (-4.6,15.85) {SimulationCatalog};
+\node[intf, minimum width=3.6cm] (ifactory) at ( 0.2,16.25) {\guillemotleft interface\guillemotright\\ISimulationModuleFactory};
+\node[cls, minimum width=3.6cm]  (factory)  at ( 0.2,14.95) {DefaultSimulationModuleFactory};
+\node[cls, minimum width=3.1cm]  (study)    at ( 4.7,15.85) {CpuMemoryStudy};
+
+% Intra-tier 1 relations (clean orthogonal bends, zero border overlap)
+\draw[dep]  (catalog.east) -- ++(0.75,0) |- (ifactory.west)
+  node[pos=0.72, above, mlbl] {uses};
+\draw[real] (factory.north) -- (ifactory.south);
+\draw[dep]  (catalog.north) -- ++(0,0.68) -| (study.north)
+  node[pos=0.25, above, mlbl] {creates};
+
+% =========================================================================
+% TIER 2 — Core Contracts & Sessions (y: 9.7 .. 13.7)
+% =========================================================================
+\draw[tier] (-7.2,9.7) rectangle (7.2,13.7);
+\node[tierlbl] at (-7.08,13.62) {2. Core Contracts \& Sessions};
+
+% Align imodule directly under catalog (x=-4.6 is inside [-5.7,-1.1])
+\node[intf, minimum width=4.6cm] (imodule)  at (-3.4,12.60) {\guillemotleft interface\guillemotright\\ISimulationModule\textless TInput, TSnapshot\textgreater};
+\node[intf, minimum width=3.8cm] (isession) at ( 2.8,12.60) {\guillemotleft interface\guillemotright\\ISimulationSession\textless T\textgreater};
+
+\node[cls, minimum width=3.0cm] (playback)   at (-4.6,11.10) {PlaybackController\textless T\textgreater};
+\node[cls, minimum width=3.2cm] (timeline)   at (-0.2,11.10) {TimelineSimulation\\Session\textless T\textgreater};
+% Align replay directly under isession (x=3.4 is inside [0.9,4.7])
+\node[cls, minimum width=3.2cm] (replay)     at ( 3.4,11.10) {ReplayableSimulation\\Session\textless T\textgreater};
+\node[rec, minimum width=3.1cm] (transition) at ( 3.4,10.08) {\guillemotleft record\guillemotright\\SimulationTransition\textless T\textgreater};
+
+% Intra-tier 2 relations (straight vertical lines where aligned)
+\draw[dep]   (imodule.east) -- (isession.west) node[midway, above, mlbl] {creates};
+\draw[real]  (timeline.north) -- ++(0,0.42) -| ([xshift=-0.5cm]isession.south);
+\draw[real]  (replay.north) -- (replay.north |- isession.south);
+\draw[comp]  (replay.south) -- (transition.north);
+\draw[assoc] (playback.north) -- ++(0,0.52) -| ([xshift=-1.25cm]isession.south)
+  node[pos=0.25, above, mlbl] {0..1};
+
+% Cross-tier 1 -> 2 (strictly straight vertical from SimulationCatalog!)
+\draw[assoc] (catalog.south) -- (catalog.south |- imodule.north);
+\draw[dep]   (factory.south) -- ++(0,-0.62) -| ([xshift=1.1cm]imodule.north)
+  node[pos=0.20, above, mlbl] {\guillemotleft create\guillemotright};
+
+% =========================================================================
+% TIER 3 — Domain Modules (2 balanced columns, y: 2.9 .. 9.1)
+% =========================================================================
+\draw[tier] (-7.2,2.9) rectangle (7.2,9.1);
+\node[tierlbl] at (-7.08,9.02) {3. Domain Modules};
+
+% --- Sub-box 3A: CPU Scheduling (top-left) ---
+\draw[subbox] (-6.9,5.35) rectangle (-0.25,8.55);
+\node[sublbl] at (-6.78,8.48) {CPU Scheduling};
+
+\node[cls, minimum width=2.85cm]  (cpumod)  at (-5.15,7.80) {CpuSchedulingModule};
+\node[intf, minimum width=2.85cm] (icpu)    at (-1.90,7.80) {\guillemotleft interface\guillemotright\\ICpuSchedulingPolicy};
+\node[abstr, minimum width=3.1cm] (cpupol)  at (-1.90,6.82) {\{abstract\}\\CpuSchedulingPolicy};
+\node[cls, minimum width=2.05cm]  (fcfs)    at (-2.85,5.82) {FcfsScheduling\\Policy};
+\node[cls, minimum width=2.05cm]  (rr)      at (-0.95,5.82) {RoundRobin\\SchedulingPolicy};
+\node[rec, minimum width=2.85cm]  (cpusnap) at (-5.15,6.45) {\guillemotleft record\guillemotright\\CpuSimulationSnapshot};
+
+\draw[assoc] (cpumod.east) -- (icpu.west);
+\draw[dep]   (cpumod.south) -- (cpusnap.north);
+\draw[real]  (cpupol.north) -- (icpu.south);
+\draw[gen]   (fcfs.north) -- ++(0,0.22) -| ([xshift=-0.45cm]cpupol.south);
+\draw[gen]   (rr.north) -- ++(0,0.22) -| ([xshift=0.45cm]cpupol.south);
+
+% --- Sub-box 3B: Virtual Memory (top-right) ---
+\draw[subbox] (0.25,5.35) rectangle (6.9,8.55);
+\node[sublbl] at (0.37,8.48) {Virtual Memory};
+
+\node[cls, minimum width=2.85cm]  (vmmod)  at (1.95,7.80) {VirtualMemoryModule};
+\node[intf, minimum width=2.85cm] (ipage)  at (5.20,7.80) {\guillemotleft interface\guillemotright\\IPageReplacementPolicy};
+\node[cls, minimum width=1.85cm]  (fifo)   at (3.95,6.22) {FifoPage\\Replacement\\Policy};
+\node[cls, minimum width=1.85cm]  (lru)    at (5.92,6.22) {LruPage\\Replacement\\Policy};
+
+\draw[assoc] (vmmod.east) -- (ipage.west);
+\draw[real]  (fifo.north) -- ++(0,0.45) -| ([xshift=-0.45cm]ipage.south);
+\draw[real]  (lru.north) -- ++(0,0.45) -| ([xshift=0.45cm]ipage.south);
+
+% --- Sub-box 3C: Synchronization (bottom-left, generous gap for arrows) ---
+\draw[subbox] (-6.9,3.15) rectangle (-0.25,5.05);
+\node[sublbl] at (-6.78,4.98) {Synchronization};
+
+\node[cls, minimum width=2.45cm] (syncmod)  at (-5.45,4.05) {Synchronization\\Module};
+\node[rec, minimum width=2.45cm] (syncsnap) at (-2.35,4.52) {\guillemotleft record\guillemotright\\SynchronizationSnapshot};
+\node[rec, minimum width=2.45cm] (actor)    at (-2.35,3.55) {\guillemotleft record\guillemotright\\VirtualActorSnapshot};
+
+% Clean horizontal midpoint (x=-3.90) halfway between syncmod.east (-4.225) and syncsnap.west (-3.575)
+\draw[dep]   (syncmod.east) -- ++(0.32,0) |- (syncsnap.west);
+\draw[assoc] (syncsnap.south) -- (actor.north) node[midway, right, mlbl] {*};
+
+% --- Sub-box 3D: Banker (bottom-right) ---
+\draw[subbox] (0.25,3.15) rectangle (6.9,5.05);
+\node[sublbl] at (0.37,4.98) {Banker (Resource Allocation)};
+
+\node[intf, minimum width=1.85cm] (ibanker)   at (1.38,4.05) {\guillemotleft interface\guillemotright\\IBankerModule};
+\node[cls, minimum width=1.65cm]  (bankermod) at (3.55,4.05) {BankerModule};
+\node[rec, minimum width=1.92cm]  (reqres)    at (5.78,4.05) {\guillemotleft record\guillemotright\\BankerRequestResult};
+
+\draw[real] (bankermod.west) -- (ibanker.east);
+\draw[dep]  (bankermod.east) -- (reqres.west);
+
+% =========================================================================
+% TIER 4 — CPU–Memory Integration (y: 0.4 .. 2.3)
+% =========================================================================
+\draw[tier] (-7.2,0.4) rectangle (7.2,2.3);
+\node[tierlbl] at (-7.08,2.22) {4. CPU--Memory Integration};
+\node[anchor=north east, font=\tiny\itshape, text=black!70] at (7.05,2.21)
+  {DIP: CPU \& VM injected via ISimulationModule};
+
+\node[cls, minimum width=3.1cm] (cmmod)   at (-4.1,1.25) {CpuMemoryModule};
+\node[cls, minimum width=3.3cm] (adapter) at ( 0.0,1.25) {\guillemotleft internal\guillemotright\\CpuPageTraceAdapter};
+\node[rec, minimum width=3.1cm] (cmsnap)  at ( 4.1,1.25) {\guillemotleft record\guillemotright\\CpuMemorySnapshot};
+
+\draw[dep] (cmmod.east) -- (adapter.west) node[midway, above, mlbl] {penalty = 0};
+\draw[dep] (cmmod.south) -- ++(0,-0.25) -| (cmsnap.south)
+  node[pos=0.25, below, mlbl] {produces};
+
+% =========================================================================
+% CROSS-TIER GUTTERS (separate lanes: teal realization, blue generalization, purple study)
+% =========================================================================
+% Inner left gutter (x=-7.50): Realization bus to ISimulationModule.west (y=12.75)
+\draw[real] (cpumod.west)  -- (-7.50,7.80) -- (-7.50,12.75) -- ([yshift=0.15cm]imodule.west);
+\draw[real] (syncmod.west) -- (-7.50,4.05);
+\draw[real] (cmmod.west)   -- (-7.50,1.25) -- (-7.50,4.05);
+
+% Outer left gutter (x=-7.88): Generalization IBankerModule -> ISimulationModule.west (y=12.42)
+\draw[gen]  (ibanker.south) -- (1.38,2.62) -- (-7.88,2.62) -- (-7.88,12.42) -- ([yshift=-0.18cm]imodule.west);
+
+% Inner right gutter (x=7.55): VirtualMemoryModule realizes ISimulationModule
+\draw[real] ([xshift=0.55cm]vmmod.north) -- ++(0,0.52) -- (7.55,8.63) -- (7.55,13.42) -| ([xshift=1.85cm]imodule.north);
+
+% Outer right gutter (x=7.98): CpuMemoryStudy compares via ISimulationModule
+\draw[bus]  (study.east) -- (7.98,15.85) -- (7.98,1.25) -- (cmsnap.east);
+\node[rotate=90, anchor=south, font=\tiny, text=purple!65!black] at (7.95,10.8)
+  {CpuMemoryStudy compares via ISimulationModule};
+
+% =========================================================================
+% COMPACT LEGEND
+% =========================================================================
+\draw[tier, fill=gray!3] (-7.2,-0.85) rectangle (7.2,-0.15);
+\draw[gen]   (-6.90,-0.50) -- (-6.35,-0.50); \node[anchor=west,font=\tiny] at (-6.30,-0.50) {Generalization};
+\draw[real]  (-4.50,-0.50) -- (-3.95,-0.50); \node[anchor=west,font=\tiny] at (-3.90,-0.50) {Realization};
+\draw[assoc] (-2.25,-0.50) -- (-1.70,-0.50); \node[anchor=west,font=\tiny] at (-1.65,-0.50) {Association};
+\draw[dep]   ( 0.05,-0.50) -- ( 0.60,-0.50); \node[anchor=west,font=\tiny] at ( 0.65,-0.50) {Dependency};
+\draw[comp]  ( 2.35,-0.50) -- ( 2.95,-0.50); \node[anchor=west,font=\tiny] at ( 3.00,-0.50) {Composition};
+\node[anchor=west,font=\tiny,text=black!75] at (4.55,-0.50) {23 class/record · 6 interface};
+
+\end{tikzpicture}

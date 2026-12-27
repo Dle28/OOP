@@ -1,0 +1,66 @@
+% UC-02 UML Sequence Diagram: CpuSchedulerViewModel -> CpuComparisonService.CompareAll
+% -> SimulationCatalog.CreateCpuSession -> CpuSchedulingModule.CreateSession.
+\input{figures/sequence-styles.tex}
+\begin{tikzpicture}[seq/base]
+  \node[seq/actor] (user)    at (0,0)    {User};
+  \node[seq/obj]   (vm)      at (3.5,0)  {CpuScheduler\\ViewModel};
+  \node[seq/obj]   (comp)    at (7.1,0)  {CpuComparison\\Service};
+  \node[seq/obj]   (catalog) at (10.6,0) {Simulation\\Catalog};
+  \node[seq/obj]   (module)  at (14.0,0) {CpuScheduling\\Module};
+
+  \foreach \x in {0,3.5,7.1,10.6,14.0} {
+    \draw[seq/life] (\x,-0.45) -- (\x,-8.65);
+  }
+
+  \seqact{3.5}{-1.05}{-8.15}
+  \seqact{7.1}{-1.65}{-7.50}
+  \seqact{10.6}{-2.75}{-5.65}
+  \seqact{14.0}{-3.25}{-5.15}
+  \seqactnested{7.1}{-6.00}{-6.85}
+
+  \draw[seq/msg] (0,-1.05) -- (3.38,-1.05)
+    node[midway,above=1.5pt,seq/lbl] {select comparison};
+
+  \draw[seq/msg] (3.62,-1.65) -- (6.98,-1.65)
+    node[midway,above=1.5pt,seq/lbl] {CompareAll(catalog, processes)};
+
+  \draw[seq/frag] (6.35,-2.05) rectangle (15.10,-7.05);
+  \node[seq/fragtag] at (6.35,-2.05) {loop};
+  \node[seq/guard] at (7.30,-2.26) {[6 algorithms: FCFS, SJF, SRTF, RR, MLFQ, Aging]};
+
+  \draw[seq/msg] (7.22,-2.75) -- (10.48,-2.75)
+    node[midway,above=1.5pt,seq/lbltiny] {CreateCpuSession(input)};
+
+  \draw[seq/msg] (10.72,-3.25) -- (13.88,-3.25)
+    node[midway,above=1.5pt,seq/lbltiny] {CreateSession(input)};
+
+  \draw[seq/frag] (9.95,-3.60) rectangle (14.85,-5.35);
+  \node[seq/fragtag,font=\tiny\bfseries] at (9.95,-3.60) {alt};
+  \node[seq/guard] at (10.55,-3.79) {[error]};
+  \draw[seq/ret] (13.88,-4.15) -- (10.72,-4.15)
+    node[midway,above=1.1pt,seq/lbltiny] {SimulationError};
+  \draw[seq/fragsep] (9.95,-4.42) -- (14.85,-4.42);
+  \node[seq/guard] at (10.08,-4.62) {else [succeeded]};
+  \draw[seq/ret] (13.88,-5.02) -- (10.72,-5.02)
+    node[midway,above=1.1pt,seq/lbltiny] {session};
+
+  \draw[seq/ret] (10.48,-5.65) -- (7.22,-5.65)
+    node[midway,above=1.2pt,seq/lbltiny] {created.Session};
+
+  \draw[seq/msg] (7.22,-6.05) -- (7.78,-6.05) -- (7.78,-6.42) -- (7.30,-6.42);
+  \node[anchor=west,font=\tiny,align=left] at (7.86,-6.24)
+    {while (CanStepForward) StepForward();\\collect GanttSegments \& CpuMetrics};
+
+  \draw[seq/ret] (6.98,-7.50) -- (3.62,-7.50)
+    node[midway,above=1.5pt,seq/lbl] {CpuComparisonResult};
+
+  \draw[seq/ret] (3.38,-8.15) -- (0,-8.15)
+    node[midway,above=1.5pt,seq/lbl] {display comparison table \& chart};
+
+  \draw[seq/msg] (2.4,-9.05) -- (3.1,-9.05);
+  \node[anchor=west,font=\tiny] at (3.15,-9.05) {Synchronous call};
+  \draw[seq/ret] (6.0,-9.05) -- (6.7,-9.05);
+  \node[anchor=west,font=\tiny] at (6.75,-9.05) {Return message};
+  \filldraw[seq/act] (9.6,-9.15) rectangle (9.8,-8.95);
+  \node[anchor=west,font=\tiny] at (9.88,-9.05) {Activation bar};
+\end{tikzpicture}

@@ -1,0 +1,17 @@
+n,scheduler,replacement,virtual_ticks,page_faults,median_ms
+32,Fcfs,Fifo,32.25,14,0.315900
+32,Fcfs,Lru,32.25,16,0.319300
+32,RoundRobin,Fifo,35.75,24,0.371300
+32,RoundRobin,Lru,35.75,24,0.400300
+64,Fcfs,Fifo,64.25,25,0.811700
+64,Fcfs,Lru,64.25,25,0.808200
+64,RoundRobin,Fifo,71.75,44,1.013800
+64,RoundRobin,Lru,71.75,42,1.061600
+128,Fcfs,Fifo,128.25,52,1.651400
+128,Fcfs,Lru,128.25,49,1.619900
+128,RoundRobin,Fifo,143.75,88,2.129600
+128,RoundRobin,Lru,143.75,87,2.158600
+256,Fcfs,Fifo,256.25,89,3.798500
+256,Fcfs,Lru,256.25,98,3.912600
+256,RoundRobin,Fifo,287.75,183,5.937900
+256,RoundRobin,Lru,287.75,181,4.978400

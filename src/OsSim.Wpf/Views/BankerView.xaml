@@ -6,7 +6,7 @@
         <views:SimulationExportBar />
         <!-- Quick Preset Chips -->
         <WrapPanel Margin="0,0,0,6" VerticalAlignment="Center">
-            <TextBlock Text="Mẫu:" FontSize="11" FontWeight="Bold" Foreground="{StaticResource MutedBrush}"
+            <TextBlock Text="Mẫu:" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource MutedBrush}"
                        VerticalAlignment="Center" Margin="2,0,6,0" />
             <ItemsControl ItemsSource="{Binding Presets}">
                 <ItemsControl.ItemsPanel>
@@ -46,7 +46,7 @@
                     <Border Style="{StaticResource SurfaceCardStyle}" Margin="0,0,0,8" Padding="12,10">
                         <StackPanel>
                             <TextBlock Text="Ma trận Allocation · Max · Need (Need = Max − Allocation)" FontWeight="SemiBold" Margin="0,0,0,6" />
-                            <TextBlock Text="{Binding ResourceVectorOrder}" FontSize="10.5" Foreground="{StaticResource MutedBrush}" Margin="2,0,0,5" />
+                            <TextBlock Text="{Binding ResourceVectorOrder}" FontSize="10.5" Foreground="{DynamicResource MutedBrush}" Margin="2,0,0,5" />
                             <DataGrid ItemsSource="{Binding ProcessRows}" IsReadOnly="True" MinHeight="160" MaxHeight="280">
                                 <DataGrid.Columns>
                                     <DataGridTextColumn Binding="{Binding Id}" Width="0.75*"><DataGridTextColumn.Header><TextBlock Text="PID" ToolTip="Mã tiến trình." /></DataGridTextColumn.Header></DataGridTextColumn>
@@ -74,12 +74,12 @@
                                     <ColumnDefinition Width="Auto" />
                                 </Grid.ColumnDefinitions>
                                 <StackPanel>
-                                    <TextBlock Text="Tiến trình yêu cầu" FontSize="11" Foreground="{StaticResource MutedBrush}" />
+                                    <TextBlock Text="Tiến trình yêu cầu" FontSize="11" Foreground="{DynamicResource MutedBrush}" />
                                     <ComboBox ItemsSource="{Binding AppliedProcessIds}" SelectedItem="{Binding RequestProcessId, UpdateSourceTrigger=PropertyChanged}"
                                               ToolTip="Chỉ gồm tiến trình thuộc cấu hình Banker đã áp dụng." />
                                 </StackPanel>
                                 <StackPanel Grid.Column="1" Margin="8,0,0,0">
-                                    <TextBlock Text="Request vector" FontSize="11" Foreground="{StaticResource MutedBrush}"
+                                    <TextBlock Text="Request vector" FontSize="11" Foreground="{DynamicResource MutedBrush}"
                                                ToolTip="Số lượng tài nguyên được yêu cầu, theo đúng thứ tự tài nguyên đã áp dụng." />
                                     <TextBox Text="{Binding RequestAmountsInput, UpdateSourceTrigger=PropertyChanged}" FontFamily="Consolas"
                                              ToolTip="Nhập một số nguyên không âm cho mỗi tài nguyên, theo thứ tự bên dưới." />
@@ -89,7 +89,7 @@
                             </Grid>
                             <TextBlock Text="Available" FontSize="11" FontWeight="SemiBold" Margin="2,8,0,2"
                                        ToolTip="Tài nguyên còn khả dụng trong cấu hình đã áp dụng." />
-                            <TextBlock Text="{Binding AppliedResourceVectorOrder}" FontSize="10.5" Foreground="{StaticResource MutedBrush}" Margin="2,0,0,2" TextWrapping="Wrap" />
+                            <TextBlock Text="{Binding AppliedResourceVectorOrder}" FontSize="10.5" Foreground="{DynamicResource MutedBrush}" Margin="2,0,0,2" TextWrapping="Wrap" />
                             <Grid Margin="2,2,2,6">
                                 <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
                                 <StackPanel><TextBlock Text="Available trước" FontSize="10.5" Foreground="{DynamicResource MutedBrush}" /><TextBlock Text="{Binding RequestAvailableBeforeText}" FontFamily="Consolas" /></StackPanel>

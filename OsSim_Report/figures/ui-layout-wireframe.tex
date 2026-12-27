@@ -1,0 +1,108 @@
+% Diagram 5: UI Wireframe of OS Simulation Studio (reflects OsSim.Wpf MainWindow.xaml layout)
+\begin{tikzpicture}[
+  x=1cm, y=1cm, font=\scriptsize,
+  win/.style={draw=black!65, fill=gray!4, rounded corners=3pt, line width=0.8pt},
+  nav/.style={draw=blue!55!black, fill=blue!4, rounded corners=2pt, line width=0.65pt},
+  cfg/.style={draw=teal!60!black, fill=teal!4, rounded corners=2pt, line width=0.65pt},
+  ctl/.style={draw=orange!70!black, fill=orange!6, rounded corners=2pt, line width=0.65pt},
+  res/.style={draw=purple!55!black, fill=white, rounded corners=2pt, line width=0.65pt},
+  item/.style={draw=blue!35!black, fill=white, rounded corners=1.5pt, minimum width=2.55cm, minimum height=0.52cm, font=\tiny, align=center},
+  btn/.style={draw=orange!60!black, fill=white, rounded corners=1.5pt, minimum width=1.18cm, minimum height=0.45cm, font=\tiny, align=center},
+  sub/.style={draw=gray!45, fill=gray!3, rounded corners=1.5pt, line width=0.45pt}
+]
+
+% Outer application window frame
+\draw[win] (0, 0) rectangle (14.4, 7.6);
+\fill[gray!12] (0.04, 7.05) rectangle (14.36, 7.56);
+\node[anchor=west, font=\scriptsize\bfseries, text=black!80] at (0.30, 7.30)
+  {OS Simulation Studio};
+\node[anchor=east, font=\tiny, text=black!60] at (14.10, 7.30)
+  {Chế độ Sáng / Tối · Xuất kết quả};
+
+% =========================================================================
+% A. NAVIGATION SIDEBAR (Left column, mirrors 224px sidebar)
+% =========================================================================
+\draw[nav] (0.25, 0.25) rectangle (3.25, 6.85);
+\node[anchor=north west, font=\scriptsize\bfseries, text=blue!65!black] at (0.40, 6.68)
+  {A. Điều hướng};
+
+\node[item, fill=blue!12, draw=blue!65!black, font=\tiny\bfseries] at (1.75, 5.75) {CPU Scheduling};
+\node[item] at (1.75, 5.05) {Virtual Memory};
+\node[item] at (1.75, 4.35) {Synchronization};
+\node[item] at (1.75, 3.65) {Banker};
+\node[item] at (1.75, 2.95) {CPU--Memory};
+
+\draw[sub] (0.45, 0.50) rectangle (3.05, 1.45);
+\node[font=\tiny, text=black!65, align=center] at (1.75, 0.97)
+  {Thông tin phiên\\và trạng thái hiện tại};
+
+% =========================================================================
+% C. PINNED PLAYBACK BAR (Right top, mirrors Fixed 3-Tier Chrome)
+% =========================================================================
+\draw[ctl] (3.55, 5.65) rectangle (14.15, 6.85);
+\node[anchor=north west, font=\scriptsize\bfseries, text=orange!75!black] at (3.72, 6.77)
+  {C. Điều khiển (Playback)};
+
+\node[btn] at (4.45, 6.02) {Previous};
+\node[btn, fill=orange!15, font=\tiny\bfseries] at (5.80, 6.02) {Play / Pause};
+\node[btn] at (7.15, 6.02) {Next};
+\node[btn] at (8.50, 6.02) {Reset};
+
+% Timeline / Progress bar
+\draw[draw=orange!60!black, fill=white, rounded corners=1.5pt] (9.45, 5.96) rectangle (13.85, 6.18);
+\fill[orange!35] (9.47, 5.98) rectangle (11.55, 6.16);
+\node[font=\tiny, text=black!75] at (11.65, 5.79) {Timeline / Progress};
+
+% =========================================================================
+% D. RESULTS STAGE (Largest main area)
+% =========================================================================
+\draw[res] (3.55, 0.25) rectangle (10.55, 5.45);
+\node[anchor=north west, font=\scriptsize\bfseries, text=purple!65!black] at (3.72, 5.28)
+  {D. Kết quả trực quan};
+
+% Sub-panel: Gantt / State visualization
+\draw[sub] (3.80, 3.05) rectangle (10.30, 4.82);
+\node[font=\tiny\bfseries, text=black!70] at (7.05, 4.55)
+  {Biểu đồ Gantt / Khung trang / Đồ thị tài nguyên};
+\fill[blue!18]  (4.10, 3.35) rectangle (5.60, 4.05);
+\fill[teal!20]  (5.65, 3.35) rectangle (7.40, 4.05);
+\fill[orange!20](7.45, 3.35) rectangle (8.75, 4.05);
+\fill[purple!18](8.80, 3.35) rectangle (9.95, 4.05);
+\node[font=\tiny] at (4.85, 3.70) {P1};
+\node[font=\tiny] at (6.52, 3.70) {P2};
+\node[font=\tiny] at (8.10, 3.70) {P3};
+\node[font=\tiny] at (9.37, 3.70) {P1};
+
+% Sub-panel: KPI cards
+\draw[sub] (3.80, 2.05) rectangle (10.30, 2.82);
+\node[font=\tiny, text=black!70] at (7.05, 2.43)
+  {Chỉ số đánh giá (KPI: thời gian chờ, hoàn tất, lỗi trang, chuỗi an toàn)};
+
+% Sub-panel: Data table / Event log
+\draw[sub] (3.80, 0.50) rectangle (10.30, 1.82);
+\node[font=\tiny, text=black!70, align=center] at (7.05, 1.16)
+  {Bảng dữ liệu trạng thái \& Nhật ký sự kiện};
+
+% =========================================================================
+% B. CONFIGURATION INSPECTOR (Right side panel)
+% =========================================================================
+\draw[cfg] (10.85, 0.25) rectangle (14.15, 5.45);
+\node[anchor=north west, font=\scriptsize\bfseries, text=teal!65!black] at (11.02, 5.28)
+  {B. Cấu hình};
+
+\draw[sub, fill=white] (11.10, 4.18) rectangle (13.90, 4.78);
+\node[font=\tiny, text=black!75] at (12.50, 4.48) {Lựa chọn thuật toán};
+
+\draw[sub, fill=white] (11.10, 2.65) rectangle (13.90, 3.96);
+\node[font=\tiny, text=black!75, align=center] at (12.50, 3.30)
+  {Nhập tham số đầu vào\\(tiến trình, khung trang,\\ma trận tài nguyên)};
+
+\draw[sub, fill=white] (11.10, 1.82) rectangle (13.90, 2.42);
+\node[font=\tiny, text=black!75] at (12.50, 2.12) {Chọn kịch bản mẫu (Preset)};
+
+\draw[draw=teal!65!black, fill=teal!14, rounded corners=2pt] (11.10, 0.90) rectangle (13.90, 1.52);
+\node[font=\tiny\bfseries, text=teal!75!black] at (12.50, 1.21) {Tạo phiên mô phỏng};
+
+\node[font=\tiny, text=black!55] at (12.50, 0.55) {Thông báo lỗi nhập liệu};
+
+\end{tikzpicture}

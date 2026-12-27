@@ -8,7 +8,7 @@
             <!-- 1. CPU Setup Form (Structured DataGrid + Presets + Seeded Random + JSON) -->
             <DataTemplate DataType="{x:Type viewModels:CpuSchedulerViewModel}">
                 <StackPanel>
-                    <TextBlock Text="Mẫu nhanh" FontSize="11" FontWeight="Bold" Foreground="{StaticResource MutedBrush}" Margin="0,0,0,4" />
+                    <TextBlock Text="Mẫu nhanh" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource MutedBrush}" Margin="0,0,0,4" />
                     <ItemsControl ItemsSource="{Binding Presets}">
                         <ItemsControl.ItemsPanel>
                             <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
@@ -30,32 +30,32 @@
                             <ColumnDefinition Width="0.7*" />
                         </Grid.ColumnDefinitions>
                         <StackPanel>
-                            <TextBlock Text="Thuật toán" FontSize="11" Foreground="{StaticResource MutedBrush}" />
+                            <TextBlock Text="Thuật toán" FontSize="11" Foreground="{DynamicResource MutedBrush}" />
                             <ComboBox ItemsSource="{Binding Algorithms}" DisplayMemberPath="Label"
                                       SelectedValuePath="Value" SelectedValue="{Binding SelectedAlgorithm}"
                                       ToolTip="Chọn chính sách lập lịch CPU." />
                         </StackPanel>
                         <StackPanel Grid.Column="1" Margin="6,0,0,0" IsEnabled="{Binding IsTimeQuantumEnabled}">
-                            <TextBlock Text="Quantum (ticks)" FontSize="11" Foreground="{StaticResource MutedBrush}" />
+                            <TextBlock Text="Quantum (ticks)" FontSize="11" Foreground="{DynamicResource MutedBrush}" />
                             <TextBox Text="{Binding TimeQuantum, UpdateSourceTrigger=PropertyChanged}" ToolTip="Độ dài lát CPU của Round Robin, tính theo tick CPU." />
                         </StackPanel>
                         <StackPanel Grid.Column="2" Margin="6,0,0,0">
-                            <TextBlock Text="Overhead (ticks)" FontSize="11" Foreground="{StaticResource MutedBrush}" />
+                            <TextBlock Text="Overhead (ticks)" FontSize="11" Foreground="{DynamicResource MutedBrush}" />
                             <TextBox Text="{Binding ContextSwitchOverhead, UpdateSourceTrigger=PropertyChanged}" ToolTip="Thời gian mô phỏng dùng khi chuyển tiến trình, tính theo tick CPU." />
                         </StackPanel>
                     </Grid>
 
                     <WrapPanel Margin="0,0,0,8">
                         <StackPanel Width="110" IsEnabled="{Binding IsMlfqEnabled}" Margin="0,0,8,0">
-                            <TextBlock Text="MLFQ Q0 (ticks)" FontSize="11" Foreground="{StaticResource MutedBrush}" />
+                            <TextBlock Text="MLFQ Q0 (ticks)" FontSize="11" Foreground="{DynamicResource MutedBrush}" />
                             <TextBox Text="{Binding MlfqQuantum0, UpdateSourceTrigger=PropertyChanged}" ToolTip="Quantum của hàng đợi ưu tiên cao nhất trong MLFQ." />
                         </StackPanel>
                         <StackPanel Width="110" IsEnabled="{Binding IsMlfqEnabled}" Margin="0,0,8,0">
-                            <TextBlock Text="MLFQ Q1 (ticks)" FontSize="11" Foreground="{StaticResource MutedBrush}" />
+                            <TextBlock Text="MLFQ Q1 (ticks)" FontSize="11" Foreground="{DynamicResource MutedBrush}" />
                             <TextBox Text="{Binding MlfqQuantum1, UpdateSourceTrigger=PropertyChanged}" ToolTip="Quantum của hàng đợi MLFQ thứ hai." />
                         </StackPanel>
                         <StackPanel Width="120" IsEnabled="{Binding IsAgingEnabled}">
-                            <TextBlock Text="Aging (ticks)" FontSize="11" Foreground="{StaticResource MutedBrush}" />
+                            <TextBlock Text="Aging (ticks)" FontSize="11" Foreground="{DynamicResource MutedBrush}" />
                             <TextBox Text="{Binding AgingInterval, UpdateSourceTrigger=PropertyChanged}" ToolTip="Số tick giữa các lần tăng ưu tiên chờ." />
                         </StackPanel>
                     </WrapPanel>
@@ -65,20 +65,20 @@
                         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
                             <Button Style="{StaticResource ChipButtonStyle}" Command="{Binding AddProcessRowCommand}">
                                 <StackPanel Orientation="Horizontal">
-                                    <Path Data="{StaticResource IconPlus}" Fill="{StaticResource PrimaryBrush}" Width="11" Height="11" Stretch="Uniform" />
+                                    <Path Data="{StaticResource IconPlus}" Fill="{DynamicResource PrimaryBrush}" Width="11" Height="11" Stretch="Uniform" />
                                     <TextBlock Text="Thêm" FontSize="11" Margin="4,0,0,0" />
                                 </StackPanel>
                             </Button>
                             <Button Style="{StaticResource DangerChipButtonStyle}" Command="{Binding RemoveProcessRowCommand}">
                                 <StackPanel Orientation="Horizontal">
-                                    <Path Data="{StaticResource IconTrash}" Fill="{StaticResource DangerBrush}" Width="11" Height="11" Stretch="Uniform" />
-                                    <TextBlock Text="Xóa" FontSize="11" Foreground="{StaticResource DangerBrush}" Margin="4,0,0,0" />
+                                    <Path Data="{StaticResource IconTrash}" Fill="{DynamicResource DangerBrush}" Width="11" Height="11" Stretch="Uniform" />
+                                    <TextBlock Text="Xóa" FontSize="11" Foreground="{DynamicResource DangerBrush}" Margin="4,0,0,0" />
                                 </StackPanel>
                             </Button>
                         </StackPanel>
                     </DockPanel>
 
-                    <Border BorderBrush="{StaticResource BorderBrushSoft}" BorderThickness="1" CornerRadius="8" Padding="2">
+                    <Border BorderBrush="{DynamicResource BorderBrushSoft}" BorderThickness="1" CornerRadius="8" Padding="2">
                         <DataGrid ItemsSource="{Binding ProcessRows}" SelectedItem="{Binding SelectedProcessRow}"
                                   IsReadOnly="False" MinHeight="170" MaxHeight="260">
                             <DataGrid.Columns>
@@ -95,7 +95,7 @@
                         <CheckBox Content="Gồm I/O Burst" IsChecked="{Binding RandomIncludeIo}" VerticalAlignment="Center" Margin="2,0,10,0" FontSize="11.5" />
                         <Button Style="{StaticResource SecondaryButtonStyle}" Command="{Binding RandomizeProcessesCommand}">
                             <StackPanel Orientation="Horizontal">
-                                <Path Data="{StaticResource IconDice}" Fill="{StaticResource PrimaryBrush}" Width="13" Height="13" Stretch="Uniform" />
+                                <Path Data="{StaticResource IconDice}" Fill="{DynamicResource PrimaryBrush}" Width="13" Height="13" Stretch="Uniform" />
                                 <TextBlock Text="Sinh ngẫu nhiên" FontSize="11.5" Margin="5,0,0,0" />
                             </StackPanel>
                         </Button>
@@ -104,17 +104,17 @@
                     </WrapPanel>
 
                     <StackPanel Orientation="Horizontal" Margin="0,6,0,4"><Button Content="Áp dụng &amp; Tạo mô phỏng" Command="{Binding CreateSimulationCommand}" Padding="14,8" /><views:ConfigurationStatusBadge Margin="8,0,0,0" /></StackPanel>
-                    <TextBlock Text="{Binding ConfigurationWarningText}" FontSize="11" Foreground="{StaticResource WarningBrush}" TextWrapping="Wrap" />
-                    <TextBlock Text="{Binding AppliedConfigurationSummary}" FontSize="10.5" Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap" />
-                    <TextBlock Text="{Binding ConfigurationChangesSummary}" FontSize="10.5" Foreground="{StaticResource WarningBrush}" TextWrapping="Wrap" />
-                    <TextBlock Text="{Binding StatusText}" FontSize="11" Foreground="{StaticResource AccentBrush}" Margin="2,4,0,0" />
+                    <TextBlock Text="{Binding ConfigurationWarningText}" FontSize="11" Foreground="{DynamicResource WarningBrush}" TextWrapping="Wrap" />
+                    <TextBlock Text="{Binding AppliedConfigurationSummary}" FontSize="10.5" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" />
+                    <TextBlock Text="{Binding ConfigurationChangesSummary}" FontSize="10.5" Foreground="{DynamicResource WarningBrush}" TextWrapping="Wrap" />
+                    <TextBlock Text="{Binding StatusText}" FontSize="11" Foreground="{DynamicResource AccentBrush}" Margin="2,4,0,0" />
                 </StackPanel>
             </DataTemplate>
 
             <!-- 2. Synchronization Setup Form -->
             <DataTemplate DataType="{x:Type viewModels:SynchronizationViewModel}">
                 <StackPanel>
-                    <TextBlock Text="Mẫu nhanh" FontSize="11" FontWeight="Bold" Foreground="{StaticResource MutedBrush}" Margin="0,0,0,4" />
+                    <TextBlock Text="Mẫu nhanh" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource MutedBrush}" Margin="0,0,0,4" />
                     <ItemsControl ItemsSource="{Binding Presets}">
                         <ItemsControl.ItemsPanel>
                             <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
@@ -130,14 +130,14 @@
                     </ItemsControl>
 
                     <StackPanel Margin="0,10,0,6">
-                        <TextBlock Text="Kịch bản" FontSize="11" Foreground="{StaticResource MutedBrush}" />
+                        <TextBlock Text="Kịch bản" FontSize="11" Foreground="{DynamicResource MutedBrush}" />
                         <ComboBox ItemsSource="{Binding Scenarios}" DisplayMemberPath="Label"
                                   SelectedValuePath="Value" SelectedValue="{Binding SelectedScenario}"
                                   ToolTip="Chọn bài toán đồng bộ để hiện các tham số tương ứng." />
                     </StackPanel>
 
                     <StackPanel Visibility="{Binding DiningVisibility}" Margin="0,0,0,8">
-                        <TextBlock Text="Chế độ lấy đũa" FontSize="11" Foreground="{StaticResource MutedBrush}" />
+                        <TextBlock Text="Chế độ lấy đũa" FontSize="11" Foreground="{DynamicResource MutedBrush}" />
                         <ComboBox ItemsSource="{Binding DiningModes}" DisplayMemberPath="Label"
                                   SelectedValuePath="Value" SelectedValue="{Binding SelectedDiningMode}"
                                   ToolTip="Chọn thứ tự lấy đũa. Lấy đũa trái trước có thể tạo vòng chờ." />
@@ -145,64 +145,64 @@
 
                     <WrapPanel Visibility="{Binding ProducerConsumerVisibility}" Margin="0,2,0,8">
                         <StackPanel Width="140" Margin="0,0,8,4">
-                            <TextBlock Text="Buffer capacity (slot)" FontSize="11" Foreground="{StaticResource MutedBrush}" />
+                            <TextBlock Text="Buffer capacity (slot)" FontSize="11" Foreground="{DynamicResource MutedBrush}" />
                             <TextBox Text="{Binding BufferCapacity, UpdateSourceTrigger=PropertyChanged}" ToolTip="Số phần tử buffer hữu hạn." />
                         </StackPanel>
                         <StackPanel Width="140" Margin="0,0,8,4">
-                            <TextBlock Text="Producer (actor)" FontSize="11" Foreground="{StaticResource MutedBrush}" />
+                            <TextBlock Text="Producer (actor)" FontSize="11" Foreground="{DynamicResource MutedBrush}" />
                             <TextBox Text="{Binding ProducerCount, UpdateSourceTrigger=PropertyChanged}" ToolTip="Số tác nhân tạo phần tử." />
                         </StackPanel>
                         <StackPanel Width="140" Margin="0,0,8,4">
-                            <TextBlock Text="Consumer (actor)" FontSize="11" Foreground="{StaticResource MutedBrush}" />
+                            <TextBlock Text="Consumer (actor)" FontSize="11" Foreground="{DynamicResource MutedBrush}" />
                             <TextBox Text="{Binding ConsumerCount, UpdateSourceTrigger=PropertyChanged}" ToolTip="Số tác nhân lấy phần tử khỏi buffer." />
                         </StackPanel>
                         <StackPanel Width="140" Margin="0,0,8,4">
-                            <TextBlock Text="Item / producer" FontSize="11" Foreground="{StaticResource MutedBrush}" />
+                            <TextBlock Text="Item / producer" FontSize="11" Foreground="{DynamicResource MutedBrush}" />
                             <TextBox Text="{Binding ItemsPerProducer, UpdateSourceTrigger=PropertyChanged}" ToolTip="Số phần tử mỗi Producer tạo." />
                         </StackPanel>
                         <StackPanel Width="140" Margin="0,0,8,4">
-                            <TextBlock Text="Item / consumer" FontSize="11" Foreground="{StaticResource MutedBrush}" />
+                            <TextBlock Text="Item / consumer" FontSize="11" Foreground="{DynamicResource MutedBrush}" />
                             <TextBox Text="{Binding ItemsPerConsumer, UpdateSourceTrigger=PropertyChanged}" ToolTip="Số phần tử mỗi Consumer lấy." />
                         </StackPanel>
                     </WrapPanel>
 
                     <WrapPanel Visibility="{Binding DiningVisibility}" Margin="0,2,0,8">
                         <StackPanel Width="140" Margin="0,0,8,4">
-                            <TextBlock Text="Philosophers (actor)" FontSize="11" Foreground="{StaticResource MutedBrush}" />
+                            <TextBlock Text="Philosophers (actor)" FontSize="11" Foreground="{DynamicResource MutedBrush}" />
                             <TextBox Text="{Binding PhilosopherCount, UpdateSourceTrigger=PropertyChanged}" ToolTip="Số tác nhân triết gia quanh bàn." />
                         </StackPanel>
                         <StackPanel Width="140" Margin="0,0,8,4">
-                            <TextBlock Text="Meals / philosopher" FontSize="11" Foreground="{StaticResource MutedBrush}" />
+                            <TextBlock Text="Meals / philosopher" FontSize="11" Foreground="{DynamicResource MutedBrush}" />
                             <TextBox Text="{Binding MealsPerPhilosopher, UpdateSourceTrigger=PropertyChanged}" ToolTip="Số bữa cần hoàn thành của mỗi triết gia." />
                         </StackPanel>
                     </WrapPanel>
 
                     <WrapPanel Visibility="{Binding ReadersWritersVisibility}" Margin="0,2,0,8">
                         <StackPanel Width="140" Margin="0,0,8,4">
-                            <TextBlock Text="Readers (actor)" FontSize="11" Foreground="{StaticResource MutedBrush}" />
+                            <TextBlock Text="Readers (actor)" FontSize="11" Foreground="{DynamicResource MutedBrush}" />
                             <TextBox Text="{Binding ReaderCount, UpdateSourceTrigger=PropertyChanged}" ToolTip="Số tác nhân đọc." />
                         </StackPanel>
                         <StackPanel Width="140" Margin="0,0,8,4">
-                            <TextBlock Text="Writers (actor)" FontSize="11" Foreground="{StaticResource MutedBrush}" />
+                            <TextBlock Text="Writers (actor)" FontSize="11" Foreground="{DynamicResource MutedBrush}" />
                             <TextBox Text="{Binding WriterCount, UpdateSourceTrigger=PropertyChanged}" ToolTip="Số tác nhân ghi." />
                         </StackPanel>
                         <StackPanel Width="140" Margin="0,0,8,4">
-                            <TextBlock Text="Operations / reader" FontSize="11" Foreground="{StaticResource MutedBrush}" />
+                            <TextBlock Text="Operations / reader" FontSize="11" Foreground="{DynamicResource MutedBrush}" />
                             <TextBox Text="{Binding OperationsPerReader, UpdateSourceTrigger=PropertyChanged}" ToolTip="Số lượt thao tác của mỗi Reader." />
                         </StackPanel>
                         <StackPanel Width="140" Margin="0,0,8,4">
-                            <TextBlock Text="Operations / writer" FontSize="11" Foreground="{StaticResource MutedBrush}" />
+                            <TextBlock Text="Operations / writer" FontSize="11" Foreground="{DynamicResource MutedBrush}" />
                             <TextBox Text="{Binding OperationsPerWriter, UpdateSourceTrigger=PropertyChanged}" ToolTip="Số lượt thao tác của mỗi Writer." />
                         </StackPanel>
                     </WrapPanel>
 
                     <WrapPanel Visibility="{Binding SleepingBarberVisibility}" Margin="0,2,0,8">
                         <StackPanel Width="140" Margin="0,0,8,4">
-                            <TextBlock Text="Customers (actor)" FontSize="11" Foreground="{StaticResource MutedBrush}" />
+                            <TextBlock Text="Customers (actor)" FontSize="11" Foreground="{DynamicResource MutedBrush}" />
                             <TextBox Text="{Binding CustomerCount, UpdateSourceTrigger=PropertyChanged}" ToolTip="Số khách hàng tham gia mô phỏng." />
                         </StackPanel>
                         <StackPanel Width="140" Margin="0,0,8,4">
-                            <TextBlock Text="Waiting chairs (slot)" FontSize="11" Foreground="{StaticResource MutedBrush}" />
+                            <TextBlock Text="Waiting chairs (slot)" FontSize="11" Foreground="{DynamicResource MutedBrush}" />
                             <TextBox Text="{Binding WaitingChairs, UpdateSourceTrigger=PropertyChanged}" ToolTip="Số ghế chờ, không tính ghế đang được phục vụ." />
                         </StackPanel>
                     </WrapPanel>
@@ -212,17 +212,17 @@
                         <Button Style="{StaticResource SecondaryButtonStyle}" Command="{Binding ExportJsonCommand}" Content="Xuất JSON" />
                     </WrapPanel>
                     <StackPanel Orientation="Horizontal" Margin="0,6,0,4"><Button Content="Áp dụng &amp; Tạo mô phỏng" Command="{Binding CreateSimulationCommand}" Padding="14,8" /><views:ConfigurationStatusBadge Margin="8,0,0,0" /></StackPanel>
-                    <TextBlock Text="{Binding ConfigurationWarningText}" FontSize="11" Foreground="{StaticResource WarningBrush}" TextWrapping="Wrap" />
-                    <TextBlock Text="{Binding AppliedConfigurationSummary}" FontSize="10.5" Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap" />
-                    <TextBlock Text="{Binding ConfigurationChangesSummary}" FontSize="10.5" Foreground="{StaticResource WarningBrush}" TextWrapping="Wrap" />
-                    <TextBlock Text="{Binding StatusText}" FontSize="11" Foreground="{StaticResource AccentBrush}" Margin="2,4,0,0" />
+                    <TextBlock Text="{Binding ConfigurationWarningText}" FontSize="11" Foreground="{DynamicResource WarningBrush}" TextWrapping="Wrap" />
+                    <TextBlock Text="{Binding AppliedConfigurationSummary}" FontSize="10.5" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" />
+                    <TextBlock Text="{Binding ConfigurationChangesSummary}" FontSize="10.5" Foreground="{DynamicResource WarningBrush}" TextWrapping="Wrap" />
+                    <TextBlock Text="{Binding StatusText}" FontSize="11" Foreground="{DynamicResource AccentBrush}" Margin="2,4,0,0" />
                 </StackPanel>
             </DataTemplate>
 
             <!-- 3. Virtual Memory Setup Form (Presets + Locality Generator + R/W + JSON) -->
             <DataTemplate DataType="{x:Type viewModels:VirtualMemoryViewModel}">
                 <StackPanel>
-                    <TextBlock Text="Mẫu nhanh" FontSize="11" FontWeight="Bold" Foreground="{StaticResource MutedBrush}" Margin="0,0,0,4" />
+                    <TextBlock Text="Mẫu nhanh" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource MutedBrush}" Margin="0,0,0,4" />
                     <ItemsControl ItemsSource="{Binding Presets}">
                         <ItemsControl.ItemsPanel>
                             <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
@@ -239,25 +239,25 @@
 
                     <WrapPanel Margin="0,10,0,6">
                         <StackPanel Width="165" Margin="0,0,8,4">
-                            <TextBlock Text="Chính sách thay trang" FontSize="11" Foreground="{StaticResource MutedBrush}" />
+                            <TextBlock Text="Chính sách thay trang" FontSize="11" Foreground="{DynamicResource MutedBrush}" />
                             <ComboBox ItemsSource="{Binding Algorithms}" DisplayMemberPath="Label"
                                       SelectedValuePath="Value" SelectedValue="{Binding SelectedAlgorithm}"
                                       ToolTip="Thuật toán chọn trang thay thế khi RAM đầy." />
                         </StackPanel>
                         <StackPanel Width="95" Margin="0,0,8,4">
-                            <TextBlock Text="Frames (frame)" FontSize="11" Foreground="{StaticResource MutedBrush}" />
+                            <TextBlock Text="Frames (frame)" FontSize="11" Foreground="{DynamicResource MutedBrush}" />
                             <TextBox Text="{Binding FrameCount, UpdateSourceTrigger=PropertyChanged}" ToolTip="Số frame vật lý trong RAM." />
                         </StackPanel>
                         <StackPanel Width="95" Margin="0,0,8,4">
-                            <TextBlock Text="TLB (entry)" FontSize="11" Foreground="{StaticResource MutedBrush}" />
+                            <TextBlock Text="TLB (entry)" FontSize="11" Foreground="{DynamicResource MutedBrush}" />
                             <TextBox Text="{Binding TlbCapacity, UpdateSourceTrigger=PropertyChanged}" ToolTip="Số entry TLB. Nhập 0 để tắt TLB." />
                         </StackPanel>
                         <StackPanel Width="95" Margin="0,0,8,4">
-                            <TextBlock Text="Page size (byte)" FontSize="11" Foreground="{StaticResource MutedBrush}" />
+                            <TextBlock Text="Page size (byte)" FontSize="11" Foreground="{DynamicResource MutedBrush}" />
                             <TextBox Text="{Binding PageSize, UpdateSourceTrigger=PropertyChanged}" ToolTip="Kích thước mỗi trang theo byte." />
                         </StackPanel>
                         <StackPanel Width="95" Margin="0,0,8,4">
-                            <TextBlock Text="Address bits (bit)" FontSize="11" Foreground="{StaticResource MutedBrush}" />
+                            <TextBlock Text="Address bits (bit)" FontSize="11" Foreground="{DynamicResource MutedBrush}" />
                             <TextBox Text="{Binding VirtualAddressBits, UpdateSourceTrigger=PropertyChanged}" ToolTip="Độ rộng địa chỉ ảo theo bit." />
                         </StackPanel>
                     </WrapPanel>
@@ -267,7 +267,7 @@
                              AcceptsReturn="True" MinHeight="64" MaxHeight="100" TextWrapping="Wrap" FontFamily="Consolas"
                              ToolTip="Mỗi địa chỉ là một lượt truy cập bộ nhớ. Hỗ trợ số thập phân và tiền tố 0x." />
 
-                    <TextBlock Text="Cờ Read/Write tùy chọn · một ký tự R hoặc W cho mỗi địa chỉ" FontSize="11" Foreground="{StaticResource MutedBrush}" Margin="0,6,0,2" />
+                    <TextBlock Text="Cờ Read/Write tùy chọn · một ký tự R hoặc W cho mỗi địa chỉ" FontSize="11" Foreground="{DynamicResource MutedBrush}" Margin="0,6,0,2" />
                     <TextBox Text="{Binding AccessKindsInput, UpdateSourceTrigger=PropertyChanged}" FontFamily="Consolas"
                              ToolTip="Để trống nếu mọi lượt là Read. Nếu nhập, số ký tự phải bằng số địa chỉ." />
 
@@ -275,7 +275,7 @@
                         <CheckBox Content="Locality of Reference" IsChecked="{Binding RandomLocality}" VerticalAlignment="Center" Margin="2,0,10,0" FontSize="11.5" />
                         <Button Style="{StaticResource SecondaryButtonStyle}" Command="{Binding RandomizeTraceCommand}">
                             <StackPanel Orientation="Horizontal">
-                                <Path Data="{StaticResource IconDice}" Fill="{StaticResource PrimaryBrush}" Width="13" Height="13" Stretch="Uniform" />
+                                <Path Data="{StaticResource IconDice}" Fill="{DynamicResource PrimaryBrush}" Width="13" Height="13" Stretch="Uniform" />
                                 <TextBlock Text="Sinh chuỗi" FontSize="11.5" Margin="5,0,0,0" />
                             </StackPanel>
                         </Button>
@@ -283,17 +283,17 @@
                         <Button Style="{StaticResource SecondaryButtonStyle}" Command="{Binding ExportJsonCommand}" Content="Xuất JSON" />
                     </WrapPanel>
                     <StackPanel Orientation="Horizontal" Margin="0,6,0,4"><Button Content="Áp dụng &amp; Tạo mô phỏng" Command="{Binding CreateSimulationCommand}" Padding="14,8" /><views:ConfigurationStatusBadge Margin="8,0,0,0" /></StackPanel>
-                    <TextBlock Text="{Binding ConfigurationWarningText}" FontSize="11" Foreground="{StaticResource WarningBrush}" TextWrapping="Wrap" />
-                    <TextBlock Text="{Binding AppliedConfigurationSummary}" FontSize="10.5" Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap" />
-                    <TextBlock Text="{Binding ConfigurationChangesSummary}" FontSize="10.5" Foreground="{StaticResource WarningBrush}" TextWrapping="Wrap" />
-                    <TextBlock Text="{Binding StatusText}" FontSize="11" Foreground="{StaticResource AccentBrush}" Margin="2,4,0,0" />
+                    <TextBlock Text="{Binding ConfigurationWarningText}" FontSize="11" Foreground="{DynamicResource WarningBrush}" TextWrapping="Wrap" />
+                    <TextBlock Text="{Binding AppliedConfigurationSummary}" FontSize="10.5" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" />
+                    <TextBlock Text="{Binding ConfigurationChangesSummary}" FontSize="10.5" Foreground="{DynamicResource WarningBrush}" TextWrapping="Wrap" />
+                    <TextBlock Text="{Binding StatusText}" FontSize="11" Foreground="{DynamicResource AccentBrush}" Margin="2,4,0,0" />
                 </StackPanel>
             </DataTemplate>
 
             <!-- 4. Banker Setup Form (Unified Matrix Grid with live validation!) -->
             <DataTemplate DataType="{x:Type viewModels:BankerViewModel}">
                 <StackPanel>
-                    <TextBlock Text="Mẫu nhanh" FontSize="11" FontWeight="Bold" Foreground="{StaticResource MutedBrush}" Margin="0,0,0,4" />
+                    <TextBlock Text="Mẫu nhanh" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource MutedBrush}" Margin="0,0,0,4" />
                     <ItemsControl ItemsSource="{Binding Presets}">
                         <ItemsControl.ItemsPanel>
                             <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
@@ -314,19 +314,19 @@
                             <ColumnDefinition Width="*" />
                         </Grid.ColumnDefinitions>
                         <StackPanel>
-                            <TextBlock Text="Tên tài nguyên · thứ tự vector" FontSize="11" Foreground="{StaticResource MutedBrush}"
+                            <TextBlock Text="Tên tài nguyên · thứ tự vector" FontSize="11" Foreground="{DynamicResource MutedBrush}"
                                        ToolTip="Tên theo thứ tự từ trái sang phải; thứ tự này áp dụng cho Available, Allocation, Max, Need và Request." />
                             <TextBox Text="{Binding ResourceNamesInput, UpdateSourceTrigger=PropertyChanged}" FontFamily="Consolas"
                                      ToolTip="Nhập tên tài nguyên, phân cách bằng dấu phẩy. Vị trí tên quyết định phần tử tương ứng trong mọi vector." />
                         </StackPanel>
                         <StackPanel Grid.Column="1" Margin="8,0,0,0">
-                            <TextBlock Text="Available" FontSize="11" Foreground="{StaticResource MutedBrush}"
+                            <TextBlock Text="Available" FontSize="11" Foreground="{DynamicResource MutedBrush}"
                                        ToolTip="Tài nguyên còn khả dụng, theo đúng thứ tự tên tài nguyên ở bên trái." />
                             <TextBox Text="{Binding AvailableInput, UpdateSourceTrigger=PropertyChanged}" FontFamily="Consolas"
                                      ToolTip="Tài nguyên còn khả dụng. Phần tử thứ n khớp với tài nguyên thứ n trong danh sách tên." />
                         </StackPanel>
                     </Grid>
-                    <TextBlock Text="{Binding ResourceVectorOrder}" FontSize="10.5" Foreground="{StaticResource MutedBrush}"
+                    <TextBlock Text="{Binding ResourceVectorOrder}" FontSize="10.5" Foreground="{DynamicResource MutedBrush}"
                                Margin="2,0,0,4" TextWrapping="Wrap" />
 
                     <DockPanel Margin="0,2,0,4">
@@ -334,27 +334,27 @@
                         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
                             <Button Style="{StaticResource ChipButtonStyle}" Command="{Binding AddMatrixRowCommand}">
                                 <StackPanel Orientation="Horizontal">
-                                    <Path Data="{StaticResource IconPlus}" Fill="{StaticResource PrimaryBrush}" Width="11" Height="11" Stretch="Uniform" />
+                                    <Path Data="{StaticResource IconPlus}" Fill="{DynamicResource PrimaryBrush}" Width="11" Height="11" Stretch="Uniform" />
                                     <TextBlock Text="Thêm" FontSize="11" Margin="4,0,0,0" />
                                 </StackPanel>
                             </Button>
                             <Button Style="{StaticResource DangerChipButtonStyle}" Command="{Binding RemoveMatrixRowCommand}">
                                 <StackPanel Orientation="Horizontal">
-                                    <Path Data="{StaticResource IconTrash}" Fill="{StaticResource DangerBrush}" Width="11" Height="11" Stretch="Uniform" />
-                                    <TextBlock Text="Xóa" FontSize="11" Foreground="{StaticResource DangerBrush}" Margin="4,0,0,0" />
+                                    <Path Data="{StaticResource IconTrash}" Fill="{DynamicResource DangerBrush}" Width="11" Height="11" Stretch="Uniform" />
+                                    <TextBlock Text="Xóa" FontSize="11" Foreground="{DynamicResource DangerBrush}" Margin="4,0,0,0" />
                                 </StackPanel>
                             </Button>
                         </StackPanel>
                     </DockPanel>
 
-                    <Border BorderBrush="{StaticResource BorderBrushSoft}" BorderThickness="1" CornerRadius="8" Padding="2">
+                    <Border BorderBrush="{DynamicResource BorderBrushSoft}" BorderThickness="1" CornerRadius="8" Padding="2">
                         <DataGrid ItemsSource="{Binding MatrixRows}" SelectedItem="{Binding SelectedMatrixRow}"
                                   IsReadOnly="False" MinHeight="175" MaxHeight="260">
                             <DataGrid.RowStyle>
                                 <Style TargetType="{x:Type DataGridRow}">
                                     <Style.Triggers>
                                         <DataTrigger Binding="{Binding HasValidationError}" Value="True">
-                                            <Setter Property="Background" Value="{StaticResource DangerSoftBrush}" />
+                                            <Setter Property="Background" Value="{DynamicResource DangerSoftBrush}" />
                                         </DataTrigger>
                                     </Style.Triggers>
                                 </Style>
@@ -373,7 +373,7 @@
                                     <DataGridTextColumn.Header><TextBlock Text="Need" ToolTip="Nhu cầu còn lại, tự tính bằng Max − Allocation. Trường này chỉ đọc." /></DataGridTextColumn.Header>
                                     <DataGridTextColumn.ElementStyle>
                                         <Style TargetType="{x:Type TextBlock}">
-                                            <Setter Property="Background" Value="{StaticResource SurfaceSoftBrush}" />
+                                            <Setter Property="Background" Value="{DynamicResource SurfaceSoftBrush}" />
                                             <Setter Property="Padding" Value="5,2" />
                                             <Setter Property="ToolTip" Value="Tự tính bằng Max − Allocation; chỉ đọc." />
                                         </Style>
@@ -397,7 +397,7 @@
                         <CheckBox Content="Ưu tiên sinh Safe" IsChecked="{Binding RandomPreferSafe}" VerticalAlignment="Center" Margin="2,0,10,0" FontSize="11.5" />
                         <Button Style="{StaticResource SecondaryButtonStyle}" Command="{Binding RandomizeMatrixCommand}">
                             <StackPanel Orientation="Horizontal">
-                                <Path Data="{StaticResource IconDice}" Fill="{StaticResource PrimaryBrush}" Width="13" Height="13" Stretch="Uniform" />
+                                <Path Data="{StaticResource IconDice}" Fill="{DynamicResource PrimaryBrush}" Width="13" Height="13" Stretch="Uniform" />
                                 <TextBlock Text="Sinh ma trận" FontSize="11.5" Margin="5,0,0,0" />
                             </StackPanel>
                         </Button>
@@ -405,17 +405,17 @@
                         <Button Style="{StaticResource SecondaryButtonStyle}" Command="{Binding ExportJsonCommand}" Content="Xuất JSON" />
                     </WrapPanel>
                     <StackPanel Orientation="Horizontal" Margin="0,6,0,4"><Button Content="Áp dụng &amp; Tạo mô phỏng" Command="{Binding CreateSimulationCommand}" Padding="14,8" /><views:ConfigurationStatusBadge Margin="8,0,0,0" /></StackPanel>
-                    <TextBlock Text="{Binding ConfigurationWarningText}" FontSize="11" Foreground="{StaticResource WarningBrush}" TextWrapping="Wrap" />
-                    <TextBlock Text="{Binding AppliedConfigurationSummary}" FontSize="10.5" Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap" />
-                    <TextBlock Text="{Binding ConfigurationChangesSummary}" FontSize="10.5" Foreground="{StaticResource WarningBrush}" TextWrapping="Wrap" />
-                    <TextBlock Text="{Binding StatusText}" FontSize="11" Foreground="{StaticResource AccentBrush}" Margin="2,4,0,0" />
+                    <TextBlock Text="{Binding ConfigurationWarningText}" FontSize="11" Foreground="{DynamicResource WarningBrush}" TextWrapping="Wrap" />
+                    <TextBlock Text="{Binding AppliedConfigurationSummary}" FontSize="10.5" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" />
+                    <TextBlock Text="{Binding ConfigurationChangesSummary}" FontSize="10.5" Foreground="{DynamicResource WarningBrush}" TextWrapping="Wrap" />
+                    <TextBlock Text="{Binding StatusText}" FontSize="11" Foreground="{DynamicResource AccentBrush}" Margin="2,4,0,0" />
                 </StackPanel>
             </DataTemplate>
 
             <!-- 5. CPU → Memory Setup Form (Structured Process/VPN DataGrid + TLB + Penalty) -->
             <DataTemplate DataType="{x:Type viewModels:CpuMemoryViewModel}">
                 <StackPanel>
-                    <TextBlock Text="Mẫu có sẵn" FontSize="11" FontWeight="Bold" Foreground="{StaticResource MutedBrush}" Margin="0,0,0,4" />
+                    <TextBlock Text="Mẫu có sẵn" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource MutedBrush}" Margin="0,0,0,4" />
                     <ItemsControl ItemsSource="{Binding Presets}">
                         <ItemsControl.ItemsPanel>
                             <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
@@ -432,23 +432,23 @@
 
                     <WrapPanel Margin="0,10,0,6">
                         <StackPanel Width="82" Margin="0,0,6,4">
-                            <TextBlock Text="Frames (frame)" FontSize="11" Foreground="{StaticResource MutedBrush}" />
+                            <TextBlock Text="Frames (frame)" FontSize="11" Foreground="{DynamicResource MutedBrush}" />
                             <TextBox Text="{Binding FrameCount, UpdateSourceTrigger=PropertyChanged}" ToolTip="Số frame vật lý của tiến trình." />
                         </StackPanel>
                         <StackPanel Width="82" Margin="0,0,6,4">
-                            <TextBlock Text="Quantum (ticks)" FontSize="11" Foreground="{StaticResource MutedBrush}" />
+                            <TextBlock Text="Quantum (ticks)" FontSize="11" Foreground="{DynamicResource MutedBrush}" />
                             <TextBox Text="{Binding TimeQuantum, UpdateSourceTrigger=PropertyChanged}" ToolTip="Lát CPU của Round Robin theo tick." />
                         </StackPanel>
                         <StackPanel Width="86" Margin="0,0,6,4">
-                            <TextBlock Text="Overhead (ticks)" FontSize="11" Foreground="{StaticResource MutedBrush}" />
+                            <TextBlock Text="Overhead (ticks)" FontSize="11" Foreground="{DynamicResource MutedBrush}" />
                             <TextBox Text="{Binding ContextSwitchOverhead, UpdateSourceTrigger=PropertyChanged}" ToolTip="Thời gian chuyển tiến trình theo tick." />
                         </StackPanel>
                         <StackPanel Width="82" Margin="0,0,6,4">
-                            <TextBlock Text="TLB (entry)" FontSize="11" Foreground="{StaticResource MutedBrush}" />
+                            <TextBlock Text="TLB (entry)" FontSize="11" Foreground="{DynamicResource MutedBrush}" />
                             <TextBox Text="{Binding TlbCapacity, UpdateSourceTrigger=PropertyChanged}" ToolTip="Số entry TLB, nhập 0 để tắt." />
                         </StackPanel>
                         <StackPanel Width="96" Margin="0,0,0,4">
-                            <TextBlock Text="Fault penalty (ticks)" FontSize="11" Foreground="{StaticResource MutedBrush}" />
+                            <TextBlock Text="Fault penalty (ticks)" FontSize="11" Foreground="{DynamicResource MutedBrush}" />
                             <TextBox Text="{Binding PageFaultPenalty, UpdateSourceTrigger=PropertyChanged}" ToolTip="Thời gian mô phỏng cộng thêm cho mỗi page fault." />
                         </StackPanel>
                     </WrapPanel>
@@ -461,7 +461,7 @@
                         </StackPanel>
                     </DockPanel>
 
-                    <Border BorderBrush="{StaticResource BorderBrushSoft}" BorderThickness="1" CornerRadius="8" Padding="2">
+                    <Border BorderBrush="{DynamicResource BorderBrushSoft}" BorderThickness="1" CornerRadius="8" Padding="2">
                         <DataGrid ItemsSource="{Binding WorkloadRows}" SelectedItem="{Binding SelectedWorkloadRow}"
                                   IsReadOnly="False" MinHeight="155" MaxHeight="240">
                             <DataGrid.Columns>
@@ -475,7 +475,7 @@
                     <WrapPanel Margin="0,10,0,4">
                         <Button Style="{StaticResource SecondaryButtonStyle}" Command="{Binding RandomizeWorkloadCommand}">
                             <StackPanel Orientation="Horizontal">
-                                <Path Data="{StaticResource IconDice}" Fill="{StaticResource PrimaryBrush}" Width="13" Height="13" Stretch="Uniform" />
+                                <Path Data="{StaticResource IconDice}" Fill="{DynamicResource PrimaryBrush}" Width="13" Height="13" Stretch="Uniform" />
                                 <TextBlock Text="Sinh workload" FontSize="11.5" Margin="5,0,0,0" />
                             </StackPanel>
                         </Button>
@@ -483,10 +483,10 @@
                         <Button Style="{StaticResource SecondaryButtonStyle}" Command="{Binding ExportScenarioCommand}" Content="Xuất CSV/PNG/JSON…" />
                     </WrapPanel>
                     <StackPanel Orientation="Horizontal" Margin="0,6,0,4"><Button Content="Áp dụng &amp; Tạo mô phỏng" Command="{Binding ApplyFormWorkloadCommand}" Padding="14,8" /><views:ConfigurationStatusBadge Margin="8,0,0,0" /></StackPanel>
-                    <TextBlock Text="{Binding ConfigurationWarningText}" FontSize="11" Foreground="{StaticResource WarningBrush}" TextWrapping="Wrap" />
-                    <TextBlock Text="{Binding AppliedConfigurationSummary}" FontSize="10.5" Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap" />
-                    <TextBlock Text="{Binding ConfigurationChangesSummary}" FontSize="10.5" Foreground="{StaticResource WarningBrush}" TextWrapping="Wrap" />
-                    <TextBlock Text="{Binding Status}" FontSize="11" Foreground="{StaticResource AccentBrush}" Margin="2,4,0,0" />
+                    <TextBlock Text="{Binding ConfigurationWarningText}" FontSize="11" Foreground="{DynamicResource WarningBrush}" TextWrapping="Wrap" />
+                    <TextBlock Text="{Binding AppliedConfigurationSummary}" FontSize="10.5" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" />
+                    <TextBlock Text="{Binding ConfigurationChangesSummary}" FontSize="10.5" Foreground="{DynamicResource WarningBrush}" TextWrapping="Wrap" />
+                    <TextBlock Text="{Binding Status}" FontSize="11" Foreground="{DynamicResource AccentBrush}" Margin="2,4,0,0" />
                 </StackPanel>
             </DataTemplate>
         </ContentControl.Resources>

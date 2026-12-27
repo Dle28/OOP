@@ -1,0 +1,34 @@
+% Editable UML activity diagram for UC-06. Guards follow SynchronizationModule.Advance/ToSnapshot.
+\begin{tikzpicture}[node distance=7mm and 12mm, font=\scriptsize, >=Stealth,
+  action/.style={draw=blue!55!black,fill=blue!3,rounded corners=3pt,align=center,text width=3.6cm,minimum height=8mm},
+  decision/.style={draw=orange!70!black,fill=orange!8,diamond,aspect=2.0,align=center,text width=2.3cm,inner sep=1pt},
+  flow/.style={-{Stealth[length=1.8mm]},line width=.65pt}, terminal/.style={circle,draw,fill=black,minimum size=4mm}]
+\node[terminal] (start) {};
+\node[action,below=of start] (create) {CreateSession(input)\\Validate; tạo initial snapshot};
+\node[action,below=of create] (select) {Advance(snapshot, command)\\ChooseActor theo lệnh hoặc vòng tròn};
+\node[decision,below=of select] (actor) {Có actor\\Ready hợp lệ?};
+\node[action,right=of actor] (error) {Failure(snapshot, InvalidCommand / Deadlocked)\\không áp transition};
+\node[action,below=of actor] (execute) {Thực hiện bước kịch bản\\Semaphore / mutex / resource order};
+\node[action,below=of execute] (snapshot) {Cập nhật actor, resource, buffer, event\\ToSnapshot dựng WaitForGraph và cycles};
+\node[decision,below=of snapshot] (complete) {IsCompleted?};
+\node[action,left=of complete] (done) {Phiên hoàn tất\\mọi actor Terminated};
+\node[decision,right=of complete] (ready) {Còn actor\\Ready?};
+\node[action,below=of ready] (stalled) {Không thể tiếp tục\\IsDeadlocked = true theo điều kiện dừng};
+\node[action,below=of done] (successend) {Kết thúc thành công\\mọi actor đã Terminated};
+\node[terminal,below=of successend,draw=black,fill=white,minimum size=4mm] (end2) {};
+\node[terminal,below=of stalled,draw=black,fill=white,minimum size=4mm] (end1) {};
+\node[action,right=of ready] (continue) {Snapshot chưa kết thúc\\còn actor Ready};
+\node[terminal,below=of continue,draw=black,fill=white,minimum size=4mm] (end3) {};
+\node[action,right=of snapshot,text width=4.6cm,minimum height=12mm,draw=orange!70!black,fill=orange!6] (cycle) {Wait-for Graph có chu trình?\\Là bằng chứng deadlock khi mô hình tài nguyên phù hợp};
+\draw[flow] (start)--(create);\draw[flow] (create)--(select);\draw[flow] (select)--(actor);
+\draw[flow] (actor)--node[above]{không}(error);
+\draw[flow] (actor)--node[right]{có}(execute);
+\draw[flow] (execute)--(snapshot);\draw[flow] (snapshot)--(complete);
+\draw[flow] (complete)--node[above]{có}(done);
+\draw[flow] (complete)--node[above]{không}(ready);
+\draw[flow] (ready)--node[right]{không}(stalled);
+\draw[flow] (ready)--node[above]{có}(continue);
+\draw[flow] (stalled)--(end1);\draw[flow] (done)--(successend);\draw[flow] (successend)--(end2);\draw[flow] (continue)--(end3);
+\draw[densely dashed,gray!70] (snapshot.east) -- (cycle.west);
+
+\end{tikzpicture}

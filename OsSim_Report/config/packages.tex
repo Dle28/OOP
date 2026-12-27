@@ -1,0 +1,36 @@
+% Cấu hình gói dùng chung. Biên dịch bằng XeLaTeX.
+\usepackage{fontspec}
+\usepackage{polyglossia}
+\setdefaultlanguage{vietnamese}
+\setotherlanguage{english}
+\setmainfont{TeX Gyre Termes}
+\setsansfont{TeX Gyre Heros}
+\setmonofont{Latin Modern Mono}
+% Improve line fitting without changing the document's font size or content.
+\usepackage[protrusion=true,expansion=false]{microtype}
+% Indent the first paragraph after every chapter/section/subsection heading.
+\usepackage{indentfirst}
+% Permit safe breakpoints inside unusually long code identifiers and paths.
+\usepackage{seqsplit}
+
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{graphicx}
+\usepackage{capt-of}
+\usepackage{pdflscape}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,shapes.multipart,calc,fit}
+\usepackage{float}
+\usepackage{booktabs,tabularx,longtable,array,multirow}
+% Keep tabularx X columns breakable and ragged-right inside their cells.
+\renewcommand{\tabularxcolumn}[1]{>{\raggedright\arraybackslash}p{#1}}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{colortbl}
+\usepackage{listings}
+\usepackage[backend=biber,style=authoryear,sorting=nyt]{biblatex}
+\DeclareLanguageMapping{vietnamese}{english}
+\addbibresource{bibliography/references.bib}
+\usepackage{hyperref}
+\usepackage{bookmark}

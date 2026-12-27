@@ -8,7 +8,7 @@
             <TextBlock Text="Gantt theo tổ hợp chính sách" FontWeight="SemiBold" Margin="0,12,0,4" />
             <views:CpuMemoryGantt Model="{Binding}" Height="168" />
             <TextBlock Text="Đoạn màu theo tiến trình · xám: CPU rỗi · tím: chuyển ngữ cảnh"
-                       Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap" Margin="0,0,0,6" />
+                       Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,0,0,6" />
             <ItemsControl ItemsSource="{Binding Legend}">
                 <ItemsControl.ItemsPanel>
                     <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>

@@ -1,0 +1,136 @@
+\chapter{Kịch bản và kết quả kiểm thử}
+
+Phụ lục này lưu trữ thông tin môi trường, số liệu thời gian thực thi và truy vết các kịch
+bản kiểm thử TC-01--TC-12 tới tệp log gốc trong thư mục \texttt{evidence/chapter05/}.
+
+\small
+\noindent\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{.24\textwidth}X@{}}
+\toprule
+\textbf{Thành phần} & \textbf{Thông số tái lập thực nghiệm}\\
+\midrule
+Hệ điều hành & Ubuntu 26.04.1 LTS, kernel 7.0.0-48-generic.\\
+\rowsep
+CPU và RAM & Intel Core i3-1115G4 thế hệ 11, 4 CPU logic; 7,0 GiB RAM.\\
+\rowsep
+.NET & SDK 10.0.116; runtime .NET 10.0.16.\\
+\rowsep
+Revision & \texttt{0ee686998df8d80f0fa61994136a1e7a9b065f01} (nhánh \texttt{main}).\\
+\rowsep
+Công cụ kiểm thử & xUnit 2.9.3, Microsoft.NET.Test.Sdk 17.14.1, VSTest 18.0.2.\\
+\rowsep
+Thời gian chạy test & \texttt{OsSim.Domain.Tests}: 52/52 PASS (192 ms);\newline
+  \texttt{OsSim.Application.Tests}: 45/45 PASS (555 ms).\\
+\rowsep
+Tổng hợp & \textbf{97/97 PASS} (0 FAIL, 0 SKIP).\\
+\bottomrule
+\end{tabularx}
+\normalsize
+\captionof{table}{Môi trường và thông số chạy kiểm thử, benchmark}
+\label{tab:appendix-c-env}
+
+\vspace{0.5\baselineskip}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{1.2cm}>{\raggedright\arraybackslash}p{2.9cm}>{\raggedright\arraybackslash}p{4.3cm}>{\raggedright\arraybackslash}p{1.9cm}>{\raggedright\arraybackslash}p{3.9cm}@{}}
+\caption{Truy vết kịch bản kiểm thử TC-01--TC-12 tới tệp bằng chứng}\label{tab:appendix-c-tc}\\
+\toprule
+  \textbf{TC-ID}
+  & \textbf{Thành phần}
+  & \textbf{Dữ liệu / điều kiện chính}
+  & \textbf{Kết quả}
+  & \textbf{Minh chứng} \\
+\midrule
+\endfirsthead
+\multicolumn{5}{c}{\tablename\ \thetable{} -- tiếp theo}\\
+\toprule
+  \textbf{TC-ID}
+  & \textbf{Thành phần}
+  & \textbf{Dữ liệu / điều kiện chính}
+  & \textbf{Kết quả}
+  & \textbf{Minh chứng} \\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+  TC-01
+  & CPU (FCFS)
+  & P0(0,3), P1(1,2), P2(2,1), CS=0
+  & PASS
+  & \texttt{cpu-memory-benchmark.json} \\
+  \rowsep
+  TC-02
+  & CPU (RR)
+  & Tiến trình đến đúng biên quantum
+  & PASS
+  & \texttt{domain.trx} (\texttt{CpuSchedulingTests}) \\
+  \rowsep
+  TC-03
+  & CPU validation
+  & Burst/quantum sai bị từ chối
+  & PASS
+  & \texttt{domain.trx} (\texttt{CpuSchedulingTests}) \\
+  \rowsep
+  TC-04
+  & VM (FIFO/LRU)
+  & 3 frame; chuỗi 1,2,3,1,4,2 (4 và 5 fault)
+  & PASS
+  & \texttt{cpu-memory-benchmark.json} \\
+  \rowsep
+  TC-05
+  & VM (TLB)
+  & TLB hit không đếm trùng fault
+  & PASS
+  & \texttt{domain.trx} (\texttt{VirtualMemoryTests}) \\
+  \rowsep
+  TC-06
+  & Sync (PC)
+  & Buffer hữu hạn, semaphore cuối hợp lệ
+  & PASS
+  & \texttt{domain.trx} (\texttt{SynchronizationTests}) \\
+  \rowsep
+  TC-07
+  & Sync (Dining)
+  & Naive tạo cycle; Ordering hoàn tất
+  & PASS
+  & \texttt{domain.trx} (\texttt{SynchronizationTests}) \\
+  \rowsep
+  TC-08
+  & Banker safety
+  & Chuỗi P1,P3,P0,P2,P4; Work (10,5,7)
+  & PASS
+  & \texttt{domain.trx} (\texttt{BankerTests}) \\
+  \rowsep
+  TC-09
+  & Banker request
+  & Request hợp lệ, trạng thái an toàn
+  & PASS
+  & \texttt{domain.trx} (\texttt{BankerTests}) \\
+  \rowsep
+  TC-10
+  & Banker biên
+  & Vượt Need (\texttt{InvalidInput}) / Available
+  & PASS
+  & \texttt{domain.trx} (\texttt{BankerTests}) \\
+  \rowsep
+  TC-11
+  & CPU--Memory (0)
+  & 4 tổ hợp, đối chiếu trace và fault
+  & PASS
+  & \texttt{application.trx} (\texttt{CpuMemoryStudyTests}) \\
+  \rowsep
+  TC-12
+  & CPU--Memory ($>0$)
+  & TLB và delay do page fault
+  & PASS
+  & \texttt{domain.trx} (\texttt{UpgradedFeaturesTests}) \\
+\end{longtable}
+\normalsize
+
+\noindent\textbf{Tệp log và dữ liệu gốc:}
+\begin{itemize}
+  \item Log console và TRX: \texttt{evidence/chapter05/test-results/domain.log},
+    \texttt{domain.trx}, \texttt{application.log}, \texttt{application.trx}.
+  \item Benchmark và đối chiếu độc lập: \texttt{evidence/chapter05/benchmark.json},
+    \texttt{cpu-memory-benchmark.csv}, \texttt{cpu-memory-benchmark.json}, cùng mã harness
+    tại \texttt{evidence/chapter05/benchmark-runner/}.
+\end{itemize}

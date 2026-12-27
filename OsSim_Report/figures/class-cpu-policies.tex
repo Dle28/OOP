@@ -1,0 +1,131 @@
+% Detailed Class Diagram - Group B1: CPU Scheduling Policies
+% Strictly verified against CpuSchedulingModule.cs, ICpuSchedulingPolicy.cs, CpuSchedulingPolicies.cs
+% Uses relative `positioning` so zero vertical overlap is possible.
+\begin{tikzpicture}[
+  x=1cm, y=1cm, font=\scriptsize, >=Stealth,
+  umlbox/.style={
+    rectangle split, rectangle split parts=3,
+    draw=blue!55!black, fill=white, line width=0.6pt, rounded corners=1.2pt,
+    rectangle split part align={center,left,left},
+    inner sep=2.2pt, align=left
+  },
+  intf/.style={umlbox, fill=yellow!10, draw=orange!70!black},
+  abstr/.style={umlbox, fill=blue!5, draw=blue!65!black},
+  polbox/.style={
+    rectangle split, rectangle split parts=2,
+    draw=blue!45!black, fill=white, line width=0.55pt, rounded corners=1.2pt,
+    rectangle split part align={center,left},
+    text width=5.95cm, inner sep=2.2pt, align=left, font=\scriptsize
+  },
+  real/.style={-{Triangle[open,length=2mm,width=1.8mm]}, dashed, line width=0.6pt},
+  gen/.style={-{Triangle[open,length=2mm,width=1.8mm]}, line width=0.65pt},
+  assoc/.style={-{Latex[length=1.8mm]}, line width=0.6pt},
+  trunk/.style={line width=0.65pt}
+]
+
+% Tier 1: CpuSchedulingModule
+\node[umlbox, text width=9.0cm] (cpumod) at (0, 0) {
+  \textbf{CpuSchedulingModule}
+  \nodepart{second}
+  - \_policies : IReadOnlyDictionary\textless CpuAlgorithm, ICpuSchedulingPolicy\textgreater
+  \nodepart{third}
+  + CpuSchedulingModule(additionalPolicies : IEnumerable\textless ICpuSchedulingPolicy\textgreater?)\\
+  + Validate(input : CpuSchedulingInput) : ValidationResult\\
+  + CreateSession(input : CpuSchedulingInput) : SimulationCreationResult\textless CpuSimulationSnapshot\textgreater
+};
+
+% Tier 2: ICpuSchedulingPolicy
+\node[intf, text width=9.2cm, below=0.80cm of cpumod] (icpu) {
+  \textit{\textless\textless interface\textgreater\textgreater} \textbf{ICpuSchedulingPolicy}
+  \nodepart{second}
+  + Algorithm : CpuAlgorithm\\
+  + IsPreemptive : bool\\
+  + UsesRoundRobinQueue : bool
+  \nodepart{third}
+  + SelectNext(ready : IReadOnlyList\textless CpuProcessCandidate\textgreater) : CpuProcessCandidate\\
+  + ShouldPreempt(running : CpuProcessCandidate, bestReady : CpuProcessCandidate) : bool
+};
+
+% Tier 3: Abstract base class CpuSchedulingPolicy
+\node[abstr, text width=9.8cm, below=0.80cm of icpu] (abscpu) {
+  \textit{\{abstract\}} \textbf{CpuSchedulingPolicy}
+  \nodepart{second}
+  + Algorithm : CpuAlgorithm\\
+  + IsPreemptive : bool\\
+  + UsesRoundRobinQueue : bool
+  \nodepart{third}
+  \# CpuSchedulingPolicy(algorithm : CpuAlgorithm, isPreemptive : bool, usesRoundRobinQueue : bool = false)\\
+  + \textit{abstract} SelectNext(ready : IReadOnlyList\textless CpuProcessCandidate\textgreater) : CpuProcessCandidate\\
+  + \textit{virtual} ShouldPreempt(running : CpuProcessCandidate, bestReady : CpuProcessCandidate) : bool\\
+  \# \textit{static} First(ready : IReadOnlyList\textless CpuProcessCandidate\textgreater) : CpuProcessCandidate
+};
+
+% Tier 4: 7 Concrete CPU policy subclasses (symmetric 2-column + 1-center tree)
+\node[polbox, below=0.80cm of abscpu, xshift=-3.85cm] (fcfs) {
+  \textbf{FcfsSchedulingPolicy}
+  \nodepart{second}
+  + FcfsSchedulingPolicy()\\
+  + \textit{override} SelectNext(ready)
+};
+
+\node[polbox, below=0.80cm of abscpu, xshift=3.85cm] (sjf) {
+  \textbf{SjfSchedulingPolicy}
+  \nodepart{second}
+  + SjfSchedulingPolicy()\\
+  + \textit{override} SelectNext(ready)
+};
+
+\node[polbox, below=0.50cm of fcfs] (srtf) {
+  \textbf{SrtfSchedulingPolicy}
+  \nodepart{second}
+  + SrtfSchedulingPolicy()\\
+  + \textit{override} SelectNext(ready)\\
+  + \textit{override} ShouldPreempt(running, bestReady)
+};
+
+\node[polbox, below=0.50cm of sjf] (prio) {
+  \textbf{PrioritySchedulingPolicy}
+  \nodepart{second}
+  + PrioritySchedulingPolicy(preemptive : bool)\\
+  + \textit{override} SelectNext(ready)\\
+  + \textit{override} ShouldPreempt(running, bestReady)
+};
+
+\node[polbox, below=0.50cm of srtf] (aging) {
+  \textbf{AgingPrioritySchedulingPolicy}
+  \nodepart{second}
+  + AgingPrioritySchedulingPolicy()\\
+  + \textit{override} SelectNext(ready)\\
+  + \textit{override} ShouldPreempt(running, bestReady)
+};
+
+\node[polbox, below=0.50cm of prio] (rr) {
+  \textbf{RoundRobinSchedulingPolicy}
+  \nodepart{second}
+  + RoundRobinSchedulingPolicy()\\
+  + \textit{override} SelectNext(ready)\\
+  + \textit{override} ShouldPreempt(running, bestReady)
+};
+
+\node[polbox, below=0.55cm of $(aging.south)!0.5!(rr.south)$] (mlfq) {
+  \textbf{MlfqSchedulingPolicy}
+  \nodepart{second}
+  + MlfqSchedulingPolicy()\\
+  + \textit{override} SelectNext(ready)\\
+  + \textit{override} ShouldPreempt(running, bestReady)
+};
+
+% Relations
+\draw[assoc] (cpumod.south) -- (icpu.north) node[midway, right, font=\tiny] {uses};
+\draw[real]  (abscpu.north) -- (icpu.south);
+
+% Clean central inheritance trunk aligned directly with abscpu.south
+\draw[gen]   (mlfq.north) -- (abscpu.south);
+\draw[trunk] (fcfs.east) -- (fcfs.east -| abscpu.south);
+\draw[trunk] (sjf.west) -- (sjf.west -| abscpu.south);
+\draw[trunk] (srtf.east) -- (srtf.east -| abscpu.south);
+\draw[trunk] (prio.west) -- (prio.west -| abscpu.south);
+\draw[trunk] (aging.east) -- (aging.east -| abscpu.south);
+\draw[trunk] (rr.west) -- (rr.west -| abscpu.south);
+
+\end{tikzpicture}

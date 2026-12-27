@@ -1,0 +1,107 @@
+% Detailed Class Diagram - Group C: Synchronization & Banker
+\begin{tikzpicture}[
+  x=1cm, y=1cm, font=\scriptsize, >=Stealth,
+  umlbox/.style={
+    rectangle split, rectangle split parts=3,
+    draw=teal!60!black, fill=white, line width=0.6pt, rounded corners=1.2pt,
+    rectangle split part align={center,left,left},
+    inner sep=2pt, align=left
+  },
+  intf/.style={umlbox, fill=yellow!10, draw=orange!70!black},
+  rec/.style={umlbox, fill=gray!6, draw=black!60},
+  real/.style={-{Triangle[open,length=2mm,width=1.8mm]}, dashed, line width=0.6pt},
+  dep/.style={-{Triangle[open,length=1.7mm,width=1.5mm]}, dashed, line width=0.55pt}
+]
+% ==================== LEFT SIDE: SYNCHRONIZATION ====================
+\node[umlbox, text width=5.1cm] (syncmod) at (-4.3, 0.4) {
+  \textbf{SynchronizationModule}
+  \nodepart{second}
+  {\tiny 4 scenarios: PC, Dining, RW, Barber}
+  \nodepart{third}
+  + Validate(SynchronizationInput)\\
+  + CreateSession(SynchronizationInput)
+};
+
+\node[rec, text width=4.8cm] (syncin) at (-4.3, -2.35) {
+  \textit{\textless\textless record\textgreater\textgreater} \textbf{SynchronizationInput}
+  \nodepart{second}
+  + Scenario : SynchronizationScenario\\
+  + DiningMode : DiningPhilosophersMode\\
+  + BufferCapacity / ActorCounts
+  \nodepart{third}
+  \textit{(immutable)}
+};
+
+% Generous vertical gap between SynchronizationInput and SynchronizationSnapshot
+\node[rec, text width=5.1cm] (syncsnap) at (-4.3, -6.15) {
+  \textit{\textless\textless record\textgreater\textgreater} \textbf{SynchronizationSnapshot}
+  \nodepart{second}
+  + Actors : IReadOnlyList\textless VirtualActorSnapshot\textgreater\\
+  + Resources : IReadOnlyList\textless SyncResource\textgreater\\
+  + WaitForEdges : IReadOnlyList\textless WaitForEdge\textgreater\\
+  + DeadlockCycles / IsDeadlocked / IsCompleted
+  \nodepart{third}
+  \textit{(immutable)}
+};
+
+\node[rec, text width=4.6cm] (actor) at (-4.3, -9.85) {
+  \textit{\textless\textless record\textgreater\textgreater} \textbf{VirtualActorSnapshot}
+  \nodepart{second}
+  + Id / Role : string\\
+  + State : VirtualActorState (Ready/Blocked/Term.)
+  \nodepart{third}
+  \textit{(immutable)}
+};
+
+\draw[dep] (syncmod.south) -- (syncin.north) node[midway, right, font=\tiny] {validates};
+\draw[dep] (syncmod.west) -- ++(-0.6,0) |- (syncsnap.west) node[pos=0.25, left, font=\tiny] {produces};
+\draw[dep] (syncsnap.south) -- (actor.north);
+
+% Divider
+\draw[dashed, gray!50, line width=0.5pt] (-0.2, 1.45) -- (-0.2, -10.9);
+
+% ==================== RIGHT SIDE: BANKER ====================
+\node[intf, text width=5.2cm] (ibanker) at (3.9, 0.4) {
+  \textit{\textless\textless interface\textgreater\textgreater} \textbf{IBankerModule}
+  \nodepart{second}
+  \textit{extends ISimulationModule\textless BankerIn, BankerSnap\textgreater}
+  \nodepart{third}
+  + TestRequest(currentState, request)\\
+  \quad : BankerRequestResult
+};
+
+\node[umlbox, draw=orange!70!black, text width=5.2cm] (bankermod) at (3.9, -2.35) {
+  \textbf{BankerModule}
+  \nodepart{second}
+  - MaxResources = 8, MaxProcesses = 20
+  \nodepart{third}
+  + Validate(BankerInput) : ValidationResult\\
+  + CreateSession(BankerInput)\\
+  + TestRequest(BankerInput, Request)
+};
+
+\node[rec, text width=5.2cm] (bsnap) at (3.9, -6.15) {
+  \textit{\textless\textless record\textgreater\textgreater} \textbf{BankerSnapshot}
+  \nodepart{second}
+  + ResourceNames : IReadOnlyList\textless string\textgreater\\
+  + Available / Work : IReadOnlyList\textless long\textgreater\\
+  + SafeSequence : IReadOnlyList\textless string\textgreater\\
+  + IsSafe / IsCompleted : bool
+  \nodepart{third}
+  \textit{(immutable)}
+};
+
+\node[rec, text width=5.2cm] (bresult) at (3.9, -9.85) {
+  \textit{\textless\textless record\textgreater\textgreater} \textbf{BankerRequestResult}
+  \nodepart{second}
+  + Disposition (Granted / Wait / Unsafe / Invalid)\\
+  + SafeSequence : IReadOnlyList\textless string\textgreater\\
+  + TentativeState : BankerSnapshot?
+  \nodepart{third}
+  \textit{(does not mutate original session)}
+};
+
+\draw[real] (bankermod.north) -- (ibanker.south);
+\draw[dep]  (bankermod.east) -- ++(0.6,0) |- (bsnap.east) node[pos=0.25, right, font=\tiny] {creates};
+\draw[dep]  (bankermod.west) -- ++(-0.55,0) |- (bresult.west) node[pos=0.25, left, font=\tiny] {returns};
+\end{tikzpicture}

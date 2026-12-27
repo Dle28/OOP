@@ -1,0 +1,76 @@
+\chapter{Hướng dẫn cài đặt và sử dụng chương trình}
+
+\section{Yêu cầu môi trường}
+Cấu trúc giải pháp \texttt{OsSim.slnx} gồm hai project lõi dùng chung
+(\texttt{OsSim.Domain}, \texttt{OsSim.Application}), hai giao diện
+(\texttt{OsSim.Wpf}, \texttt{OsSim.Avalonia}) và hai project kiểm thử
+(\texttt{OsSim.Domain.Tests}, \texttt{OsSim.Application.Tests}).
+
+\begin{itemize}\setlength{\itemsep}{3pt}
+  \item \textbf{.NET SDK:} Tệp \texttt{global.json} khai báo phiên bản \texttt{10.0.404}
+    với chế độ \texttt{rollForward: latestFeature}. Các project lõi, kiểm thử và Avalonia
+    sử dụng target \texttt{net10.0}; riêng WPF sử dụng \texttt{net10.0-windows} (bật
+    \texttt{EnableWindowsTargeting} để solution có thể đọc trên Linux).
+  \item \textbf{Phiên bản WPF (Windows):} Là giao diện chính của sản phẩm, yêu cầu hệ
+    điều hành Windows và \textit{.NET Desktop Runtime 10}. WPF không chạy trực tiếp trên
+    Linux.
+  \item \textbf{Phiên bản Avalonia (Linux/đa nền tảng):} Là giao diện bổ trợ sử dụng
+    chung lõi xử lý Domain và Application, có thể chạy trực tiếp trên môi trường đồ họa
+    Linux, macOS hoặc Windows.
+\end{itemize}
+
+\section{Biên dịch và khởi chạy chương trình}
+Các lệnh dưới đây giả định thư mục làm việc hiện tại là thư mục gốc của repository chứa
+tệp \texttt{OsSim.slnx}.
+
+\noindent\textbf{Phiên bản WPF trên Windows (PowerShell):}
+\begin{verbatim}
+dotnet build OsSim.slnx -c Release
+dotnet run --project src/OsSim.Wpf/OsSim.Wpf.csproj -c Release
+\end{verbatim}
+\noindent Có thể dùng script hỗ trợ:
+\begin{verbatim}
+.\scripts\run-windows.ps1 -Ui wpf
+\end{verbatim}
+\noindent\textit{Lưu ý:} Trong môi trường kiểm tra Linux hiện tại, các lệnh biên dịch và
+khởi chạy WPF trên Windows chưa được thực thi trực tiếp.
+
+\par\medskip
+\noindent\textbf{Phiên bản Avalonia trên Linux/macOS:}
+\begin{verbatim}
+./scripts/run-avalonia.sh
+# hoặc chạy trực tiếp:
+dotnet run --project src/OsSim.Avalonia/OsSim.Avalonia.csproj
+\end{verbatim}
+\noindent Bản \texttt{OsSim.Avalonia} đã được biên dịch thành công ở chế độ Release
+(0 lỗi, 0 cảnh báo) với SDK \texttt{.NET 10.0.116} thông qua cấu hình SDK phù hợp.
+
+\par\medskip
+\noindent\textbf{Chạy kiểm thử tự động (Linux và Windows):}
+\begin{verbatim}
+dotnet test tests/OsSim.Domain.Tests/OsSim.Domain.Tests.csproj
+dotnet test tests/OsSim.Application.Tests/OsSim.Application.Tests.csproj
+\end{verbatim}
+\noindent Hai bộ kiểm thử chạy độc lập với giao diện và đã hoàn tất thành công ở
+Chương~5 (Domain: 52/52 PASS, Application: 45/45 PASS).
+
+\section{Hướng dẫn sử dụng cơ bản}
+Quy trình sử dụng chung trên giao diện gồm sáu bước:
+\begin{enumerate}\setlength{\itemsep}{3pt}
+  \item \textbf{Chọn phân hệ:} Sử dụng thanh điều hướng bên trái để chọn một trong năm
+    phân hệ: \textit{Lập lịch CPU}, \textit{Đồng bộ tiến trình}, \textit{Bộ nhớ ảo},
+    \textit{Khóa \& Deadlock} (Banker) hoặc \textit{CPU $\rightarrow$ Bộ nhớ}.
+  \item \textbf{Thiết lập dữ liệu đầu vào:} Nhấn \textit{Thiết lập kịch bản} để nhập
+    thông số hoặc chọn một kịch bản mẫu có sẵn (\textit{preset}).
+  \item \textbf{Tạo phiên mô phỏng:} Áp dụng cấu hình hợp lệ để khởi tạo phiên mới. Nếu
+    dữ liệu sai, hệ thống thông báo lỗi và giữ nguyên phiên đang hiển thị.
+  \item \textbf{Điều khiển mô phỏng:} Dùng thanh \textit{Playback} ở phía trên gồm các
+    nút \textit{Đầu}, \textit{Lùi}, \textit{Phát/Tạm dừng}, \textit{Tiến} và thanh trượt
+    \textit{Timeline} để quan sát từng bước.
+  \item \textbf{Quan sát kết quả:} Theo dõi biểu đồ Gantt, bảng khung trang, TLB, trạng
+    thái tác nhân, đồ thị chờ hoặc các chỉ số KPI tương ứng từng phân hệ.
+  \item \textbf{Xuất kết quả:} Sử dụng các nút \textit{Xuất CSV}, \textit{Xuất JSON}
+    hoặc \textit{Xuất PNG} trên thanh xuất dữ liệu để lưu kết quả. Tính năng xuất dữ liệu
+    giữa hai giao diện WPF và Avalonia cần được kiểm tra trực tiếp trên từng nền tảng;
+    thao tác hộp thoại lưu tệp chưa được kiểm thử tự động.
+\end{enumerate}

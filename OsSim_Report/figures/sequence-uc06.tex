@@ -1,0 +1,71 @@
+% UC-06 UML Sequence Diagram: SynchronizationViewModel (Dining Philosophers) ->
+% SimulationCatalog -> SynchronizationModule -> ReplayableSimulationSession.
+\input{figures/sequence-styles.tex}
+\begin{tikzpicture}[seq/base]
+  \node[seq/actor] (user)    at (0,0)    {User};
+  \node[seq/obj]   (vm)      at (3.6,0)  {Synchronization\\ViewModel};
+  \node[seq/obj]   (catalog) at (7.2,0)  {Simulation\\Catalog};
+  \node[seq/obj]   (module)  at (10.8,0) {Synchronization\\Module};
+  \node[seq/obj]   (session) at (14.2,0) {Replayable\\Session};
+
+  \foreach \x in {0,3.6,7.2,10.8,14.2} {
+    \draw[seq/life] (\x,-0.45) -- (\x,-9.35);
+  }
+
+  \seqact{3.6}{-1.05}{-8.75}
+  \seqact{7.2}{-1.65}{-5.20}
+  \seqact{10.8}{-2.25}{-4.70}
+  \seqact{14.2}{-6.05}{-8.15}
+  \seqactnested{14.2}{-6.45}{-7.05}
+
+  \draw[seq/msg] (0,-1.05) -- (3.48,-1.05)
+    node[midway,above=1.5pt,seq/lbl] {Dining Philosophers mode};
+
+  \draw[seq/msg] (3.72,-1.65) -- (7.08,-1.65)
+    node[midway,above=1.5pt,seq/lbl] {CreateSynchronizationSession(input)};
+
+  \draw[seq/msg] (7.32,-2.25) -- (10.68,-2.25)
+    node[midway,above=1.5pt,seq/lbl] {CreateSession(input)};
+
+  \draw[seq/frag] (9.95,-2.60) rectangle (14.95,-4.35);
+  \node[seq/fragtag,font=\tiny\bfseries] at (9.95,-2.60) {alt};
+  \node[seq/guard] at (10.55,-2.79) {[NaiveLeftFirst]};
+  \node[anchor=west,font=\tiny] at (10.95,-3.18) {init left-then-right fork order};
+  \draw[seq/fragsep] (9.95,-3.48) -- (14.95,-3.48);
+  \node[seq/guard] at (10.08,-3.68) {else [ResourceOrdering]};
+  \node[anchor=west,font=\tiny] at (10.95,-4.06) {init lowest-index fork first};
+
+  \draw[seq/ret] (10.68,-4.70) -- (7.32,-4.70)
+    node[midway,above=1.2pt,seq/lbltiny] {ReplayableSimulationSession};
+  \draw[seq/ret] (7.08,-5.20) -- (3.72,-5.20)
+    node[midway,above=1.5pt,seq/lbl] {SimulationCreationResult};
+
+  \draw[seq/frag] (3.15,-5.55) rectangle (16.45,-8.30);
+  \node[seq/fragtag] at (3.15,-5.55) {loop};
+  \node[seq/guard] at (4.10,-5.75) {[while CanStepForward]};
+  \draw[seq/msg] (3.72,-6.10) -- (14.08,-6.10)
+    node[midway,above=1.2pt,seq/lbltiny] {StepForward(actorId)};
+  \draw[seq/msg] (14.32,-6.45) -- (14.85,-6.45) -- (14.85,-6.78) -- (14.40,-6.78);
+  \node[anchor=west,font=\tiny,align=left,fill=white,inner sep=1pt] at (14.92,-6.62)
+    {update Wait-for\\Graph \& forks};
+
+  \draw[seq/frag] (3.35,-7.15) rectangle (14.85,-8.15);
+  \node[seq/fragtag,font=\tiny\bfseries] at (3.35,-7.15) {alt};
+  \node[seq/guard] at (3.95,-7.33) {[all Terminated]};
+  \draw[seq/ret] (14.08,-7.52) -- (3.72,-7.52)
+    node[midway,above=0.9pt,seq/lbltiny] {completed snapshot};
+  \draw[seq/fragsep] (3.35,-7.66) -- (14.85,-7.66);
+  \node[seq/guard] at (3.50,-7.83) {else [no Ready actor]};
+  \draw[seq/ret] (14.08,-8.02) -- (3.72,-8.02)
+    node[midway,above=0.9pt,seq/lbltiny] {IsDeadlocked = true};
+
+  \draw[seq/ret] (3.48,-8.75) -- (0,-8.75)
+    node[midway,above=1.5pt,seq/lbl] {display philosophers, forks \& RAG};
+
+  \draw[seq/msg] (2.4,-9.75) -- (3.1,-9.75);
+  \node[anchor=west,font=\tiny] at (3.15,-9.75) {Synchronous call};
+  \draw[seq/ret] (6.0,-9.75) -- (6.7,-9.75);
+  \node[anchor=west,font=\tiny] at (6.75,-9.75) {Return message};
+  \filldraw[seq/act] (9.6,-9.85) rectangle (9.8,-9.65);
+  \node[anchor=west,font=\tiny] at (9.88,-9.75) {Activation bar};
+\end{tikzpicture}

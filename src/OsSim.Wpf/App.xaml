@@ -65,7 +65,7 @@
             <Style TargetType="{x:Type TextBlock}">
                 <Setter Property="FontFamily" Value="Segoe UI" />
                 <Setter Property="FontSize" Value="12.5" />
-                <Setter Property="Foreground" Value="{StaticResource TextBrush}" />
+                <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
                 <Setter Property="TextWrapping" Value="Wrap" />
             </Style>
 
@@ -73,8 +73,8 @@
                 <Setter Property="Padding" Value="11,6" />
                 <Setter Property="Margin" Value="2" />
                 <Setter Property="Foreground" Value="White" />
-                <Setter Property="Background" Value="{StaticResource PrimaryBrush}" />
-                <Setter Property="BorderBrush" Value="{StaticResource PrimaryBrush}" />
+                <Setter Property="Background" Value="{DynamicResource PrimaryBrush}" />
+                <Setter Property="BorderBrush" Value="{DynamicResource PrimaryBrush}" />
                 <Setter Property="BorderThickness" Value="1" />
                 <Setter Property="FontFamily" Value="Segoe UI" />
                 <Setter Property="FontSize" Value="12" />
@@ -111,15 +111,15 @@
             </Style>
 
             <Style x:Key="SecondaryButtonStyle" TargetType="{x:Type Button}" BasedOn="{StaticResource {x:Type Button}}">
-                <Setter Property="Foreground" Value="{StaticResource TextBrush}" />
-                <Setter Property="Background" Value="{StaticResource SurfaceBrush}" />
-                <Setter Property="BorderBrush" Value="{StaticResource BorderBrushSoft}" />
+                <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+                <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
+                <Setter Property="BorderBrush" Value="{DynamicResource BorderBrushSoft}" />
             </Style>
 
             <Style x:Key="ChipButtonStyle" TargetType="{x:Type Button}" BasedOn="{StaticResource SecondaryButtonStyle}">
                 <Setter Property="Padding" Value="9,4" />
                 <Setter Property="FontSize" Value="11" />
-                <Setter Property="Background" Value="{StaticResource SurfaceSoftBrush}" />
+                <Setter Property="Background" Value="{DynamicResource SurfaceSoftBrush}" />
             </Style>
 
             <Style x:Key="PresetChipButtonStyle" TargetType="{x:Type Button}" BasedOn="{StaticResource ChipButtonStyle}">
@@ -144,15 +144,15 @@
             </Style>
 
             <Style x:Key="DangerChipButtonStyle" TargetType="{x:Type Button}" BasedOn="{StaticResource ChipButtonStyle}">
-                <Setter Property="Foreground" Value="{StaticResource DangerBrush}" />
-                <Setter Property="Background" Value="{StaticResource DangerSoftBrush}" />
+                <Setter Property="Foreground" Value="{DynamicResource DangerBrush}" />
+                <Setter Property="Background" Value="{DynamicResource DangerSoftBrush}" />
                 <Setter Property="BorderBrush" Value="#E7C2C6" />
             </Style>
 
             <!-- Modern flat rounded ProgressBar (replaces Windows Aero green bar) -->
             <Style TargetType="{x:Type ProgressBar}">
                 <Setter Property="Height" Value="7" />
-                <Setter Property="Foreground" Value="{StaticResource PrimaryBrush}" />
+                <Setter Property="Foreground" Value="{DynamicResource PrimaryBrush}" />
                 <Setter Property="Background" Value="#E2E5F3" />
                 <Setter Property="BorderThickness" Value="0" />
                 <Setter Property="Template">
@@ -254,11 +254,11 @@
                     </DataTrigger>
                     <DataTrigger Binding="{Binding IsIdle}" Value="True">
                         <Setter Property="Background" Value="#E8EDF2" />
-                        <Setter Property="BorderBrush" Value="{StaticResource BorderBrushSoft}" />
+                        <Setter Property="BorderBrush" Value="{DynamicResource BorderBrushSoft}" />
                     </DataTrigger>
                     <DataTrigger Binding="{Binding IsContextSwitch}" Value="True">
-                        <Setter Property="Background" Value="{StaticResource WarningSoftBrush}" />
-                        <Setter Property="BorderBrush" Value="{StaticResource WarningBrush}" />
+                        <Setter Property="Background" Value="{DynamicResource WarningSoftBrush}" />
+                        <Setter Property="BorderBrush" Value="{DynamicResource WarningBrush}" />
                     </DataTrigger>
                     <DataTrigger Binding="{Binding IsIoWait}" Value="True">
                         <Setter Property="Background" Value="#E6EFFB" />
@@ -275,7 +275,7 @@
                 <Setter Property="Padding" Value="9,8" />
                 <Setter Property="Margin" Value="0,0,0,4" />
                 <Setter Property="HorizontalContentAlignment" Value="Stretch" />
-                <Setter Property="Foreground" Value="{StaticResource MutedBrush}" />
+                <Setter Property="Foreground" Value="{DynamicResource MutedBrush}" />
                 <Setter Property="Background" Value="Transparent" />
                 <Setter Property="BorderThickness" Value="0" />
                 <Setter Property="FontFamily" Value="Segoe UI" />
@@ -302,8 +302,8 @@
                 </Setter>
                 <Style.Triggers>
                     <DataTrigger Binding="{Binding IsSelected}" Value="True">
-                        <Setter Property="Background" Value="{StaticResource NavigationBadgeBrush}" />
-                        <Setter Property="Foreground" Value="{StaticResource PrimaryBrush}" />
+                        <Setter Property="Background" Value="{DynamicResource NavigationBadgeBrush}" />
+                        <Setter Property="Foreground" Value="{DynamicResource PrimaryBrush}" />
                         <Setter Property="FontWeight" Value="SemiBold" />
                     </DataTrigger>
                 </Style.Triggers>
@@ -322,7 +322,7 @@
                 <Setter Property="FontFamily" Value="Segoe UI" />
                 <Setter Property="FontSize" Value="12" />
                 <Setter Property="FontWeight" Value="SemiBold" />
-                <Setter Property="Foreground" Value="{StaticResource MutedBrush}" />
+                <Setter Property="Foreground" Value="{DynamicResource MutedBrush}" />
                 <Setter Property="Cursor" Value="Hand" />
                 <Setter Property="Template">
                     <Setter.Value>
@@ -333,8 +333,8 @@
                             </Border>
                             <ControlTemplate.Triggers>
                                 <Trigger Property="IsSelected" Value="True">
-                                    <Setter TargetName="TabBorder" Property="Background" Value="{StaticResource PrimarySoftBrush}" />
-                                    <Setter Property="Foreground" Value="{StaticResource PrimaryBrush}" />
+                                    <Setter TargetName="TabBorder" Property="Background" Value="{DynamicResource PrimarySoftBrush}" />
+                                    <Setter Property="Foreground" Value="{DynamicResource PrimaryBrush}" />
                                 </Trigger>
                                 <Trigger Property="IsMouseOver" Value="True">
                                     <Setter TargetName="TabBorder" Property="Opacity" Value="0.88" />
@@ -347,7 +347,7 @@
 
             <DataTemplate DataType="{x:Type viewModels:MetricCardVisual}">
                 <Border CornerRadius="9" Padding="9,7" Margin="0,2"
-                        Background="{StaticResource SurfaceSoftBrush}">
+                        Background="{DynamicResource SurfaceSoftBrush}">
                     <Grid>
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*" />
@@ -358,68 +358,68 @@
                             <RowDefinition Height="Auto" />
                         </Grid.RowDefinitions>
                         <TextBlock Text="{Binding Label}" FontSize="10" FontWeight="SemiBold"
-                                   Foreground="{StaticResource MutedBrush}" VerticalAlignment="Center" />
+                                   Foreground="{DynamicResource MutedBrush}" VerticalAlignment="Center" />
                         <TextBlock Grid.Column="1" Text="{Binding Value}" FontSize="13.5" FontWeight="Bold"
                                    TextWrapping="Wrap" TextAlignment="Right" MaxWidth="134"
                                    VerticalAlignment="Center">
                             <TextBlock.Style>
                                 <Style TargetType="{x:Type TextBlock}">
-                                    <Setter Property="Foreground" Value="{StaticResource PrimaryBrush}" />
+                                    <Setter Property="Foreground" Value="{DynamicResource PrimaryBrush}" />
                                     <Style.Triggers>
                                         <DataTrigger Binding="{Binding Tone}" Value="{x:Static viewModels:MetricTone.Success}">
-                                            <Setter Property="Foreground" Value="{StaticResource SuccessBrush}" />
+                                            <Setter Property="Foreground" Value="{DynamicResource SuccessBrush}" />
                                         </DataTrigger>
                                         <DataTrigger Binding="{Binding Tone}" Value="{x:Static viewModels:MetricTone.Warning}">
-                                            <Setter Property="Foreground" Value="{StaticResource WarningBrush}" />
+                                            <Setter Property="Foreground" Value="{DynamicResource WarningBrush}" />
                                         </DataTrigger>
                                         <DataTrigger Binding="{Binding Tone}" Value="{x:Static viewModels:MetricTone.Danger}">
-                                            <Setter Property="Foreground" Value="{StaticResource DangerBrush}" />
+                                            <Setter Property="Foreground" Value="{DynamicResource DangerBrush}" />
                                         </DataTrigger>
                                     </Style.Triggers>
                                 </Style>
                             </TextBlock.Style>
                         </TextBlock>
                         <TextBlock Grid.Row="1" Grid.ColumnSpan="2" Text="{Binding Detail}"
-                                   FontSize="10" Foreground="{StaticResource MutedBrush}"
+                                   FontSize="10" Foreground="{DynamicResource MutedBrush}"
                                    Margin="0,2,0,0" />
                     </Grid>
                 </Border>
             </DataTemplate>
 
             <DataTemplate DataType="{x:Type viewModels:SimulationActionVisual}">
-                <Border CornerRadius="9" BorderBrush="{StaticResource BorderBrushSoft}" BorderThickness="1"
+                <Border CornerRadius="9" BorderBrush="{DynamicResource BorderBrushSoft}" BorderThickness="1"
                         Padding="10,8" Margin="0,0,0,6" AutomationProperties.Name="{Binding Title}"
                         RenderTransformOrigin="0.5,0.5"
                         animations:PulseAnimation.PulseVersion="{Binding PulseVersion}">
                     <Border.RenderTransform><ScaleTransform /></Border.RenderTransform>
                     <Border.Style>
                         <Style TargetType="{x:Type Border}">
-                            <Setter Property="Background" Value="{StaticResource PrimarySoftBrush}" />
+                            <Setter Property="Background" Value="{DynamicResource PrimarySoftBrush}" />
                             <Style.Triggers>
                                 <DataTrigger Binding="{Binding Tone}" Value="{x:Static viewModels:MetricTone.Success}">
-                                    <Setter Property="Background" Value="{StaticResource SuccessSoftBrush}" />
+                                    <Setter Property="Background" Value="{DynamicResource SuccessSoftBrush}" />
                                 </DataTrigger>
                                 <DataTrigger Binding="{Binding Tone}" Value="{x:Static viewModels:MetricTone.Warning}">
-                                    <Setter Property="Background" Value="{StaticResource WarningSoftBrush}" />
+                                    <Setter Property="Background" Value="{DynamicResource WarningSoftBrush}" />
                                 </DataTrigger>
                                 <DataTrigger Binding="{Binding Tone}" Value="{x:Static viewModels:MetricTone.Danger}">
-                                    <Setter Property="Background" Value="{StaticResource DangerSoftBrush}" />
+                                    <Setter Property="Background" Value="{DynamicResource DangerSoftBrush}" />
                                 </DataTrigger>
                             </Style.Triggers>
                         </Style>
                     </Border.Style>
                     <StackPanel>
                         <DockPanel Margin="0,0,0,3">
-                            <Border Background="{StaticResource SurfaceBrush}" CornerRadius="5"
+                            <Border Background="{DynamicResource SurfaceBrush}" CornerRadius="5"
                                     Padding="6,2" DockPanel.Dock="Left">
                                 <TextBlock Text="{Binding StepLabel}" FontSize="9.5" FontWeight="Bold"
-                                           Foreground="{StaticResource PrimaryBrush}" />
+                                           Foreground="{DynamicResource PrimaryBrush}" />
                             </Border>
                         </DockPanel>
                         <TextBlock Text="{Binding Title}" FontSize="13.5" FontWeight="SemiBold" />
                         <TextBlock Text="{Binding Description}" FontSize="11.5" Margin="0,2,0,3" />
                         <TextBlock Text="{Binding Explanation}" FontSize="10.5"
-                                   Foreground="{StaticResource MutedBrush}" />
+                                   Foreground="{DynamicResource MutedBrush}" />
                     </StackPanel>
                 </Border>
             </DataTemplate>
@@ -428,29 +428,29 @@
                 <StackPanel>
                     <WrapPanel Margin="2,0,2,6">
                         <StackPanel Orientation="Horizontal" Margin="0,0,12,2">
-                            <Ellipse Width="10" Height="10" Fill="{StaticResource PrimarySoftBrush}"
-                                     Stroke="{StaticResource PrimaryBrush}" StrokeThickness="1.2" />
-                            <TextBlock Text="Tiến trình" FontSize="10" Foreground="{StaticResource MutedBrush}" Margin="4,0,0,0" />
+                            <Ellipse Width="10" Height="10" Fill="{DynamicResource PrimarySoftBrush}"
+                                     Stroke="{DynamicResource PrimaryBrush}" StrokeThickness="1.2" />
+                            <TextBlock Text="Tiến trình" FontSize="10" Foreground="{DynamicResource MutedBrush}" Margin="4,0,0,0" />
                         </StackPanel>
                         <StackPanel Orientation="Horizontal" Margin="0,0,12,2">
-                            <Rectangle Width="10" Height="10" Fill="{StaticResource SuccessSoftBrush}"
-                                       Stroke="{StaticResource SuccessBrush}" StrokeThickness="1.2" />
-                            <TextBlock Text="Tài nguyên (chấm = instance)" FontSize="10" Foreground="{StaticResource MutedBrush}" Margin="4,0,0,0" />
+                            <Rectangle Width="10" Height="10" Fill="{DynamicResource SuccessSoftBrush}"
+                                       Stroke="{DynamicResource SuccessBrush}" StrokeThickness="1.2" />
+                            <TextBlock Text="Tài nguyên (chấm = instance)" FontSize="10" Foreground="{DynamicResource MutedBrush}" Margin="4,0,0,0" />
                         </StackPanel>
                         <StackPanel Orientation="Horizontal" Margin="0,0,12,2">
                             <Canvas Width="22" Height="10">
-                                <Line X1="1" Y1="5" X2="20" Y2="5" Stroke="{StaticResource SuccessBrush}" StrokeThickness="2" />
-                                <Polygon Points="1,5 6,2 6,8" Fill="{StaticResource SuccessBrush}" />
+                                <Line X1="1" Y1="5" X2="20" Y2="5" Stroke="{DynamicResource SuccessBrush}" StrokeThickness="2" />
+                                <Polygon Points="1,5 6,2 6,8" Fill="{DynamicResource SuccessBrush}" />
                             </Canvas>
-                            <TextBlock Text="Allocation (R→P)" FontSize="10" Foreground="{StaticResource MutedBrush}" Margin="3,0,0,0" />
+                            <TextBlock Text="Allocation (R→P)" FontSize="10" Foreground="{DynamicResource MutedBrush}" Margin="3,0,0,0" />
                         </StackPanel>
                         <StackPanel Orientation="Horizontal" Margin="0,0,12,2">
                             <Canvas Width="22" Height="10">
-                                <Line X1="1" Y1="5" X2="20" Y2="5" Stroke="{StaticResource WarningBrush}"
+                                <Line X1="1" Y1="5" X2="20" Y2="5" Stroke="{DynamicResource WarningBrush}"
                                       StrokeThickness="2" StrokeDashArray="3,2" />
-                                <Polygon Points="20,5 15,2 15,8" Fill="{StaticResource WarningBrush}" />
+                                <Polygon Points="20,5 15,2 15,8" Fill="{DynamicResource WarningBrush}" />
                             </Canvas>
-                            <TextBlock Text="Need claim (P→R)" FontSize="10" Foreground="{StaticResource MutedBrush}" Margin="3,0,0,0" />
+                            <TextBlock Text="Need claim (P→R)" FontSize="10" Foreground="{DynamicResource MutedBrush}" Margin="3,0,0,0" />
                         </StackPanel>
                     </WrapPanel>
 
@@ -459,13 +459,13 @@
                             <Canvas Width="{Binding CanvasWidth}" Height="{Binding CanvasHeight}" IsHitTestVisible="False">
                                 <TextBlock Text="RESOURCE" Canvas.Left="{Binding LeftResourceHeaderLeft}"
                                            Canvas.Top="12" Width="88" FontSize="9" FontWeight="Bold"
-                                           TextAlignment="Center" Foreground="{StaticResource MutedBrush}" />
+                                           TextAlignment="Center" Foreground="{DynamicResource MutedBrush}" />
                                 <TextBlock Text="PROCESS" Canvas.Left="{Binding ProcessHeaderLeft}"
                                            Canvas.Top="12" Width="88" FontSize="9" FontWeight="Bold"
-                                           TextAlignment="Center" Foreground="{StaticResource MutedBrush}" />
+                                           TextAlignment="Center" Foreground="{DynamicResource MutedBrush}" />
                                 <TextBlock Text="RESOURCE" Canvas.Left="{Binding RightResourceHeaderLeft}"
                                            Canvas.Top="12" Width="88" FontSize="9" FontWeight="Bold"
-                                           TextAlignment="Center" Foreground="{StaticResource MutedBrush}" />
+                                           TextAlignment="Center" Foreground="{DynamicResource MutedBrush}" />
                             </Canvas>
 
                             <ItemsControl ItemsSource="{Binding Edges}" Width="{Binding CanvasWidth}" Height="{Binding CanvasHeight}">
@@ -483,12 +483,12 @@
                                                   IsHitTestVisible="False" ToolTip="{Binding Details}">
                                                 <Path.Style>
                                                     <Style TargetType="{x:Type Path}">
-                                                        <Setter Property="Stroke" Value="{StaticResource SuccessBrush}" />
+                                                        <Setter Property="Stroke" Value="{DynamicResource SuccessBrush}" />
                                                         <Setter Property="StrokeThickness" Value="1.5" />
                                                         <Setter Property="Opacity" Value="0.88" />
                                                         <Style.Triggers>
                                                             <DataTrigger Binding="{Binding IsAllocation}" Value="False">
-                                                                <Setter Property="Stroke" Value="{StaticResource WarningBrush}" />
+                                                                <Setter Property="Stroke" Value="{DynamicResource WarningBrush}" />
                                                                 <Setter Property="StrokeDashArray" Value="4,3" />
                                                             </DataTrigger>
                                                             <DataTrigger Binding="{Binding IsReleased}" Value="True">
@@ -505,10 +505,10 @@
                                             <Polygon Points="{Binding ArrowPoints}" IsHitTestVisible="False" ToolTip="{Binding Details}">
                                                 <Polygon.Style>
                                                     <Style TargetType="{x:Type Polygon}">
-                                                        <Setter Property="Fill" Value="{StaticResource SuccessBrush}" />
+                                                        <Setter Property="Fill" Value="{DynamicResource SuccessBrush}" />
                                                         <Style.Triggers>
                                                             <DataTrigger Binding="{Binding IsAllocation}" Value="False">
-                                                                <Setter Property="Fill" Value="{StaticResource WarningBrush}" />
+                                                                <Setter Property="Fill" Value="{DynamicResource WarningBrush}" />
                                                             </DataTrigger>
                                                         </Style.Triggers>
                                                     </Style>
@@ -523,11 +523,11 @@
                                                      animations:EdgeTravelAnimation.MotionVersion="{Binding MotionVersion}">
                                                 <Ellipse.Style>
                                                     <Style TargetType="{x:Type Ellipse}">
-                                                        <Setter Property="Fill" Value="{StaticResource SuccessBrush}" />
+                                                        <Setter Property="Fill" Value="{DynamicResource SuccessBrush}" />
                                                         <Setter Property="Visibility" Value="Collapsed" />
                                                         <Style.Triggers>
                                                             <DataTrigger Binding="{Binding IsAllocation}" Value="False">
-                                                                <Setter Property="Fill" Value="{StaticResource WarningBrush}" />
+                                                                <Setter Property="Fill" Value="{DynamicResource WarningBrush}" />
                                                             </DataTrigger>
                                                             <DataTrigger Binding="{Binding IsFlowing}" Value="True">
                                                                 <Setter Property="Visibility" Value="Visible" />
@@ -538,7 +538,7 @@
                                             </Ellipse>
                                             <Border Canvas.Left="{Binding LabelX}" Canvas.Top="{Binding LabelY}"
                                                     Width="{Binding LabelWidth}" Height="{Binding LabelHeight}"
-                                                    Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource BorderBrushSoft}"
+                                                    Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrushSoft}"
                                                     BorderThickness="1" CornerRadius="5" Padding="2,0" ToolTip="{Binding Details}"
                                                     IsHitTestVisible="False">
                                                 <Border.Style>
@@ -555,10 +555,10 @@
                                                            VerticalAlignment="Center" TextAlignment="Center">
                                                     <TextBlock.Style>
                                                         <Style TargetType="{x:Type TextBlock}">
-                                                            <Setter Property="Foreground" Value="{StaticResource SuccessBrush}" />
+                                                            <Setter Property="Foreground" Value="{DynamicResource SuccessBrush}" />
                                                             <Style.Triggers>
                                                                 <DataTrigger Binding="{Binding IsAllocation}" Value="False">
-                                                                    <Setter Property="Foreground" Value="{StaticResource WarningBrush}" />
+                                                                    <Setter Property="Foreground" Value="{DynamicResource WarningBrush}" />
                                                                 </DataTrigger>
                                                             </Style.Triggers>
                                                         </Style>
@@ -593,18 +593,18 @@
                                                             <Border.RenderTransform><ScaleTransform /></Border.RenderTransform>
                                                             <Border.Style>
                                                                 <Style TargetType="{x:Type Border}">
-                                                                    <Setter Property="Background" Value="{StaticResource PrimarySoftBrush}" />
-                                                                    <Setter Property="BorderBrush" Value="{StaticResource PrimaryBrush}" />
+                                                                    <Setter Property="Background" Value="{DynamicResource PrimarySoftBrush}" />
+                                                                    <Setter Property="BorderBrush" Value="{DynamicResource PrimaryBrush}" />
                                                                     <Setter Property="CornerRadius" Value="1000" />
                                                                     <Style.Triggers>
                                                                         <DataTrigger Binding="{Binding IsResource}" Value="True">
-                                                                            <Setter Property="Background" Value="{StaticResource SuccessSoftBrush}" />
-                                                                            <Setter Property="BorderBrush" Value="{StaticResource SuccessBrush}" />
+                                                                            <Setter Property="Background" Value="{DynamicResource SuccessSoftBrush}" />
+                                                                            <Setter Property="BorderBrush" Value="{DynamicResource SuccessBrush}" />
                                                                             <Setter Property="CornerRadius" Value="7" />
                                                                         </DataTrigger>
                                                                         <DataTrigger Binding="{Binding IsFinished}" Value="True">
-                                                                            <Setter Property="Background" Value="{StaticResource SuccessSoftBrush}" />
-                                                                            <Setter Property="BorderBrush" Value="{StaticResource SuccessBrush}" />
+                                                                            <Setter Property="Background" Value="{DynamicResource SuccessSoftBrush}" />
+                                                                            <Setter Property="BorderBrush" Value="{DynamicResource SuccessBrush}" />
                                                                         </DataTrigger>
                                                                     </Style.Triggers>
                                                                 </Style>
@@ -635,12 +635,12 @@
                                                                     </ItemsControl.ItemsPanel>
                                                                     <ItemsControl.ItemTemplate>
                                                                         <DataTemplate>
-                                                                            <Ellipse Width="5.5" Height="5.5" Margin="1.5" Fill="{StaticResource TextBrush}" />
+                                                                            <Ellipse Width="5.5" Height="5.5" Margin="1.5" Fill="{DynamicResource TextBrush}" />
                                                                         </DataTemplate>
                                                                     </ItemsControl.ItemTemplate>
                                                                 </ItemsControl>
                                                                 <TextBlock Text="{Binding InstanceDotsOverflow}" Grid.Row="2" FontSize="8"
-                                                                           HorizontalAlignment="Center" Foreground="{StaticResource MutedBrush}">
+                                                                           HorizontalAlignment="Center" Foreground="{DynamicResource MutedBrush}">
                                                                     <TextBlock.Style>
                                                                         <Style TargetType="{x:Type TextBlock}">
                                                                             <Setter Property="Visibility" Value="Collapsed" />
@@ -653,7 +653,7 @@
                                                                     </TextBlock.Style>
                                                                 </TextBlock>
                                                                 <TextBlock Text="{Binding SubLabel}" Grid.Row="3" FontSize="9"
-                                                                           HorizontalAlignment="Center" Foreground="{StaticResource MutedBrush}"
+                                                                           HorizontalAlignment="Center" Foreground="{DynamicResource MutedBrush}"
                                                                            TextTrimming="CharacterEllipsis" TextWrapping="Wrap" TextAlignment="Center" />
                                                             </Grid>
                                                         </Border>
@@ -675,9 +675,9 @@
                 <Setter Property="MinHeight" Value="30" />
                 <Setter Property="FontFamily" Value="Segoe UI" />
                 <Setter Property="FontSize" Value="12" />
-                <Setter Property="BorderBrush" Value="{StaticResource BorderBrushSoft}" />
-                <Setter Property="Background" Value="{StaticResource SurfaceBrush}" />
-                <Setter Property="Foreground" Value="{StaticResource TextBrush}" />
+                <Setter Property="BorderBrush" Value="{DynamicResource BorderBrushSoft}" />
+                <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
+                <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
             </Style>
 
             <Style TargetType="{x:Type ComboBox}">
@@ -685,9 +685,9 @@
                 <Setter Property="Margin" Value="2" />
                 <Setter Property="MinHeight" Value="30" />
                 <Setter Property="FontSize" Value="12" />
-                <Setter Property="BorderBrush" Value="{StaticResource BorderBrushSoft}" />
-                <Setter Property="Background" Value="{StaticResource SurfaceBrush}" />
-                <Setter Property="Foreground" Value="{StaticResource TextBrush}" />
+                <Setter Property="BorderBrush" Value="{DynamicResource BorderBrushSoft}" />
+                <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
+                <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
             </Style>
 
             <Style TargetType="{x:Type GroupBox}">
@@ -696,8 +696,8 @@
                 <Setter Property="Template">
                     <Setter.Value>
                         <ControlTemplate TargetType="{x:Type GroupBox}">
-                            <Border Background="{StaticResource SurfaceBrush}"
-                                    BorderBrush="{StaticResource BorderBrushSoft}"
+                            <Border Background="{DynamicResource SurfaceBrush}"
+                                    BorderBrush="{DynamicResource BorderBrushSoft}"
                                     BorderThickness="1"
                                     CornerRadius="10"
                                     Padding="{TemplateBinding Padding}">
@@ -709,7 +709,7 @@
                                     <ContentPresenter ContentSource="Header" Margin="0,0,0,7"
                                                       TextElement.FontWeight="SemiBold"
                                                       TextElement.FontSize="12.5"
-                                                      TextElement.Foreground="{StaticResource TextBrush}" />
+                                                      TextElement.Foreground="{DynamicResource TextBrush}" />
                                     <ContentPresenter Grid.Row="1" ContentSource="Content" />
                                 </Grid>
                             </Border>
@@ -725,9 +725,9 @@
                 <Setter Property="Margin" Value="0" />
                 <Setter Property="BorderThickness" Value="0" />
                 <Setter Property="GridLinesVisibility" Value="Horizontal" />
-                <Setter Property="HorizontalGridLinesBrush" Value="{StaticResource BorderBrushSoft}" />
-                <Setter Property="AlternatingRowBackground" Value="{StaticResource SurfaceSoftBrush}" />
-                <Setter Property="RowBackground" Value="{StaticResource SurfaceBrush}" />
+                <Setter Property="HorizontalGridLinesBrush" Value="{DynamicResource BorderBrushSoft}" />
+                <Setter Property="AlternatingRowBackground" Value="{DynamicResource SurfaceSoftBrush}" />
+                <Setter Property="RowBackground" Value="{DynamicResource SurfaceBrush}" />
                 <Setter Property="HeadersVisibility" Value="Column" />
                 <Setter Property="ColumnHeaderHeight" Value="28" />
                 <Setter Property="RowHeight" Value="27" />
@@ -735,24 +735,24 @@
             </Style>
 
             <Style TargetType="{x:Type DataGridColumnHeader}">
-                <Setter Property="Background" Value="{StaticResource SurfaceSoftBrush}" />
-                <Setter Property="Foreground" Value="{StaticResource MutedBrush}" />
+                <Setter Property="Background" Value="{DynamicResource SurfaceSoftBrush}" />
+                <Setter Property="Foreground" Value="{DynamicResource MutedBrush}" />
                 <Setter Property="FontWeight" Value="SemiBold" />
                 <Setter Property="FontSize" Value="11" />
                 <Setter Property="Padding" Value="8,4" />
                 <Setter Property="BorderThickness" Value="0,0,0,1" />
-                <Setter Property="BorderBrush" Value="{StaticResource BorderBrushSoft}" />
+                <Setter Property="BorderBrush" Value="{DynamicResource BorderBrushSoft}" />
             </Style>
 
             <Style TargetType="{x:Type ListBox}">
                 <Setter Property="BorderThickness" Value="0" />
-                <Setter Property="Background" Value="{StaticResource SurfaceBrush}" />
+                <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
                 <Setter Property="Padding" Value="2" />
             </Style>
 
             <Style x:Key="SurfaceCardStyle" TargetType="{x:Type Border}">
-                <Setter Property="Background" Value="{StaticResource SurfaceBrush}" />
-                <Setter Property="BorderBrush" Value="{StaticResource BorderBrushSoft}" />
+                <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
+                <Setter Property="BorderBrush" Value="{DynamicResource BorderBrushSoft}" />
                 <Setter Property="BorderThickness" Value="1" />
                 <Setter Property="CornerRadius" Value="10" />
                 <Setter Property="Padding" Value="11" />

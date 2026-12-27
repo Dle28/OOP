@@ -45,6 +45,11 @@ public partial class MainWindowViewModel : ObservableObject
     [ObservableProperty]
     private bool isQuizModeEnabled;
 
+    [ObservableProperty]
+    private bool isDarkTheme;
+
+    public string ThemeToggleLabel => IsDarkTheme ? "Sáng" : "Tối";
+
     public ISimulationAreaViewModel ActiveViewModel => SelectedArea switch
     {
         SimulationArea.Synchronization => Synchronization,
@@ -76,6 +81,14 @@ public partial class MainWindowViewModel : ObservableObject
     private void ToggleQuizMode()
     {
         IsQuizModeEnabled = !IsQuizModeEnabled;
+    }
+
+    [RelayCommand]
+    private void ToggleTheme()
+    {
+        IsDarkTheme = !IsDarkTheme;
+        Themes.AppTheme.Apply(IsDarkTheme);
+        OnPropertyChanged(nameof(ThemeToggleLabel));
     }
 
     [RelayCommand]

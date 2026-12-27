@@ -1,0 +1,102 @@
+% Detailed Class Diagram - Group B2: Virtual Memory Page Replacement Policies
+% Strictly verified against VirtualMemoryModule.cs, IPageReplacementPolicy.cs, PageReplacementPolicies.cs
+\begin{tikzpicture}[
+  x=1cm, y=1cm, font=\scriptsize, >=Stealth,
+  umlbox/.style={
+    rectangle split, rectangle split parts=3,
+    draw=blue!55!black, fill=white, line width=0.6pt, rounded corners=1.2pt,
+    rectangle split part align={center,left,left},
+    inner sep=2.2pt, align=left
+  },
+  intf/.style={umlbox, fill=yellow!10, draw=orange!70!black},
+  polbox/.style={
+    rectangle split, rectangle split parts=3,
+    draw=blue!45!black, fill=white, line width=0.55pt, rounded corners=1.2pt,
+    rectangle split part align={center,left,left},
+    text width=6.15cm, inner sep=2.2pt, align=left, font=\scriptsize
+  },
+  real/.style={-{Triangle[open,length=2mm,width=1.8mm]}, dashed, line width=0.6pt},
+  assoc/.style={-{Latex[length=1.8mm]}, line width=0.6pt},
+  rtrunk/.style={dashed, line width=0.6pt}
+]
+
+% Tier 1: VirtualMemoryModule
+\node[umlbox, text width=8.8cm] (vmmod) at (0, 0.2) {
+  \textbf{VirtualMemoryModule}
+  \nodepart{second}
+  - \_policies : IReadOnlyDictionary\textless PageReplacementAlgorithm, IPageReplacementPolicy\textgreater
+  \nodepart{third}
+  + VirtualMemoryModule(additionalPolicies : IEnumerable\textless IPageReplacementPolicy\textgreater?)\\
+  + Validate(input : VirtualMemoryInput) : ValidationResult\\
+  + CreateSession(input : VirtualMemoryInput) : SimulationCreationResult\textless VirtualMemorySnapshot\textgreater
+};
+
+% Tier 2: IPageReplacementPolicy
+\node[intf, text width=9.4cm] (ipage) at (0, -2.55) {
+  \textit{\textless\textless interface\textgreater\textgreater} \textbf{IPageReplacementPolicy}
+  \nodepart{second}
+  + Algorithm : PageReplacementAlgorithm
+  \nodepart{third}
+  + SelectVictim(occupiedFrames : IReadOnlyList\textless PageFrameSnapshot\textgreater,\\
+  \quad futurePageReferences : IReadOnlyList\textless ulong\textgreater, clockHand : int) : PageReplacementDecision
+};
+
+% Tier 3: 5 Concrete Page Replacement policies (symmetric 2x2 + 1 centered tree)
+\node[polbox] (fifo) at (-3.95, -5.55) {
+  \textbf{FifoPageReplacementPolicy}
+  \nodepart{second}
+  + Algorithm : PageReplacementAlgorithm
+  \nodepart{third}
+  + SelectVictim(occupiedFrames, futurePageReferences,\\
+  \quad clockHand) : PageReplacementDecision
+};
+
+\node[polbox] (lru) at (3.95, -5.55) {
+  \textbf{LruPageReplacementPolicy}
+  \nodepart{second}
+  + Algorithm : PageReplacementAlgorithm
+  \nodepart{third}
+  + SelectVictim(occupiedFrames, futurePageReferences,\\
+  \quad clockHand) : PageReplacementDecision
+};
+
+\node[polbox] (opt) at (-3.95, -7.85) {
+  \textbf{OptimalPageReplacementPolicy}
+  \nodepart{second}
+  + Algorithm : PageReplacementAlgorithm
+  \nodepart{third}
+  + SelectVictim(occupiedFrames, futurePageReferences,\\
+  \quad clockHand) : PageReplacementDecision\\
+  - \textit{static} FindNextUse(future, page) : int?
+};
+
+\node[polbox] (clk) at (3.95, -7.85) {
+  \textbf{ClockPageReplacementPolicy}
+  \nodepart{second}
+  + Algorithm : PageReplacementAlgorithm
+  \nodepart{third}
+  + SelectVictim(occupiedFrames, futurePageReferences,\\
+  \quad clockHand) : PageReplacementDecision
+};
+
+\node[polbox, text width=6.7cm] (eclk) at (0, -10.30) {
+  \textbf{EnhancedClockPageReplacementPolicy}
+  \nodepart{second}
+  + Algorithm : PageReplacementAlgorithm
+  \nodepart{third}
+  + SelectVictim(occupiedFrames, futurePageReferences,\\
+  \quad clockHand) : PageReplacementDecision
+};
+
+% Relations
+\draw[assoc] (vmmod.south) -- (ipage.north) node[midway, right, font=\tiny] {uses};
+
+% Clean central dashed realization trunk (x = 0)
+\draw[real]   (0, -9.25) -- (ipage.south);
+\draw[rtrunk] (fifo.east) -- (0, -5.55);
+\draw[rtrunk] (lru.west) -- (0, -5.55);
+\draw[rtrunk] (opt.east) -- (0, -7.85);
+\draw[rtrunk] (clk.west) -- (0, -7.85);
+\draw[rtrunk] (eclk.north) -- (0, -9.25);
+
+\end{tikzpicture}

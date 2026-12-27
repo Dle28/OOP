@@ -1,0 +1,107 @@
+% Shared UML Sequence Diagram styles for Figures 3.3 and 3.4
+\tikzset{
+  seq/base/.style={
+    x=1cm, y=1cm,
+    font=\scriptsize,
+    >=Stealth,
+    line cap=round,
+    line join=round
+  },
+  seq/obj/.style={
+    draw=blue!55!black,
+    fill=blue!4,
+    line width=0.65pt,
+    rounded corners=1.5pt,
+    minimum width=2.25cm,
+    minimum height=0.9cm,
+    align=center,
+    inner sep=3pt,
+    font=\scriptsize\bfseries
+  },
+  seq/actor/.style={
+    draw=gray!60!black,
+    fill=gray!6,
+    line width=0.65pt,
+    rounded corners=1.5pt,
+    minimum width=1.9cm,
+    minimum height=0.9cm,
+    align=center,
+    inner sep=3pt,
+    font=\scriptsize\bfseries
+  },
+  seq/life/.style={
+    dashed,
+    dash pattern=on 3pt off 2.5pt,
+    gray!65,
+    line width=0.55pt
+  },
+  seq/act/.style={
+    draw=blue!55!black,
+    fill=blue!10,
+    line width=0.55pt
+  },
+  seq/actnested/.style={
+    draw=blue!55!black,
+    fill=blue!18,
+    line width=0.55pt
+  },
+  seq/msg/.style={
+    -{Stealth[length=2mm,width=1.4mm]},
+    line width=0.65pt,
+    draw=black!85
+  },
+  seq/ret/.style={
+    -{Stealth[length=1.8mm,width=1.3mm]},
+    dashed,
+    dash pattern=on 3pt off 2pt,
+    line width=0.55pt,
+    draw=black!65
+  },
+  seq/lbl/.style={
+    font=\scriptsize,
+    fill=white,
+    inner sep=1.2pt,
+    text=black!90
+  },
+  seq/lbltiny/.style={
+    font=\tiny,
+    fill=white,
+    inner sep=1pt,
+    text=black!85
+  },
+  seq/frag/.style={
+    draw=blue!45!black,
+    line width=0.6pt
+  },
+  seq/fragsep/.style={
+    dashed,
+    dash pattern=on 4pt off 2.5pt,
+    draw=blue!35!black,
+    line width=0.5pt
+  },
+  seq/fragtag/.style={
+    draw=blue!45!black,
+    fill=blue!7,
+    line width=0.55pt,
+    font=\scriptsize\bfseries,
+    inner xsep=4pt,
+    inner ysep=1.5pt,
+    anchor=north west
+  },
+  seq/guard/.style={
+    font=\tiny\itshape,
+    fill=white,
+    inner sep=1.5pt,
+    anchor=west,
+    text=black!85
+  }
+}
+
+% Helper macro: \seqact{x}{yTop}{yBottom} (width 0.24 cm centered on lifeline)
+\providecommand{\seqact}[3]{%
+  \filldraw[seq/act] (#1-0.12,#2) rectangle (#1+0.12,#3);%
+}
+% Helper macro: \seqactnested{x}{yTop}{yBottom} (shifted slightly right for self-calls)
+\providecommand{\seqactnested}[3]{%
+  \filldraw[seq/actnested] (#1-0.02,#2) rectangle (#1+0.20,#3);%
+}

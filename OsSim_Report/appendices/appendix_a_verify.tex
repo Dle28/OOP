@@ -1,0 +1,201 @@
+\chapter{Một số ví dụ kiểm chứng thuật toán}
+
+Phụ lục này trình bày ba ví dụ nhỏ có dữ liệu xác định để người đọc tự kiểm tra lại kết
+quả và đối chiếu trực tiếp với lõi xử lý \texttt{OsSim.Domain}.
+
+\section{Kiểm chứng thuật toán lập lịch FCFS}
+Xét tập ba tiến trình có thời điểm đến (\textit{Arrival Time}), thời gian thực thi
+(\textit{Burst Time}) như Bảng~\ref{tab:app-a-fcfs-in} và chi phí chuyển ngữ cảnh bằng
+$0$. Theo nguyên tắc FCFS (\textit{First-Come, First-Served}), các tiến trình được chọn
+theo thứ tự thời điểm đến tăng dần và chạy không ngắt.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{|c|r|r|}
+\hline
+\textbf{Tiến trình} & \textbf{Arrival Time} & \textbf{Burst Time} \\\hline
+P0 & 0 & 3 \\\hline
+P1 & 1 & 2 \\\hline
+P2 & 2 & 1 \\\hline
+\end{tabular}
+\caption{Dữ liệu đầu vào kiểm chứng FCFS}
+\label{tab:app-a-fcfs-in}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=1.55cm, y=0.75cm, font=\small]
+  \draw[fill=blue!12, draw=blue!55!black, line width=0.6pt] (0,0) rectangle (3,0.9)
+    node[midway] {\textbf{P0}};
+  \draw[fill=teal!12, draw=teal!55!black, line width=0.6pt] (3,0) rectangle (5,0.9)
+    node[midway] {\textbf{P1}};
+  \draw[fill=orange!15, draw=orange!65!black, line width=0.6pt] (5,0) rectangle (6,0.9)
+    node[midway] {\textbf{P2}};
+  \foreach \t in {0,3,5,6} {
+    \draw[line width=0.5pt] (\t,0) -- (\t,-0.16) node[below,font=\footnotesize] {\t};
+  }
+\end{tikzpicture}
+\caption{Biểu đồ Gantt của ví dụ FCFS ($CS = 0$)}
+\label{tab:app-a-fcfs-gantt}
+\end{figure}
+
+Với $TAT = CT - AT$ và $WT = TAT - BT$, kết quả tự tính và kết quả trả về từ
+\texttt{CpuSchedulingModule} được tổng hợp trong Bảng~\ref{tab:app-a-fcfs-out}.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{|c|r|r|r|r|r|c|}
+\hline
+\textbf{Tiến trình} & \textbf{Bắt đầu} & \textbf{Kết thúc (CT)} & \textbf{TAT}
+  & \textbf{WT} & \textbf{Kết quả Domain} & \textbf{Đối chiếu} \\\hline
+P0 & 0 & 3 & 3 & 0 & CT=3, TAT=3, WT=0 & Khớp \\\hline
+P1 & 3 & 5 & 4 & 2 & CT=5, TAT=4, WT=2 & Khớp \\\hline
+P2 & 5 & 6 & 4 & 3 & CT=6, TAT=4, WT=3 & Khớp \\\hline
+\end{tabular}
+\caption{Đối chiếu kết quả kiểm chứng FCFS}
+\label{tab:app-a-fcfs-out}
+\end{table}
+
+Giá trị trung bình:
+\[
+  WT_{\mathrm{avg}} = \frac{0 + 2 + 3}{3} = \frac{5}{3} \approx 1{,}667,
+  \qquad
+  TAT_{\mathrm{avg}} = \frac{3 + 4 + 4}{3} = \frac{11}{3} \approx 3{,}667.
+\]
+Kết quả từ \texttt{CpuSchedulingModule} trùng khớp với phép tính độc lập ở cả thứ tự
+Gantt, thời điểm hoàn tất và hai chỉ số trung bình.
+
+\section{Kiểm chứng thuật toán thay thế trang FIFO và LRU}
+Xét bộ nhớ ban đầu trống gồm $f = 3$ khung trang, kích thước trang bằng $1$, không sử
+dụng TLB (\texttt{TlbCapacity = 0}) và chuỗi truy cập trang:
+\[
+  1,\; 2,\; 3,\; 1,\; 4,\; 2.
+\]
+Theo FIFO, trang được nạp sớm nhất bị thay thế khi đầy khung; theo LRU, trang lâu chưa
+được truy cập nhất bị thay thế. Diễn biến từng bước được trình bày tại
+Bảng~\ref{tab:app-a-fifo} và Bảng~\ref{tab:app-a-lru}.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{|c|c|c|c|c|c|l|}
+\hline
+\textbf{Lượt} & \textbf{Trang} & \textbf{Khung 0} & \textbf{Khung 1}
+  & \textbf{Khung 2} & \textbf{Kết quả} & \textbf{Ghi chú} \\\hline
+1 & 1 & 1 & -- & -- & Fault & Nạp vào khung trống \\\hline
+2 & 2 & 1 & 2  & -- & Fault & Nạp vào khung trống \\\hline
+3 & 3 & 1 & 2  & 3  & Fault & Nạp vào khung trống \\\hline
+4 & 1 & 1 & 2  & 3  & Hit   & Trang 1 đã có trong khung 0 \\\hline
+5 & 4 & 4 & 2  & 3  & Fault & Thay trang 1 (nạp sớm nhất) \\\hline
+6 & 2 & 4 & 2  & 3  & Hit   & Trang 2 đã có trong khung 1 \\\hline
+\end{tabular}
+\caption{Diễn biến thay thế trang theo FIFO ($f = 3$)}
+\label{tab:app-a-fifo}
+\end{table}
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{|c|c|c|c|c|c|l|}
+\hline
+\textbf{Lượt} & \textbf{Trang} & \textbf{Khung 0} & \textbf{Khung 1}
+  & \textbf{Khung 2} & \textbf{Kết quả} & \textbf{Ghi chú} \\\hline
+1 & 1 & 1 & -- & -- & Fault & Nạp vào khung trống \\\hline
+2 & 2 & 1 & 2  & -- & Fault & Nạp vào khung trống \\\hline
+3 & 3 & 1 & 2  & 3  & Fault & Nạp vào khung trống \\\hline
+4 & 1 & 1 & 2  & 3  & Hit   & Cập nhật lần truy cập mới của 1 \\\hline
+5 & 4 & 1 & 4  & 3  & Fault & Thay trang 2 (ít dùng gần đây nhất) \\\hline
+6 & 2 & 1 & 4  & 2  & Fault & Thay trang 3 (ít dùng gần đây nhất) \\\hline
+\end{tabular}
+\caption{Diễn biến thay thế trang theo LRU ($f = 3$)}
+\label{tab:app-a-lru}
+\end{table}
+
+Bảng~\ref{tab:app-a-vm-sum} tổng hợp đối chiếu với \texttt{VirtualMemoryModule}.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{|l|r|r|r|r|c|}
+\hline
+\textbf{Thuật toán} & \textbf{Fault (tự tính)} & \textbf{Hit (tự tính)}
+  & \textbf{Fault (Domain)} & \textbf{Hit (Domain)} & \textbf{Đối chiếu} \\\hline
+FIFO & 4 & 2 & 4 & 2 & Khớp \\\hline
+LRU  & 5 & 1 & 5 & 1 & Khớp \\\hline
+\end{tabular}
+\caption{Tổng hợp đối chiếu FIFO và LRU}
+\label{tab:app-a-vm-sum}
+\end{table}
+
+Trong phạm vi bộ dữ liệu này, FIFO phát sinh ít lỗi trang hơn LRU (4 so với 5). Kết quả
+này chỉ phản ánh chuỗi tham chiếu đang xét, không suy rộng thành nhận định FIFO luôn tốt
+hơn LRU.
+
+\section{Kiểm chứng thuật toán Banker}
+Ví dụ sử dụng bộ dữ liệu chuẩn trong bộ kiểm thử đơn vị của \texttt{BankerModule} gồm
+năm tiến trình (P0--P4), ba loại tài nguyên (A, B, C) và vector tài nguyên sẵn có
+$\text{Available} = (3, 3, 2)$. Ma trận $\text{Need}$ được tính bằng công thức:
+\[
+  \text{Need} = \text{Max} - \text{Allocation}.
+\]
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{|c|c|c|c|}
+\hline
+\textbf{Tiến trình} & \textbf{Allocation (A,B,C)} & \textbf{Max (A,B,C)}
+  & \textbf{Need (A,B,C)} \\\hline
+P0 & (0, 1, 0) & (7, 5, 3) & (7, 4, 3) \\\hline
+P1 & (2, 0, 0) & (3, 2, 2) & (1, 2, 2) \\\hline
+P2 & (3, 0, 2) & (9, 0, 2) & (6, 0, 0) \\\hline
+P3 & (2, 1, 1) & (2, 2, 2) & (0, 1, 1) \\\hline
+P4 & (0, 0, 2) & (4, 3, 3) & (4, 3, 1) \\\hline
+\end{tabular}
+\caption{Dữ liệu đầu vào và ma trận Need của ví dụ Banker}
+\label{tab:app-a-banker-in}
+\end{table}
+
+Kiểm tra an toàn bắt đầu với $\text{Work} = \text{Available} = (3, 3, 2)$. Tại mỗi bước,
+hệ thống chọn tiến trình chưa hoàn thành có $\text{Need} \le \text{Work}$, rồi cập nhật
+$\text{Work} = \text{Work} + \text{Allocation}$ (Bảng~\ref{tab:app-a-banker-steps}).
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{|c|c|c|c|c|c|}
+\hline
+\textbf{Bước} & \textbf{Tiến trình} & \textbf{Work trước} & \textbf{Need}
+  & \textbf{Thỏa $\text{Need} \le \text{Work}$} & \textbf{Work sau} \\\hline
+1 & P1 & (3, 3, 2) & (1, 2, 2) & Có & (5, 3, 2) \\\hline
+2 & P3 & (5, 3, 2) & (0, 1, 1) & Có & (7, 4, 3) \\\hline
+3 & P0 & (7, 4, 3) & (7, 4, 3) & Có & (7, 5, 3) \\\hline
+4 & P2 & (7, 5, 3) & (6, 0, 0) & Có & (10, 5, 5) \\\hline
+5 & P4 & (10, 5, 5) & (4, 3, 1) & Có & (10, 5, 7) \\\hline
+\end{tabular}
+\caption{Diễn biến kiểm tra an toàn Banker}
+\label{tab:app-a-banker-steps}
+\end{table}
+
+Toàn bộ năm tiến trình hoàn thành theo chuỗi an toàn
+$\text{P1} \rightarrow \text{P3} \rightarrow \text{P0} \rightarrow \text{P2} \rightarrow \text{P4}$,
+với $\text{Work}$ cuối bằng $(10, 5, 7)$, trùng khớp với kết quả từ
+\texttt{BankerModule}.
+
+\par\medskip
+\noindent\textbf{Kiểm chứng thêm hai yêu cầu cấp phát (Resource Request)} trên cùng trạng
+thái ban đầu:
+\begin{itemize}\setlength{\itemsep}{3pt}
+  \item \textbf{Yêu cầu $\text{P1}: (1, 0, 2)$:} Thỏa $\text{Request} \le \text{Need}_{\text{P1}} = (1, 2, 2)$
+    và $\text{Request} \le \text{Available} = (3, 3, 2)$. Sau cấp phát giả định,
+    $\text{Available} = (2, 3, 0)$ vẫn tồn tại chuỗi an toàn
+    $\text{P1} \rightarrow \text{P3} \rightarrow \text{P0} \rightarrow \text{P2} \rightarrow \text{P4}$,
+    nên kết quả là \texttt{Granted}.
+  \item \textbf{Yêu cầu $\text{P4}: (3, 3, 0)$:} Thỏa $\text{Need}_{\text{P4}} = (4, 3, 1)$
+    và $\text{Available} = (3, 3, 2)$. Tuy nhiên sau cấp phát giả định,
+    $\text{Available} = (0, 0, 2)$ không đủ để bất kỳ tiến trình nào thỏa
+    $\text{Need} \le \text{Work}$, nên kết quả là \texttt{WouldBeUnsafe} và dữ liệu gốc
+    được giữ nguyên.
+\end{itemize}

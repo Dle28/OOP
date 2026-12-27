@@ -1,8 +1,8 @@
 <UserControl x:Class="OsSim.Wpf.Views.PlaybackControls"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-    <Border Background="{StaticResource SurfaceBrush}"
-            BorderBrush="{StaticResource BorderBrushSoft}"
+    <Border Background="{DynamicResource SurfaceBrush}"
+            BorderBrush="{DynamicResource BorderBrushSoft}"
             BorderThickness="0,0,0,1"
             Padding="14,7">
         <Grid>
@@ -19,7 +19,7 @@
                 <Button Command="{Binding ResetCommand}" Style="{StaticResource SecondaryButtonStyle}"
                         Padding="8,5" ToolTip="Về trạng thái ban đầu">
                     <StackPanel Orientation="Horizontal">
-                        <Path Data="{StaticResource IconReset}" Fill="{StaticResource TextBrush}"
+                        <Path Data="{StaticResource IconReset}" Fill="{DynamicResource TextBrush}"
                               Width="13" Height="13" Stretch="Uniform" VerticalAlignment="Center" />
                         <TextBlock Text="Đầu" FontSize="11.5" Margin="5,0,0,0" VerticalAlignment="Center" />
                     </StackPanel>
@@ -27,7 +27,7 @@
                 <Button Command="{Binding StepBackwardCommand}" Style="{StaticResource SecondaryButtonStyle}"
                         Padding="8,5" ToolTip="Lùi một bước">
                     <StackPanel Orientation="Horizontal">
-                        <Path Data="{StaticResource IconStepBack}" Fill="{StaticResource TextBrush}"
+                        <Path Data="{StaticResource IconStepBack}" Fill="{DynamicResource TextBrush}"
                               Width="13" Height="13" Stretch="Uniform" VerticalAlignment="Center" />
                         <TextBlock Text="Lùi" FontSize="11.5" Margin="4,0,0,0" VerticalAlignment="Center" />
                     </StackPanel>
@@ -69,7 +69,7 @@
                         Padding="8,5" ToolTip="Tiến một bước">
                     <StackPanel Orientation="Horizontal">
                         <TextBlock Text="Tiến" FontSize="11.5" Margin="0,0,4,0" VerticalAlignment="Center" />
-                        <Path Data="{StaticResource IconStepForward}" Fill="{StaticResource TextBrush}"
+                        <Path Data="{StaticResource IconStepForward}" Fill="{DynamicResource TextBrush}"
                               Width="13" Height="13" Stretch="Uniform" VerticalAlignment="Center" />
                     </StackPanel>
                 </Button>
@@ -84,26 +84,26 @@
                     AutomationProperties.Name="Dòng thời gian mô phỏng" />
 
             <!-- Step Badge -->
-            <Border Grid.Column="2" Background="{StaticResource PrimarySoftBrush}" CornerRadius="6"
+            <Border Grid.Column="2" Background="{DynamicResource PrimarySoftBrush}" CornerRadius="6"
                     Padding="8,4" Margin="0,0,10,0" VerticalAlignment="Center">
                 <TextBlock Text="{Binding TimelineLabel}" FontSize="11" FontWeight="Bold"
-                           Foreground="{StaticResource PrimaryBrush}" TextWrapping="NoWrap" />
+                           Foreground="{DynamicResource PrimaryBrush}" TextWrapping="NoWrap" />
             </Border>
 
             <!-- Speed Control -->
             <StackPanel Grid.Column="3" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,8,0">
-                <TextBlock Text="Nhịp" FontSize="11" Foreground="{StaticResource MutedBrush}"
+                <TextBlock Text="Nhịp" FontSize="11" Foreground="{DynamicResource MutedBrush}"
                            VerticalAlignment="Center" Margin="0,0,5,0" />
                 <Slider Width="88" Minimum="500" Maximum="5000" SmallChange="100"
                         Value="{Binding IntervalMilliseconds, UpdateSourceTrigger=PropertyChanged}"
                         VerticalAlignment="Center"
                         ToolTip="Thời gian giữ mỗi bước để đọc lời giải thích" />
-                <TextBlock Text="{Binding IntervalLabel}" FontSize="11" Foreground="{StaticResource MutedBrush}"
+                <TextBlock Text="{Binding IntervalLabel}" FontSize="11" Foreground="{DynamicResource MutedBrush}"
                            VerticalAlignment="Center" Margin="5,0,0,0" MinWidth="56" />
             </StackPanel>
 
             <TextBlock Grid.Column="4" Text="{Binding StatusMessage}" FontSize="11"
-                       Foreground="{StaticResource MutedBrush}" MaxWidth="165"
+                       Foreground="{DynamicResource MutedBrush}" MaxWidth="165"
                        VerticalAlignment="Center" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" />
         </Grid>
     </Border>

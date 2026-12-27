@@ -1,0 +1,172 @@
+\chapter{Đối chiếu checklist và rubric}
+
+Bảng~\ref{tab:appendix-a-rubric} đối chiếu trực tiếp các tiêu chí trong
+\parencite{mi4090-checklist-2026} và \parencite{mi4090-guide-2026} với bằng chứng thực tế
+tại commit \texttt{0ee686998df8d80f0fa61994136a1e7a9b065f01}. Trạng thái sử dụng bốn mức:
+\textit{Đạt}, \textit{Đạt một phần}, \textit{Chưa đạt}, \textit{Chưa xác minh}.
+
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{1.1cm}>{\raggedright\arraybackslash}p{3.9cm}>{\raggedright\arraybackslash}p{4.9cm}>{\raggedright\arraybackslash}p{2.0cm}>{\raggedright\arraybackslash}p{2.1cm}@{}}
+\caption{Đối chiếu tiêu chí checklist/rubric MI4090 với bằng chứng hiện có}\label{tab:appendix-a-rubric}\\
+\toprule
+  \textbf{Mã}
+  & \textbf{Yêu cầu}
+  & \textbf{Bằng chứng hiện tại}
+  & \textbf{Vị trí}
+  & \textbf{Trạng thái} \\
+\midrule
+\endfirsthead
+\multicolumn{5}{c}{\tablename\ \thetable{} -- tiếp theo}\\
+\toprule
+  \textbf{Mã}
+  & \textbf{Yêu cầu}
+  & \textbf{Bằng chứng hiện tại}
+  & \textbf{Vị trí}
+  & \textbf{Trạng thái} \\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+  1.1
+  & 2 phân hệ liên kết; $\ge 4$ thuật toán lõi; $\ge 8$ UC; chia việc thực.
+  & 5 phân hệ (8 CPU, 5 thay trang, 4 đồng bộ, Banker, CPU--Memory); UC-01--UC-08. Chưa
+    xác minh phân công theo thành viên.
+  & Ch. 1.3, 2.2--2.3
+  & Đạt một phần \\
+  \rowsep
+  1.2
+  & $\ge 3$ góc nhìn trực quan; so sánh; playback; xuất CSV/JSON/PNG.
+  & Gantt, bảng/TLB, đồ thị RAG/Wait-for, playback có trong code và ảnh Avalonia. Chưa xác
+    minh hộp thoại lưu tệp GUI và WPF.
+  & Ch. 2.1, 3.6, 4
+  & Chưa xác minh \\
+  \rowsep
+  1.3
+  & $\ge 6$ preset liên hợp, Ground Truth, benchmark $\ge 4$ cỡ $N$.
+  & 6 preset CPU--Memory; 2 kiểm chứng độc lập (FCFS, FIFO/LRU); benchmark 4 cỡ $N$. Chưa
+    có xuất CSV benchmark trên Avalonia.
+  & Ch. 5.2, 5.4
+  & Đạt một phần \\
+  \rowsep
+  1.4
+  & Clean-room build/run, \texttt{.gitignore}, $\ge 24$ commit/3 tuần, 40--60\%.
+  & Có README, \texttt{.gitignore}; nhánh \texttt{main} ghi nhận 16 commit (17 trên
+    \texttt{--all}) từ 19/11--22/12/2026; chưa đủ ngưỡng 24 commit.
+  & Ph. lục D, E
+  & Chưa đạt \\
+  \rowsep
+  2.1
+  & UI nhất quán; Start/Pause/Step/Reset; nhãn và chú giải biểu đồ.
+  & Avalonia/Linux chạy đủ 8 UC; WPF/Windows chưa được chạy nghiệm thu trực tiếp.
+  & Ch. 4, 5.3
+  & Chưa xác minh \\
+  \rowsep
+  2.2
+  & Ổn định end-to-end; kiểm tra biên/ngoại lệ; không hỏng session.
+  & Validation trả lỗi có kiểu; test kiểm tra biên CPU, Memory, Sync, Banker. Chưa kiểm
+    thử đủ nhánh UI.
+  & Ch. 2.1, 5.2
+  & Đạt một phần \\
+  \rowsep
+  2.3
+  & Schema/seed tái lập; không hard-code đường dẫn thực nghiệm.
+  & Có schema JSON riêng, \texttt{benchmark.json} với seed 4090; Avalonia thiếu UI JSON
+    cấu hình.
+  & Ch. 2.1, 5.4
+  & Đạt một phần \\
+  \rowsep
+  2.4
+  & Quy ước đặt tên, thư mục, tránh lặp logic giữa hai phần việc.
+  & Phân tách \texttt{Domain}/\texttt{Application}/\texttt{Wpf}/\texttt{Avalonia}; đánh
+    giá sở hữu thành viên chưa xác nhận.
+  & Ch. 3.2, Ph. lục E
+  & Chưa xác minh \\
+  \rowsep
+  3.1
+  & Mô hình hóa 2 phân hệ và luồng nối, nhất quán đơn vị/tham số.
+  & Hợp đồng \texttt{CpuExecutionTick}, \texttt{CpuPageTraceAdapter}, thời gian ảo; quy
+    đổi KHTT số học cần hỏi GV.
+  & Ch. 2.2, 3.1
+  & Chưa xác minh \\
+  \rowsep
+  3.2
+  & $\ge 13$ lớp Domain/Value Object có trách nhiệm thực chất.
+  & 5 phân hệ trong \texttt{OsSim.Domain}; Class Diagram tổng thể có 23 class/record đại
+    diện (16 lớp cụ thể, 1 lớp trừu tượng, 6 record).
+  & Ch. 3.4
+  & Đạt một phần \\
+  \rowsep
+  3.3
+  & $\ge 4$ thuật toán lõi; giả mã, độ phức tạp, điều kiện biên; quy đổi sai số/hội tụ.
+  & Giả mã trình bày tại Phụ lục B; tiêu chí sai số $\varepsilon$ / hội tụ $O(h^p)$ của
+    KHTT chưa được GV xác nhận cách áp cho mô hình rời rạc.
+  & Ph. lục B
+  & Chưa xác minh \\
+  \rowsep
+  4.1
+  & 1 Class Diagram $\ge 20$ lớp, $\ge 6$ quan hệ UML; khớp 100\% code.
+  & Hình 3.7 có 23 class/record, 6 interface và 5 loại quan hệ UML tiêu biểu
+    (generalization, realization, association, dependency, composition); aggregation chưa
+    được gán trong sơ đồ tổng thể vì chưa đủ căn cứ vòng đời. Chưa reverse-audit toàn bộ
+    project.
+  & Ch. 3.4
+  & Đạt một phần \\
+  \rowsep
+  4.2
+  & $\ge 4$ sơ đồ động, có luồng liên phân hệ, khớp code.
+  & 4 sơ đồ động (Sequence UC-08, Sequence UC-04, Activity UC-06, State actor) đã đối
+    chiếu source.
+  & Ch. 3.3
+  & Đạt một phần \\
+  \rowsep
+  4.3
+  & Package Diagram $\ge 3$ tầng, không phụ thuộc vòng/UI vào Core.
+  & Hình 3.2 thể hiện tham chiếu project giữa Presentation, Application và Domain; không
+    có tham chiếu vòng.
+  & Ch. 3.2
+  & Đạt một phần \\
+  \rowsep
+  4.4
+  & Đóng gói, bất biến, đa hình và LSP xuyên module.
+  & Hợp đồng policy/module/session rõ ràng; chưa có contract suite kiểm chứng LSP đầy đủ
+    mọi biên.
+  & Ch. 3.5
+  & Đạt một phần \\
+  \rowsep
+  4.5
+  & SRP/ISP/DIP; giao tiếp qua interface/event; DI và Observer.
+  & \texttt{CpuMemoryModule} nhận module generic; còn ViewModel gọi trực tiếp
+    \texttt{SimulationCatalog}.
+  & Ch. 3.5
+  & Đạt một phần \\
+  \rowsep
+  4.6
+  & $\ge 3$ GoF, $\ge 2$ nhóm, cầu nối liên phân hệ, Live OCP.
+  & Có bằng chứng Strategy, Abstract Factory, Observer (2 nhóm);
+    \texttt{CpuPageTraceAdapter} mới là ứng viên; chưa kiểm chứng Live OCP.
+  & Ch. 3.5
+  & Đạt một phần \\
+  \rowsep
+  5.1
+  & Ma trận TC-ID; $\ge 18$ unit test ($\ge 9$/thành viên); EP/BVA, mock/stub.
+  & 97/97 PASS (52 Domain, 45 Application); vượt ngưỡng tổng nhưng thiếu phân công/mock
+    theo TV và ma trận EP/BVA đầy đủ.
+  & Ch. 5.2, Ph. lục C
+  & Đạt một phần \\
+  \rowsep
+  5.2
+  & $\ge 8$ kiểm chứng sâu; ground truth, bất biến, benchmark; quy đổi sai số/hội tụ.
+  & 12 ca TC-01--TC-12, 2 tham chiếu độc lập, benchmark 16 hàng; quy đổi sai số/hội tụ
+    KHTT chờ GV xác nhận.
+  & Ch. 5.2, 5.4
+  & Chưa xác minh \\
+  \rowsep
+  5.3
+  & 100\% test PASS; fault injection/regression, live debug, hỏi chéo.
+  & 97/97 PASS và có test thay policy lỗi trong suite; thiếu biên bản live debug, demo
+    đỏ--xanh và hỏi chéo.
+  & Ch. 5.2, 5.5
+  & Đạt một phần \\
+\end{longtable}
+\normalsize

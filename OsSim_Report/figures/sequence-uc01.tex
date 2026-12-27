@@ -1,0 +1,68 @@
+% UC-01 UML Sequence Diagram: CpuSchedulerViewModel -> SimulationCatalog ->
+% CpuSchedulingModule -> PlaybackController.
+\input{figures/sequence-styles.tex}
+\begin{tikzpicture}[seq/base]
+  \node[seq/actor] (user)    at (0,0)    {User};
+  \node[seq/obj]   (vm)      at (3.6,0)  {CpuScheduler\\ViewModel};
+  \node[seq/obj]   (catalog) at (7.2,0)  {Simulation\\Catalog};
+  \node[seq/obj]   (module)  at (10.8,0) {CpuScheduling\\Module};
+  \node[seq/obj]   (play)    at (14.2,0) {Playback\\Controller};
+
+  \foreach \x in {0,3.6,7.2,10.8,14.2} {
+    \draw[seq/life] (\x,-0.45) -- (\x,-8.65);
+  }
+
+  \seqact{3.6}{-1.05}{-8.15}
+  \seqact{7.2}{-1.65}{-6.15}
+  \seqact{10.8}{-2.25}{-5.65}
+  \seqactnested{10.8}{-2.60}{-3.15}
+  \seqactnested{10.8}{-4.45}{-5.20}
+  \seqact{14.2}{-6.75}{-7.70}
+
+  \draw[seq/msg] (0,-1.05) -- (3.48,-1.05)
+    node[midway,above=1.5pt,seq/lbl] {processes, algorithm, quantum};
+
+  \draw[seq/msg] (3.72,-1.65) -- (7.08,-1.65)
+    node[midway,above=1.5pt,seq/lbl] {CreateCpuSession(input)};
+
+  \draw[seq/msg] (7.32,-2.25) -- (10.68,-2.25)
+    node[midway,above=1.5pt,seq/lbl] {CreateSession(input)};
+
+  \draw[seq/msg] (10.92,-2.62) -- (11.45,-2.62) -- (11.45,-2.92) -- (11.00,-2.92);
+  \node[anchor=west,font=\tiny] at (11.52,-2.77) {Validate(input)};
+
+  \draw[seq/frag] (6.65,-3.35) rectangle (14.85,-5.85);
+  \node[seq/fragtag] at (6.65,-3.35) {alt};
+
+  \node[seq/guard] at (7.40,-3.56) {[input invalid]};
+  \draw[seq/ret] (10.68,-3.95) -- (7.32,-3.95)
+    node[midway,above=1.2pt,seq/lbltiny] {SimulationError};
+
+  \draw[seq/fragsep] (6.65,-4.20) -- (14.85,-4.20);
+  \node[seq/guard] at (6.80,-4.40) {else [input valid]};
+
+  \draw[seq/msg] (10.92,-4.55) -- (11.45,-4.55) -- (11.45,-4.85) -- (11.00,-4.85);
+  \node[anchor=west,font=\tiny,align=left,fill=white,inner sep=1pt] at (11.52,-4.72)
+    {select ICpuSchedulingPolicy;\\build TimelineSimulationSession};
+
+  \draw[seq/ret] (10.68,-5.45) -- (7.32,-5.45)
+    node[midway,above=1.2pt,seq/lbltiny] {SimulationCreationResult};
+
+  \draw[seq/ret] (7.08,-6.15) -- (3.72,-6.15)
+    node[midway,above=1.5pt,seq/lbl] {result (session / errors)};
+
+  \draw[seq/msg] (3.72,-6.75) -- (14.08,-6.75)
+    node[midway,above=1.5pt,seq/lbl] {Load(session), StepForward()};
+  \draw[seq/ret] (14.08,-7.55) -- (3.72,-7.55)
+    node[midway,above=1.5pt,seq/lbl] {CpuSimulationSnapshot};
+
+  \draw[seq/ret] (3.48,-8.15) -- (0,-8.15)
+    node[midway,above=1.5pt,seq/lbl] {display Gantt \& metrics};
+
+  \draw[seq/msg] (2.4,-9.05) -- (3.1,-9.05);
+  \node[anchor=west,font=\tiny] at (3.15,-9.05) {Synchronous call};
+  \draw[seq/ret] (6.0,-9.05) -- (6.7,-9.05);
+  \node[anchor=west,font=\tiny] at (6.75,-9.05) {Return message};
+  \filldraw[seq/act] (9.6,-9.15) rectangle (9.8,-8.95);
+  \node[anchor=west,font=\tiny] at (9.88,-9.05) {Activation bar};
+\end{tikzpicture}

@@ -7,7 +7,7 @@
         <views:SimulationExportBar />
         <!-- Quick Preset Chips (1-click switching) -->
         <WrapPanel Margin="0,0,0,6" VerticalAlignment="Center">
-            <TextBlock Text="Mẫu:" FontSize="11" FontWeight="Bold" Foreground="{StaticResource MutedBrush}"
+            <TextBlock Text="Mẫu:" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource MutedBrush}"
                        VerticalAlignment="Center" Margin="2,0,6,0" />
             <ItemsControl ItemsSource="{Binding Presets}">
                 <ItemsControl.ItemsPanel>
@@ -30,9 +30,9 @@
                 <DockPanel Margin="2,0,2,4">
                     <TextBlock Text="{Binding ReferenceSequenceCaption}" FontWeight="SemiBold" />
                     <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
-                        <TextBlock Text="TLB/PT HIT" Foreground="{StaticResource SuccessBrush}" FontWeight="Bold" FontSize="9.5" Margin="6,0" />
-                        <TextBlock Text="FAULT" Foreground="{StaticResource DangerBrush}" FontWeight="Bold" FontSize="9.5" Margin="6,0" />
-                        <TextBlock Text="CHỜ" Foreground="{StaticResource MutedBrush}" FontWeight="Bold" FontSize="9.5" Margin="6,0" />
+                        <TextBlock Text="TLB/PT HIT" Foreground="{DynamicResource SuccessBrush}" FontWeight="Bold" FontSize="9.5" Margin="6,0" />
+                        <TextBlock Text="FAULT" Foreground="{DynamicResource DangerBrush}" FontWeight="Bold" FontSize="9.5" Margin="6,0" />
+                        <TextBlock Text="CHỜ" Foreground="{DynamicResource MutedBrush}" FontWeight="Bold" FontSize="9.5" Margin="6,0" />
                     </StackPanel>
                 </DockPanel>
                 <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
@@ -51,27 +51,27 @@
                                         <Border.RenderTransform><ScaleTransform /></Border.RenderTransform>
                                         <Border.Style>
                                             <Style TargetType="{x:Type Border}">
-                                                <Setter Property="Background" Value="{StaticResource SurfaceSoftBrush}" />
-                                                <Setter Property="BorderBrush" Value="{StaticResource BorderBrushSoft}" />
+                                                <Setter Property="Background" Value="{DynamicResource SurfaceSoftBrush}" />
+                                                <Setter Property="BorderBrush" Value="{DynamicResource BorderBrushSoft}" />
                                                 <Setter Property="BorderThickness" Value="1" />
                                                 <Style.Triggers>
                                                     <DataTrigger Binding="{Binding IsHit}" Value="True">
-                                                        <Setter Property="Background" Value="{StaticResource SuccessSoftBrush}" />
-                                                        <Setter Property="BorderBrush" Value="{StaticResource SuccessBrush}" />
+                                                        <Setter Property="Background" Value="{DynamicResource SuccessSoftBrush}" />
+                                                        <Setter Property="BorderBrush" Value="{DynamicResource SuccessBrush}" />
                                                     </DataTrigger>
                                                     <DataTrigger Binding="{Binding IsFault}" Value="True">
-                                                        <Setter Property="Background" Value="{StaticResource DangerSoftBrush}" />
-                                                        <Setter Property="BorderBrush" Value="{StaticResource DangerBrush}" />
+                                                        <Setter Property="Background" Value="{DynamicResource DangerSoftBrush}" />
+                                                        <Setter Property="BorderBrush" Value="{DynamicResource DangerBrush}" />
                                                     </DataTrigger>
                                                     <DataTrigger Binding="{Binding IsCurrent}" Value="True">
-                                                        <Setter Property="BorderBrush" Value="{StaticResource PrimaryBrush}" />
+                                                        <Setter Property="BorderBrush" Value="{DynamicResource PrimaryBrush}" />
                                                         <Setter Property="BorderThickness" Value="2" />
                                                     </DataTrigger>
                                                 </Style.Triggers>
                                             </Style>
                                         </Border.Style>
                                         <StackPanel HorizontalAlignment="Center">
-                                            <TextBlock Text="{Binding Position}" FontSize="9" Foreground="{StaticResource MutedBrush}" HorizontalAlignment="Center" />
+                                            <TextBlock Text="{Binding Position}" FontSize="9" Foreground="{DynamicResource MutedBrush}" HorizontalAlignment="Center" />
                                             <TextBlock Text="{Binding VirtualPageNumber}" FontSize="15.5" FontWeight="Bold" HorizontalAlignment="Center" />
                                             <TextBlock Text="{Binding ResultLabel}" FontSize="9" FontWeight="Bold" HorizontalAlignment="Center" />
                                         </StackPanel>
@@ -148,26 +148,26 @@
                                         <Border.RenderTransform><ScaleTransform /></Border.RenderTransform>
                                         <Border.Style>
                                             <Style TargetType="{x:Type Border}">
-                                                <Setter Property="Background" Value="{StaticResource SurfaceSoftBrush}" />
-                                                <Setter Property="BorderBrush" Value="{StaticResource BorderBrushSoft}" />
+                                                <Setter Property="Background" Value="{DynamicResource SurfaceSoftBrush}" />
+                                                <Setter Property="BorderBrush" Value="{DynamicResource BorderBrushSoft}" />
                                                 <Setter Property="BorderThickness" Value="1" />
                                                 <Style.Triggers>
                                                     <DataTrigger Binding="{Binding IsCurrent}" Value="True">
-                                                        <Setter Property="Background" Value="{StaticResource PrimarySoftBrush}" />
-                                                        <Setter Property="BorderBrush" Value="{StaticResource PrimaryBrush}" />
+                                                        <Setter Property="Background" Value="{DynamicResource PrimarySoftBrush}" />
+                                                        <Setter Property="BorderBrush" Value="{DynamicResource PrimaryBrush}" />
                                                         <Setter Property="BorderThickness" Value="2" />
                                                     </DataTrigger>
                                                     <DataTrigger Binding="{Binding WasReplaced}" Value="True">
-                                                        <Setter Property="Background" Value="{StaticResource WarningSoftBrush}" />
-                                                        <Setter Property="BorderBrush" Value="{StaticResource WarningBrush}" />
+                                                        <Setter Property="Background" Value="{DynamicResource WarningSoftBrush}" />
+                                                        <Setter Property="BorderBrush" Value="{DynamicResource WarningBrush}" />
                                                     </DataTrigger>
                                                 </Style.Triggers>
                                             </Style>
                                         </Border.Style>
                                         <StackPanel>
-                                            <TextBlock Text="{Binding Index, StringFormat={}F{0}}" FontSize="9.5" FontWeight="Bold" Foreground="{StaticResource MutedBrush}" />
+                                            <TextBlock Text="{Binding Index, StringFormat={}F{0}}" FontSize="9.5" FontWeight="Bold" Foreground="{DynamicResource MutedBrush}" />
                                             <TextBlock Text="{Binding PageLabel}" FontSize="12" FontWeight="SemiBold" />
-                                            <TextBlock Text="{Binding StatusLabel}" FontSize="9.5" Foreground="{StaticResource MutedBrush}" />
+                                            <TextBlock Text="{Binding StatusLabel}" FontSize="9.5" Foreground="{DynamicResource MutedBrush}" />
                                         </StackPanel>
                                     </Border>
                                 </DataTemplate>
@@ -185,11 +185,11 @@
                             </ItemsControl.ItemsPanel>
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
-                                    <Border Background="{StaticResource WarningSoftBrush}"
-                                            BorderBrush="{StaticResource WarningBrush}" BorderThickness="1"
+                                    <Border Background="{DynamicResource WarningSoftBrush}"
+                                            BorderBrush="{DynamicResource WarningBrush}" BorderThickness="1"
                                             CornerRadius="6" Padding="6,2" Margin="2">
                                         <TextBlock Text="{Binding StringFormat={}P{0}}" FontSize="10.5" FontWeight="Bold"
-                                                   Foreground="{StaticResource WarningBrush}" />
+                                                   Foreground="{DynamicResource WarningBrush}" />
                                     </Border>
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>

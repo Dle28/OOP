@@ -1,0 +1,30 @@
+\documentclass[12pt,a4paper,oneside]{report}
+\input{config/packages}
+\input{config/formatting}
+\input{config/commands}
+
+\begin{document}
+\pagenumbering{gobble}
+\input{frontmatter/titlepage}
+\clearpage
+\pagenumbering{Roman}
+% Chưa đưa các trang khung rỗng vào PDF; thêm lại khi có nội dung được xác nhận.
+\tableofcontents
+\listoffigures
+\listoftables
+\clearpage
+\pagenumbering{arabic}
+\input{chapters/chapter01}
+\input{chapters/chapter02}
+\input{chapters/chapter03}
+\input{chapters/chapter04}
+\input{chapters/chapter05}
+\input{chapters/chapter06}
+\clearpage
+\chapter*{Tài liệu tham khảo}
+\addcontentsline{toc}{chapter}{Tài liệu tham khảo}
+\printbibliography[heading=none]
+\appendix
+\input{appendices/appendix_a_verify}
+\input{appendices/appendix_b_guide}
+\end{document}

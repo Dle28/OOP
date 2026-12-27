@@ -13,7 +13,7 @@
                 <TextBlock Text="Chọn tự động (1 bước)" FontSize="11.5" />
             </Button>
             <WrapPanel VerticalAlignment="Center">
-                <TextBlock Text="Mẫu:" FontSize="11" FontWeight="Bold" Foreground="{StaticResource MutedBrush}"
+                <TextBlock Text="Mẫu:" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource MutedBrush}"
                            VerticalAlignment="Center" Margin="2,0,6,0" />
                 <ItemsControl ItemsSource="{Binding Presets}">
                     <ItemsControl.ItemsPanel>
@@ -43,7 +43,7 @@
                     <DockPanel Margin="2,0,2,6">
                         <TextBlock Text="Actor ảo" FontWeight="SemiBold" />
                         <TextBlock DockPanel.Dock="Right" Text="Nhấn thẻ Sẵn sàng để chạy 1 bước"
-                                   FontSize="10.5" Foreground="{StaticResource MutedBrush}" />
+                                   FontSize="10.5" Foreground="{DynamicResource MutedBrush}" />
                     </DockPanel>
                     <ItemsControl ItemsSource="{Binding Actors}">
                         <ItemsControl.ItemsPanel>
@@ -62,18 +62,18 @@
                                         <Border.RenderTransform><ScaleTransform /></Border.RenderTransform>
                                         <Border.Style>
                                             <Style TargetType="{x:Type Border}">
-                                                <Setter Property="Background" Value="{StaticResource SurfaceSoftBrush}" />
-                                                <Setter Property="BorderBrush" Value="{StaticResource BorderBrushSoft}" />
+                                                <Setter Property="Background" Value="{DynamicResource SurfaceSoftBrush}" />
+                                                <Setter Property="BorderBrush" Value="{DynamicResource BorderBrushSoft}" />
                                                 <Setter Property="BorderThickness" Value="1" />
                                                 <Style.Triggers>
                                                     <DataTrigger Binding="{Binding IsDispatched}" Value="True">
-                                                        <Setter Property="Background" Value="{StaticResource SuccessSoftBrush}" />
-                                                        <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}" />
+                                                        <Setter Property="Background" Value="{DynamicResource SuccessSoftBrush}" />
+                                                        <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
                                                         <Setter Property="BorderThickness" Value="2" />
                                                     </DataTrigger>
                                                     <DataTrigger Binding="{Binding IsBlocked}" Value="True">
-                                                        <Setter Property="Background" Value="{StaticResource WarningSoftBrush}" />
-                                                        <Setter Property="BorderBrush" Value="{StaticResource WarningBrush}" />
+                                                        <Setter Property="Background" Value="{DynamicResource WarningSoftBrush}" />
+                                                        <Setter Property="BorderBrush" Value="{DynamicResource WarningBrush}" />
                                                         <Setter Property="BorderThickness" Value="2" />
                                                     </DataTrigger>
                                                 </Style.Triggers>
@@ -83,13 +83,13 @@
                                             <DockPanel>
                                                 <TextBlock Text="{Binding Id}" FontWeight="Bold" FontSize="12" />
                                                 <TextBlock DockPanel.Dock="Right" Text="{Binding State}" FontSize="10"
-                                                           FontWeight="SemiBold" Foreground="{StaticResource AccentBrush}" />
+                                                           FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}" />
                                             </DockPanel>
-                                            <TextBlock Text="{Binding Role}" FontSize="10" Foreground="{StaticResource MutedBrush}" />
+                                            <TextBlock Text="{Binding Role}" FontSize="10" Foreground="{DynamicResource MutedBrush}" />
                                             <TextBlock Text="{Binding WaitingFor, StringFormat={}Chờ: {0}}" FontSize="10.5"
-                                                       Foreground="{StaticResource WarningBrush}" Margin="0,2,0,0" />
+                                                       Foreground="{DynamicResource WarningBrush}" Margin="0,2,0,0" />
                                             <TextBlock Text="{Binding CompletedWorkLabel}" FontSize="10"
-                                                       Foreground="{StaticResource MutedBrush}" Margin="0,2,0,0" />
+                                                       Foreground="{DynamicResource MutedBrush}" Margin="0,2,0,0" />
                                         </StackPanel>
                                     </Border>
                                 </Button>
@@ -121,7 +121,7 @@
                 <DockPanel Margin="2,0,2,5">
                     <TextBlock Text="{Binding BufferSummary}" FontWeight="SemiBold" />
                     <TextBlock DockPanel.Dock="Right" Text="FIFO: vào sau → ra trước"
-                               FontSize="10.5" Foreground="{StaticResource MutedBrush}" />
+                               FontSize="10.5" Foreground="{DynamicResource MutedBrush}" />
                 </DockPanel>
                 <ItemsControl ItemsSource="{Binding BufferSlots}">
                     <ItemsControl.ItemsPanel>
@@ -132,21 +132,21 @@
                             <Border Width="118" MinHeight="42" Padding="7,4" Margin="2" CornerRadius="7">
                                 <Border.Style>
                                     <Style TargetType="{x:Type Border}">
-                                        <Setter Property="Background" Value="{StaticResource SurfaceSoftBrush}" />
-                                        <Setter Property="BorderBrush" Value="{StaticResource BorderBrushSoft}" />
+                                        <Setter Property="Background" Value="{DynamicResource SurfaceSoftBrush}" />
+                                        <Setter Property="BorderBrush" Value="{DynamicResource BorderBrushSoft}" />
                                         <Setter Property="BorderThickness" Value="1" />
                                         <Style.Triggers>
                                             <DataTrigger Binding="{Binding IsOccupied}" Value="True">
-                                                <Setter Property="Background" Value="{StaticResource PrimarySoftBrush}" />
-                                                <Setter Property="BorderBrush" Value="{StaticResource PrimaryBrush}" />
+                                                <Setter Property="Background" Value="{DynamicResource PrimarySoftBrush}" />
+                                                <Setter Property="BorderBrush" Value="{DynamicResource PrimaryBrush}" />
                                             </DataTrigger>
                                         </Style.Triggers>
                                     </Style>
                                 </Border.Style>
                                 <StackPanel>
-                                    <TextBlock Text="{Binding PositionLabel}" FontSize="9.5" Foreground="{StaticResource MutedBrush}" />
+                                    <TextBlock Text="{Binding PositionLabel}" FontSize="9.5" Foreground="{DynamicResource MutedBrush}" />
                                     <TextBlock Text="{Binding ContentLabel}" FontSize="11.5" FontWeight="SemiBold"
-                                               Foreground="{StaticResource PrimaryBrush}" TextTrimming="CharacterEllipsis" />
+                                               Foreground="{DynamicResource PrimaryBrush}" TextTrimming="CharacterEllipsis" />
                                 </StackPanel>
                             </Border>
                         </DataTemplate>
@@ -161,25 +161,25 @@
                 <DockPanel Margin="2,0,2,6">
                     <TextBlock Text="Đồ thị chờ · RAG (Resource Allocation Graph)" FontWeight="SemiBold" />
                     <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
-                        <Ellipse Width="9" Height="9" Fill="{StaticResource PrimarySoftBrush}" Stroke="{StaticResource PrimaryBrush}" Margin="0,0,3,0" />
-                        <TextBlock Text="Actor" FontSize="10" Foreground="{StaticResource MutedBrush}" Margin="0,0,9,0" />
-                        <Rectangle Width="9" Height="9" Fill="{StaticResource SuccessSoftBrush}" Stroke="{StaticResource SuccessBrush}" Margin="0,0,3,0" />
-                        <TextBlock Text="Resource" FontSize="10" Foreground="{StaticResource MutedBrush}" Margin="0,0,9,0" />
-                        <Line X1="0" Y1="5" X2="14" Y2="5" Stroke="{StaticResource SuccessBrush}" StrokeThickness="2" VerticalAlignment="Center" Margin="0,0,3,0" />
-                        <TextBlock Text="Giữ" FontSize="10" Foreground="{StaticResource MutedBrush}" Margin="0,0,9,0" />
-                        <Line X1="0" Y1="5" X2="14" Y2="5" Stroke="{StaticResource WarningBrush}" StrokeThickness="2" StrokeDashArray="3,2" VerticalAlignment="Center" Margin="0,0,3,0" />
-                        <TextBlock Text="Chờ" FontSize="10" Foreground="{StaticResource MutedBrush}" />
+                        <Ellipse Width="9" Height="9" Fill="{DynamicResource PrimarySoftBrush}" Stroke="{DynamicResource PrimaryBrush}" Margin="0,0,3,0" />
+                        <TextBlock Text="Actor" FontSize="10" Foreground="{DynamicResource MutedBrush}" Margin="0,0,9,0" />
+                        <Rectangle Width="9" Height="9" Fill="{DynamicResource SuccessSoftBrush}" Stroke="{DynamicResource SuccessBrush}" Margin="0,0,3,0" />
+                        <TextBlock Text="Resource" FontSize="10" Foreground="{DynamicResource MutedBrush}" Margin="0,0,9,0" />
+                        <Line X1="0" Y1="5" X2="14" Y2="5" Stroke="{DynamicResource SuccessBrush}" StrokeThickness="2" VerticalAlignment="Center" Margin="0,0,3,0" />
+                        <TextBlock Text="Giữ" FontSize="10" Foreground="{DynamicResource MutedBrush}" Margin="0,0,9,0" />
+                        <Line X1="0" Y1="5" X2="14" Y2="5" Stroke="{DynamicResource WarningBrush}" StrokeThickness="2" StrokeDashArray="3,2" VerticalAlignment="Center" Margin="0,0,3,0" />
+                        <TextBlock Text="Chờ" FontSize="10" Foreground="{DynamicResource MutedBrush}" />
                     </StackPanel>
                 </DockPanel>
 
                 <!-- Prominent Deadlock Cycle Badge directly on the RAG -->
-                <Border Background="{StaticResource DangerSoftBrush}" BorderBrush="{StaticResource DangerBrush}"
+                <Border Background="{DynamicResource DangerSoftBrush}" BorderBrush="{DynamicResource DangerBrush}"
                         BorderThickness="1" CornerRadius="7" Padding="10,6" Margin="0,0,0,6"
                         Visibility="{Binding SyncRagGraph.HasDeadlockCycle, Converter={StaticResource BoolToVisibilityConverter}}">
                     <StackPanel Orientation="Horizontal">
-                        <Path Data="{StaticResource IconAlert}" Fill="{StaticResource DangerBrush}"
+                        <Path Data="{StaticResource IconAlert}" Fill="{DynamicResource DangerBrush}"
                               Width="14" Height="14" Stretch="Uniform" VerticalAlignment="Center" Margin="0,0,7,0" />
-                        <TextBlock Text="{Binding SyncRagGraph.CycleBannerText}" Foreground="{StaticResource DangerBrush}"
+                        <TextBlock Text="{Binding SyncRagGraph.CycleBannerText}" Foreground="{DynamicResource DangerBrush}"
                                    FontWeight="Bold" FontSize="11.5" />
                     </StackPanel>
                 </Border>
@@ -197,16 +197,16 @@
                                         <Path Data="{Binding RouteGeometry}" Fill="Transparent" ToolTip="{Binding ToolTipText}">
                                             <Path.Style>
                                                 <Style TargetType="{x:Type Path}">
-                                                    <Setter Property="Stroke" Value="{StaticResource WarningBrush}" />
+                                                    <Setter Property="Stroke" Value="{DynamicResource WarningBrush}" />
                                                     <Setter Property="StrokeThickness" Value="1.8" />
                                                     <Setter Property="StrokeDashArray" Value="4,3" />
                                                     <Style.Triggers>
                                                         <DataTrigger Binding="{Binding IsAllocation}" Value="True">
-                                                            <Setter Property="Stroke" Value="{StaticResource SuccessBrush}" />
+                                                            <Setter Property="Stroke" Value="{DynamicResource SuccessBrush}" />
                                                             <Setter Property="StrokeDashArray" Value="{x:Null}" />
                                                         </DataTrigger>
                                                         <DataTrigger Binding="{Binding IsInCycle}" Value="True">
-                                                            <Setter Property="Stroke" Value="{StaticResource DangerBrush}" />
+                                                            <Setter Property="Stroke" Value="{DynamicResource DangerBrush}" />
                                                             <Setter Property="StrokeThickness" Value="2.6" />
                                                         </DataTrigger>
                                                     </Style.Triggers>
@@ -216,13 +216,13 @@
                                         <Polygon Points="{Binding ArrowPoints}">
                                             <Polygon.Style>
                                                 <Style TargetType="{x:Type Polygon}">
-                                                    <Setter Property="Fill" Value="{StaticResource WarningBrush}" />
+                                                    <Setter Property="Fill" Value="{DynamicResource WarningBrush}" />
                                                     <Style.Triggers>
                                                         <DataTrigger Binding="{Binding IsAllocation}" Value="True">
-                                                            <Setter Property="Fill" Value="{StaticResource SuccessBrush}" />
+                                                            <Setter Property="Fill" Value="{DynamicResource SuccessBrush}" />
                                                         </DataTrigger>
                                                         <DataTrigger Binding="{Binding IsInCycle}" Value="True">
-                                                            <Setter Property="Fill" Value="{StaticResource DangerBrush}" />
+                                                            <Setter Property="Fill" Value="{DynamicResource DangerBrush}" />
                                                         </DataTrigger>
                                                     </Style.Triggers>
                                                 </Style>
@@ -245,19 +245,19 @@
                                             ToolTip="{Binding ToolTipText}" Padding="4,2">
                                         <Border.Style>
                                             <Style TargetType="{x:Type Border}">
-                                                <Setter Property="Background" Value="{StaticResource PrimarySoftBrush}" />
-                                                <Setter Property="BorderBrush" Value="{StaticResource PrimaryBrush}" />
+                                                <Setter Property="Background" Value="{DynamicResource PrimarySoftBrush}" />
+                                                <Setter Property="BorderBrush" Value="{DynamicResource PrimaryBrush}" />
                                                 <Setter Property="BorderThickness" Value="1.6" />
                                                 <Setter Property="CornerRadius" Value="22" />
                                                 <Style.Triggers>
                                                     <DataTrigger Binding="{Binding IsResource}" Value="True">
-                                                        <Setter Property="Background" Value="{StaticResource SuccessSoftBrush}" />
-                                                        <Setter Property="BorderBrush" Value="{StaticResource SuccessBrush}" />
+                                                        <Setter Property="Background" Value="{DynamicResource SuccessSoftBrush}" />
+                                                        <Setter Property="BorderBrush" Value="{DynamicResource SuccessBrush}" />
                                                         <Setter Property="CornerRadius" Value="6" />
                                                     </DataTrigger>
                                                     <DataTrigger Binding="{Binding IsInCycle}" Value="True">
-                                                        <Setter Property="Background" Value="{StaticResource DangerSoftBrush}" />
-                                                        <Setter Property="BorderBrush" Value="{StaticResource DangerBrush}" />
+                                                        <Setter Property="Background" Value="{DynamicResource DangerSoftBrush}" />
+                                                        <Setter Property="BorderBrush" Value="{DynamicResource DangerBrush}" />
                                                         <Setter Property="BorderThickness" Value="2.4" />
                                                     </DataTrigger>
                                                 </Style.Triggers>
@@ -266,7 +266,7 @@
                                         <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
                                             <TextBlock Text="{Binding Label}" FontSize="11" FontWeight="Bold"
                                                        TextAlignment="Center" TextWrapping="NoWrap" />
-                                            <TextBlock Text="{Binding SubLabel}" FontSize="9" Foreground="{StaticResource MutedBrush}"
+                                            <TextBlock Text="{Binding SubLabel}" FontSize="9" Foreground="{DynamicResource MutedBrush}"
                                                        TextAlignment="Center" />
                                         </StackPanel>
                                     </Border>

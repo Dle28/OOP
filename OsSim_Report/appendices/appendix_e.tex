@@ -1,0 +1,43 @@
+\chapter{Phân công công việc và lịch sử Git}
+
+Dữ liệu dưới đây được trích trực tiếp từ lệnh \texttt{git log} của repository OOP tại
+commit \texttt{0ee686998df8d80f0fa61994136a1e7a9b065f01} (nhánh \texttt{main}). Nhánh
+\texttt{main} ghi nhận \textbf{16 commit} (17 commit trên \texttt{--all}) trong giai đoạn
+từ 19/11/2026 đến 22/12/2026.
+
+\small
+\noindent\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{.26\textwidth}>{\raggedright\arraybackslash}p{.16\textwidth}X@{}}
+\toprule
+  \textbf{Tài khoản Git}
+  & \textbf{Số commit}
+  & \textbf{Nhóm thay đổi chính (theo commit message)} \\
+\midrule
+  \texttt{Laxurie}
+  & 7
+  & Tích hợp CPU--Memory, nâng cấp v1.4 (Domain/Application, UI WPF/Avalonia, RAG, theme
+    sáng/tối). \\
+    \rowsep
+  \texttt{HaiVX-47} / \texttt{Hai-VX47}
+  & 6
+  & Hoàn thiện UI/workflow kết quả, CPU benchmark/export, regression Clock, hardening
+    validation, audit và báo cáo. \\
+    \rowsep
+  \texttt{DungLee28}
+  & 3
+  & Khởi tạo repository, đưa mã nguồn ban đầu và cập nhật lịch sử Git trong hồ sơ đánh
+    giá. \\
+\bottomrule
+\end{tabularx}
+\normalsize
+\captionof{table}{Thống kê commit trên nhánh \texttt{main} của repository OOP}
+\label{tab:appendix-e-git}
+
+\noindent\textbf{Giới hạn xác minh:}
+\begin{itemize}
+  \item Tổng số commit trên \texttt{main} (16 commit) và trên \texttt{--all} (17 commit)
+    hiện chưa đạt ngưỡng tối thiểu 24 commit của tiêu chí 1.4 trong rubric.
+  \item Chưa có bảng ánh xạ chính thức giữa các tài khoản Git nêu trên với họ tên, MSSV và
+    phân công cá nhân (TV1/TV2). Báo cáo không tự suy diễn tỷ lệ đóng góp hoặc phân chia
+    Use Case từ tên tệp hay commit message; cần nhóm đối chiếu \texttt{git blame} và xác
+    nhận trước khi nghiệm thu.
+\end{itemize}

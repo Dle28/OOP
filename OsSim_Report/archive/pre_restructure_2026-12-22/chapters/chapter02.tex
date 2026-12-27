@@ -1,0 +1,370 @@
+\chapter{Phân tích bài toán và cơ sở thuật toán}
+\section{Phân tích yêu cầu hệ thống}
+
+Phần này xác định các mục tiêu người dùng có thể thực hiện và các thuộc tính chất lượng cần duy trì. Yêu cầu được đối chiếu với mã nguồn hiện tại, các hợp đồng mô phỏng và checklist học phần; bảng Use Case hỗ trợ truy vết từ mục tiêu người dùng tới phạm vi chức năng \parencite{mi4090-checklist-2026,mi4090-guide-2026}. Trong phạm vi báo cáo, WPF trên Windows là sản phẩm chính. Avalonia trên Linux được xem là phiên bản bổ trợ để chạy ứng dụng trên nền tảng khác và minh họa khả năng tái sử dụng phần lõi; không yêu cầu hai giao diện có tập chức năng tương đương. Các yêu cầu dưới đây ưu tiên phạm vi WPF, còn khác biệt triển khai được ghi nhận riêng.
+
+\subsection{Yêu cầu chức năng}
+
+Các yêu cầu chức năng được nhóm theo năm phân hệ mô phỏng và các thao tác dùng chung. Mỗi dòng nêu một mục tiêu có thể kiểm tra được, tránh tách các nút điều khiển thành những yêu cầu độc lập.
+
+\small
+\begin{longtable}{@{}p{0.9cm}p{2.2cm}p{3.0cm}p{7.6cm}@{}}
+\caption{Yêu cầu chức năng của OS Simulation Studio}\label{tab:fr-21}\\
+\toprule
+\textbf{Mã} & \textbf{Nhóm chức năng} & \textbf{Yêu cầu} & \textbf{Mô tả ngắn gọn} \\
+\midrule
+\endfirsthead
+\multicolumn{4}{c}{\tablename\ \thetable{} -- tiếp theo}\\
+\toprule
+\textbf{Mã} & \textbf{Nhóm chức năng} & \textbf{Yêu cầu} & \textbf{Mô tả ngắn gọn} \\
+\midrule
+\endhead
+\midrule
+\multicolumn{4}{r}{Còn tiếp ở trang sau}\\
+\endfoot
+\bottomrule
+\endlastfoot
+FR-01 & CPU Scheduling & Cấu hình bài toán lập lịch & Nhập danh sách tiến trình với mã, thời điểm đến, CPU burst và độ ưu tiên; chọn policy và các tham số liên quan như quantum hoặc context-switch overhead. \\
+FR-02 & CPU Scheduling & Chạy và quan sát lịch CPU & Tạo phiên mô phỏng và xem trạng thái tiến trình, ready queue, Gantt cùng các chỉ số hoàn tất, waiting, turnaround, response và utilization khi dữ liệu đã đủ. \\
+FR-03 & Đồng bộ tiến trình & Cấu hình và chạy kịch bản đồng bộ & Chọn Producer--Consumer hoặc Dining Philosophers, cấu hình actor/tài nguyên tương ứng và chạy mô phỏng theo từng transition. \\
+FR-04 & Đồng bộ tiến trình & Quan sát trạng thái đồng bộ & Theo dõi actor, buffer, tài nguyên, hàng đợi chờ và wait-for graph; hiển thị deadlock/cycle khi snapshot của kịch bản phát hiện trạng thái đó. \\
+FR-05 & Banker & Đánh giá trạng thái an toàn & Nhập resource names, Available, Allocation và Max để hệ thống tính Need, Work, Finish và trạng thái/safe sequence theo phiên Banker. \\
+FR-06 & Banker & Kiểm tra resource request & Đánh giá request của một tiến trình và trả kết quả Granted, Wait hoặc WouldBeUnsafe cùng thông tin an toàn giả định; phép thử không thay đổi session Banker gốc. \\
+FR-07 & Virtual Memory & Cấu hình mô phỏng bộ nhớ ảo & Nhập dãy địa chỉ thập phân hoặc hexadecimal có tiền tố \texttt{0x}; chọn số bit địa chỉ, page size, frame count, TLB capacity và FIFO, LRU, Optimal hoặc Clock. \\
+FR-08 & Virtual Memory & Quan sát dịch địa chỉ và trạng thái bộ nhớ & Theo dõi VPN/offset/frame, page table, TLB, swap pages và kết quả truy cập gồm TLB hit, page-table hit hoặc page fault. \\
+FR-09 & CPU--Memory & Chạy luồng mô phỏng liên phân hệ & Nhận workload có tiến trình, arrival time và chuỗi virtual page, rồi chuyển các CPU execution tick thành truy cập trang qua module bộ nhớ dùng chung. \\
+FR-10 & CPU--Memory & So sánh các policy tích hợp & Chạy cùng workload qua bốn tổ hợp FCFS/Round Robin với FIFO/LRU và trình bày kết quả theo cùng vị trí playback. \\
+FR-11 & Kịch bản & Nạp preset & Chọn một trong sáu preset JSON hiện có để nạp workload tích hợp vào màn hình CPU--Memory. \\
+FR-12 & Kịch bản & Mở và lưu JSON & Đọc scenario JSON, kiểm tra nội dung theo schema ứng dụng và lưu lại cấu hình scenario tích hợp CPU--Memory. \\
+FR-13 & Kết quả & Xuất dữ liệu mô phỏng & Lưu trace CPU--Memory dạng CSV phục vụ phân tích. Khả năng xuất ảnh PNG của vùng báo cáo hiện chỉ có ở Avalonia, chưa có trên WPF là sản phẩm chính. \\
+FR-14 & Playback & Điều khiển phiên mô phỏng & Phát, tạm dừng, tiến/lùi một bước, đặt lại và điều chỉnh nhịp playback cho phiên của phân hệ đang quan sát. \\
+FR-15 & Thực nghiệm & Chạy benchmark & Sản phẩm chính WPF hỗ trợ benchmark lập lịch CPU. Avalonia có benchmark tích hợp CPU--Memory ở phạm vi riêng, không thay thế minh chứng benchmark của WPF. \\
+\end{longtable}
+\normalsize
+
+Luồng CPU--Memory có ý nghĩa liên phân hệ vì mỗi tick CPU gắn với một tiến trình và page reference của tiến trình đó, sau đó được xử lý bởi logic bộ nhớ ảo. Kết quả so sánh được tạo từ cùng workload với bốn tổ hợp policy, thay vì chỉ trình bày hai màn hình độc lập cạnh nhau. Phạm vi policy của thí nghiệm tích hợp hiện là FCFS/Round Robin và FIFO/LRU, hẹp hơn các lựa chọn riêng lẻ ở CPU Scheduling và Virtual Memory.
+
+\subsection{Yêu cầu phi chức năng}
+
+Các yêu cầu phi chức năng dưới đây được diễn đạt thành thuộc tính và cách kiểm chứng phù hợp với ứng dụng mô phỏng. Không đặt ngưỡng thời gian phản hồi hoặc tải tối đa khi chưa có phép đo. Minh chứng hiện có được ghi nhận sơ bộ, các kết quả kiểm thử và đo lường sẽ được trình bày ở Chương 5.
+
+\small
+\begin{longtable}{@{}p{0.9cm}p{2.65cm}p{5.1cm}p{5.0cm}@{}}
+\caption{Yêu cầu phi chức năng và cách kiểm chứng}\label{tab:nfr-21}\\
+\toprule
+\textbf{Mã} & \textbf{Yêu cầu phi chức năng} & \textbf{Tiêu chí kiểm chứng} & \textbf{Minh chứng hiện có} \\
+\midrule
+\endfirsthead
+\multicolumn{4}{c}{\tablename\ \thetable{} -- tiếp theo}\\
+\toprule
+\textbf{Mã} & \textbf{Yêu cầu phi chức năng} & \textbf{Tiêu chí kiểm chứng} & \textbf{Minh chứng hiện có} \\
+\midrule
+\endhead
+\midrule
+\multicolumn{4}{r}{Còn tiếp ở trang sau}\\
+\endfoot
+\bottomrule
+\endlastfoot
+NFR-01 & Tính đúng đắn & Với cùng input hợp lệ và cùng chuỗi command, so sánh snapshot/event với expected case hoặc lần chạy lặp lại; không đổi luật mô phỏng để phù hợp giao diện. & Domain có module/session contracts và bộ test cho CPU, synchronization, Banker, memory và CPU--Memory. Tính đúng đắn toàn bộ trường hợp biên vẫn cần được kiểm chứng theo Chương 5. \\
+NFR-02 & Ổn định và xử lý lỗi & Thử input sai định dạng, ngoài miền, command không hợp lệ và thao tác tại biên session; lỗi phải được trả về rõ ràng và không làm hỏng snapshot. & Có typed simulation errors/results và validation ở Domain/Application; có test validation/session. Không tuyên bố mọi lỗi UI đã được kiểm tra thủ công. \\
+NFR-03 & Tái lập kết quả & Chạy lại cùng scenario và command sequence rồi đối chiếu snapshot; với benchmark phải ghi seed, workload và cấu hình. & Mô phỏng dùng thời gian ảo và scenario xác định; benchmark CPU dùng seed cấu hình. Cần lưu log cấu hình khi thu số liệu đưa vào báo cáo. \\
+NFR-04 & Phân tách nền tảng & Xác nhận Domain/Application không tham chiếu framework UI; kiểm tra WPF trên Windows là nền tảng chính và Avalonia trên Linux là phiên bản bổ trợ. Không yêu cầu hai giao diện có chức năng hoàn toàn tương đương. & Solution tách Domain, Application, WPF và Avalonia để phần Domain/Application có thể được tái sử dụng. WPF hướng tới Windows; Avalonia hỗ trợ chạy trên Linux và các nền tảng được cấu hình. \\
+NFR-05 & Khả năng bảo trì và mở rộng & Kiểm tra hướng dependency, trách nhiệm module và điểm thay thế policy; mọi yêu cầu mở rộng phải được đối chiếu với implementation thay vì suy ra từ tên pattern. & Có policy contracts, module factory và SimulationCatalog. Đây là bằng chứng cấu trúc, không phải kết luận rằng toàn bộ SOLID đã được chứng minh. \\
+NFR-06 & Khả năng kiểm thử & Chạy test headless, tách biệt UI; phân loại test theo module, validation, state transition và tích hợp. & Hai test projects Domain và Application đã được xác định trong repository. Chưa có log kiểm thử xác thực được lưu kèm báo cáo để ghi nhận kết quả; chưa có test tự động cho tương tác GUI. Số liệu chạy test sẽ được bổ sung ở Chương 5. \\
+NFR-07 & Khả năng sử dụng và quan sát & Ưu tiên kiểm tra trên WPF rằng người dùng có thể cấu hình mô phỏng, điều khiển playback và đọc trạng thái/metrics; kiểm tra bố cục trên các kích thước cửa sổ sử dụng. & WPF có các view, playback controls và snapshot projections. Chưa hoàn tất kiểm tra trực quan toàn bộ màn hình và kích thước cửa sổ. Avalonia được xem là phiên bản bổ trợ. \\
+NFR-08 & Hiệu năng có thể đánh giá & Đo cùng workload trên môi trường ghi rõ; báo thời gian thực nghiệm riêng với thời gian ảo của mô phỏng, không suy diễn ngưỡng chưa đo. & WPF có benchmark CPU là phạm vi chính cần đánh giá. Avalonia có benchmark CPU--Memory bổ trợ; hai phạm vi khác nhau nên không dùng để so sánh trực tiếp. \\
+\end{longtable}
+\normalsize
+
+Checklist KHTT còn nêu các tiêu chí sai số, nghiệm chuẩn và bậc hội tụ vốn được thiết kế cho bài toán phương pháp số. Phần 2.1 chỉ ghi nhận correctness, validation và tính tái lập ở mức hệ thống mô phỏng rời rạc; việc ánh xạ các tiêu chí số học sang OS Simulation Studio cần được xác nhận riêng trước khi viết phần đánh giá.
+
+\subsection{Các trường hợp sử dụng}
+
+Actor chính là \emph{Người sử dụng} trên sản phẩm WPF. Avalonia bổ trợ cùng vai trò trên Linux; code không cho thấy actor độc lập như quản trị viên, cơ sở dữ liệu hoặc dịch vụ bên ngoài. Bảng \autoref{tab:uc-21} gom thao tác theo mục tiêu, không tách Play, Pause và từng bước thành các Use Case riêng.
+
+\small
+\begin{longtable}{@{}p{1.0cm}p{3.0cm}p{2.0cm}p{5.0cm}p{2.6cm}@{}}
+\caption{Danh sách Use Case}\label{tab:uc-21}\\
+\toprule
+\textbf{Mã UC} & \textbf{Tên Use Case} & \textbf{Actor} & \textbf{Mục tiêu} & \textbf{FR liên quan} \\
+\midrule
+\endfirsthead
+\multicolumn{5}{c}{\tablename\ \thetable{} -- tiếp theo}\\
+\toprule
+\textbf{Mã UC} & \textbf{Tên Use Case} & \textbf{Actor} & \textbf{Mục tiêu} & \textbf{FR liên quan} \\
+\midrule
+\endhead
+\midrule
+\multicolumn{5}{r}{Còn tiếp ở trang sau}\\
+\endfoot
+\bottomrule
+\endlastfoot
+UC-01 & Cấu hình và chạy lập lịch CPU & Người sử dụng & Khai báo workload, chọn policy và xem lịch CPU cùng metrics. & FR-01, FR-02 \\
+UC-02 & Cấu hình và chạy mô phỏng đồng bộ & Người sử dụng & Chọn Producer--Consumer hoặc Dining Philosophers, thiết lập số lượng actor/tài nguyên và tạo phiên. & FR-03 \\
+UC-03 & Theo dõi trạng thái đồng bộ & Người sử dụng & Quan sát actor, buffer, resource queue, wait-for graph và deadlock cycle nếu có. & FR-04 \\
+UC-04 & Đánh giá trạng thái Banker & Người sử dụng & Cung cấp ma trận tài nguyên và xem Need, Work, Finish, trạng thái an toàn cùng safe sequence. & FR-05 \\
+UC-05 & Kiểm tra resource request & Người sử dụng & Đánh giá request của tiến trình và xem disposition mà không thay session gốc. & FR-06 \\
+UC-06 & Chạy mô phỏng bộ nhớ ảo & Người sử dụng & Cấu hình địa chỉ, frame, TLB và policy rồi theo dõi kết quả dịch/ thay trang. & FR-07, FR-08 \\
+UC-07 & Chạy mô phỏng tích hợp CPU--Memory & Người sử dụng & Dùng page sequence theo tiến trình để quan sát CPU tick nối với truy cập bộ nhớ. & FR-09 \\
+UC-08 & So sánh policy tích hợp & Người sử dụng & Xem bốn tổ hợp CPU--Memory trên cùng workload và cùng bước comparison playback. & FR-10 \\
+UC-09 & Quản lý scenario tích hợp & Người sử dụng & Chọn preset hoặc mở/lưu scenario JSON để tái sử dụng cấu hình. & FR-11, FR-12 \\
+UC-10 & Điều khiển playback & Người sử dụng & Phát, tạm dừng, lùi/tiến, reset và điều chỉnh tốc độ phiên đang xem. & FR-14 \\
+UC-11 & Xuất kết quả tích hợp & Người sử dụng & Lưu trace CSV trên sản phẩm chính; PNG vùng báo cáo chỉ có ở Avalonia bổ trợ, chưa có trên WPF. & FR-13 \\
+UC-12 & Chạy benchmark & Người sử dụng & Chạy benchmark CPU trên WPF là phạm vi chính; benchmark CPU--Memory của Avalonia được ghi nhận là chức năng bổ trợ riêng. & FR-15 \\
+\end{longtable}
+\normalsize
+
+\begin{figure}[htbp]
+  \centering
+  \resizebox{0.92\linewidth}{!}{\input{figures/use-cases-2-1.tex}}
+  \caption{Sơ đồ Use Case của OS Simulation Studio}
+  \label{fig:usecases-21}
+\end{figure}
+
+Sơ đồ \autoref{fig:usecases-21} thể hiện một actor và các mục tiêu Use Case đã ánh xạ ở \autoref{tab:uc-21}. Nguồn PlantUML tương ứng được lưu tại \texttt{figures/use-cases-2-1.puml} để có thể chỉnh sửa độc lập.
+
+\paragraph{Đặc tả ngắn UC-07 -- Chạy mô phỏng tích hợp CPU--Memory.}
+\begin{description}[leftmargin=3.4cm,style=nextline]
+  \item[Actor] Người sử dụng.
+  \item[Tiền điều kiện] Ứng dụng đang mở và có scenario CPU--Memory hợp lệ được nạp từ preset hoặc JSON.
+  \item[Luồng chính] Người sử dụng nạp scenario và yêu cầu chạy. Hệ thống kiểm tra dữ liệu, so sánh cùng workload với FCFS/Round Robin kết hợp FIFO/LRU, rồi hiển thị dấu vết để điều khiển phát lại.
+  \item[Luồng ngoại lệ] Nếu JSON hoặc dữ liệu scenario không hợp lệ, giao diện hiển thị thông báo lỗi và không tạo comparison mới.
+  \item[Hậu điều kiện] Nếu thành công, comparison và trace hiện tại sẵn sàng để quan sát, xuất CSV hoặc lưu lại scenario JSON.
+\end{description}
+
+\section{Bài toán lập lịch CPU}
+
+Trong hệ thống có nhiều tiến trình cùng sẵn sàng, bộ lập lịch CPU quyết định tiến trình nào được cấp CPU tại mỗi thời điểm. Với cùng một workload, chính sách lựa chọn khác nhau có thể tạo ra lịch thực thi và mức chờ khác nhau. Vì vậy, bài toán được mô hình hóa từ tập tiến trình và các giả thiết thời gian, sau đó giải bằng các chính sách lập lịch và so sánh bằng những chỉ số thống nhất \parencite{silberschatz-os-2018}.
+
+\subsection{Mô hình tiến trình}
+
+Xét tập tiến trình $P=\{P_1,P_2,\ldots,P_n\}$. Mỗi tiến trình $P_i$ được mô tả bởi bộ $(A_i,B_i,Q_i)$, trong đó $A_i$ là thời điểm đến, $B_i$ là CPU burst cần thực hiện và $Q_i$ là mức ưu tiên. Trong mô phỏng, $B_i$ là số nguyên dương; thời gian CPU còn lại bắt đầu bằng $B_i$ và giảm một đơn vị sau mỗi CPU tick. Mã tiến trình và thứ tự nhập cũng được giữ để nhận diện tiến trình và phân xử khi các khóa lập lịch bằng nhau. Giá trị $Q_i$ nhỏ hơn biểu thị mức ưu tiên cao hơn.
+
+Mô hình dùng một CPU đơn lõi và một CPU burst cho mỗi tiến trình. Tiến trình không có I/O blocking hoặc trạng thái chờ I/O. Các trạng thái được mô phỏng gồm chưa đến, sẵn sàng, đang chuyển ngữ cảnh, đang chạy và hoàn tất. Khi $A_i$ đạt tới thời điểm hiện tại, tiến trình được đưa vào hàng đợi sẵn sàng. Gantt chart biểu diễn các khoảng CPU chạy tiến trình, CPU rỗi và chuyển ngữ cảnh theo trục thời gian. Đơn vị thời gian thực thi là một tick, còn chi phí chuyển ngữ cảnh có thể là số thập phân.
+
+Đầu vào gồm tập tiến trình, chính sách được chọn, quantum $q$ cho Round Robin và chi phí chuyển ngữ cảnh $\delta$. Mô hình hiện giới hạn tối đa 50 tiến trình, tổng CPU burst không quá 10.000 đơn vị, thời điểm đến không quá 1.000.000, $q>0$ khi dùng Round Robin và $0\leq\delta\leq1.000$. Đầu ra là lịch CPU, trạng thái tiến trình theo thời gian, thời điểm bắt đầu và hoàn tất, các CPU tick gắn với tiến trình cùng các chỉ số ở mục 2.2.3. Chuỗi tick có tiến trình và thời điểm là cơ sở để mục 2.6 ghép kết quả lập lịch với chuỗi tham chiếu bộ nhớ; luồng tích hợp sẽ được trình bày ở mục đó.
+
+Scheduler nhận các tiến trình đến trước mỗi quyết định tại biên tick. Khi CPU rỗi, thời gian được đưa tới lần đến tiếp theo và khoảng này được ghi là Idle. Khi có chi phí chuyển ngữ cảnh, tiến trình đích được chọn trước khi tính $\delta$; các tiến trình đến trong khoảng chuyển ngữ cảnh được nhập vào hàng đợi ở cuối khoảng đó và được xét tại quyết định tiếp theo. Do mô phỏng không chia một CPU tick thành các phần nhỏ để xử lý sự kiện, tiến trình đến trong một tick thực thi được nhận diện ở biên tick kế tiếp. Đây là độ hạt thời gian của implementation hiện tại.
+
+\subsection{Các thuật toán lập lịch}
+
+Các chính sách dưới đây dùng chung mô hình đã định nghĩa. Với thuật toán không ngắt, scheduler chỉ chọn tiến trình khi CPU cần nhận tiến trình mới. Với thuật toán có ngắt, điều kiện lựa chọn được xét lại tại các biên tick. Giả mã lược bỏ cập nhật snapshot và sự kiện giao diện, nhưng giữ quy tắc lựa chọn của implementation.
+
+\paragraph{FCFS -- First-Come, First-Served.}
+FCFS chọn tiến trình có thời điểm đến sớm nhất trong hàng đợi sẵn sàng. Nếu thời điểm đến bằng nhau, thứ tự nhập được dùng để phân xử. Tiến trình đã được cấp CPU chạy đến khi hoàn tất, kể cả khi tiến trình khác đến trong lúc đó.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,columns=fullflexible]
+while some process is unfinished:
+    admit arrived processes, ordered by arrival time and input order
+    if ready is empty: advance time to next arrival and record Idle
+    else: run the ready process with minimum (arrival time, input order)
+          until it completes
+\end{lstlisting}
+Trong implementation, mỗi lần chọn sắp xếp tập sẵn sàng theo thời điểm đến và thứ tự nhập, có chi phí $O(n\log n)$ cho một lần chọn. Vì FCFS không ngắt và mỗi tiến trình chỉ được phân phối một lần, chi phí lựa chọn cộng dồn không quá $O(n^2\log n)$.
+
+\paragraph{SJF -- Shortest Job First.}
+SJF chọn tiến trình sẵn sàng có CPU burst ban đầu nhỏ nhất và chạy tiến trình đó đến khi hoàn tất. Thuật toán không dự đoán tiến trình chưa đến; nó chỉ so sánh những tiến trình đã ở hàng đợi sẵn sàng. Khi burst bằng nhau, tiến trình đến trước được chọn, sau đó dùng thứ tự nhập để phân xử. Mỗi lần chọn sắp xếp theo $(B_i,A_i,\text{thứ tự nhập})$, nên chi phí lựa chọn là $O(n\log n)$ mỗi lần và tối đa $O(n^2\log n)$ cho cả lịch.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,columns=fullflexible]
+while some process is unfinished:
+    admit arrived processes
+    if ready is empty: advance time to next arrival and record Idle
+    else: choose ready process with minimum (burst, arrival, input order)
+          run it until completion
+\end{lstlisting}
+
+\paragraph{SRTF -- Shortest Remaining Time First.}
+SRTF là biến thể có ngắt của SJF. Tại mỗi biên CPU tick, scheduler so sánh thời gian còn lại của tiến trình đang chạy với các tiến trình sẵn sàng. Tiến trình đang chạy chỉ bị ngắt nếu có tiến trình sẵn sàng với thời gian còn lại \emph{nhỏ hơn}; nếu bằng nhau, tiến trình hiện tại tiếp tục. Khi lựa chọn một ứng viên mới, khóa phụ là thời điểm đến rồi thứ tự nhập. Hàm chọn sắp xếp tối đa $n$ ứng viên tại mỗi tick, do đó chi phí lựa chọn tối đa $O(Ln\log n)$, với $L=\sum_{i=1}^{n}B_i$ là tổng số CPU tick của workload.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,columns=fullflexible]
+while some process is unfinished:
+    admit arrived processes
+    if CPU is running and best ready remaining time is smaller:
+        preempt the running process and return it to ready
+    if CPU is idle: dispatch the ready process with least remaining time
+    execute the selected process for one tick
+\end{lstlisting}
+
+\paragraph{Priority không ngắt.}
+Phiên bản không ngắt chọn tiến trình sẵn sàng có giá trị $Q_i$ nhỏ nhất, rồi chạy đến hoàn tất. Nếu mức ưu tiên bằng nhau, implementation chọn theo thời điểm đến và thứ tự nhập. Không có cơ chế Aging. Quy tắc chọn có chi phí $O(n\log n)$ mỗi lần; do không ngắt, tối đa $n$ lần chọn tạo chi phí cộng dồn $O(n^2\log n)$.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,columns=fullflexible]
+while some process is unfinished:
+    admit arrived processes
+    if ready is empty: advance time to next arrival and record Idle
+    else: choose ready process with minimum (priority, arrival, input order)
+          run it until completion
+\end{lstlisting}
+
+\paragraph{Priority có ngắt.}
+Phiên bản có ngắt dùng cùng quy tắc ưu tiên, trong đó giá trị số nhỏ hơn là ưu tiên cao hơn. Ở mỗi biên tick, tiến trình đang chạy chỉ bị thay thế nếu có tiến trình sẵn sàng với $Q_i$ nhỏ hơn. Hai mức ưu tiên bằng nhau không gây ngắt, dù tiến trình mới có thời điểm đến sớm hơn. Không có Aging nên tiến trình ưu tiên thấp có thể phải chờ lâu nếu liên tục có tiến trình ưu tiên cao hơn. Do phải sắp xếp tối đa $n$ ứng viên ở mỗi CPU tick, chi phí lựa chọn tối đa là $O(Ln\log n)$.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,columns=fullflexible]
+while some process is unfinished:
+    admit arrived processes
+    if a process is running and best ready priority is smaller than running priority:
+        preempt the running process and return it to ready
+    if CPU is idle: dispatch the ready process with minimum priority
+    execute the selected process for one tick
+\end{lstlisting}
+
+\paragraph{Round Robin.}
+Round Robin dùng hàng đợi sẵn sàng theo thứ tự vào hàng đợi và quantum $q$. Tiến trình được chạy từng tick. Nếu hoàn tất trước hoặc đúng khi hết quantum, nó kết thúc và không quay lại hàng đợi. Nếu chưa hoàn tất khi đã dùng đủ $q$ tick, nó được đưa về cuối hàng đợi. Tại biên hết quantum, tiến trình mới đến được thêm vào hàng đợi trước tiến trình vừa hết quantum. Lựa chọn đầu hàng đợi có chi phí $O(1)$ theo policy; các thao tác tìm và loại phần tử trong danh sách hiện dùng có thể tốn $O(n)$ mỗi lần phân phối, với tối đa $O(L)$ lần phân phối.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,columns=fullflexible]
+while some process is unfinished:
+    admit newly arrived processes in arrival/input order
+    if running process has used q ticks: append it to ready tail
+    if CPU is idle: dispatch the head of ready
+    execute one tick
+    if process completed: remove it; otherwise update its quantum use
+\end{lstlisting}
+
+Trong mọi chính sách, khi tiến trình khác được chọn sau một tiến trình trước đó, implementation ghi nhận chuyển ngữ cảnh; nếu $\delta>0$, khoảng này được thể hiện riêng trên Gantt chart và không làm giảm CPU burst của tiến trình. Khi $\delta=0$, số lần chuyển vẫn được đếm nhưng không tạo khoảng thời gian. Không tính chuyển ngữ cảnh khi bắt đầu lịch hoặc sau một khoảng CPU rỗi. Do đó, chi phí này làm thời điểm bắt đầu và hoàn tất thay đổi nhưng không phải thời gian thực thi hữu ích của tiến trình.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{So sánh các chính sách lập lịch CPU}
+\label{tab:cpu-policies}
+\begin{tabularx}{\linewidth}{@{}p{3.0cm}p{1.7cm}p{5.1cm}X@{}}
+\toprule
+\textbf{Thuật toán} & \textbf{Có ngắt} & \textbf{Quy tắc lựa chọn} & \textbf{Đặc điểm} \\
+\midrule
+FCFS & Không & Thời điểm đến, thứ tự nhập & Theo thứ tự đến; không đổi tiến trình đang chạy. \\
+SJF & Không & Burst ban đầu, thời điểm đến, thứ tự nhập & Ưu tiên công việc ngắn trong nhóm đã sẵn sàng. \\
+SRTF & Có & Thời gian còn lại, thời điểm đến, thứ tự nhập & Chỉ ngắt khi có thời gian còn lại nhỏ hơn. \\
+Priority & Không & Mức ưu tiên tăng dần, thời điểm đến, thứ tự nhập & Số ưu tiên nhỏ hơn được chọn trước; không Aging. \\
+Priority có ngắt & Có & Mức ưu tiên tăng dần & Chỉ ngắt khi tiến trình mới có số ưu tiên nhỏ hơn. \\
+Round Robin & Có & Đầu hàng đợi sẵn sàng & Chia CPU theo quantum, có thể đưa tiến trình chưa xong về cuối hàng. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Gọi $n$ là số tiến trình và $L$ là tổng số CPU tick. Các độ phức tạp trên mô tả phần lựa chọn của từng policy trong implementation, không phải thời gian chạy đo được. Module còn tạo snapshot sau mỗi tick bằng cách sao chép danh sách tiến trình, Gantt và sự kiện tích lũy. Vì các snapshot này được giữ trong trace, chi phí sao chép và bộ nhớ của toàn bộ trace có thể tăng đến $O((L+n)^2)$ trong trường hợp xấu nhất. Đây là đặc điểm của cách lưu lịch để phát lại, cần được phân biệt với độ phức tạp của nguyên lý chọn tiến trình.
+
+Mỗi chính sách có thể tạo ra một lịch khác nhau từ cùng một workload, nên cần các đại lượng chung để so sánh. Mục tiếp theo định nghĩa thời điểm hoàn tất, thời gian quay vòng, chờ, phản hồi và mức sử dụng CPU theo cùng mô hình.
+
+\subsection{Các chỉ số đánh giá}
+
+Với tiến trình $P_i$, ký hiệu $C_i$ là thời điểm hoàn tất, $S_i$ là thời điểm được cấp CPU lần đầu. Các chỉ số được tính sau khi toàn bộ tiến trình kết thúc. Thời gian quay vòng là khoảng từ lúc đến đến lúc hoàn tất:
+\begin{equation}
+  T_i = C_i - A_i.
+  \label{eq:cpu-turnaround}
+\end{equation}
+Do mỗi tiến trình chỉ có một CPU burst và không có I/O blocking, thời gian chờ bằng phần thời gian quay vòng không dành cho thực thi CPU:
+\begin{equation}
+  W_i = T_i - B_i = C_i-A_i-B_i.
+  \label{eq:cpu-waiting}
+\end{equation}
+Thời gian phản hồi đo từ lúc tiến trình đến đến lần đầu nhận CPU:
+\begin{equation}
+  R_i = S_i - A_i.
+  \label{eq:cpu-response}
+\end{equation}
+Các đại lượng trung bình trên $n$ tiến trình lần lượt là:
+\begin{align}
+  \overline{W} &= \frac{1}{n}\sum_{i=1}^{n} W_i, \label{eq:cpu-average-waiting}\\
+  \overline{T} &= \frac{1}{n}\sum_{i=1}^{n} T_i, \label{eq:cpu-average-turnaround}\\
+  \overline{R} &= \frac{1}{n}\sum_{i=1}^{n} R_i. \label{eq:cpu-average-response}
+\end{align}
+
+Mức sử dụng CPU trong implementation là tỷ lệ thời gian không rỗi trên toàn khoảng lịch, tính từ đầu đến cuối Gantt. Phần chuyển ngữ cảnh được tính là CPU bận, dù không làm công việc của tiến trình:
+\begin{equation}
+  U_{CPU}=\frac{\sum_i B_i+T_{cs}}{T_{end}-T_{start}}\times 100\%,
+  \label{eq:cpu-utilization}
+\end{equation}
+trong đó $T_{cs}$ là tổng thời gian chuyển ngữ cảnh; $T_{start}$ và $T_{end}$ lần lượt là đầu và cuối lịch Gantt, bao gồm các khoảng Idle. Khi $\delta=0$, $T_{cs}=0$. Vì mẫu số bao gồm Idle còn tử số loại Idle, thời gian rỗi làm giảm mức sử dụng. Throughput không được tính trong bộ chỉ số của implementation hiện tại nên chưa được trình bày như một kết quả của sản phẩm.
+
+Các chính sách có thể làm thay đổi thời gian chờ và quay vòng; chính sách có ngắt thường cho phép xét lại quyền dùng CPU sớm hơn, ảnh hưởng đến phản hồi nhưng cũng có thể làm tăng chuyển ngữ cảnh. Vì vậy không có chính sách tối ưu cho mọi workload và mọi thước đo. Các công thức ở đây xác định cách đọc kết quả mô phỏng, còn độ đúng của từng nhánh thuật toán và so sánh thực nghiệm sẽ được kiểm chứng ở Chương 5. Lịch CPU cùng chuỗi tick theo tiến trình tạo đầu vào thời gian cho phần liên kết với bộ nhớ ở mục 2.6; nội dung tiếp theo chuyển sang bài toán đồng bộ giữa các tiến trình.
+
+\section{Bài toán đồng bộ tiến trình}
+
+Mục 2.2 xét cách phân phối CPU giữa các tiến trình. Khi nhiều tiến trình cùng thao tác trên tài nguyên dùng chung, chỉ xác định thứ tự chạy chưa đủ để bảo đảm trạng thái dữ liệu hợp lệ; cần đồng bộ thứ tự truy cập và xử lý tiến trình phải chờ. Hai kịch bản Producer--Consumer và Dining Philosophers dưới đây minh họa hai dạng tranh chấp khác nhau. Trong implementation, đây là các kịch bản đồng bộ độc lập được mô phỏng theo từng transition; chúng không dùng phiên lập lịch CPU ở mục 2.2 làm luồng dữ liệu đầu vào.
+
+\subsection{Producer--Consumer}
+
+Producer--Consumer mô hình hóa một hoặc nhiều actor tạo sản phẩm và một hoặc nhiều actor lấy sản phẩm qua bộ đệm hữu hạn. Producer phải đợi nếu không còn chỗ trống; Consumer phải đợi khi chưa có sản phẩm. Các thao tác thay đổi bộ đệm cần loại trừ lẫn nhau để tránh hai actor cùng sửa trạng thái dùng chung.
+
+Gọi $K$ là sức chứa bộ đệm và $b$ là số sản phẩm đang lưu. Trạng thái vật lý cần duy trì là:
+\begin{equation}
+  0\leq b\leq K.
+  \label{eq:sync-buffer-bound}
+\end{equation}
+Kịch bản khởi tạo semaphore đếm \texttt{empty} bằng $K$, semaphore \texttt{full} bằng $0$, và \texttt{mutex} ở trạng thái rảnh. Producer lần lượt chờ \texttt{empty}, chiếm \texttt{mutex}, thêm sản phẩm, nhả \texttt{mutex}, rồi phát tín hiệu \texttt{full}. Consumer thực hiện đối xứng: chờ \texttt{full}, chiếm \texttt{mutex}, lấy sản phẩm ở đầu bộ đệm, nhả \texttt{mutex}, rồi phát tín hiệu \texttt{empty}. Tổng số sản phẩm mục tiêu của các Producer phải bằng tổng số sản phẩm mục tiêu của các Consumer; bộ đệm được xử lý theo thứ tự vào trước, lấy trước.
+
+Trong mô hình này, \texttt{empty} và \texttt{full} là semaphore đếm, còn \texttt{mutex} là loại trừ lẫn nhau có chủ sở hữu. Khi semaphore có giá trị dương, thao tác Acquire giảm số đếm và actor đi tiếp. Khi giá trị bằng không, actor chuyển sang Blocked, lưu tài nguyên đang chờ và được nối vào hàng đợi FIFO. Signal đánh thức đầu hàng đợi nếu có người chờ; khi đó quyền semaphore được chuyển trực tiếp và bộ đếm không tăng. Nếu không có actor chờ, Signal tăng bộ đếm. Vì vậy, semaphore biểu diễn số quyền đang sẵn có, không nhất thiết bằng số ô trống hoặc số sản phẩm trong mọi transition. Actor có thể đã nhận quyền nhưng chưa thực hiện thao tác thêm hoặc lấy sản phẩm. Bất biến trực tiếp của buffer vẫn là $0\leq b\leq K$; implementation kiểm tra điều kiện trước khi thêm hoặc lấy.
+
+Với \texttt{mutex}, chỉ actor sở hữu mutex mới được nhả. Nếu có actor đang chờ, Release chuyển quyền sở hữu cho actor đầu hàng đợi, đưa actor đó về Ready và cho nó đi tiếp qua bước Acquire. Actor được đánh thức chưa thực thi ngay; nó phải được chọn ở một transition sau. Mỗi transition mô phỏng một hành động của một actor Ready, có thể chọn thủ công hoặc theo lượt tự động. Snapshot ghi lại trạng thái actor, tài nguyên và hàng đợi chờ, nội dung buffer cùng event trace; chu trình chờ được tính riêng từ các quan hệ có chủ sở hữu. Do đó, các actor không chạy song song thực sự trong mô phỏng; trạng thái xen kẽ được tái hiện qua chuỗi transition.
+
+Giả mã sau mô tả trình tự logic. Trong mô phỏng, mỗi thao tác đồng bộ hoặc thao tác buffer là một transition; nếu Acquire không thành công, actor bị chặn và tiếp tục sau khi được đánh thức.
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,columns=fullflexible]
+Producer, for each planned item:
+    Wait(empty)
+    Wait(mutex)
+    append item to buffer
+    Signal(mutex)
+    Signal(full)
+    finish one production unit
+
+Consumer, for each planned item:
+    Wait(full)
+    Wait(mutex)
+    remove first item from buffer
+    Signal(mutex)
+    Signal(empty)
+    finish one consumption unit
+\end{lstlisting}
+
+Cơ chế trên hướng tới hai thuộc tính khác nhau. Về an toàn, Producer không thêm khi buffer đầy, Consumer không lấy khi buffer rỗng và mutex chỉ có một chủ sở hữu tại một thời điểm. Về tiến triển, actor đang chờ được đánh thức theo FIFO khi tài nguyên được Signal hoặc Release. Điều này không tự bảo đảm mọi cách điều khiển đều công bằng: chế độ chọn actor thủ công vẫn phụ thuộc vào lựa chọn tiếp theo của người dùng, nên không khẳng định tuyệt đối rằng không có starvation.
+
+\subsection{Dining Philosophers}
+
+Dining Philosophers làm rõ tình huống một actor đã giữ một tài nguyên nhưng phải chờ tài nguyên khác. Có $n$ triết gia và $n$ chiếc đũa đặt thành vòng. Với triết gia $i$, đũa trái có chỉ số $i$, đũa phải có chỉ số $(i+1)\bmod n$. Mỗi đũa được mô hình hóa như mutex chỉ có một chủ sở hữu. Cấu hình cho phép từ 3 đến 20 triết gia, mỗi người có số bữa hữu hạn. Các trạng thái actor được lưu là Ready, Blocked hoặc Terminated; suy nghĩ và ăn được biểu diễn bằng transition/sự kiện, không phải trạng thái actor riêng.
+
+Ở chế độ lấy đũa trái trước, triết gia thử Acquire đũa trái rồi đũa phải. Nếu lấy được đũa trái nhưng đũa phải đang bị giữ, actor giữ nguyên đũa trái và chuyển sang Blocked trên hàng đợi của đũa phải. Khi chủ sở hữu nhả đũa, actor đầu hàng đợi được đánh thức theo FIFO và nhận quyền sở hữu trực tiếp; việc đánh thức không chạy hành động Eat ngay lập tức. Sau khi có cả hai đũa, actor thực hiện bước ăn, nhả đũa phải rồi nhả đũa trái. Nếu chưa hoàn thành số bữa, chu trình hành động lặp lại.
+
+Mã nguồn có thêm chế độ \emph{Resource Ordering}. Với hai chỉ số đũa trái $l_i$ và đũa phải $r_i$, actor Acquire chiếc có chỉ số nhỏ hơn trước, rồi chiếc có chỉ số lớn hơn:
+\begin{equation}
+  f_i^{(1)}=\min(l_i,r_i),\qquad
+  f_i^{(2)}=\max(l_i,r_i),\qquad
+  r_i=(i+1)\bmod n.
+  \label{eq:sync-resource-order}
+\end{equation}
+Như vậy mọi actor đều tuân theo cùng một thứ tự toàn cục theo chỉ số đũa, kể cả triết gia ở vị trí cuối vòng phải lấy đũa $0$ trước đũa $n-1$. Quy tắc này loại bỏ Circular Wait trong mô hình cấp phát hiện tại. Đây là cơ chế phòng ngừa deadlock dựa trên thứ tự tài nguyên, khác với phát hiện chu trình sau khi trạng thái chờ đã hình thành. Hàng đợi FIFO hỗ trợ thứ tự đánh thức, nhưng không phải bằng chứng cho một bảo đảm công bằng tuyệt đối trong mọi cách điều khiển.
+
+Giả mã chung cho hai chế độ chỉ khác ở cách xác định thứ tự Acquire:
+\begin{lstlisting}[basicstyle=\ttfamily\small,breaklines=true,columns=fullflexible]
+for each planned meal:
+    THINK
+    if NaiveLeftFirst: first = left; second = right
+    if ResourceOrdering: first = min(left, right); second = max(left, right)
+    Wait(first)
+    Wait(second)
+    EAT
+    Release(second)
+    Release(first)
+    finish one meal
+\end{lstlisting}
+
+Trong chế độ trái-trước, một lịch xen kẽ có thể khiến mỗi triết gia giữ đũa trái rồi chờ đũa phải của người kế tiếp. Khi đó quan hệ chờ có dạng $P_0\rightarrow P_1\rightarrow\cdots\rightarrow P_{n-1}\rightarrow P_0$. Đây là một khả năng của chế độ, không phải kết quả tất yếu của mọi lịch chạy. Resource Ordering loại bỏ chu trình chờ bằng cách ngăn các actor yêu cầu tài nguyên theo vòng ngược thứ tự; để nhận diện trạng thái chờ vòng của chế độ thường, cần biểu diễn quan hệ actor đang chờ tài nguyên do actor khác giữ.
+
+\subsection{Đồng bộ và phát hiện Deadlock}
+
+Deadlock là trạng thái một nhóm actor không thể tiếp tục vì mỗi actor đang chờ điều kiện hoặc tài nguyên chỉ có thể được giải phóng bởi actor khác trong nhóm. Bốn điều kiện Coffman thường dùng để mô tả khả năng deadlock là loại trừ lẫn nhau, giữ và chờ, không thu hồi tài nguyên, và chờ vòng \parencite{coffman-system-deadlocks-1971,silberschatz-os-2018}. Trong Dining Philosophers trái-trước, mỗi fork chỉ có một chủ, triết gia có thể giữ một fork khi chờ fork khác, fork được nhả qua thao tác của chủ sở hữu, và lịch chờ vòng có thể tạo điều kiện Circular Wait. Không phải chỉ cần một trong bốn điều kiện là đủ để kết luận deadlock; cả bốn phải cùng tồn tại để deadlock có thể xảy ra theo lập luận Coffman.
+
+Wait-for Graph là đồ thị có hướng $G=(V,E)$, trong đó $V$ là các actor đang chờ hoặc đang giữ tài nguyên và cạnh $P_i\rightarrow P_j$ biểu thị $P_i$ đang chờ tài nguyên do $P_j$ giữ. Trong snapshot của chương trình, mỗi quan hệ chờ lưu actor chờ, mã tài nguyên và chủ sở hữu nếu có. Khi xét chu trình, implementation chiếu các quan hệ có chủ sở hữu thành cạnh actor--actor; các semaphore đếm như \texttt{empty} hoặc \texttt{full} có thể có người chờ nhưng không có một chủ sở hữu actor, nên quan hệ đó không tạo cạnh actor--actor trong phép tìm chu trình. Dữ liệu này không phải Resource Allocation Graph đầy đủ: đồ thị chu trình không có các đỉnh tài nguyên cùng cả cạnh cấp phát/yêu cầu riêng biệt.
+
+Phép tìm chu trình hiện tại không dùng DFS. Chương trình lập ánh xạ từ mỗi actor chờ một chủ sở hữu sang actor kế tiếp, sau đó bắt đầu từ từng actor, lần theo ánh xạ và ghi vị trí của actor trong đường đi hiện tại. Nếu gặp lại actor đã có trong đường đi, phần đuôi từ vị trí lặp được ghi nhận là chu trình; chữ ký đã sắp xếp các actor được dùng để khử bản sao. Với $A$ actor và $E$ cạnh owner-to-waiter, dựng ánh xạ tốn trung bình $O(E)$; do implementation dò lại từ từng điểm bắt đầu, phép lần theo có thể tốn $O(A(A+E))$. Việc sắp xếp chữ ký chu trình để loại trùng làm cận xấu nhất của bước phát hiện lên tới $O(A^2\log A)$, với $E\leq A$ trong mô hình một quan hệ chờ hiện tại trên mỗi actor.
+
+Trạng thái chưa hoàn tất nhưng không còn actor Ready được gọi là trạng thái không thể tiếp tục tiến triển. Implementation hiện đặt cờ \texttt{IsDeadlocked} theo điều kiện dừng này, còn danh sách chu trình được tính riêng từ các cạnh actor chờ chủ sở hữu; vì vậy không đồng nhất cờ với kết quả phát hiện chu trình. Trong Wait-for Graph của mô hình tài nguyên đơn-instance như fork hoặc mutex, chu trình là bằng chứng deadlock. Các semaphore đếm không có chủ sở hữu actor nên quan hệ chờ trên chúng không tham gia chu trình actor--owner.
+
+Về chi phí, một Acquire trên tài nguyên sẵn có cần tra cứu tài nguyên và cập nhật trạng thái. Trong implementation, tra cứu dùng danh sách, hàng đợi chờ dùng danh sách FIFO và lấy phần tử đầu có thể phải dịch các phần tử còn lại. Mỗi transition cũng sao chép actor, tài nguyên, buffer và lịch sử sự kiện để tạo snapshot; phép tạo wait-for edge còn tra cứu chủ sở hữu trong danh sách tài nguyên. Gọi $A$ là số actor, $R$ là số tài nguyên, $b$ là số phần tử trong buffer, $E$ là số quan hệ chờ và $s$ là số sự kiện đã lưu, cận theo cấu trúc hiện tại cho một transition là $O(s+b+AR+E+A^2\log A)$. Đây là phân tích tĩnh của thao tác và cycle finder, không phải thời gian đo. Session giữ lịch sử các snapshot, trong khi mỗi snapshot chứa bản sao lịch sử sự kiện tích lũy; vì vậy bộ nhớ lịch sử có thể tăng theo $O(S^2+S(A+R+b+E))$ với $S$ là số transition. Phần chi phí snapshot phục vụ playback sẽ được đánh giá cùng cơ chế mô phỏng ở các chương sau.
+
+Từ góc độ xử lý deadlock, \emph{detection} tìm trạng thái chờ không thể tiến triển hoặc chu trình sau khi phát sinh; \emph{prevention} thiết kế quy tắc như Resource Ordering để loại bỏ ít nhất một điều kiện cần; còn \emph{avoidance} kiểm tra việc cấp phát để tránh đi vào trạng thái không an toàn. Wait-for Graph trong mục này phục vụ quan sát quan hệ chờ và chu trình, còn Resource Ordering là quy tắc phòng ngừa. Mục 2.4 chuyển sang Banker, đại diện cho cách tiếp cận tránh deadlock bằng kiểm tra trạng thái an toàn trước khi chấp nhận một yêu cầu cấp phát; đó không phải thuật toán phát hiện chu trình trong Wait-for Graph.
+
+% Ngắt trang tạm thời để cân bằng hai trang tiêu đề trong bản khung; cân nhắc bỏ khi thêm nội dung.
+\clearpage
+\section{Bài toán cấp phát tài nguyên}
+\subsection{Mô hình tài nguyên}
+\subsection{Thuật toán Banker}
+\subsection{Kiểm tra trạng thái an toàn}
+\section{Bài toán quản lý bộ nhớ ảo}
+\subsection{Phân trang và ánh xạ địa chỉ}
+\subsection{Các thuật toán thay thế trang}
+\subsection{Page Fault và các chỉ số đánh giá}
+\section{Mô hình liên kết CPU Scheduling và Virtual Memory}

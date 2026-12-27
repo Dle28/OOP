@@ -1,0 +1,31 @@
+\begin{tikzpicture}[
+  x=1cm, y=1cm,
+  stage/.style={
+    draw=blue!55!black,
+    fill=blue!5,
+    rounded corners=3pt,
+    line width=0.7pt,
+    text width=2.45cm,
+    minimum width=2.65cm,
+    minimum height=1.85cm,
+    inner sep=3.5pt,
+    align=center,
+    font=\small\bfseries
+  },
+  connector/.style={
+    -{Latex[length=2.4mm, width=1.8mm]},
+    draw=blue!45!black,
+    line width=1.0pt
+  }
+]
+\node[stage] (input)   at ( 0.00, 0) {Dữ liệu đầu vào\\[2pt]{\scriptsize\normalfont PID, thời điểm đến, chuỗi trang}};
+\node[stage] (cpu)     at ( 3.55, 0) {Lập lịch CPU\\[2pt]{\scriptsize\normalfont Xác định lượt thực thi CPU}};
+\node[stage] (map)     at ( 7.10, 0) {Ánh xạ truy cập trang\\[2pt]{\scriptsize\normalfont Tiến trình \& lượt chạy $\rightarrow$ trang}};
+\node[stage] (memory)  at (10.65, 0) {Quản lý bộ nhớ\\[2pt]{\scriptsize\normalfont TLB và thay thế trang}};
+\node[stage] (result)  at (14.20, 0) {Kết quả tích hợp\\[2pt]{\scriptsize\normalfont Lịch CPU, khung RAM và chỉ số}};
+
+\draw[connector] (input.east)  -- (cpu.west);
+\draw[connector] (cpu.east)    -- (map.west);
+\draw[connector] (map.east)    -- (memory.west);
+\draw[connector] (memory.east) -- (result.west);
+\end{tikzpicture}

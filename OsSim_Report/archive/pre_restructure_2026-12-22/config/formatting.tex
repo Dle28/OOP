@@ -1,0 +1,61 @@
+% Định dạng mặc định, có thể điều chỉnh khi có quy định chính thức của học phần.
+\usepackage[left=3cm,right=2.5cm,top=2.5cm,bottom=2.5cm,headheight=15pt]{geometry}
+\usepackage{setspace}
+\onehalfspacing
+\setcounter{secnumdepth}{3}
+\setcounter{tocdepth}{3}
+\setlength{\parindent}{1.25cm}
+\setlength{\parskip}{0pt}
+\setlist{topsep=4pt,itemsep=2pt}
+
+\usepackage{titlesec}
+\titlespacing*{\chapter}{0pt}{0pt}{0.8ex}
+\titlespacing*{\section}{0pt}{0.5ex}{0.2ex}
+\titlespacing*{\subsection}{0pt}{0.3ex}{0.1ex}
+\titlespacing*{\subsubsection}{0pt}{0.2ex}{0.1ex}
+
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{OS Simulation Studio}
+\fancyhead[R]{Báo cáo đồ án OOP}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0pt}
+
+\hypersetup{
+  unicode=true,
+  colorlinks=true,
+  linkcolor=black,
+  citecolor=black,
+  urlcolor=blue,
+  pdftitle={OS Simulation Studio -- Báo cáo đồ án OOP},
+  pdfauthor={Nhóm thực hiện -- chưa điền}
+}
+\renewcommand{\contentsname}{Mục lục}
+\renewcommand{\listfigurename}{Danh mục hình vẽ}
+\renewcommand{\listtablename}{Danh mục bảng biểu}
+\renewcommand{\bibname}{Tài liệu tham khảo}
+\renewcommand{\chaptername}{Chương}
+\renewcommand{\chapterautorefname}{Chương}
+\renewcommand{\sectionautorefname}{mục}
+\renewcommand{\subsectionautorefname}{mục}
+\newcommand{\cref}[1]{\autoref{#1}}
+
+\definecolor{CodeBackground}{HTML}{F5F6F8}
+\definecolor{CodeComment}{HTML}{54745C}
+\definecolor{CodeKeyword}{HTML}{4035C8}
+\lstdefinestyle{csharp}{
+  language=[Sharp]C,
+  basicstyle=\ttfamily\small,
+  keywordstyle=\color{CodeKeyword}\bfseries,
+  commentstyle=\color{CodeComment},
+  backgroundcolor=\color{CodeBackground},
+  numbers=left,
+  numberstyle=\tiny\color{gray},
+  frame=single,
+  breaklines=true,
+  showstringspaces=false,
+  tabsize=4,
+  columns=fullflexible
+}

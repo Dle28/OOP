@@ -1,0 +1,496 @@
+\chapter{Phân tích yêu cầu và chức năng hệ thống}
+\section{Xác định yêu cầu hệ thống}
+
+
+\subsection{Yêu cầu chức năng}
+
+Hệ thống được xây dựng với các chức năng mô
+phỏng, trực quan hóa và so sánh thuật toán hệ điều hành. Các yêu cầu chức năng được tổng
+hợp trong Bảng~\ref{tab:fr-21}, làm cơ sở cho việc phân tích, thiết kế và triển khai phần
+mềm.
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{1.2cm}>{\raggedright\arraybackslash}p{14.0cm}@{}}
+\caption{Yêu cầu chức năng}\label{tab:fr-21}\\
+\toprule
+\textbf{Mã} & \textbf{Yêu cầu hệ thống} \\
+\midrule
+\endfirsthead
+\endhead
+\bottomrule
+\endlastfoot
+  FR-01
+  & Cấu hình tiến trình, burst CPU/I/O, ưu tiên và tham số lập lịch; hỗ trợ FCFS, SJF,
+    SRTF, Priority, Preemptive Priority, RR, MLFQ và Priority Aging. \\
+  \rowsep
+  FR-02
+  & Mô phỏng từng policy và so sánh workload chung; so sánh mặc định gồm FCFS, SJF, SRTF,
+    RR, MLFQ và Priority Aging. \\
+  \rowsep
+  FR-03
+  & Tạo và chạy Producer--Consumer, Dining Philosophers, Readers--Writers, Sleeping
+    Barber; Dining Philosophers có hai chế độ. \\
+  \rowsep
+  FR-04
+  & Theo dõi actor, tài nguyên, buffer/hàng chờ, sự kiện và Wait-for Graph; phân biệt hoàn
+    tất, không thể tiến triển và chu trình phát hiện. \\
+  \rowsep
+  FR-05
+  & Đánh giá Banker từ Available, Allocation, Max; cung cấp Need, trạng thái an toàn và
+    safe sequence khi tồn tại. \\
+  \rowsep
+  FR-06
+  & Đánh giá Resource Request trên bản sao cấu hình và trả kết quả Granted,
+    WaitForResources, WouldBeUnsafe hoặc lỗi đầu vào. \\
+  \rowsep
+  FR-07
+  & Cấu hình truy cập địa chỉ, page size, frame, TLB, loại truy cập và một trong năm
+    policy thay trang. \\
+  \rowsep
+  FR-08
+  & Theo dõi VPN/offset/frame, Page Table, TLB, swap, kết quả truy cập và metrics bộ nhớ. \\
+  \rowsep
+  FR-09
+  & Liên kết tick thực thi CPU với page reference theo PID; hỗ trợ TLB và page-fault
+    penalty. \\
+  \rowsep
+  FR-10
+  & So sánh cùng workload qua FCFS/RR kết hợp FIFO/LRU trong mô phỏng CPU--Memory. \\
+  \rowsep
+  FR-11
+  & Chọn preset cho các nhóm CPU, Synchronization, Banker và Virtual Memory. \\
+  \rowsep
+  FR-12
+  & Mở/lưu cấu hình JSON có schema riêng cho từng module. \\
+  \rowsep
+  FR-13
+  & Xuất CSV/JSON kết quả và phần trực quan quan trọng thành PNG. \\
+  \rowsep
+  FR-14
+  & Điều khiển playback, điều hướng lịch sử và trạng thái phiên theo khả năng session. \\
+  \rowsep
+  FR-15
+  & Hỗ trợ đánh giá hiệu năng với workload và cỡ dữ liệu xác định. \\
+\end{longtable}
+\normalsize
+
+\subsection{Yêu cầu phi chức năng}
+
+Các yêu cầu phi chức năng tập trung vào tính đúng đắn, kiểm tra dữ liệu, khả năng tái
+lập, hỗ trợ đa nền tảng, kiểm thử, trải nghiệm sử dụng và hiệu năng xử lý.
+Bảng~\ref{tab:nfr-21} trình bày bảy yêu cầu cần đáp ứng nhằm bảo đảm hệ thống hoạt động
+ổn định, nhất quán và thuận tiện trong quá trình mô phỏng.
+\begingroup
+\small
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.02}
+\setlength{\aboverulesep}{2pt}
+\setlength{\belowrulesep}{2pt}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{1.6cm}>{\raggedright\arraybackslash}p{4.3cm}>{\raggedright\arraybackslash}p{9.3cm}@{}}
+\caption{Yêu cầu phi chức năng của hệ thống}\label{tab:nfr-21}\\
+\toprule
+\textbf{Mã} & \textbf{Yêu cầu phi chức năng} & \textbf{Mô tả} \\
+\midrule
+\endfirsthead
+\endhead
+\bottomrule
+\endlastfoot
+  NFR-01
+  & Đảm bảo tính đúng đắn
+  & Kết quả mô phỏng phải tuân theo quy tắc của thuật toán và phản ánh chính xác dữ liệu
+    đầu vào. \\
+  \rowsep
+  NFR-02
+  & Kiểm tra dữ liệu đầu vào
+  & Phát hiện dữ liệu không hợp lệ, thông báo lỗi rõ ràng và không làm thay đổi phiên mô
+    phỏng hiện tại. \\
+  \rowsep
+  NFR-03
+  & Đảm bảo khả năng tái lập
+  & Với cùng cấu hình và điều kiện ban đầu, hệ thống phải cho kết quả mô phỏng nhất quán. \\
+  \rowsep
+  NFR-04
+  & Hỗ trợ đa nền tảng
+  & Hệ thống hỗ trợ giao diện trên Windows và Linux, đồng thời sử dụng chung phần xử lý mô
+    phỏng giữa hai phiên bản. \\
+  \rowsep
+  NFR-05
+  & Hỗ trợ kiểm thử
+  & Các thành phần xử lý phải có khả năng kiểm thử độc lập với giao diện. \\
+  \rowsep
+  NFR-06
+  & Đảm bảo tính dễ sử dụng
+  & Giao diện rõ ràng, thao tác thuận tiện, kết quả mô phỏng dễ theo dõi. \\
+  \rowsep
+  NFR-07
+  & Hiệu năng xử lý
+  & Hệ thống cần duy trì khả năng phản hồi khi xử lý các bộ dữ liệu có kích thước khác
+    nhau trong phạm vi hỗ trợ. \\
+\end{longtable}
+\endgroup
+\normalsize
+
+
+
+\subsection{Quy tắc và ràng buộc}
+\begin{itemize}
+  \item \textbf{Mô phỏng ảo:} Hệ thống chạy theo từng bước trên trạng thái ảo, không điều
+    khiển tiến trình hay tài nguyên thật của Linux/Windows.
+  \item \textbf{Kiểm tra đầu vào:} Phiên mới chỉ được tạo khi cấu hình hợp lệ; lệnh sai
+    không làm thay đổi \textit{snapshot} hiện tại.
+  \item \textbf{Lịch sử tương tác:} Với mô phỏng tương tác, \textit{timeline} chỉ biểu
+    diễn các bước đã ghi nhận; thao tác mới từ quá khứ có thể tạo nhánh lịch sử.
+  \item \textbf{Tính cô lập của Resource Request:} Kiểm tra yêu cầu tài nguyên dùng cấu
+    hình đã áp dụng và không sửa phiên Banker đang phát lại.
+  \item \textbf{Phân biệt thời gian:} Thời gian mô phỏng là thời gian ảo; thời gian
+    benchmark là thời gian thực phụ thuộc môi trường chạy.
+\end{itemize}
+
+\section{Phân tích và phân rã chức năng}
+
+Mục này phân rã hệ thống theo mục tiêu nghiệp vụ thành năm nhóm mô phỏng và một nhóm quản
+lý cấu hình, điều khiển và kết quả dùng chung.
+
+\subsection{Sơ đồ phân rã chức năng}
+
+\begin{figure}[p]
+  \centering
+  \rotatebox{90}{%
+    \resizebox{0.88\textheight}{!}{\input{figures/functional-decomposition.tex}}%
+  }
+  \caption{Sơ đồ phân rã chức năng}
+  \label{fig:functional-decomposition}
+\end{figure}
+\clearpage
+
+\autoref{fig:functional-decomposition} thể hiện một chức năng tổng thể, sáu nhóm chức năng
+chính và các chức năng con tương ứng. Năm nhóm đầu mô phỏng các phân hệ; nhóm thứ sáu quản
+lý cấu hình, playback, lịch sử và xuất kết quả dùng chung.
+
+\subsection{Các nhóm chức năng chính}
+
+\begin{enumerate}
+  \item \textbf{Mô phỏng và so sánh thuật toán lập lịch CPU (UC-01, UC-02).} Cho phép
+    thiết lập tiến trình, lựa chọn thuật toán và thực hiện mô phỏng. Kết quả được thể
+    hiện qua biểu đồ Gantt, trạng thái tiến trình và các chỉ số đánh giá, hỗ trợ so sánh
+    nhiều thuật toán trên cùng dữ liệu.
+  \item \textbf{Mô phỏng đồng bộ tiến trình (UC-05, UC-06).} Mô phỏng các bài toán
+    Producer--Consumer, Dining Philosophers, Readers--Writers và Sleeping Barber. Hệ
+    thống hiển thị trạng thái tiến trình, tài nguyên và các tình huống tranh chấp trong
+    quá trình thực thi.
+  \item \textbf{Kiểm tra an toàn và cấp phát tài nguyên (UC-07, UC-08).} Sử dụng thuật
+    toán Banker để đánh giá trạng thái an toàn và xác định chuỗi thực thi an toàn. Đồng
+    thời, hệ thống cho phép kiểm tra yêu cầu cấp phát bổ sung trên trạng thái giả định
+    mà không thay đổi phiên mô phỏng gốc.
+  \item \textbf{Mô phỏng quản lý bộ nhớ ảo (UC-03).} Cho phép cấu hình bộ nhớ, thực hiện
+    truy cập trang và lựa chọn thuật toán thay thế trang. Quá trình mô phỏng hiển thị
+    trạng thái bộ nhớ, bảng trang, TLB và các lỗi trang phát sinh.
+  \item \textbf{Mô phỏng tích hợp CPU và bộ nhớ (UC-04).} Kết hợp lập lịch CPU với quản
+    lý bộ nhớ ảo để quan sát tác động của lỗi trang đến quá trình thực thi. Hệ thống hỗ
+    trợ so sánh các tổ hợp thuật toán và đánh giá kết quả mô phỏng.
+  \item \textbf{Quản lý cấu hình và kết quả mô phỏng.} Cung cấp các cấu hình mẫu, hỗ trợ
+    thiết lập và điều khiển quá trình mô phỏng thông qua các thao tác phát, tạm dừng,
+    tiến hoặc lùi từng bước. Hệ thống cũng cung cấp chức năng lưu cấu hình và xuất kết
+    quả dưới dạng dữ liệu hoặc hình ảnh theo khả năng hỗ trợ của từng giao diện.
+\end{enumerate}
+
+\par\medskip
+\subsection{Quan hệ và luồng liên kết giữa các phân hệ}
+
+Phân hệ CPU--Memory kết hợp lập lịch CPU với quản lý bộ nhớ ảo. Các lượt thực thi CPU
+được liên kết với truy cập trang của từng tiến trình. Khi xảy ra lỗi trang, tiến trình có
+thể phải chờ theo thời gian phạt được thiết lập, trong khi CPU tiếp tục xử lý tiến trình
+khác. Luồng xử lý được minh họa tại Hình~\ref{fig:cpu-memory-flow}.
+
+\begin{figure}[H]
+\centering
+\resizebox{\textwidth}{!}{\input{figures/cpu-memory-flow.tex}}
+\caption{Luồng dữ liệu tích hợp từ CPU execution tick đến kết quả bộ nhớ}
+\label{fig:cpu-memory-flow}
+\end{figure}
+\par\medskip
+
+\section{Mô hình hóa và đặc tả Use Case}
+
+\subsection{Xác định tác nhân}
+\begin{itemize}
+  \item \textbf{Tác nhân chính -- Người dùng:} Cung cấp cấu hình, chọn chính sách mô
+    phỏng, điều khiển phiên và đọc hoặc xuất kết quả để học tập, so sánh.
+  \item \textbf{Ranh giới hệ thống:} Là phần mềm OS Simulation Studio; thuật toán, dịch
+    vụ và hai công nghệ giao diện thuộc nội bộ hệ thống, không phải tác nhân bên ngoài.
+\end{itemize}
+
+\subsection{Use Case Diagram tổng quan}
+Hình~\ref{fig:use-case-overview} thể hiện tám Use Case đã thống nhất và một tác nhân
+chính. Các UC độc lập theo mục tiêu thao tác; sơ đồ không dùng
+\texttt{include}/\texttt{extend} vì việc dùng playback, preset và xuất kết quả là hỗ trợ
+tùy chọn, không tạo quan hệ bắt buộc giữa các UC.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.90\textwidth]{figures/use-case-diagram.pdf}
+  \caption{Biểu đồ Use Case tổng quan của OS Simulation Studio}
+  \label{fig:use-case-overview}
+\end{figure}
+
+\par\medskip
+\subsection{Đặc tả tám Use Case chính}
+
+\begingroup
+\small
+\setlength{\tabcolsep}{2pt}
+\setlength{\LTpre}{2pt}
+\setlength{\LTpost}{2pt}
+\setlength{\tabcolsep}{4pt}
+\setlength{\LTpre}{3pt}
+\setlength{\LTpost}{6pt}
+\newcommand{\UCfield}[2]{\textbf{#1} & #2\\\hline}
+\newcommand{\UCintro}[2]{%
+  \par\vspace{8pt}
+  \noindent\textbf{#1}\par\nobreak
+  \vspace{2pt}
+  \noindent #2\par
+  \vspace{3pt}
+}
+\newenvironment{UCspec}{%
+  \par
+  \begin{longtable}{|>{\raggedright\arraybackslash}p{3.5cm}|>{\raggedright\arraybackslash}p{11.5cm}|}
+  \hline
+}{\end{longtable}}
+
+\UCintro{UC-01 -- Mô phỏng lập lịch CPU}{Người dùng có thể thiết lập danh sách tiến trình
+  và lựa chọn thuật toán lập lịch để quan sát quá trình phân phối CPU. Thông qua biểu đồ
+  Gantt và các chỉ số đánh giá, chức năng giúp làm rõ sự thay đổi trạng thái tiến trình
+  trong từng bước mô phỏng.}
+\begin{UCspec}
+\multicolumn{2}{|l|}{\textbf{UC-01 — Mô phỏng lập lịch CPU}}\\\hline\nopagebreak
+\UCfield{Mô tả}{Mô phỏng thuật toán lập lịch CPU và quan sát kết quả.}
+\UCfield{Tác nhân}{Người dùng.}
+\UCfield{Điều kiện kích hoạt}{Chọn chức năng Lập lịch CPU.}
+\UCfield{Tiền điều kiện}{Ứng dụng đã khởi động.}
+\UCfield{Luồng sự kiện chính}{1. Người dùng mở phân hệ Lập lịch CPU.\newline
+  2. Chọn thuật toán và nhập thông số tiến trình.\newline
+  3. Chọn tạo phiên mô phỏng.\newline
+  4. Hệ thống kiểm tra và khởi tạo phiên.\newline
+  5. Người dùng điều khiển Playback.\newline
+  6. Hệ thống hiển thị Gantt, trạng thái và các chỉ số.}
+\UCfield{Luồng thay thế}{2a. Chọn Preset thay vì nhập thủ công.\newline
+  5a. Chuyển từng bước thay vì phát tự động.\newline
+  6a. Xuất kết quả mô phỏng.}
+\UCfield{Luồng ngoại lệ}{3a. Dữ liệu không hợp lệ, hệ thống yêu cầu sửa.\newline
+  5b. Không thể tiến/lùi vượt giới hạn phiên.}
+\UCfield{Hậu điều kiện}{Kết quả được hiển thị và có thể xuất ra file.}
+\end{UCspec}
+
+\UCintro{UC-02 -- So sánh thuật toán lập lịch CPU}{Các thuật toán lập lịch có thể tạo ra
+  kết quả khác nhau trên cùng một tập tiến trình. Chức năng này cho phép thực hiện so sánh
+  trên dữ liệu đầu vào chung, từ đó đánh giá sự khác biệt về thứ tự thực thi và các chỉ số
+  lập lịch.}
+\begin{UCspec}
+\multicolumn{2}{|l|}{\textbf{UC-02 — So sánh thuật toán lập lịch CPU}}\\\hline\nopagebreak
+\UCfield{Mô tả}{So sánh kết quả của nhiều thuật toán lập lịch trên cùng dữ liệu.}
+\UCfield{Tác nhân}{Người dùng.}
+\UCfield{Điều kiện kích hoạt}{Chọn chức năng So sánh đa thuật toán.}
+\UCfield{Tiền điều kiện}{Ứng dụng đã khởi động.}
+\UCfield{Luồng sự kiện chính}{1. Người dùng mở phân hệ Lập lịch CPU.\newline
+  2. Chọn chế độ So sánh đa thuật toán.\newline
+  3. Thiết lập tiến trình và các tham số dùng chung.\newline
+  4. Hệ thống chạy tập FCFS, SJF, SRTF, RR, MLFQ và Priority Aging mặc định.\newline
+  5. Hệ thống hiển thị Gantt và các chỉ số của từng thuật toán.}
+\UCfield{Luồng thay thế}{3a. Sử dụng cấu hình mẫu.\newline 5a. Xuất bảng kết quả so sánh.}
+\UCfield{Luồng ngoại lệ}{4a. Dữ liệu không hợp lệ, hệ thống yêu cầu điều chỉnh.}
+\UCfield{Hậu điều kiện}{Kết quả các thuật toán được tổng hợp để đối chiếu.}
+\end{UCspec}
+
+\UCintro{UC-03 -- Mô phỏng bộ nhớ ảo}{Trong quá trình truy cập bộ nhớ, việc xác định trang
+  cần nạp hoặc thay thế phụ thuộc vào trạng thái bộ nhớ và thuật toán được lựa chọn. Chức
+  năng cho phép theo dõi từng lượt truy cập, sự thay đổi của các khung trang và những lỗi
+  trang phát sinh.}
+\begin{UCspec}
+\multicolumn{2}{|l|}{\textbf{UC-03 — Mô phỏng bộ nhớ ảo}}\\\hline\nopagebreak
+\UCfield{Mô tả}{Mô phỏng truy cập bộ nhớ và các thuật toán thay thế trang.}
+\UCfield{Tác nhân}{Người dùng.}
+\UCfield{Điều kiện kích hoạt}{Chọn chức năng Bộ nhớ ảo.}
+\UCfield{Tiền điều kiện}{Ứng dụng đã khởi động.}
+\UCfield{Luồng sự kiện chính}{1. Người dùng mở phân hệ Bộ nhớ ảo.\newline
+  2. Chọn thuật toán thay trang.\newline
+  3. Nhập cấu hình bộ nhớ và chuỗi truy cập trang.\newline
+  4. Tạo phiên mô phỏng.\newline
+  5. Điều khiển Playback để quan sát từng bước.\newline
+  6. Hệ thống hiển thị RAM, TLB, bảng trang và Page Fault.}
+\UCfield{Luồng thay thế}{3a. Chọn cấu hình mẫu.\newline
+  5a. Phát tự động hoặc chuyển từng bước.\newline
+  6a. Xuất kết quả mô phỏng.}
+\UCfield{Luồng ngoại lệ}{4a. Cấu hình không hợp lệ, hệ thống yêu cầu sửa.}
+\UCfield{Hậu điều kiện}{Trạng thái bộ nhớ và kết quả thay trang được hiển thị.}
+\end{UCspec}
+
+\UCintro{UC-04 -- Mô phỏng tích hợp CPU--Memory}{Khác với việc mô phỏng CPU và bộ nhớ
+  riêng biệt, chức năng này kết hợp hai quá trình để thể hiện mối liên hệ giữa lập lịch và
+  truy cập trang. Người dùng có thể quan sát ảnh hưởng của thời gian xử lý lỗi trang đến
+  quá trình thực thi tiến trình.}
+\begin{UCspec}
+\multicolumn{2}{|l|}{\textbf{UC-04 — Mô phỏng tích hợp CPU–Memory}}\\\hline\nopagebreak
+\UCfield{Mô tả}{Mô phỏng tác động của truy cập bộ nhớ đến lập lịch CPU.}
+\UCfield{Tác nhân}{Người dùng.}
+\UCfield{Điều kiện kích hoạt}{Chọn chức năng Tích hợp CPU–Memory.}
+\UCfield{Tiền điều kiện}{Ứng dụng đã khởi động.}
+\UCfield{Luồng sự kiện chính}{1. Người dùng mở phân hệ CPU–Memory.\newline
+  2. Chọn thuật toán CPU và thay trang.\newline
+  3. Nhập workload và Page Fault Penalty.\newline
+  4. Tạo phiên mô phỏng.\newline
+  5. Điều khiển Playback.\newline
+  6. Hệ thống hiển thị tiến trình, Page Fault và kết quả tích hợp.}
+\UCfield{Luồng thay thế}{3a. Đặt Penalty bằng 0 để đối chiếu.\newline
+  6a. So sánh các tổ hợp thuật toán.\newline
+  6b. Xuất kết quả mô phỏng.}
+\UCfield{Luồng ngoại lệ}{4a. Cấu hình không hợp lệ, hệ thống yêu cầu điều chỉnh.}
+\UCfield{Hậu điều kiện}{Kết quả mô phỏng CPU–Memory được hiển thị.}
+\end{UCspec}
+
+\UCintro{UC-05 -- Mô phỏng Producer--Consumer}{Bài toán Producer--Consumer thể hiện sự phối
+  hợp giữa các tiến trình khi cùng sử dụng một bộ đệm có dung lượng giới hạn. Thông qua mô
+  phỏng, người dùng có thể quan sát hoạt động sản xuất, tiêu thụ và cơ chế kiểm soát truy
+  cập tài nguyên chung.}
+\begin{UCspec}
+\multicolumn{2}{|l|}{\textbf{UC-05 — Mô phỏng Producer–Consumer}}\\\hline\nopagebreak
+\UCfield{Mô tả}{Mô phỏng đồng bộ tiến trình trong bài toán sản xuất – tiêu thụ.}
+\UCfield{Tác nhân}{Người dùng.}
+\UCfield{Điều kiện kích hoạt}{Chọn kịch bản Producer–Consumer.}
+\UCfield{Tiền điều kiện}{Ứng dụng đã khởi động.}
+\UCfield{Luồng sự kiện chính}{1. Người dùng mở phân hệ Đồng bộ tiến trình.\newline
+  2. Chọn thiết lập kịch bản Producer–Consumer.\newline
+  3. Nhập kích thước buffer và các tham số.\newline
+  4. Tạo phiên mô phỏng.\newline
+  5. Điều khiển Playback.\newline
+  6. Hệ thống hiển thị buffer, semaphore và trạng thái tiến trình.}
+\UCfield{Luồng thay thế}{3a. Sử dụng cấu hình mẫu.\newline
+  5a. Thực hiện từng bước để quan sát.\newline
+  6a. Xuất kết quả mô phỏng.}
+\UCfield{Luồng ngoại lệ}{4a. Cấu hình không hợp lệ, hệ thống yêu cầu sửa.\newline
+  5b. Không có bước hợp lệ để tiếp tục.}
+\UCfield{Hậu điều kiện}{Quá trình sản xuất – tiêu thụ được mô phỏng và hiển thị.}
+\end{UCspec}
+
+\UCintro{UC-06 -- Mô phỏng Dining Philosophers}{Bài toán Dining Philosophers minh họa tình
+  huống nhiều tiến trình cùng cạnh tranh để sử dụng tài nguyên. Chức năng cho phép lựa
+  chọn các phương thức cấp phát tài nguyên và quan sát sự khác biệt về trạng thái tiến
+  trình, khả năng tiếp tục thực thi và nguy cơ bế tắc.}
+\begin{UCspec}
+\multicolumn{2}{|l|}{\textbf{UC-06 — Mô phỏng Dining Philosophers}}\\\hline\nopagebreak
+\UCfield{Mô tả}{Mô phỏng tranh chấp tài nguyên trong bài toán các triết gia ăn tối.}
+\UCfield{Tác nhân}{Người dùng.}
+\UCfield{Điều kiện kích hoạt}{Chọn kịch bản Dining Philosophers.}
+\UCfield{Tiền điều kiện}{Ứng dụng đã khởi động.}
+\UCfield{Luồng sự kiện chính}{1. Người dùng mở phân hệ Đồng bộ tiến trình.\newline
+  2. Chọn kịch bản Dining Philosophers.\newline
+  3. Chọn chế độ lấy đũa và thiết lập tham số.\newline
+  4. Tạo phiên mô phỏng.\newline
+  5. Điều khiển Playback.\newline
+  6. Quan sát trạng thái triết gia và tài nguyên.}
+\UCfield{Luồng thay thế}{3a. Chọn Naive Left First hoặc Resource Ordering.\newline
+  5a. Thực hiện từng bước.\newline
+  6a. Xuất kết quả mô phỏng.}
+\UCfield{Luồng ngoại lệ}{4a. Cấu hình không hợp lệ, hệ thống yêu cầu sửa.\newline
+  5b. Không còn actor ở trạng thái Ready, hệ thống thông báo mô phỏng không thể tiếp tục.}
+\UCfield{Hậu điều kiện}{Trạng thái đồng bộ và kết quả thực thi được hiển thị.}
+\end{UCspec}
+
+\UCintro{UC-07 -- Kiểm tra an toàn Banker}{Trước khi cấp phát tài nguyên, hệ thống cần đánh
+  giá liệu các tiến trình có thể hoàn thành với lượng tài nguyên hiện có hay không. Chức
+  năng Banker hỗ trợ kiểm tra trạng thái an toàn và xác định một thứ tự hoàn thành hợp lệ
+  khi tồn tại.}
+\begin{UCspec}
+\multicolumn{2}{|l|}{\textbf{UC-07 — Kiểm tra an toàn Banker}}\\\hline\nopagebreak
+\UCfield{Mô tả}{Kiểm tra trạng thái an toàn và xác định chuỗi thực thi an toàn.}
+\UCfield{Tác nhân}{Người dùng.}
+\UCfield{Điều kiện kích hoạt}{Chọn chức năng Banker.}
+\UCfield{Tiền điều kiện}{Ứng dụng đã khởi động.}
+\UCfield{Luồng sự kiện chính}{1. Người dùng mở phân hệ Banker.\newline
+  2. Nhập Available, Allocation và Max.\newline
+  3. Chọn kiểm tra an toàn.\newline
+  4. Hệ thống tính Need và thực hiện Safety Check.\newline
+  5. Hiển thị trạng thái an toàn và Safe Sequence.}
+\UCfield{Luồng thay thế}{2a. Sử dụng dữ liệu mẫu.\newline
+  5a. Quan sát từng bước kiểm tra.\newline
+  5b. Xuất kết quả.}
+\UCfield{Luồng ngoại lệ}{3a. Ma trận không hợp lệ, hệ thống yêu cầu sửa.\newline
+  5c. Không tìm được Safe Sequence, hệ thống báo trạng thái không an toàn.}
+\UCfield{Hậu điều kiện}{Kết quả kiểm tra an toàn được hiển thị.}
+\end{UCspec}
+
+\UCintro{UC-08 -- Kiểm tra Resource Request}{Từ một cấu hình Banker hợp lệ đã được áp
+  dụng, người dùng có thể lựa chọn tiến trình và đưa ra yêu cầu cấp phát thêm tài nguyên.
+  Hệ thống đánh giá yêu cầu trên trạng thái giả định nhằm xác định khả năng cấp phát mà
+  không ảnh hưởng đến phiên mô phỏng ban đầu.}
+\begin{UCspec}
+\multicolumn{2}{|l|}{\textbf{UC-08 — Kiểm tra Resource Request}}\\\hline\nopagebreak
+\UCfield{Mô tả}{Đánh giá yêu cầu cấp phát thêm tài nguyên theo thuật toán Banker.}
+\UCfield{Tác nhân}{Người dùng.}
+\UCfield{Điều kiện kích hoạt}{Chọn chức năng Resource Request.}
+\UCfield{Tiền điều kiện}{Ứng dụng đã khởi động và có cấu hình Banker hợp lệ đã áp dụng.}
+\UCfield{Luồng sự kiện chính}{1. Người dùng áp dụng cấu hình Banker hợp lệ.\newline
+  2. Chọn chức năng Resource Request.\newline
+  3. Chọn tiến trình và nhập vector Request.\newline
+  4. Chọn kiểm tra yêu cầu.\newline
+  5. Hệ thống đánh giá và hiển thị kết quả cấp phát giả định.}
+\UCfield{Luồng thay thế}{1a. Sử dụng cấu hình Banker đã áp dụng ở UC-07.\newline
+  5a. Điều chỉnh Request và kiểm tra lại.}
+\UCfield{Luồng ngoại lệ}{4a. Request không hợp lệ: \texttt{InvalidInput}.\newline
+  4b. Không đủ tài nguyên: \texttt{WaitForResources}.\newline
+  4c. Cấp phát làm mất an toàn: \texttt{WouldBeUnsafe}.}
+\UCfield{Hậu điều kiện}{Trả về \texttt{Granted} hoặc lý do từ chối. Không thay đổi phiên Banker gốc.}
+\end{UCspec}
+
+\endgroup
+
+\subsection{Tổng hợp quan hệ giữa các Use Case và chức năng dùng chung}
+Tám Use Case từ UC-01 đến UC-08 tuy thuộc năm phân hệ khác nhau nhưng chia sẻ nhiều
+thao tác nền tảng như cấu hình đầu vào, điều khiển phát lại theo bước và hiển thị trạng
+thái mô phỏng. Bảng~\ref{tab:uc-shared} tổng hợp mối liên hệ giữa các nhóm Use Case và
+những chức năng dùng chung.
+
+\par\medskip
+{\small\renewcommand{\arraystretch}{1.18}\setlength{\tabcolsep}{5pt}\setlength{\LTleft}{0pt}\setlength{\LTright}{0pt}\setlength{\LTpre}{4pt}\setlength{\LTpost}{4pt}\setlength{\LTcapwidth}{\textwidth}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{3.4cm}>{\raggedright\arraybackslash}p{2.4cm}>{\raggedright\arraybackslash}p{\dimexpr\textwidth-5.8cm-4\tabcolsep\relax}@{}}
+\toprule
+\textbf{Nhóm chức năng} & \textbf{Use Case} & \textbf{Chức năng dùng chung}\\
+\midrule
+\endfirsthead
+\endhead
+\bottomrule
+\caption{Liên hệ giữa các Use Case và chức năng dùng chung}\label{tab:uc-shared}\\
+\endlastfoot
+  CPU Scheduling
+  & UC-01, UC-02
+  & Cấu hình tiến trình, lựa chọn thuật toán, biểu đồ Gantt và chỉ số lập lịch. \\
+  \rowsep
+  Virtual Memory
+  & UC-03
+  & Cấu hình bộ nhớ, chuỗi truy cập trang, theo dõi khung trang/TLB và lỗi trang. \\
+  \rowsep
+  CPU--Memory
+  & UC-04
+  & Kết hợp cấu hình CPU và bộ nhớ ảo, so sánh tổ hợp và điều khiển Playback. \\
+  \rowsep
+  Synchronization
+  & UC-05, UC-06
+  & Quản lý trạng thái tác nhân, tài nguyên dùng chung và điều khiển từng bước. \\
+  \rowsep
+  Banker
+  & UC-07, UC-08
+  & Dùng chung cấu hình tài nguyên hợp lệ đã áp dụng và cơ chế kiểm tra an toàn. \\
+\end{longtable}}
+\normalsize
+
+\medskip
+\noindent Riêng UC-07 và UC-08 sử dụng chung một cấu hình tài nguyên hợp lệ đã áp dụng
+nhưng tách biệt thao tác phát lại chuỗi an toàn khỏi thao tác thử cấp phát giả định.
+Tương tự, UC-04 tái sử dụng dữ liệu đầu vào và mô hình thực thi của CPU Scheduling cùng
+Virtual Memory để thể hiện tác động của lỗi trang lên lịch CPU. Trên tất cả các Use
+Case, những chức năng hỗ trợ như nạp cấu hình mẫu, điều khiển Playback và xuất kết quả
+giúp thống nhất cách thao tác của người học.
+
+Trên cơ sở các yêu cầu và Use Case đã xác định, chương tiếp theo tập trung phân tích
+các đối tượng tham gia hệ thống, xác định trách nhiệm và mối quan hệ giữa chúng, từ đó
+xây dựng kiến trúc và thiết kế lớp cho phần mềm.

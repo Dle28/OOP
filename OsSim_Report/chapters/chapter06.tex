@@ -1,0 +1,87 @@
+\chapter{Kết luận và hướng phát triển}
+
+\section{Kết quả đạt được}
+Trong quá trình thực hiện bài tập lớn môn Lập trình hướng đối tượng, nhóm đã xây dựng
+phần mềm OS Simulation Studio, hỗ trợ mô phỏng và trực quan hóa các thuật toán cơ bản của
+hệ điều hành.
+
+Phần mềm được tổ chức thành năm phân hệ chính:
+\begin{itemize}\setlength{\itemsep}{4pt}
+  \item \textbf{Lập lịch CPU:} Mô phỏng và so sánh các thuật toán lập lịch, hiển thị biểu
+    đồ Gantt, trạng thái tiến trình và các chỉ số đánh giá.
+  \item \textbf{Quản lý bộ nhớ ảo:} Mô phỏng quá trình truy cập bộ nhớ, dịch địa chỉ,
+    thay thế trang và theo dõi lỗi trang.
+  \item \textbf{Đồng bộ tiến trình:} Mô phỏng các bài toán đồng bộ, thể hiện trạng thái
+    tiến trình, tài nguyên và quan hệ chờ.
+  \item \textbf{Thuật toán Banker:} Kiểm tra trạng thái an toàn, xác định chuỗi thực thi
+    an toàn và đánh giá yêu cầu cấp phát tài nguyên.
+  \item \textbf{Tích hợp CPU--Memory:} Kết hợp lập lịch CPU với quản lý bộ nhớ ảo, cho
+    phép quan sát ảnh hưởng của lỗi trang đến quá trình thực thi tiến trình.
+\end{itemize}
+\par\medskip
+
+Hệ thống cung cấp các chức năng cấu hình dữ liệu đầu vào, lựa chọn thuật toán, điều khiển
+mô phỏng theo từng bước và quan sát kết quả trực quan. Các chức năng chính được tổ chức
+thành tám Use Case, đáp ứng những nội dung mô phỏng đã xác định.
+
+Về thiết kế hướng đối tượng, phần mềm được xây dựng theo kiến trúc phân tầng gồm
+Presentation, Application và Domain. Các lớp và interface được tổ chức theo trách nhiệm
+riêng, kết hợp những đặc trưng đóng gói, trừu tượng hóa, kế thừa và đa hình. Việc sử dụng
+các cơ chế như Strategy, Factory và Observer giúp phân tách thuật toán, quản lý quá trình
+khởi tạo đối tượng và cập nhật trạng thái giao diện.
+
+Phần mềm có hai phiên bản giao diện sử dụng chung lõi xử lý: WPF dành cho Windows và
+Avalonia dành cho Linux. Cách tổ chức này cho phép sử dụng lại các thành phần mô phỏng
+trên những nền tảng khác nhau.
+
+Về kiểm thử, hệ thống đã thực hiện 97 ca Unit Test với kết quả 97/97 PASS, bao gồm kiểm
+thử thuật toán, xử lý dữ liệu, quản lý phiên và các chức năng điều phối. Ngoài ra, phần
+thực nghiệm CPU--Memory đã ghi nhận kết quả đo thời gian dựng phiên với nhiều kích thước
+dữ liệu và tổ hợp thuật toán khác nhau.
+
+Nhìn chung, bài tập lớn đã hoàn thành việc xây dựng một ứng dụng mô phỏng các thuật toán
+hệ điều hành, đồng thời vận dụng những kiến thức lập trình hướng đối tượng vào thiết kế và
+tổ chức phần mềm thực tế.
+
+\section{Hạn chế của hệ thống}
+Bên cạnh những kết quả đạt được, phần mềm vẫn còn một số hạn chế:
+\begin{itemize}\setlength{\itemsep}{4pt}
+  \item \textbf{Giao diện đa nền tảng:} Hai phiên bản WPF và Avalonia sử dụng chung lõi
+    xử lý nhưng chưa hoàn toàn đồng nhất về chức năng. Việc kiểm thử trực tiếp trên
+    Windows cũng cần được hoàn thiện để đánh giá đầy đủ phiên bản WPF.
+  \item \textbf{Chức năng xuất dữ liệu:} Các chức năng xuất CSV, JSON và PNG đã được xây
+    dựng ở những thành phần tương ứng, tuy nhiên quá trình xuất tệp thông qua giao diện
+    vẫn cần được kiểm tra đầy đủ hơn.
+  \item \textbf{Khả năng trực quan hóa:} Một số tình huống như deadlock hoặc sự khác
+    biệt giữa các chính sách đồng bộ chưa được thể hiện trực quan dưới dạng so sánh đồng
+    thời.
+  \item \textbf{Đánh giá hiệu năng:} Các phép đo hiện tại chủ yếu tập trung vào thời gian
+    dựng phiên CPU--Memory trên một môi trường thực thi, chưa đánh giá toàn diện thời gian
+    phản hồi giao diện và hiệu năng trên nhiều cấu hình phần cứng.
+\end{itemize}
+\par\medskip
+
+\section{Hướng phát triển}
+Trong thời gian tiếp theo, phần mềm có thể được tiếp tục hoàn thiện theo các hướng sau:
+\begin{itemize}\setlength{\itemsep}{4pt}
+  \item \textbf{Hoàn thiện giao diện:} Đồng bộ các chức năng giữa WPF và Avalonia, cải
+    thiện khả năng nhập cấu hình, điều khiển mô phỏng và xuất kết quả trên cả hai nền
+    tảng.
+  \item \textbf{Mở rộng trực quan hóa:} Bổ sung cách hiển thị rõ hơn cho các tình huống
+    deadlock, quá trình cấp phát tài nguyên và sự thay đổi trạng thái tiến trình. Đồng
+    thời, hỗ trợ so sánh trực tiếp nhiều chính sách mô phỏng.
+  \item \textbf{Cải thiện chức năng đánh giá:} Hoàn thiện giao diện benchmark, bổ sung các
+    chỉ số thống kê và hỗ trợ xuất kết quả so sánh để thuận tiện cho việc phân tích.
+  \item \textbf{Mở rộng kiểm thử:} Bổ sung kiểm thử giao diện, kiểm tra chức năng xuất
+    tệp và đánh giá hiệu năng trên nhiều cấu hình phần cứng nhằm nâng cao độ ổn định của
+    hệ thống.
+\end{itemize}
+\par\medskip
+
+Bên cạnh đó, phần mềm có thể tiếp tục được bổ sung những thuật toán hệ điều hành khác trên
+cơ sở kiến trúc và các thành phần mô phỏng hiện có.
+
+Thông qua bài tập lớn, nhóm đã có cơ hội vận dụng kiến thức lập trình hướng đối tượng vào
+quá trình phân tích yêu cầu, thiết kế lớp, xây dựng giao diện và kiểm thử phần mềm. Kết
+quả thực hiện giúp nhóm hiểu rõ hơn cách tổ chức một ứng dụng có nhiều chức năng, sử dụng
+các thành phần chung và phối hợp giữa những đối tượng trong hệ thống.

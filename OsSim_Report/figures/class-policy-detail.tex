@@ -1,0 +1,47 @@
+% Detailed UML policy hierarchy and retained policy associations.
+\begin{tikzpicture}[x=1cm,y=1cm,font=\scriptsize,>=Stealth,
+  class/.style={draw=blue!55!black,fill=white,rounded corners=1pt,text width=2.0cm,minimum height=7mm,align=center,inner sep=2pt},
+  smallclass/.style={class,font=\tiny,text width=1.72cm,minimum height=8mm,inner sep=1pt},
+  intf/.style={class,fill=yellow!10,font=\scriptsize\itshape,text width=2.8cm},
+  abstract/.style={class,fill=blue!4,font=\scriptsize\itshape,text width=2.8cm},
+  group/.style={draw=blue!45!black,fill=none,rounded corners=2pt,line width=.65pt},
+  association/.style={line width=.65pt},
+  realization/.style={-{Triangle[open,length=2mm,width=2mm]},dashed,line width=.65pt},
+  generalization/.style={-{Triangle[open,length=2mm,width=2mm]},line width=.65pt}]
+\draw[group] (-12.35,-1.35) rectangle (1.55,4.65);
+\draw[group] (1.8,-1.35) rectangle (12.35,4.65);
+\node[font=\small\bfseries,fill=white,inner sep=2pt] at (-5.4,4.65) {CPU Scheduling policy};
+\node[font=\small\bfseries,fill=white,inner sep=2pt] at (7.05,4.65) {Virtual Memory policy};
+
+% CpuSchedulingModule retains policy instances by algorithm key.
+\node[class] (cpumodule) at (-10.25,3.65) {CpuSchedulingModule};
+\node[intf] (cpupolicyinterface) at (-5.25,3.65) {<<interface>>\\ICpuSchedulingPolicy};
+\draw[association] (cpumodule.east) -- node[above,font=\tiny,fill=white,inner sep=1pt]{policies field} (cpupolicyinterface.west);
+\node[abstract] (cpupolicybase) at (-5.25,2.25) {<<abstract>>\\CpuSchedulingPolicy};
+\draw[realization] (cpupolicybase.north) -- (cpupolicyinterface.south);
+
+\node[smallclass] (fcfs) at (-11.25,.35) {Fcfs\\SchedulingPolicy};
+\node[smallclass] (sjf) at (-9.30,.35) {Sjf\\SchedulingPolicy};
+\node[smallclass] (srtf) at (-7.35,.35) {Srtf\\SchedulingPolicy};
+\node[smallclass] (priority) at (-5.40,.35) {Priority\\SchedulingPolicy\\(preemptive)};
+\node[smallclass] (aging) at (-3.45,.35) {AgingPriority\\SchedulingPolicy};
+\node[smallclass] (rr) at (-1.50,.35) {RoundRobin\\SchedulingPolicy};
+\node[smallclass] (mlfq) at (.45,.35) {MlfqScheduling\\Policy};
+\foreach \child in {fcfs,sjf,srtf,priority,aging,rr,mlfq} {\draw (\child.north) -- ++(0,.5);}
+\draw (-11.25,1.25) -- (.45,1.25);
+\draw[generalization] (-5.25,1.25) -- (cpupolicybase.south);
+
+% VirtualMemoryModule retains the five policies through its dictionary.
+\node[class] (vmmodule) at (3.0,3.65) {VirtualMemoryModule};
+\node[intf] (vminterface) at (8.55,3.65) {<<interface>>\\IPageReplacementPolicy};
+\draw[association] (vmmodule.east) -- node[above,font=\tiny,fill=white,inner sep=1pt]{policies field} (vminterface.west);
+\node[smallclass] (fifo) at (2.85,.35) {FifoPage\\ReplacementPolicy};
+\node[smallclass] (lru) at (5.0,.35) {LruPage\\ReplacementPolicy};
+\node[smallclass] (optimal) at (7.15,.35) {OptimalPage\\ReplacementPolicy};
+\node[smallclass] (clock) at (9.30,.35) {ClockPage\\ReplacementPolicy};
+\node[smallclass] (eclock) at (11.45,.35) {EnhancedClock\\Page\\ReplacementPolicy};
+\foreach \child in {fifo,lru,optimal,clock,eclock} {\draw (\child.north) -- ++(0,.5);}
+\draw (2.85,1.25) -- (11.45,1.25);
+\draw[realization] (8.55,1.25) -- (vminterface.south);
+
+\end{tikzpicture}

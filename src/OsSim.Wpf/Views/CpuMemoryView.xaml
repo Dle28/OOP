@@ -16,7 +16,7 @@
         <!-- Compact Presets + Export bar -->
         <DockPanel Margin="0,0,0,6">
             <WrapPanel VerticalAlignment="Center">
-                <TextBlock Text="Mẫu:" FontSize="11" FontWeight="Bold" Foreground="{StaticResource MutedBrush}"
+                <TextBlock Text="Mẫu:" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource MutedBrush}"
                            VerticalAlignment="Center" Margin="2,0,6,0" />
                 <ItemsControl ItemsSource="{Binding Presets}">
                     <ItemsControl.ItemsPanel>
@@ -45,7 +45,7 @@
                             <DockPanel Margin="0,0,0,5">
                                 <TextBlock Text="Nhật ký truy cập trang (4 tổ hợp)" FontWeight="SemiBold" />
                                 <TextBlock DockPanel.Dock="Right" Text="{Binding Reference}" FontSize="10.5"
-                                           Foreground="{StaticResource AccentBrush}" TextTrimming="CharacterEllipsis" MaxWidth="360" />
+                                           Foreground="{DynamicResource AccentBrush}" TextTrimming="CharacterEllipsis" MaxWidth="360" />
                             </DockPanel>
                             <DataGrid ItemsSource="{Binding Log}" Height="200">
                                 <DataGrid.Columns>
@@ -70,7 +70,7 @@
                             <StackPanel>
                                 <TextBlock Text="Benchmark dựng trace trên bốn cỡ N" FontWeight="SemiBold" />
                                 <TextBlock Text="Tách biệt thời gian ảo (tick) và thời gian thực (trung vị ms sau warm-up)."
-                                           FontSize="11" Foreground="{StaticResource MutedBrush}" />
+                                           FontSize="11" Foreground="{DynamicResource MutedBrush}" />
                             </StackPanel>
                             <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
                                 <Button Content="Chạy benchmark" Command="{Binding RunBenchmarkCommand}" Margin="0,0,6,0" />

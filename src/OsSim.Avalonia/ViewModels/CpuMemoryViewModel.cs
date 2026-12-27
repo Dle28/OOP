@@ -317,11 +317,18 @@ public partial class CpuMemoryViewModel : ObservableObject, ISimulationAreaViewM
             var cfg = File.Exists(path) ? CpuMemoryFiles.ParseBenchmark(await File.ReadAllTextAsync(path)) : null;
             cfg ??= new CpuMemoryBenchmark([16, 32, 64, 128], 2026, 3, 4, 2, 0.25m);
             BenchmarkRows = await Task.Run(() => _study.Benchmark(cfg));
+            OnPropertyChanged(nameof(HasBenchmarkRows));
             Status = $"Benchmark xong ({BenchmarkRows.Count} dòng).";
         }
         catch (Exception ex) when (ex is IOException or JsonException or InvalidOperationException) { Status = ex.Message; }
         finally { Busy = false; }
     }
+
+    public bool HasBenchmarkRows => BenchmarkRows.Count > 0;
+
+    public string GetBenchmarkCsv() => CpuMemoryFiles.BenchmarkCsv(BenchmarkRows);
+
+    public void SetBenchmarkStatus(string message) => Status = message;
 
     private async Task RunWorkloadAsync(CpuMemoryScenario scenario)
     {

@@ -1,0 +1,109 @@
+% Detailed Class Diagram - Group B: CPU Scheduling & Virtual Memory Policies
+% Clean top-down inheritance/realization trees with central trunks (zero outer loops)
+\begin{tikzpicture}[
+  x=1cm, y=1cm, font=\scriptsize, >=Stealth,
+  umlbox/.style={
+    rectangle split, rectangle split parts=3,
+    draw=blue!55!black, fill=white, line width=0.6pt, rounded corners=1.2pt,
+    rectangle split part align={center,left,left},
+    inner sep=2pt, align=left
+  },
+  intf/.style={umlbox, fill=yellow!10, draw=orange!70!black},
+  abstr/.style={umlbox, fill=blue!6, draw=blue!65!black},
+  conc/.style={draw=blue!45!black, fill=white, line width=0.55pt, rounded corners=1pt,
+    minimum width=3.55cm, minimum height=0.60cm, inner sep=1.8pt, align=center, font=\scriptsize},
+  real/.style={-{Triangle[open,length=2mm,width=1.8mm]}, dashed, line width=0.6pt},
+  gen/.style={-{Triangle[open,length=2mm,width=1.8mm]}, line width=0.65pt},
+  assoc/.style={-{Latex[length=1.8mm]}, line width=0.6pt},
+  trunk/.style={line width=0.65pt},
+  rtrunk/.style={dashed, line width=0.6pt}
+]
+% ==================== LEFT SIDE: CPU SCHEDULING ====================
+\node[umlbox, text width=5.0cm] (cpumod) at (-5.2, 0.3) {
+  \textbf{CpuSchedulingModule}
+  \nodepart{second}
+  - \_policies : IReadOnlyDict\textless CpuAlgorithm, ICpuPolicy\textgreater
+  \nodepart{third}
+  + Validate(CpuSchedulingInput)\\
+  + CreateSession(CpuSchedulingInput)
+};
+
+\node[intf, text width=5.4cm] (icpu) at (-5.2, -2.05) {
+  \textit{\textless\textless interface\textgreater\textgreater} \textbf{ICpuSchedulingPolicy}
+  \nodepart{second}
+  + Algorithm : CpuAlgorithm\\
+  + IsPreemptive / UsesRoundRobinQueue : bool
+  \nodepart{third}
+  + SelectNext(ready) : CpuProcessCandidate\\
+  + ShouldPreempt(running, bestReady) : bool
+};
+
+\node[abstr, text width=5.4cm] (abscpu) at (-5.2, -4.6) {
+  \textit{\{abstract\}} \textbf{CpuSchedulingPolicy}
+  \nodepart{second}
+  + Algorithm / IsPreemptive / UsesRRQueue
+  \nodepart{third}
+  + \textit{abstract} SelectNext(ready)\\
+  + \textit{virtual} ShouldPreempt(...) $\Rightarrow$ false\\
+  \# \textit{static} First(ready)
+};
+
+% 7 concrete CPU policies in clean symmetric 2-column + 1-center tree
+\node[conc] (c1) at (-7.45, -6.55) {FcfsSchedulingPolicy};
+\node[conc] (c2) at (-2.95, -6.55) {SjfSchedulingPolicy};
+\node[conc] (c3) at (-7.45, -7.45) {SrtfSchedulingPolicy};
+\node[conc] (c4) at (-2.95, -7.45) {PrioritySchedulingPolicy(bool)};
+\node[conc] (c5) at (-7.45, -8.35) {AgingPrioritySchedulingPolicy};
+\node[conc] (c6) at (-2.95, -8.35) {RoundRobinSchedulingPolicy};
+\node[conc] (c7) at (-5.20, -9.25) {MlfqSchedulingPolicy};
+
+\draw[assoc] (cpumod.south) -- (icpu.north) node[midway, right, font=\tiny] {uses};
+\draw[real]  (abscpu.north) -- (icpu.south);
+
+% Single clean central inheritance trunk (x=-5.20)
+\draw[gen]   (-5.20, -8.95) -- (abscpu.south);
+\draw[trunk] (c1.east) -- (-5.20, -6.55);
+\draw[trunk] (c2.west) -- (-5.20, -6.55);
+\draw[trunk] (c3.east) -- (-5.20, -7.45);
+\draw[trunk] (c4.west) -- (-5.20, -7.45);
+\draw[trunk] (c5.east) -- (-5.20, -8.35);
+\draw[trunk] (c6.west) -- (-5.20, -8.35);
+
+% Divider
+\draw[dashed, gray!50, line width=0.5pt] (0.0, 1.35) -- (0.0, -9.75);
+
+% ==================== RIGHT SIDE: VIRTUAL MEMORY ====================
+\node[umlbox, text width=5.0cm] (vmmod) at (5.2, 0.3) {
+  \textbf{VirtualMemoryModule}
+  \nodepart{second}
+  - \_policies : IReadOnlyDict\textless Alg, IPagePolicy\textgreater
+  \nodepart{third}
+  + Validate(VirtualMemoryInput)\\
+  + CreateSession(VirtualMemoryInput)
+};
+
+\node[intf, text width=5.4cm] (ipage) at (5.2, -2.05) {
+  \textit{\textless\textless interface\textgreater\textgreater} \textbf{IPageReplacementPolicy}
+  \nodepart{second}
+  + Algorithm : PageReplacementAlgorithm
+  \nodepart{third}
+  + SelectVictim(occupiedFrames,\\
+  \quad futurePageRefs, clockHand) : Decision
+};
+
+% 5 concrete Page Replacement policies in symmetric 2-column + 1-center tree
+\node[conc, minimum width=3.85cm] (m1) at (2.85, -4.65) {FifoPageReplacementPolicy};
+\node[conc, minimum width=3.85cm] (m2) at (7.55, -4.65) {LruPageReplacementPolicy};
+\node[conc, minimum width=3.85cm] (m3) at (2.85, -5.60) {OptimalPageReplacementPolicy};
+\node[conc, minimum width=3.85cm] (m4) at (7.55, -5.60) {ClockPageReplacementPolicy};
+\node[conc, minimum width=4.65cm] (m5) at (5.20, -6.55) {EnhancedClockPageReplacementPolicy};
+
+\draw[assoc] (vmmod.south) -- (ipage.north) node[midway, right, font=\tiny] {uses};
+
+% Single clean central dashed realization trunk (x=5.20)
+\draw[real]   (5.20, -6.25) -- (ipage.south);
+\draw[rtrunk] (m1.east) -- (5.20, -4.65);
+\draw[rtrunk] (m2.west) -- (5.20, -4.65);
+\draw[rtrunk] (m3.east) -- (5.20, -5.60);
+\draw[rtrunk] (m4.west) -- (5.20, -5.60);
+\end{tikzpicture}

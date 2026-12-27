@@ -259,6 +259,35 @@ public partial class CpuSchedulerViewModel : ObservableObject, ISimulationAreaVi
         CreateSimulation();
     }
 
+    public bool TryExportScenarioJson(out string? json, out string? error)
+    {
+        json = null;
+        if (!TryParse(out var input, out error)) { StatusText = error!; return false; }
+        json = ScenarioJsonFiles.SerializeCpu("CPU Scenario", input!);
+        return true;
+    }
+
+    public void ImportScenarioJson(string json)
+    {
+        var parsed = ScenarioJsonFiles.ParseCpu(json);
+        if (parsed.Error is not null || parsed.Input is null)
+        {
+            StatusText = parsed.Error?.Message ?? "Không đọc được kịch bản JSON.";
+            return;
+        }
+        SelectedAlgorithm = parsed.Input.Algorithm;
+        TimeQuantum = parsed.Input.TimeQuantum.ToString(CultureInfo.InvariantCulture);
+        ContextSwitchOverhead = parsed.Input.ContextSwitchOverhead.ToString(CultureInfo.InvariantCulture);
+        AgingInterval = parsed.Input.AgingInterval.ToString(CultureInfo.InvariantCulture);
+        MlfqQuantum0 = parsed.Input.MlfqQuantum0.ToString(CultureInfo.InvariantCulture);
+        MlfqQuantum1 = parsed.Input.MlfqQuantum1.ToString(CultureInfo.InvariantCulture);
+        ProcessInput = string.Join("\n", parsed.Input.Processes.Select(p =>
+            p.BurstSequence is { Count: > 1 } bs
+                ? $"{p.Id}, {p.ArrivalTime}, {p.BurstTime}, {p.Priority}, {string.Join(" ", bs)}"
+                : $"{p.Id}, {p.ArrivalTime}, {p.BurstTime}, {p.Priority}"));
+        CreateSimulation();
+    }
+
     [RelayCommand]
     private void SeekGanttSegment(CpuGanttItem item) => Playback.SeekToValue(s => s.Time, item.End);
 

@@ -1,0 +1,99 @@
+\chapter{Giả mã và độ phức tạp thuật toán}
+
+Phụ lục này tóm tắt giả mã, độ phức tạp và điều kiện biên của năm nhóm thuật toán tiêu
+biểu, nhất quán với mã nguồn tại commit \texttt{0ee686998df8d80f0fa61994136a1e7a9b065f01}
+và cơ sở lý thuyết trong \parencite{silberschatz-os-2018,coffman-system-deadlocks-1971}.
+Gọi $n$ là số tiến trình, $m$ là số loại tài nguyên, $k$ là độ dài chuỗi truy cập trang và
+$f$ là số khung trang vật lý.
+
+\section*{B.1. Lập lịch CPU: FCFS và Round Robin}
+\textbf{Đầu vào:} Tập tiến trình $(PID_i, arrival_i, burst_i)$, lượng tử $q > 0$ (với RR),
+chi phí chuyển ngữ cảnh $cs \ge 0$.\\
+\textbf{Đầu ra:} Chuỗi \texttt{CpuExecutionTick}, đoạn Gantt và chỉ số WT/TT/RT.\\
+\textbf{Giả mã rút gọn:}
+{\footnotesize\begin{verbatim}
+Khởi tạo clock = 0, readyQueue rỗng, remaining[i] = burst[i]
+Lặp cho đến khi mọi tiến trình hoàn tất:
+  Đưa các tiến trình có arrival[i] <= clock vào readyQueue
+  Nếu readyQueue rỗng: ghi tick Idle, tăng clock; tiếp tục
+  Chọn p ở đầu readyQueue; nếu đổi tiến trình thì cộng overhead cs
+  FCFS: chạy p đến khi remaining[p] = 0
+  RR:   chạy p tối đa min(q, remaining[p]) tick;
+        đưa tiến trình mới đến đúng biên trước khi xếp lại p vào cuối
+\end{verbatim}}
+\textbf{Độ phức tạp:} FCFS: $O(n \log n)$ để sắp xếp theo thời điểm đến; RR:
+$O(T + n \log n)$ theo tổng số tick $T$.\\
+\textbf{Điều kiện biên:} Từ chối \texttt{burst <= 0} hoặc \texttt{quantum <= 0}; giữ
+nguyên thứ tự ưu tiên tiến trình mới đến đúng lúc hết quantum.
+
+\section*{B.2. Thay thế trang: FIFO và LRU}
+\textbf{Đầu vào:} Chuỗi trang độ dài $k$, số khung trang $f > 0$, cấu hình TLB (tùy
+chọn).\\
+\textbf{Đầu ra:} Kết quả từng lượt truy cập (TLB hit / page-table hit / page fault) và
+trạng thái khung trang.\\
+\textbf{Giả mã rút gọn:}
+{\footnotesize\begin{verbatim}
+Khởi tạo frames (tối đa f), loadedOrder, lastAccessOrder
+Với mỗi page trong chuỗi truy cập tại bước t:
+  Nếu page có trong TLB: ghi TLB Hit; lastAccessOrder[page] = t
+  Ngược lại nếu page có trong frames:
+    ghi Page-Table Hit; lastAccessOrder[page] = t
+  Ngược lại (Page Fault):
+    Nếu số frame đang dùng == f:
+      FIFO: chọn nạn nhân có loadedOrder nhỏ nhất
+      LRU:  chọn nạn nhân có lastAccessOrder nhỏ nhất
+      Thay thế trang nạn nhân và cập nhật swap
+    Nạp page vào frame; gán loadedOrder = t, lastAccessOrder = t
+\end{verbatim}}
+\textbf{Độ phức tạp:} $O(k \cdot f)$ khi tìm nạn nhân tuyến tính trên danh sách frame (đủ
+nhanh cho quy mô mô phỏng).\\
+\textbf{Điều kiện biên:} Từ chối $f \le 0$; TLB hit không được đếm trùng thành page-table
+hit hoặc page fault.
+
+\section*{B.3. Thuật toán Banker (Safety Check \& Resource Request)}
+\textbf{Đầu vào:} Vector \texttt{Available[m]}, ma trận \texttt{Allocation[n,m]},
+\texttt{Max[n,m]}; vector \texttt{Request[m]} cho tiến trình $p$ (UC-08).\\
+\textbf{Đầu ra:} Trạng thái an toàn và \textit{safe sequence}; hoặc kết quả yêu cầu
+(\texttt{Granted}, \texttt{WaitForResources}, \texttt{WouldBeUnsafe},
+\texttt{InvalidInput}).\\
+\textbf{Giả mã rút gọn:}
+{\footnotesize\begin{verbatim}
+Need = Max - Allocation
+SafetyCheck(Work = Available, Finish = false[n]):
+  Lặp khi còn tiến trình i chưa xong và Need[i] <= Work:
+    Work = Work + Allocation[i]; Finish[i] = true
+    Thêm i vào safeSequence
+  Trả về (tất cả Finish[i] == true, safeSequence)
+
+TestRequest(p, Request):
+  Nếu Request < 0 hoặc Request > Need[p]: trả InvalidInput
+  Nếu Request > Available: trả WaitForResources
+  Tạo bản sao: Available' = Available - Request;
+    Allocation'[p] += Request; Need'[p] -= Request
+  Chạy SafetyCheck trên bản sao:
+    nếu an toàn trả Granted, ngược lại WouldBeUnsafe
+\end{verbatim}}
+\textbf{Độ phức tạp:} $O(n^2 \cdot m)$ cho bước kiểm tra an toàn.\\
+\textbf{Điều kiện biên:} Không làm thay đổi ma trận và phiên phát lại UC-07 gốc trong mọi
+nhánh kết quả của \texttt{TestRequest}.
+
+\section*{B.4. Đồng bộ hóa tiến trình (Producer--Consumer \& Dining Philosophers)}
+\textbf{Đầu vào:} Kịch bản, dung lượng buffer $B > 0$ hoặc số triết gia $n$, chế độ lấy
+đũa (\texttt{NaiveLeftFirst} hoặc \texttt{ResourceOrdering}).\\
+\textbf{Đầu ra:} Chuyển dịch trạng thái actor
+(\texttt{Ready}/\texttt{Blocked}/\texttt{Terminated}), hàng chờ semaphore và
+\textit{Wait-for Graph}.\\
+\textbf{Độ phức tạp:} Mỗi bước chọn actor và kiểm tra chu trình trên đồ thị chờ có độ phức
+tạp $O(V + E)$ (tuyến tính theo số actor và cạnh chờ).\\
+\textbf{Điều kiện biên:} Phân biệt cờ dừng \texttt{IsDeadlocked} (chưa hoàn tất và không
+còn actor Ready) với chu trình thực tế phát hiện trong \textit{Wait-for Graph}.
+
+\section*{B.5. Tích hợp CPU--Memory}
+\textbf{Đầu vào:} Workload $(PID, arrival, pages[])$, chính sách CPU, chính sách thay
+trang và \texttt{pageFaultPenalty} $\ge 0$.\\
+\textbf{Đầu ra:} Trace tích hợp, số \textit{hit/fault} và tổng thời gian ảo.\\
+\textbf{Nguyên lý:} Khi \texttt{penalty = 0}, module chạy \texttt{CpuSchedulingModule}
+trước, dùng \texttt{CpuPageTraceAdapter} ánh xạ từng \texttt{CpuExecutionTick} sang trang
+tiếp theo của đúng PID rồi đưa vào \texttt{VirtualMemoryModule}. Khi \texttt{penalty > 0},
+module chạy vòng mô phỏng ghép: tiến trình lỗi trang chuyển sang chờ đủ số tick phạt trong
+khi CPU vẫn có thể điều phối tiến trình Ready khác.

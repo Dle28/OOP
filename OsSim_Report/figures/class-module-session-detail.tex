@@ -1,0 +1,60 @@
+% Focused UML relations for simulation modules, sessions, playback, and CPU--Memory.
+\begin{tikzpicture}[x=1cm,y=1cm,font=\scriptsize,>=Stealth,
+  class/.style={draw=blue!55!black,fill=white,rounded corners=1pt,text width=2.25cm,minimum height=7mm,align=center,inner sep=2pt},
+  intf/.style={class,fill=yellow!10,font=\scriptsize\itshape,text width=2.8cm},
+  abstract/.style={class,fill=blue!4,font=\scriptsize\itshape},
+  group/.style={draw=blue!45!black,fill=none,rounded corners=2pt,line width=.65pt},
+  association/.style={line width=.65pt},
+  dependency/.style={-{Triangle[open,length=1.8mm,width=1.8mm]},dashed,line width=.6pt},
+  realization/.style={-{Triangle[open,length=2mm,width=2mm]},dashed,line width=.65pt},
+  generalization/.style={-{Triangle[open,length=2mm,width=2mm]},line width=.65pt},
+  composition/.style={-{Diamond[fill=black,length=2mm,width=2mm]},line width=.65pt}]
+\draw[group] (-8.2,-3.2) rectangle (7.9,5.0);
+\draw[group] (8.2,-3.2) rectangle (18.0,5.0);
+\node[font=\small\bfseries,fill=white,inner sep=2pt] at (-.15,5.0) {Module contract và triển khai};
+\node[font=\small\bfseries,fill=white,inner sep=2pt] at (13.1,5.0) {Session, playback và CPU--Memory};
+
+% The generic module contract has four direct implementations. Banker implements its specialized child interface.
+\node[intf] (imodule) at (.1,4.25) {<<interface>>\\ISimulationModule<TInput, TSnapshot>};
+\node[intf] (ibanker) at (3.5,4.25) {<<interface>>\\IBankerModule};
+\draw[generalization] (ibanker.west) -- (imodule.east);
+\node[class] (cpu) at (-6.5,2.3) {CpuSchedulingModule};
+\node[class] (sync) at (-3.2,2.3) {SynchronizationModule};
+\node[class] (banker) at (.1,2.3) {BankerModule};
+\node[class] (memory) at (3.5,2.3) {VirtualMemoryModule};
+\node[class] (coupled) at (6.7,2.3) {CpuMemoryModule};
+\draw[realization] (cpu.north) -- ++(0,.55) -| (imodule.south west);
+\draw[realization] (sync.north) -- ++(0,.8) -| (imodule.south);
+\draw[realization] (memory.north) -- ++(0,.8) -| (imodule.south east);
+\draw[realization] (coupled.north) -- ++(0,.55) -| (imodule.east);
+\draw[realization] (banker.north) -- (ibanker.south);
+\node[intf,text width=3.2cm,font=\tiny\itshape] (cpucontract) at (2.25,.3) {<<interface>>\\ISimulationModule<\\CpuSchedulingInput,\\CpuSimulationSnapshot>};
+\node[intf,text width=3.2cm,font=\tiny\itshape] (memcontract) at (5.75,.3) {<<interface>>\\ISimulationModule<\\VirtualMemoryInput,\\VirtualMemorySnapshot>};
+\draw[association] (coupled.south west) -- node[above,font=\tiny,fill=white,inner sep=1pt]{cpu} (cpucontract.north east);
+\draw[association] (coupled.south) -- node[right,font=\tiny,fill=white,inner sep=1pt]{memory} (memcontract.north);
+
+% Session realization and the one explicit owned history collection.
+\node[intf] (isession) at (13.1,4.25) {<<interface>>\\ISimulationSession<T>};
+\node[class] (timeline) at (10.5,2.3) {TimelineSimulation\\Session<T>};
+\node[class] (replay) at (15.5,2.3) {ReplayableSimulation\\Session<T>};
+\node[class] (transition) at (17.0,.35) {SimulationTransition<T>};
+\draw[realization] (timeline.north) -- (isession.south west);
+\draw[realization] (replay.north) -- (isession.south east);
+\draw[composition] (transition.west) -- (replay.east);
+\node[class] (controller) at (10.5,-.25) {PlaybackController<T>};
+\draw[association] (controller.east) -- ++(.35,0) |- (isession.west);
+
+% Representative module-to-session dependencies and the local adapter dependency.
+\draw[dependency] (cpu.south) -- ++(0,-.75) -| (timeline.south west);
+\draw[dependency] (sync.south) -- ++(0,-1.0) -| (replay.south west);
+\node[class] (adapter) at (6.7,-1.55) {CpuPageTraceAdapter};
+\draw[dependency] (coupled.south) -- (adapter.north);
+\node[class,text width=2.0cm] (workload) at (9.3,-2.65) {ProcessWorkload\\(record)};
+\node[class,text width=2.0cm] (scheduled) at (11.8,-2.65) {ScheduledPageAccess\\(record)};
+\node[class,text width=2.0cm] (processpage) at (14.3,-2.65) {ProcessPage\\(record)};
+\node[class,text width=2.0cm] (tick) at (16.8,-2.65) {CpuExecutionTick\\(record)};
+\draw[dependency] (adapter.east) -- (workload.west);
+\draw[dependency] (adapter.east) -- (scheduled.west);
+\draw[dependency] (adapter.east) -- (processpage.west);
+\draw[dependency] (adapter.east) -- (tick.west);
+\end{tikzpicture}

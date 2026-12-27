@@ -175,7 +175,10 @@
                     <StackPanel Spacing="9">
                         <Grid ColumnDefinitions="*,Auto">
                             <TextBlock Text="Benchmark thời gian ảo và trung vị thực (ms)" FontSize="13.5" FontWeight="Bold" VerticalAlignment="Center" />
-                            <Button Grid.Column="1" Content="Chạy benchmark" Command="{Binding RunBenchmarkCommand}" />
+                            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6">
+                                <Button Content="Chạy benchmark" Command="{Binding RunBenchmarkCommand}" />
+                                <Button Classes="secondary" Content="Xuất CSV…" Click="ExportBenchmarkCsv" IsEnabled="{Binding HasBenchmarkRows}" />
+                            </StackPanel>
                         </Grid>
                         <ItemsControl ItemsSource="{Binding BenchmarkRows}">
                             <ItemsControl.ItemTemplate>

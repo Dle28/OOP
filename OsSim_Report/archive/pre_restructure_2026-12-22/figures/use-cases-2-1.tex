@@ -1,0 +1,30 @@
+\begin{tikzpicture}[
+  usecase/.style={ellipse,draw=black!65,fill=blue!3,line width=0.45pt,minimum width=8.1cm,minimum height=0.82cm,text width=7.6cm,align=center,font=\small,inner sep=2pt},
+  boundary/.style={draw=black!65,rounded corners=2pt,line width=0.6pt},
+  association/.style={draw=black!55,line width=0.4pt}
+]
+\draw[boundary] (2.4,0.65) rectangle (11.35,-12.55);
+\node[font=\bfseries] at (6.875,0.78) {OS Simulation Studio};
+\coordinate (actor) at (1.2,-6.0);
+\draw[black,line width=0.7pt] (1.2,-5.15) circle (0.22);
+\draw[black,line width=0.7pt] (1.2,-5.37)--(1.2,-6.15);
+\draw[black,line width=0.7pt] (0.78,-5.7)--(1.62,-5.7);
+\draw[black,line width=0.7pt] (1.2,-6.15)--(0.82,-6.7);
+\draw[black,line width=0.7pt] (1.2,-6.15)--(1.58,-6.7);
+\node[align=center,font=\small] at (1.2,-7.0) {Người sử dụng};
+\foreach \y in {0,-1.05,-2.10,-3.15,-4.20,-5.25,-6.30,-7.35,-8.40,-9.45,-10.50,-11.55} {
+  \draw[association] (1.62,-5.7) -- (3.05,\y);
+}
+\node[usecase] at (7,-0.05) {UC-01  Cấu hình và chạy lập lịch CPU};
+\node[usecase] at (7,-1.10) {UC-02  Cấu hình và chạy mô phỏng đồng bộ};
+\node[usecase] at (7,-2.15) {UC-03  Theo dõi trạng thái đồng bộ};
+\node[usecase] at (7,-3.20) {UC-04  Đánh giá trạng thái Banker};
+\node[usecase] at (7,-4.25) {UC-05  Kiểm tra resource request};
+\node[usecase] at (7,-5.30) {UC-06  Chạy mô phỏng bộ nhớ ảo};
+\node[usecase] at (7,-6.35) {UC-07  Chạy mô phỏng tích hợp CPU--Memory};
+\node[usecase] at (7,-7.40) {UC-08  So sánh policy tích hợp};
+\node[usecase] at (7,-8.45) {UC-09  Quản lý scenario tích hợp};
+\node[usecase] at (7,-9.50) {UC-10  Điều khiển playback};
+\node[usecase] at (7,-10.55) {UC-11  Xuất kết quả tích hợp};
+\node[usecase] at (7,-11.60) {UC-12  Chạy benchmark};
+\end{tikzpicture}

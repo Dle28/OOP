@@ -372,6 +372,40 @@ public partial class SynchronizationViewModel : ObservableObject, ISimulationAre
         CreateSimulation();
     }
 
+    public bool TryExportScenarioJson(out string? json, out string? error)
+    {
+        error = null;
+        json = ScenarioJsonFiles.SerializeSynchronization("Synchronization Scenario", BuildInput());
+        return true;
+    }
+
+    public void ImportScenarioJson(string json)
+    {
+        var parsed = ScenarioJsonFiles.ParseSynchronization(json);
+        if (parsed.Error is not null || parsed.Input is null)
+        {
+            StatusText = parsed.Error?.Message ?? "Không đọc được kịch bản JSON.";
+            return;
+        }
+        var input = parsed.Input;
+        SelectedScenario = input.Scenario;
+        SelectedDiningMode = input.DiningMode;
+        BufferCapacity = input.BufferCapacity;
+        ProducerCount = input.ProducerCount;
+        ConsumerCount = input.ConsumerCount;
+        ItemsPerProducer = input.ItemsPerProducer;
+        ItemsPerConsumer = input.ItemsPerConsumer;
+        PhilosopherCount = input.PhilosopherCount;
+        MealsPerPhilosopher = input.MealsPerPhilosopher;
+        ReaderCount = input.ReaderCount;
+        WriterCount = input.WriterCount;
+        OperationsPerReader = input.OperationsPerReader;
+        OperationsPerWriter = input.OperationsPerWriter;
+        CustomerCount = input.CustomerCount;
+        WaitingChairs = input.WaitingChairs;
+        CreateSimulation();
+    }
+
     [RelayCommand]
     private void CreateSimulation()
     {

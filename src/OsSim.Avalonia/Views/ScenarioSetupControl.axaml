@@ -30,8 +30,15 @@
             <StackPanel Orientation="Horizontal" Spacing="8">
                 <CheckBox Content="Gồm I/O Burst" IsChecked="{Binding RandomIncludeIo}" />
                 <Button Classes="secondary" Content="Sinh ngẫu nhiên" Command="{Binding RandomizeProcessesCommand}" />
+                <Button Classes="secondary" Content="Mở JSON" Click="ImportCpuJson" />
+                <Button Classes="secondary" Content="Xuất JSON" Click="ExportCpuJson" />
             </StackPanel>
-            <StackPanel Orientation="Horizontal" Spacing="8"><Button Content="Áp dụng &amp; Tạo mô phỏng" Command="{Binding CreateSimulationCommand}" /><views:ConfigurationStatusBadge /></StackPanel>
+            <StackPanel Orientation="Horizontal" Spacing="8">
+                <Button Content="Áp dụng &amp; Tạo mô phỏng" Command="{Binding CreateSimulationCommand}" />
+                <Button Classes="secondary" Content="Mở JSON" Click="ImportSyncJson" />
+                <Button Classes="secondary" Content="Xuất JSON" Click="ExportSyncJson" />
+                <views:ConfigurationStatusBadge />
+            </StackPanel>
             <TextBlock Text="{Binding ConfigurationWarningText}" FontSize="11" Foreground="{DynamicResource WarningBrush}" TextWrapping="Wrap" />
             <TextBlock Text="{Binding AppliedConfigurationSummary}" FontSize="10.5" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" />
             <TextBlock Text="{Binding ConfigurationChangesSummary}" FontSize="10.5" Foreground="{DynamicResource WarningBrush}" TextWrapping="Wrap" />
@@ -84,7 +91,12 @@
                     <StackPanel Width="130" Margin="0,0,8,6"><TextBlock Text="Waiting chairs (slot)" FontSize="10.5" /><TextBox Text="{Binding WaitingChairs}" ToolTip.Tip="Số ghế chờ hữu hạn, không bao gồm ghế đang được phục vụ." /></StackPanel>
                 </WrapPanel>
             </StackPanel>
-            <StackPanel Orientation="Horizontal" Spacing="8"><Button Content="Áp dụng &amp; Tạo mô phỏng" Command="{Binding CreateSimulationCommand}" /><views:ConfigurationStatusBadge /></StackPanel>
+            <StackPanel Orientation="Horizontal" Spacing="8">
+                <Button Content="Áp dụng &amp; Tạo mô phỏng" Command="{Binding CreateSimulationCommand}" />
+                <Button Classes="secondary" Content="Mở JSON" Click="ImportSyncJson" />
+                <Button Classes="secondary" Content="Xuất JSON" Click="ExportSyncJson" />
+                <views:ConfigurationStatusBadge />
+            </StackPanel>
             <TextBlock Text="{Binding ConfigurationWarningText}" FontSize="11" Foreground="{DynamicResource WarningBrush}" TextWrapping="Wrap" />
             <TextBlock Text="{Binding AppliedConfigurationSummary}" FontSize="10.5" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" />
             <TextBlock Text="{Binding ConfigurationChangesSummary}" FontSize="10.5" Foreground="{DynamicResource WarningBrush}" TextWrapping="Wrap" />
@@ -116,8 +128,15 @@
             <StackPanel Orientation="Horizontal" Spacing="8">
                 <CheckBox Content="Locality of Reference" IsChecked="{Binding RandomLocality}" />
                 <Button Classes="secondary" Content="Sinh chuỗi" Command="{Binding RandomizeTraceCommand}" />
+                <Button Classes="secondary" Content="Mở JSON" Click="ImportMemoryJson" />
+                <Button Classes="secondary" Content="Xuất JSON" Click="ExportMemoryJson" />
             </StackPanel>
-            <StackPanel Orientation="Horizontal" Spacing="8"><Button Content="Áp dụng &amp; Tạo mô phỏng" Command="{Binding CreateSimulationCommand}" /><views:ConfigurationStatusBadge /></StackPanel>
+            <StackPanel Orientation="Horizontal" Spacing="8">
+                <Button Content="Áp dụng &amp; Tạo mô phỏng" Command="{Binding CreateSimulationCommand}" />
+                <Button Classes="secondary" Content="Mở JSON" Click="ImportSyncJson" />
+                <Button Classes="secondary" Content="Xuất JSON" Click="ExportSyncJson" />
+                <views:ConfigurationStatusBadge />
+            </StackPanel>
             <TextBlock Text="{Binding ConfigurationWarningText}" FontSize="11" Foreground="{DynamicResource WarningBrush}" TextWrapping="Wrap" />
             <TextBlock Text="{Binding AppliedConfigurationSummary}" FontSize="10.5" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" />
             <TextBlock Text="{Binding ConfigurationChangesSummary}" FontSize="10.5" Foreground="{DynamicResource WarningBrush}" TextWrapping="Wrap" />
@@ -186,8 +205,15 @@
                 <Button Classes="chip" Content="+ Thêm dòng" Command="{Binding AddMatrixRowCommand}" />
                 <CheckBox Content="Ưu tiên Safe" IsChecked="{Binding RandomPreferSafe}" />
                 <Button Classes="secondary" Content="Sinh ma trận" Command="{Binding RandomizeMatrixCommand}" />
+                <Button Classes="secondary" Content="Mở JSON" Click="ImportBankerJson" />
+                <Button Classes="secondary" Content="Xuất JSON" Click="ExportBankerJson" />
             </StackPanel>
-            <StackPanel Orientation="Horizontal" Spacing="8"><Button Content="Áp dụng &amp; Tạo mô phỏng" Command="{Binding CreateSimulationCommand}" /><views:ConfigurationStatusBadge /></StackPanel>
+            <StackPanel Orientation="Horizontal" Spacing="8">
+                <Button Content="Áp dụng &amp; Tạo mô phỏng" Command="{Binding CreateSimulationCommand}" />
+                <Button Classes="secondary" Content="Mở JSON" Click="ImportSyncJson" />
+                <Button Classes="secondary" Content="Xuất JSON" Click="ExportSyncJson" />
+                <views:ConfigurationStatusBadge />
+            </StackPanel>
             <TextBlock Text="{Binding ConfigurationWarningText}" FontSize="11" Foreground="{DynamicResource WarningBrush}" TextWrapping="Wrap" />
             <TextBlock Text="{Binding AppliedConfigurationSummary}" FontSize="10.5" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" />
             <TextBlock Text="{Binding ConfigurationChangesSummary}" FontSize="10.5" Foreground="{DynamicResource WarningBrush}" TextWrapping="Wrap" />

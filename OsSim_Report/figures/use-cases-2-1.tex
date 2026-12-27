@@ -1,0 +1,30 @@
+\begin{tikzpicture}[
+  font=\small,
+  actor/.style={draw, line width=.7pt},
+  usecase/.style={ellipse, draw=black!70, fill=blue!3, line width=.7pt,
+                  minimum width=9.4cm, minimum height=.72cm, align=center},
+  boundary/.style={draw=black!65, rounded corners=2pt, line width=.8pt}
+]
+% UML system boundary with breathing room around every use-case oval
+\draw[boundary] (2.2,-.48) rectangle (14.4,8.15);
+\node[anchor=north west, fill=white, inner sep=2pt, font=\bfseries] at (2.38,8.15) {OS Simulation Studio};
+% Primary external actor
+\draw[actor] (.85,4.0) circle (.22);
+\draw[actor] (.85,3.78) -- (.85,3.1);
+\draw[actor] (.45,3.55) -- (1.25,3.55);
+\draw[actor] (.85,3.1) -- (.48,2.55);
+\draw[actor] (.85,3.1) -- (1.22,2.55);
+\node[align=center, font=\small] at (.85,2.24) {Người dùng};
+% Each association connects the actor directly to one use case.
+\foreach \y in {7.45,6.42,5.39,4.36,3.33,2.30,1.27,.24} {
+  \draw[line width=.65pt] (1.28,3.55) -- (3.7,\y);
+}
+\node[usecase] at (8.4,7.45) {UC-01\quad Mô phỏng lập lịch CPU};
+\node[usecase] at (8.4,6.42) {UC-02\quad So sánh thuật toán lập lịch CPU};
+\node[usecase] at (8.4,5.39) {UC-03\quad Mô phỏng quản lý bộ nhớ ảo};
+\node[usecase] at (8.4,4.36) {UC-04\quad Mô phỏng tích hợp CPU--Memory};
+\node[usecase] at (8.4,3.33) {UC-05\quad Mô phỏng Producer--Consumer};
+\node[usecase] at (8.4,2.30) {UC-06\quad Mô phỏng Dining Philosophers};
+\node[usecase] at (8.4,1.27) {UC-07\quad Kiểm tra trạng thái an toàn bằng Banker};
+\node[usecase] at (8.4,.24) {UC-08\quad Kiểm tra yêu cầu cấp phát tài nguyên};
+\end{tikzpicture}

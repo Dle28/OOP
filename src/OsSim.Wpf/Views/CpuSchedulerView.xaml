@@ -6,7 +6,7 @@
     <StackPanel>
         <!-- Quick Preset Chips (1-click switching) -->
         <WrapPanel Margin="0,0,0,6" VerticalAlignment="Center">
-            <TextBlock Text="Mẫu:" FontSize="11" FontWeight="Bold" Foreground="{StaticResource MutedBrush}"
+            <TextBlock Text="Mẫu:" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource MutedBrush}"
                        VerticalAlignment="Center" Margin="2,0,6,0" />
             <ItemsControl ItemsSource="{Binding Presets}">
                 <ItemsControl.ItemsPanel>
@@ -37,7 +37,7 @@
                                 <ColumnDefinition Width="1.2*" />
                             </Grid.ColumnDefinitions>
 
-                            <Border Width="44" Height="44" CornerRadius="22" Background="{StaticResource PrimaryBrush}"
+                            <Border Width="44" Height="44" CornerRadius="22" Background="{DynamicResource PrimaryBrush}"
                                     RenderTransformOrigin="0.5,0.5"
                                     animations:PulseAnimation.PulseVersion="{Binding CpuPulseVersion}">
                                 <Border.RenderTransform><ScaleTransform /></Border.RenderTransform>
@@ -46,15 +46,15 @@
                             </Border>
 
                             <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="12,0">
-                                <TextBlock Text="LÕI XỬ LÝ" FontSize="9.5" FontWeight="Bold" Foreground="{StaticResource MutedBrush}" />
+                                <TextBlock Text="LÕI XỬ LÝ" FontSize="9.5" FontWeight="Bold" Foreground="{DynamicResource MutedBrush}" />
                                 <TextBlock Text="{Binding RunningProcessStatus}" FontSize="14.5" FontWeight="SemiBold" />
                             </StackPanel>
 
                             <StackPanel Grid.Column="2" VerticalAlignment="Center" Margin="8,0,0,0">
                                 <DockPanel Margin="0,0,0,3">
-                                    <TextBlock Text="READY QUEUE" FontSize="9.5" FontWeight="Bold" Foreground="{StaticResource MutedBrush}" />
+                                    <TextBlock Text="READY QUEUE" FontSize="9.5" FontWeight="Bold" Foreground="{DynamicResource MutedBrush}" />
                                     <TextBlock DockPanel.Dock="Right" Text="{Binding ReadyQueueStatus}" FontSize="10"
-                                               Foreground="{StaticResource MutedBrush}" />
+                                               Foreground="{DynamicResource MutedBrush}" />
                                 </DockPanel>
                                 <ItemsControl ItemsSource="{Binding ReadyQueue}">
                                     <ItemsControl.ItemsPanel>
@@ -64,7 +64,7 @@
                                         <DataTemplate>
                                             <Border Style="{StaticResource CpuReadyQueueBadgeStyle}" CornerRadius="6" Padding="7,3" Margin="2">
                                                 <StackPanel Orientation="Horizontal">
-                                                    <TextBlock Text="{Binding QueuePosition}" FontSize="9.5" Foreground="{StaticResource MutedBrush}" Margin="0,0,4,0" />
+                                                    <TextBlock Text="{Binding QueuePosition}" FontSize="9.5" Foreground="{DynamicResource MutedBrush}" Margin="0,0,4,0" />
                                                     <TextBlock Text="{Binding Id}" FontSize="11.5" FontWeight="Bold" />
                                                 </StackPanel>
                                             </Border>
@@ -81,7 +81,7 @@
                             <DockPanel Margin="2,0,2,6">
                                 <TextBlock Text="Tiến trình" FontWeight="SemiBold" />
                                 <TextBlock DockPanel.Dock="Right" Text="Tiến độ CPU burst · P = ưu tiên · Q = hàng MLFQ"
-                                           FontSize="10.5" Foreground="{StaticResource MutedBrush}" />
+                                           FontSize="10.5" Foreground="{DynamicResource MutedBrush}" />
                             </DockPanel>
                             <ItemsControl ItemsSource="{Binding ProcessStates}">
                                 <ItemsControl.ItemsPanel>
@@ -98,14 +98,14 @@
                                                 <DockPanel>
                                                     <TextBlock Text="{Binding Id}" FontWeight="Bold" />
                                                     <TextBlock DockPanel.Dock="Right" Text="{Binding StateLabel}" FontSize="10.5"
-                                                               Foreground="{StaticResource MutedBrush}" />
+                                                               Foreground="{DynamicResource MutedBrush}" />
                                                 </DockPanel>
                                                 <ProgressBar Minimum="0" Maximum="100"
                                                              Style="{StaticResource CpuProgressBarStyle}"
                                                              animations:ProgressValueAnimation.TargetValue="{Binding ProgressPercent}"
                                                              Margin="0,6,0,4" />
                                                 <TextBlock Text="{Binding RemainingLabel}" FontSize="10.5"
-                                                           Foreground="{StaticResource MutedBrush}" />
+                                                           Foreground="{DynamicResource MutedBrush}" />
                                             </StackPanel>
                                         </Border>
                                     </DataTemplate>
@@ -120,15 +120,15 @@
                             <DockPanel Margin="2,0,2,4">
                                 <TextBlock Text="Biểu đồ Gantt · bấm đoạn để tua" FontWeight="SemiBold" />
                                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
-                                    <Rectangle Width="9" Height="9" RadiusX="2" RadiusY="2" Fill="{StaticResource WarningSoftBrush}"
-                                               Stroke="{StaticResource WarningBrush}" Margin="0,0,3,0" />
-                                    <TextBlock Text="CS" FontSize="10" Foreground="{StaticResource MutedBrush}" Margin="0,0,8,0" />
+                                    <Rectangle Width="9" Height="9" RadiusX="2" RadiusY="2" Fill="{DynamicResource WarningSoftBrush}"
+                                               Stroke="{DynamicResource WarningBrush}" Margin="0,0,3,0" />
+                                    <TextBlock Text="CS" FontSize="10" Foreground="{DynamicResource MutedBrush}" Margin="0,0,8,0" />
                                     <Rectangle Width="9" Height="9" RadiusX="2" RadiusY="2" Fill="#E6EFFB"
                                                Stroke="#5C85C2" Margin="0,0,3,0" />
-                                    <TextBlock Text="I/O" FontSize="10" Foreground="{StaticResource MutedBrush}" Margin="0,0,8,0" />
+                                    <TextBlock Text="I/O" FontSize="10" Foreground="{DynamicResource MutedBrush}" Margin="0,0,8,0" />
                                     <Rectangle Width="9" Height="9" RadiusX="2" RadiusY="2" Fill="#E8EDF2"
-                                               Stroke="{StaticResource BorderBrushSoft}" Margin="0,0,3,0" />
-                                    <TextBlock Text="Rỗi" FontSize="10" Foreground="{StaticResource MutedBrush}" />
+                                               Stroke="{DynamicResource BorderBrushSoft}" Margin="0,0,3,0" />
+                                    <TextBlock Text="Rỗi" FontSize="10" Foreground="{DynamicResource MutedBrush}" />
                                 </StackPanel>
                             </DockPanel>
                             <views:CpuTimelineGantt Segments="{Binding GanttSegments}"

@@ -1,0 +1,35 @@
+@startuml
+left to right direction
+skinparam packageStyle rectangle
+skinparam usecase {
+  BackgroundColor #F8F9FD
+  BorderColor #5148D8
+}
+actor "Người sử dụng" as User
+rectangle "OS Simulation Studio" {
+  usecase "UC-01\nCấu hình và chạy lập lịch CPU" as UC01
+  usecase "UC-02\nCấu hình và chạy mô phỏng đồng bộ" as UC02
+  usecase "UC-03\nTheo dõi trạng thái đồng bộ" as UC03
+  usecase "UC-04\nĐánh giá trạng thái Banker" as UC04
+  usecase "UC-05\nKiểm tra resource request" as UC05
+  usecase "UC-06\nChạy mô phỏng bộ nhớ ảo" as UC06
+  usecase "UC-07\nChạy mô phỏng tích hợp CPU-Memory" as UC07
+  usecase "UC-08\nSo sánh policy tích hợp" as UC08
+  usecase "UC-09\nQuản lý scenario tích hợp" as UC09
+  usecase "UC-10\nĐiều khiển playback" as UC10
+  usecase "UC-11\nXuất kết quả tích hợp" as UC11
+  usecase "UC-12\nChạy benchmark" as UC12
+}
+User -- UC01
+User -- UC02
+User -- UC03
+User -- UC04
+User -- UC05
+User -- UC06
+User -- UC07
+User -- UC08
+User -- UC09
+User -- UC10
+User -- UC11
+User -- UC12
+@enduml

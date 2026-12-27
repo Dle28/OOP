@@ -1,0 +1,267 @@
+{
+  "CreatedUtc": "2026-12-23T19:23:57.4389964+00:00",
+  "SourceConfiguration": "{\n  \u0022sizes\u0022: [32, 64, 128, 256],\n  \u0022seed\u0022: 4090,\n  \u0022repetitions\u0022: 7,\n  \u0022frames\u0022: 4,\n  \u0022quantum\u0022: 2,\n  \u0022contextSwitchOverhead\u0022: 0.25\n}\n",
+  "Settings": {
+    "Sizes": [
+      32,
+      64,
+      128,
+      256
+    ],
+    "Seed": 4090,
+    "Repetitions": 7,
+    "Frames": 4,
+    "Quantum": 2,
+    "ContextSwitchOverhead": 0.25,
+    "IsValid": true
+  },
+  "Measurement": "CpuMemoryStudy.Benchmark reports median wall-clock elapsed time around CpuMemoryModule.CreateSession only; StepForward playback and GUI rendering are outside the measured interval.",
+  "Runtime": "10.0.16",
+  "OperatingSystem": "Ubuntu 26.04.1 LTS",
+  "ProcessorCount": 4,
+  "BenchmarkRows": [
+    {
+      "N": 32,
+      "Scheduling": 0,
+      "Replacement": 0,
+      "VirtualTime": 32.25,
+      "PageFaults": 14,
+      "MedianMilliseconds": 0.3159
+    },
+    {
+      "N": 32,
+      "Scheduling": 0,
+      "Replacement": 1,
+      "VirtualTime": 32.25,
+      "PageFaults": 16,
+      "MedianMilliseconds": 0.3193
+    },
+    {
+      "N": 32,
+      "Scheduling": 5,
+      "Replacement": 0,
+      "VirtualTime": 35.75,
+      "PageFaults": 24,
+      "MedianMilliseconds": 0.3713
+    },
+    {
+      "N": 32,
+      "Scheduling": 5,
+      "Replacement": 1,
+      "VirtualTime": 35.75,
+      "PageFaults": 24,
+      "MedianMilliseconds": 0.4003
+    },
+    {
+      "N": 64,
+      "Scheduling": 0,
+      "Replacement": 0,
+      "VirtualTime": 64.25,
+      "PageFaults": 25,
+      "MedianMilliseconds": 0.8117
+    },
+    {
+      "N": 64,
+      "Scheduling": 0,
+      "Replacement": 1,
+      "VirtualTime": 64.25,
+      "PageFaults": 25,
+      "MedianMilliseconds": 0.8082
+    },
+    {
+      "N": 64,
+      "Scheduling": 5,
+      "Replacement": 0,
+      "VirtualTime": 71.75,
+      "PageFaults": 44,
+      "MedianMilliseconds": 1.0138
+    },
+    {
+      "N": 64,
+      "Scheduling": 5,
+      "Replacement": 1,
+      "VirtualTime": 71.75,
+      "PageFaults": 42,
+      "MedianMilliseconds": 1.0616
+    },
+    {
+      "N": 128,
+      "Scheduling": 0,
+      "Replacement": 0,
+      "VirtualTime": 128.25,
+      "PageFaults": 52,
+      "MedianMilliseconds": 1.6514
+    },
+    {
+      "N": 128,
+      "Scheduling": 0,
+      "Replacement": 1,
+      "VirtualTime": 128.25,
+      "PageFaults": 49,
+      "MedianMilliseconds": 1.6199
+    },
+    {
+      "N": 128,
+      "Scheduling": 5,
+      "Replacement": 0,
+      "VirtualTime": 143.75,
+      "PageFaults": 88,
+      "MedianMilliseconds": 2.1296
+    },
+    {
+      "N": 128,
+      "Scheduling": 5,
+      "Replacement": 1,
+      "VirtualTime": 143.75,
+      "PageFaults": 87,
+      "MedianMilliseconds": 2.1586
+    },
+    {
+      "N": 256,
+      "Scheduling": 0,
+      "Replacement": 0,
+      "VirtualTime": 256.25,
+      "PageFaults": 89,
+      "MedianMilliseconds": 3.7985
+    },
+    {
+      "N": 256,
+      "Scheduling": 0,
+      "Replacement": 1,
+      "VirtualTime": 256.25,
+      "PageFaults": 98,
+      "MedianMilliseconds": 3.9126
+    },
+    {
+      "N": 256,
+      "Scheduling": 5,
+      "Replacement": 0,
+      "VirtualTime": 287.75,
+      "PageFaults": 183,
+      "MedianMilliseconds": 5.9379
+    },
+    {
+      "N": 256,
+      "Scheduling": 5,
+      "Replacement": 1,
+      "VirtualTime": 287.75,
+      "PageFaults": 181,
+      "MedianMilliseconds": 4.9784
+    }
+  ],
+  "IndependentReferences": {
+    "Fcfs": {
+      "Input": [
+        {
+          "Pid": "P0",
+          "Arrival": 0,
+          "Burst": 3
+        },
+        {
+          "Pid": "P1",
+          "Arrival": 1,
+          "Burst": 2
+        },
+        {
+          "Pid": "P2",
+          "Arrival": 2,
+          "Burst": 1
+        }
+      ],
+      "Gantt": [
+        {
+          "ProcessId": "P0",
+          "Start": 0,
+          "End": 3,
+          "Kind": 0,
+          "Duration": 3,
+          "IsIdle": false,
+          "IsContextSwitch": false,
+          "IsIoWait": false
+        },
+        {
+          "ProcessId": "P1",
+          "Start": 3,
+          "End": 5,
+          "Kind": 0,
+          "Duration": 2,
+          "IsIdle": false,
+          "IsContextSwitch": false,
+          "IsIoWait": false
+        },
+        {
+          "ProcessId": "P2",
+          "Start": 5,
+          "End": 6,
+          "Kind": 0,
+          "Duration": 1,
+          "IsIdle": false,
+          "IsContextSwitch": false,
+          "IsIoWait": false
+        }
+      ],
+      "Metrics": {
+        "Processes": [
+          {
+            "ProcessId": "P0",
+            "CompletionTime": 3,
+            "TurnaroundTime": 3,
+            "WaitingTime": 0,
+            "ResponseTime": 0
+          },
+          {
+            "ProcessId": "P1",
+            "CompletionTime": 5,
+            "TurnaroundTime": 4,
+            "WaitingTime": 2,
+            "ResponseTime": 2
+          },
+          {
+            "ProcessId": "P2",
+            "CompletionTime": 6,
+            "TurnaroundTime": 4,
+            "WaitingTime": 3,
+            "ResponseTime": 3
+          }
+        ],
+        "AverageTurnaroundTime": 3.6666666666666665,
+        "AverageWaitingTime": 1.6666666666666667,
+        "AverageResponseTime": 1.6666666666666667,
+        "CpuUtilizationPercent": 100,
+        "ContextSwitchCount": 2,
+        "ContextSwitchTime": 0
+      }
+    },
+    "VirtualMemory": {
+      "References": [
+        1,
+        2,
+        3,
+        1,
+        4,
+        2
+      ],
+      "Frames": 3,
+      "Policies": [
+        {
+          "Algorithm": "Fifo",
+          "PageFaults": 4,
+          "Frames": [
+            4,
+            2,
+            3
+          ]
+        },
+        {
+          "Algorithm": "Lru",
+          "PageFaults": 5,
+          "Frames": [
+            1,
+            4,
+            2
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,82 @@
+% Detailed Class Diagram - Group D: CPU-Memory Integration
+\begin{tikzpicture}[
+  x=1cm, y=1cm, font=\scriptsize, >=Stealth,
+  umlbox/.style={
+    rectangle split, rectangle split parts=3,
+    draw=blue!55!black, fill=white, line width=0.65pt, rounded corners=1.2pt,
+    rectangle split part align={center,left,left},
+    inner sep=2pt, align=left
+  },
+  appbox/.style={umlbox, fill=green!5, draw=green!45!black},
+  rec/.style={umlbox, fill=gray!6, draw=black!60},
+  helper/.style={umlbox, fill=purple!5, draw=purple!55!black},
+  assoc/.style={-{Latex[length=1.8mm]}, line width=0.6pt},
+  dep/.style={-{Triangle[open,length=1.7mm,width=1.5mm]}, dashed, line width=0.55pt}
+]
+% Application Layer
+\node[appbox, text width=5.6cm] (study) at (-4.3, 0.2) {
+  \textbf{CpuMemoryStudy} {\tiny (OsSim.Application)}
+  \nodepart{second}
+  - module : ISimulationModule\textless CpuMemIn, CpuMemSnap\textgreater
+  \nodepart{third}
+  + Compare(CpuMemoryWorkload) : StudyResult\\
+  + Benchmark(CpuMemoryBenchmark) : IReadOnlyList
+};
+
+\node[rec, text width=5.2cm] (cmp) at (3.6, 0.2) {
+  \textit{\textless\textless record\textgreater\textgreater} \textbf{CpuMemoryComparison}
+  \nodepart{second}
+  + Runs : IReadOnlyList\textless CpuMemoryRun\textgreater\\
+  + StepCount : int
+  \nodepart{third}
+  + CreatePlayback() : ISimulationSession
+};
+
+% Integration Module (Domain)
+\node[umlbox, text width=6.1cm] (cmmod) at (0, -3.1) {
+  \textbf{CpuMemoryModule} {\tiny (OsSim.Domain.CpuMemory)}
+  \nodepart{second}
+  - cpu : ISimulationModule\textless CpuIn, CpuSnap\textgreater\\
+  - memory : ISimulationModule\textless VmIn, VmSnap\textgreater\\
+  + MaxAccessCount = 1024
+  \nodepart{third}
+  + Validate(CpuMemoryInput) : ValidationResult\\
+  + CreateSession(CpuMemoryInput)\\
+  - CreatePenalizedSession(...) {\tiny (penalty \textgreater\ 0)}
+};
+
+% Collaborators
+\node[helper, text width=5.1cm] (adapter) at (-5.2, -6.5) {
+  \textit{\textless\textless internal\textgreater\textgreater} \textbf{CpuPageTraceAdapter}
+  \nodepart{second}
+  - \_addresses : Dictionary\textless ProcessPage, ulong\textgreater\\
+  - \_pages : List\textless ProcessPage\textgreater
+  \nodepart{third}
+  + Translate(cpuSession, processes)\\
+  + Decode(address : ulong) : ProcessPage
+};
+
+\node[umlbox, text width=4.1cm] (cpumod) at (0.4, -6.5) {
+  \textbf{CpuSchedulingModule}
+  \nodepart{second}
+  \textit{via ISimulationModule}
+  \nodepart{third}
+  + CreateSession(CpuIn)
+};
+
+\node[umlbox, text width=4.1cm] (vmmod) at (5.3, -6.5) {
+  \textbf{VirtualMemoryModule}
+  \nodepart{second}
+  \textit{via ISimulationModule}
+  \nodepart{third}
+  + CreateSession(VmIn)
+};
+
+% Relationships (separate anchors on CpuMemoryModule.south for clarity)
+\draw[assoc] (study.south) -- ++(0,-0.6) -| ([xshift=-1.6cm]cmmod.north);
+\draw[dep]   (study.east) -- (cmp.west) node[midway, above, font=\tiny] {builds};
+\draw[dep]   ([xshift=-1.9cm]cmmod.south) -- ++(0,-0.55) -| (adapter.north)
+  node[pos=0.25, above, font=\tiny] {penalty = 0};
+\draw[assoc] ([xshift=0.4cm]cmmod.south) -- (cpumod.north);
+\draw[assoc] ([xshift=2.1cm]cmmod.south) -- ++(0,-0.55) -| (vmmod.north);
+\end{tikzpicture}

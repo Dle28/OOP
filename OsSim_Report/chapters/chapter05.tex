@@ -1,0 +1,270 @@
+\chapter{Kiểm thử và đánh giá hệ thống}
+
+\section{Kế hoạch kiểm thử}\label{sec:test-plan}
+Hoạt động kiểm thử được thực hiện nhằm đánh giá tính đúng đắn, tính ổn định và khả năng
+đáp ứng các chức năng của OS Simulation Studio, tập trung vào bốn nội dung chính:
+\begin{itemize}\setlength{\itemsep}{4pt}
+  \item \textbf{Kiểm thử thành phần:} Kiểm tra các module thuật toán, cơ chế quản lý phiên
+    mô phỏng và các chức năng xử lý dùng chung.
+  \item \textbf{Kiểm chứng thuật toán:} Sử dụng các bộ dữ liệu xác định để so sánh kết
+    quả mô phỏng với kết quả mong đợi, đồng thời kiểm tra những trường hợp đầu vào không
+    hợp lệ.
+  \item \textbf{Kiểm thử chức năng:} Đánh giá các chức năng theo tám Use Case, bao gồm
+    thiết lập cấu hình, thực hiện mô phỏng, điều khiển và quan sát kết quả.
+  \item \textbf{Đánh giá hiệu năng:} Thực hiện các phép đo trên những bộ dữ liệu có kích
+    thước khác nhau để đánh giá thời gian xử lý của hệ thống.
+\end{itemize}
+
+\section{Kiểm thử các thành phần}
+Phần lõi mô phỏng và các dịch vụ điều phối dùng chung được kiểm thử độc lập với giao
+diện, tập trung vào:
+\begin{itemize}\setlength{\itemsep}{3pt}
+  \item Diễn biến mô phỏng và trạng thái các đối tượng theo từng bước.
+  \item Kiểm tra dữ liệu đầu vào không hợp lệ trước khi tạo phiên mới.
+  \item Đánh giá an toàn tài nguyên và tính nhất quán dữ liệu giữa các bước chạy.
+\end{itemize}
+
+\subsection{Kết quả Unit Test}
+Bảng~\ref{tab:unit-test-summary} tổng hợp kết quả thực thi các nhóm kiểm thử tự động của
+lõi mô phỏng và các dịch vụ dùng chung.
+
+{\small\setlength{\LTleft}{0pt}\setlength{\LTright}{0pt}\setlength{\LTpre}{6pt}\setlength{\LTpost}{4pt}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{\dimexpr\textwidth-4.8cm-10\tabcolsep-6\arrayrulewidth\relax}|>{\raggedleft\arraybackslash}p{1.2cm}|>{\raggedleft\arraybackslash}p{1.2cm}|>{\raggedleft\arraybackslash}p{1.2cm}|>{\raggedleft\arraybackslash}p{1.2cm}|}
+\hline
+\textbf{Nhóm test} & \textbf{Tổng} & \textbf{PASS} & \textbf{FAIL} & \textbf{SKIP}\\\hline
+\endfirsthead
+\hline
+\endhead
+\endfoot
+\caption{Tổng hợp kết quả Unit Test}\label{tab:unit-test-summary}\\
+\endlastfoot
+Lập lịch CPU & 7 & 7 & 0 & 0\\\hline
+Bộ nhớ ảo & 13 & 13 & 0 & 0\\\hline
+Đồng bộ tiến trình & 8 & 8 & 0 & 0\\\hline
+Thuật toán Banker & 7 & 7 & 0 & 0\\\hline
+Tích hợp CPU--Memory & 19 & 19 & 0 & 0\\\hline
+Phát lại và các thành phần lõi dùng chung & 17 & 17 & 0 & 0\\\hline
+Dịch vụ dùng chung (danh mục, cấu hình, benchmark, so sánh và xuất dữ liệu)
+  & 26 & 26 & 0 & 0\\\hline
+\textbf{Tổng cộng} & \textbf{97} & \textbf{97} & \textbf{0} & \textbf{0}\\\hline
+\end{longtable}}
+\normalsize
+\begin{itemize}\setlength{\itemsep}{3pt}
+  \item \textbf{Tổng kết:} Toàn bộ 97 ca kiểm thử tự động đều đạt (lõi mô phỏng: 52/52
+    PASS; dịch vụ dùng chung: 45/45 PASS; không có ca lỗi hoặc bỏ qua).
+  \item \textbf{Phạm vi kiểm tra:} Các nhóm thuật toán chính, cơ chế quản lý phiên phát
+    lại, mô phỏng tích hợp CPU--Memory và dịch vụ danh mục, so sánh, benchmark, tuần tự
+    hóa dữ liệu đều không phát sinh lỗi trong các ca đã thực thi.
+\end{itemize}
+
+\subsection{Kiểm chứng thuật toán và trường hợp biên}
+Bảng~\ref{tab:verification-cases} trình bày các ca kiểm chứng tiêu biểu đối với kết quả
+thuật toán, ràng buộc dữ liệu và tình huống biên.
+
+{\small\renewcommand{\arraystretch}{1.08}\setlength{\LTleft}{0pt}\setlength{\LTright}{0pt}\setlength{\LTpre}{6pt}\setlength{\LTpost}{4pt}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{1.3cm}|>{\raggedright\arraybackslash}p{3.9cm}|>{\raggedright\arraybackslash}p{\dimexpr\textwidth-7.1cm-8\tabcolsep-5\arrayrulewidth\relax}|>{\raggedright\arraybackslash}p{1.9cm}|}
+\hline
+\textbf{Mã} & \textbf{Nội dung kiểm tra} & \textbf{Kết quả mong đợi / quan sát}
+  & \textbf{Trạng thái}\\\hline
+\endfirsthead
+\hline
+\endhead
+\endfoot
+\caption{Các ca kiểm chứng thuật toán và trường hợp biên}\label{tab:verification-cases}\\
+\endlastfoot
+TC-01 & FCFS: P0(0,3), P1(1,2), P2(2,1), CS=0
+  & Gantt P0[0,3], P1[3,5], P2[5,6]; thời gian chờ (0,2,3), trung bình 5/3; turnaround
+    trung bình 11/3.
+  & PASS\\\hline
+TC-02 & Round Robin tại biên quantum
+  & Tiến trình đến đúng lúc hết quantum được xếp trước tiến trình vừa hết lượt.
+  & PASS\\\hline
+TC-03 & Đầu vào lập lịch CPU sai
+  & Giá trị burst hoặc quantum không hợp lệ bị từ chối và không tạo phiên mới.
+  & PASS\\\hline
+TC-04 & FIFO/LRU, 3 frame, chuỗi 1,2,3,1,4,2
+  & Số page fault lần lượt là 4 (FIFO) và 5 (LRU), khớp phép tính tay.
+  & PASS\\\hline
+TC-05 & Truy cập TLB hit/miss
+  & TLB hit không bị đếm thành page-table hit hoặc fault; TLB miss vẫn có thể hit tại bảng
+    trang.
+  & PASS\\\hline
+TC-06 & Producer--Consumer, bộ đệm hữu hạn
+  & Bộ đệm không vượt sức chứa; tiến trình hoàn tất và semaphore về trạng thái cuối hợp
+    lệ.
+  & PASS\\\hline
+TC-07 & Dining Philosophers (hai chế độ)
+  & Chế độ lấy đũa trái trước tạo chu trình chờ; chế độ sắp thứ tự tài nguyên hoàn tất
+    không deadlock.
+  & PASS\\\hline
+TC-08 & Kiểm tra an toàn Banker
+  & Chuỗi an toàn P1, P3, P0, P2, P4; Work cuối (10,5,7); ca không an toàn trả về kết quả
+    tương ứng.
+  & PASS\\\hline
+TC-09 & Yêu cầu cấp phát hợp lệ
+  & Trả về \texttt{Granted} cùng chuỗi an toàn sau khi thử cấp phát trên bản sao.
+  & PASS\\\hline
+TC-10 & Yêu cầu vượt Need hoặc Available
+  & Trả về \mbox{\texttt{InvalidInput}} khi vượt Need,
+    \mbox{\texttt{WaitForResources}} khi vượt Available; giữ nguyên dữ liệu gốc.
+  & PASS\\\hline
+TC-11 & CPU--Memory (penalty = 0)
+  & Trace CPU/truy cập trang và số lỗi trang khớp trên cả bốn tổ hợp thuật toán.
+  & PASS\\\hline
+TC-12 & CPU--Memory (penalty $>$ 0)
+  & Xử lý đúng TLB và thời gian chờ phát sinh do page fault.
+  & PASS\\\hline
+\end{longtable}}
+\normalsize
+\begin{itemize}\setlength{\itemsep}{3pt}
+  \item \textbf{Đối chiếu tham chiếu:} Hai bộ dữ liệu độc lập (FCFS với thời gian hoàn
+    thành 3, 5, 6; thay trang FIFO/LRU với số lỗi 4 và 5) đều khớp kết quả mong đợi.
+  \item \textbf{Xử lý biên và bất biến:} Hệ thống từ chối dữ liệu sai trước khi tạo phiên,
+    bảo toàn trạng thái gốc khi kiểm tra cấp phát giả định, giữ đúng sức chứa bộ đệm,
+    phân biệt rõ hit/miss và phát hiện đúng vòng chờ.
+\end{itemize}
+
+\section{Kiểm thử chức năng theo Use Case}
+Các Use Case được đối chiếu với kết quả kiểm thử ở lõi mô phỏng và các dịch vụ dùng
+chung (Bảng~\ref{tab:uc-test-summary}).
+
+{\small\setlength{\LTleft}{0pt}\setlength{\LTright}{0pt}\setlength{\LTpre}{6pt}\setlength{\LTpost}{4pt}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{1.9cm}|>{\raggedright\arraybackslash}p{6.5cm}|>{\raggedright\arraybackslash}p{\dimexpr\textwidth-8.4cm-6\tabcolsep-4\arrayrulewidth\relax}|}
+\hline
+\textbf{Use Case} & \textbf{Nội dung kiểm thử} & \textbf{Kết quả}\\\hline
+\endfirsthead
+\hline
+\endhead
+\endfoot
+\caption{Tổng hợp kiểm thử chức năng theo tám Use Case}\label{tab:uc-test-summary}\\
+\endlastfoot
+UC-01 & Lập lịch CPU, trạng thái tiến trình và chỉ số.
+  & Đạt ở phần xử lý: Gantt, trạng thái và các chỉ số đúng theo bộ dữ liệu kiểm thử.\\\hline
+UC-02 & So sánh các thuật toán trên cùng workload.
+  & Đạt ở phần xử lý: trả về đủ kết quả sáu thuật toán trên cùng dữ liệu đầu vào.\\\hline
+UC-03 & Dịch địa chỉ, TLB và thay thế trang.
+  & Đạt ở phần xử lý: cập nhật đúng khung trang, TLB hit/miss và số lỗi trang.\\\hline
+UC-04 & Mô phỏng tích hợp CPU--Memory.
+  & Đạt ở phần xử lý: đúng với cả trường hợp \texttt{penalty = 0} và
+    \texttt{penalty > 0}.\\\hline
+UC-05 & Đồng bộ Producer--Consumer.
+  & Đạt ở phần xử lý: bảo toàn sức chứa bộ đệm, semaphore và trạng thái tác nhân.\\\hline
+UC-06 & Đồng bộ Dining Philosophers và xử lý deadlock.
+  & Đạt ở phần xử lý: phát hiện chu trình chờ ở chế độ mặc định và hoàn tất ở chế độ sắp
+    thứ tự tài nguyên.\\\hline
+UC-07 & Kiểm tra trạng thái an toàn Banker.
+  & Đạt ở phần xử lý: xác định đúng trạng thái an toàn/không an toàn và chuỗi thực thi.\\\hline
+UC-08 & Đánh giá Resource Request.
+  & Đạt ở phần xử lý: trả về đúng bốn trạng thái kết quả và không làm đổi phiên gốc.\\\hline
+\end{longtable}}
+\normalsize
+\begin{itemize}\setlength{\itemsep}{3pt}
+  \item \textbf{Giao diện:} Có ảnh minh họa thao tác cho tám Use Case ở
+    Chương~4; riêng Hình~\ref{fig:uc06-dining} ghi lại trạng thái tranh chấp đang diễn
+    ra, chưa phải trạng thái bế tắc cuối.
+  \item \textbf{Xuất tệp:} Dữ liệu CSV/JSON đã được kiểm tra ở bước tuần tự hóa trong bộ
+    nhớ; hộp thoại lưu tệp và chức năng xuất PNG chưa được kiểm thử tự động qua giao diện.
+\end{itemize}
+
+\section{Thực nghiệm và Benchmark}
+Thực nghiệm đo thời gian khởi tạo phiên mô phỏng tích hợp CPU--Memory khi kích thước dữ
+liệu tăng dần (Bảng~\ref{tab:benchmark-results} và Hình~\ref{fig:cpu-memory-benchmark}):
+\begin{itemize}\setlength{\itemsep}{3pt}
+  \item \textbf{Tổ hợp so sánh:} FCFS/FIFO, FCFS/LRU, Round Robin/FIFO và Round
+    Robin/LRU.
+  \item \textbf{Bộ dữ liệu:} $N \in \{32, 64, 128, 256\}$ là tổng số lượt truy cập trang
+    chia đều cho hai tiến trình; seed \texttt{4090}, 4 khung trang, quantum bằng 2, chi phí
+    chuyển ngữ cảnh 0,25 và \mbox{\texttt{PageFaultPenalty = 0}}.
+  \item \textbf{Cách đo:} Chạy khởi động một lần rồi lấy trung vị (\textit{median}) của 7
+    lần đo liên tiếp cho mỗi cấu hình.
+  \item \textbf{Phạm vi đo:} Chỉ tính thời gian dựng phiên và trace
+    (\mbox{\texttt{CreateSession}}), không gồm thời gian chạy từng bước, thời gian ảo của
+    thuật toán hay thời gian hiển thị giao diện.
+\end{itemize}
+
+{\small\renewcommand{\arraystretch}{1.08}\setlength{\LTleft}{0pt}\setlength{\LTright}{0pt}\setlength{\LTpre}{6pt}\setlength{\LTpost}{4pt}\setlength{\LTcapwidth}{\textwidth}
+\begin{longtable}{|>{\raggedleft\arraybackslash}p{1.2cm}|>{\centering\arraybackslash}p{\dimexpr(\textwidth-1.2cm-10\tabcolsep-6\arrayrulewidth)/4\relax}|>{\centering\arraybackslash}p{\dimexpr(\textwidth-1.2cm-10\tabcolsep-6\arrayrulewidth)/4\relax}|>{\centering\arraybackslash}p{\dimexpr(\textwidth-1.2cm-10\tabcolsep-6\arrayrulewidth)/4\relax}|>{\centering\arraybackslash}p{\dimexpr(\textwidth-1.2cm-10\tabcolsep-6\arrayrulewidth)/4\relax}|}
+\hline
+\textbf{N} & \textbf{FCFS/FIFO (ms)} & \textbf{FCFS/LRU (ms)}
+  & \textbf{RR/FIFO (ms)} & \textbf{RR/LRU (ms)}\\\hline
+\endfirsthead
+\hline
+\endhead
+\endfoot
+\caption{Median thời gian dựng phiên CPU--Memory theo số lượt truy cập}\label{tab:benchmark-results}\\
+\endlastfoot
+32 & 0,3159 & 0,3193 & 0,3713 & 0,4003\\\hline
+64 & 0,8117 & 0,8082 & 1,0138 & 1,0616\\\hline
+128 & 1,6514 & 1,6199 & 2,1296 & 2,1586\\\hline
+256 & 3,7985 & 3,9126 & 5,9379 & 4,9784\\\hline
+\end{longtable}}
+\normalsize
+
+\begin{figure}[htbp]
+\centering
+\input{figures/cpu-memory-benchmark.tex}
+\vspace{-4pt}
+\caption{Thời gian dựng phiên CPU--Memory theo kích thước workload}
+\label{fig:cpu-memory-benchmark}
+\end{figure}
+
+\begin{itemize}\setlength{\itemsep}{3pt}
+  \item \textbf{Xu hướng theo $N$:} Thời gian dựng phiên tăng gần tỷ lệ thuận với kích
+    thước dữ liệu ở cả bốn tổ hợp, từ khoảng 0,3--0,4 ms ($N=32$) lên 3,8--5,9 ms
+    ($N=256$).
+  \item \textbf{Khác biệt giữa các tổ hợp:} Round Robin tốn nhiều thời gian hơn FCFS tại
+    cả bốn mốc do phát sinh thêm lượt chuyển ngữ cảnh; tại $N=256$, RR/LRU thấp hơn
+    RR/FIFO có thể do nhiễu hệ thống ở mức vài mili giây.
+  \item \textbf{Giới hạn kết luận:} Kết quả chỉ phản ánh chi phí khởi tạo của cấu hình đã
+    chạy thử, không khẳng định một thuật toán mạnh hơn thuật toán khác.
+\end{itemize}
+
+\section{Đánh giá khả năng đáp ứng yêu cầu}
+Bảng~\ref{tab:requirements-evaluation} tổng hợp kết quả đạt được của hệ thống theo các
+nhóm yêu cầu chất lượng chính.
+
+{\small\setlength{\LTleft}{0pt}\setlength{\LTright}{0pt}\setlength{\LTpre}{6pt}\setlength{\LTpost}{4pt}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{4.3cm}|>{\raggedright\arraybackslash}p{\dimexpr\textwidth-4.3cm-4\tabcolsep-3\arrayrulewidth\relax}|}
+\hline
+\textbf{Nhóm yêu cầu} & \textbf{Đánh giá}\\\hline
+\endfirsthead
+\hline
+\endhead
+\endfoot
+\caption{Đánh giá khả năng đáp ứng các nhóm yêu cầu}\label{tab:requirements-evaluation}\\
+\endlastfoot
+Tính đúng đắn của thuật toán
+  & Hai phép đối chiếu tham chiếu (FCFS, FIFO/LRU) khớp kết quả mong đợi; các bất biến và
+    kịch bản chính trong từng phân hệ đều vượt qua kiểm thử.\\\hline
+Khả năng xử lý dữ liệu đầu vào
+  & Các trường hợp dữ liệu sai (burst, quantum, yêu cầu vượt Need) bị từ chối và không làm
+    thay đổi phiên mô phỏng hiện tại.\\\hline
+Các chức năng mô phỏng
+  & Cả tám Use Case đều đạt yêu cầu xử lý ở lõi mô phỏng và các dịch vụ dùng chung.\\\hline
+Quản lý phiên và Playback
+  & Cơ chế quản lý dòng thời gian, chuyển bước và tạo nhánh lịch sử hoạt động ổn định
+    trong các ca kiểm thử tự động.\\\hline
+Khả năng tích hợp CPU--Memory
+  & Đáp ứng cả hai chế độ \texttt{penalty = 0} và \texttt{penalty > 0}; so sánh được bốn
+    tổ hợp thuật toán trên cùng dữ liệu.\\\hline
+Hiệu năng xử lý
+  & Thời gian dựng phiên tăng ổn định theo $N$ và ở mức vài mili giây với các cấu hình đã
+    đo.\\\hline
+Giao diện và xuất kết quả
+  & Giao diện hiển thị rõ trạng thái các phân hệ; dữ liệu CSV/JSON được tuần tự hóa đúng
+    trong bộ nhớ. Thao tác hộp thoại lưu tệp và xuất PNG chưa được kiểm thử tự động.\\\hline
+Khả năng sử dụng trên hai nền tảng
+  & Phần xử lý chung được tách biệt hoàn toàn khỏi giao diện. Avalonia đã có ảnh minh họa
+    vận hành; phiên bản WPF chưa có kết quả kiểm thử giao diện được ghi nhận.\\\hline
+\end{longtable}}
+\normalsize
+\begin{itemize}\setlength{\itemsep}{3pt}
+  \item \textbf{Kết quả:} Đạt 97/97 ca kiểm thử tự động ở lõi mô phỏng và các
+    dịch vụ dùng chung; khớp các bộ dữ liệu tham chiếu (FCFS, FIFO/LRU, Banker); đáp ứng
+    đúng quy tắc mô phỏng của tám Use Case; chi phí khởi tạo CPU--Memory tăng ổn định
+    theo kích thước dữ liệu.
+  \item \textbf{Hạn chế còn tồn tại:} Các thao tác tương tác giao diện xuyên suốt tám Use
+    Case, hộp thoại lưu tệp CSV/JSON và chức năng xuất PNG chưa được kiểm thử tự động;
+    phiên bản WPF chưa có kết quả kiểm thử giao diện được ghi nhận; số liệu benchmark mới
+    thu được trên một cấu hình máy.
+\end{itemize}

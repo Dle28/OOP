@@ -1,0 +1,43 @@
+% High-level conceptual Domain Model diagram for Section 3.1
+\begin{tikzpicture}[
+  x=1cm, y=1cm, font=\small, >=Stealth,
+  dbox/.style={
+    rectangle, rounded corners=3pt, line width=0.8pt,
+    text width=3.65cm, minimum width=4.0cm, minimum height=1.65cm,
+    inner sep=4pt, align=center
+  },
+  arr/.style={-{Latex[length=2.2mm, width=1.7mm]}, line width=0.8pt, draw=black!75},
+  lbl/.style={font=\scriptsize, fill=white, inner sep=1.5pt}
+]
+% Row 1 (Top): Orchestration
+\node[dbox, draw=green!50!black, fill=green!6] (coord) at (0, 2.7)
+  {\textbf{Thành phần điều phối}\\[2pt]{\scriptsize Catalog, Study, Playback, ViewModel}};
+
+% Row 2 (Middle): Input -> Module <- Policy
+\node[dbox, draw=gray!65!black, fill=gray!7] (input) at (-5.2, 0)
+  {\textbf{Dữ liệu đầu vào}\\[2pt]{\scriptsize Workload CPU, trang, tài nguyên Banker, kịch bản đồng bộ}};
+\node[dbox, draw=blue!60!black, fill=blue!6] (module) at (0, 0)
+  {\textbf{Module mô phỏng}\\[2pt]{\scriptsize Kiểm tra hợp lệ và tạo phiên cho năm phân hệ}};
+\node[dbox, draw=orange!70!black, fill=orange!6] (policy) at (5.2, 0)
+  {\textbf{Thuật toán \& Chính sách}\\[2pt]{\scriptsize Quy tắc lập lịch CPU, thay thế trang và xử lý kịch bản}};
+
+% Row 3 (Bottom): Session -> Snapshot / Event
+\node[dbox, draw=teal!60!black, fill=teal!6] (session) at (-2.7, -2.9)
+  {\textbf{Phiên mô phỏng}\\[2pt]{\scriptsize Quản lý bước hiện tại, tiến/lùi, tua lịch sử và nhánh}};
+\node[dbox, draw=purple!60!black, fill=purple!6] (state) at (2.7, -2.9)
+  {\textbf{Trạng thái \& Kết quả}\\[2pt]{\scriptsize Snapshot bất biến, Event, Gantt, TLB, Wait-for Graph, KPI}};
+
+% Clean non-crossing arrows (outer gutters bypass Input and Policy boxes)
+\draw[arr] (coord.south) -- (module.north) node[lbl, midway] {khởi tạo};
+\draw[arr] (coord.west) -- (-7.75, 2.7) -- (-7.75, -2.9) -- (session.west)
+  node[lbl, pos=0.55] {điều khiển};
+\draw[arr] (coord.east) -- (7.75, 2.7) -- (7.75, -2.9) -- (state.east)
+  node[lbl, pos=0.55] {quan sát / xuất};
+
+\draw[arr] (input.east) -- (module.west) node[lbl, above, midway] {cung cấp};
+\draw[arr] (policy.west) -- (module.east) node[lbl, above, midway] {áp dụng};
+
+\draw[arr] (module.south) -- ++(0,-0.55) -| (session.north)
+  node[lbl, pos=0.25] {tạo phiên};
+\draw[arr] (session.east) -- (state.west) node[lbl, above, midway] {ghi nhận};
+\end{tikzpicture}

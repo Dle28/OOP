@@ -214,6 +214,34 @@ public partial class VirtualMemoryViewModel : ObservableObject, ISimulationAreaV
         CreateSimulation();
     }
 
+    public bool TryExportScenarioJson(out string? json, out string? error)
+    {
+        json = null;
+        if (!TryBuildInput(out var input, out error)) { StatusText = error!; return false; }
+        json = ScenarioJsonFiles.SerializeVirtualMemory("Virtual Memory Scenario", input!);
+        return true;
+    }
+
+    public void ImportScenarioJson(string json)
+    {
+        var parsed = ScenarioJsonFiles.ParseVirtualMemory(json);
+        if (parsed.Error is not null || parsed.Input is null)
+        {
+            StatusText = parsed.Error?.Message ?? "Không đọc được kịch bản JSON.";
+            return;
+        }
+        var input = parsed.Input;
+        AddressInput = string.Join(", ", input.VirtualAddresses);
+        AccessKindsInput = input.AccessKinds is { Count: > 0 } k
+            ? string.Join("", k.Select(x => x == MemoryAccessKind.Write ? 'W' : 'R')) : "";
+        VirtualAddressBits = input.VirtualAddressBits;
+        PageSize = input.PageSize;
+        FrameCount = input.FrameCount;
+        TlbCapacity = input.TlbCapacity;
+        SelectedAlgorithm = input.ReplacementAlgorithm;
+        CreateSimulation();
+    }
+
     [RelayCommand]
     private void CreateSimulation()
     {

@@ -1,0 +1,66 @@
+% UC-05 UML Sequence Diagram: SynchronizationViewModel (Producer-Consumer) ->
+% SimulationCatalog -> SynchronizationModule -> ReplayableSimulationSession.
+\input{figures/sequence-styles.tex}
+\begin{tikzpicture}[seq/base]
+  \node[seq/actor] (user)    at (0,0)    {User};
+  \node[seq/obj]   (vm)      at (3.6,0)  {Synchronization\\ViewModel};
+  \node[seq/obj]   (catalog) at (7.2,0)  {Simulation\\Catalog};
+  \node[seq/obj]   (module)  at (10.8,0) {Synchronization\\Module};
+  \node[seq/obj]   (session) at (14.2,0) {Replayable\\Session};
+
+  \foreach \x in {0,3.6,7.2,10.8,14.2} {
+    \draw[seq/life] (\x,-0.45) -- (\x,-8.85);
+  }
+
+  \seqact{3.6}{-1.05}{-8.30}
+  \seqact{7.2}{-1.65}{-5.65}
+  \seqact{10.8}{-2.25}{-5.15}
+  \seqactnested{10.8}{-2.60}{-3.15}
+  \seqact{14.2}{-6.25}{-7.75}
+  \seqactnested{14.2}{-6.65}{-7.25}
+
+  \draw[seq/msg] (0,-1.05) -- (3.48,-1.05)
+    node[midway,above=1.5pt,seq/lbl] {Producer--Consumer config};
+
+  \draw[seq/msg] (3.72,-1.65) -- (7.08,-1.65)
+    node[midway,above=1.5pt,seq/lbl] {CreateSynchronizationSession(input)};
+
+  \draw[seq/msg] (7.32,-2.25) -- (10.68,-2.25)
+    node[midway,above=1.5pt,seq/lbl] {CreateSession(input)};
+
+  \draw[seq/msg] (10.92,-2.62) -- (11.45,-2.62) -- (11.45,-2.92) -- (11.00,-2.92);
+  \node[anchor=west,font=\tiny] at (11.52,-2.77) {Validate(input)};
+
+  \draw[seq/frag] (6.65,-3.35) rectangle (14.90,-5.35);
+  \node[seq/fragtag] at (6.65,-3.35) {alt};
+  \node[seq/guard] at (7.40,-3.56) {[input invalid]};
+  \draw[seq/ret] (10.68,-3.95) -- (7.32,-3.95)
+    node[midway,above=1.2pt,seq/lbltiny] {SimulationError};
+  \draw[seq/fragsep] (6.65,-4.20) -- (14.90,-4.20);
+  \node[seq/guard] at (6.80,-4.40) {else [input valid]};
+  \draw[seq/ret] (10.68,-4.95) -- (7.32,-4.95)
+    node[midway,above=1.2pt,seq/lbltiny] {buffer + empty/full/mutex session};
+
+  \draw[seq/ret] (7.08,-5.65) -- (3.72,-5.65)
+    node[midway,above=1.5pt,seq/lbl] {SimulationCreationResult};
+
+  \draw[seq/msg] (3.72,-6.25) -- (14.08,-6.25)
+    node[midway,above=1.5pt,seq/lbl] {StepForward(selectedActorId)};
+
+  \draw[seq/msg] (14.32,-6.65) -- (14.85,-6.65) -- (14.85,-7.00) -- (14.40,-7.00);
+  \node[anchor=west,font=\tiny,align=left] at (14.92,-6.82)
+    {update buffer,\\semaphores \&\\actor states};
+
+  \draw[seq/ret] (14.08,-7.65) -- (3.72,-7.65)
+    node[midway,above=1.5pt,seq/lbl] {SynchronizationSnapshot};
+
+  \draw[seq/ret] (3.48,-8.30) -- (0,-8.30)
+    node[midway,above=1.5pt,seq/lbl] {display buffer, locks \& actors};
+
+  \draw[seq/msg] (2.4,-9.25) -- (3.1,-9.25);
+  \node[anchor=west,font=\tiny] at (3.15,-9.25) {Synchronous call};
+  \draw[seq/ret] (6.0,-9.25) -- (6.7,-9.25);
+  \node[anchor=west,font=\tiny] at (6.75,-9.25) {Return message};
+  \filldraw[seq/act] (9.6,-9.35) rectangle (9.8,-9.15);
+  \node[anchor=west,font=\tiny] at (9.88,-9.25) {Activation bar};
+\end{tikzpicture}

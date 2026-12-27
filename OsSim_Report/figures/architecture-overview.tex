@@ -1,0 +1,77 @@
+% Three-tier architecture & actual .csproj ProjectReference diagram (Figure 3.2).
+\begin{tikzpicture}[
+  x=1cm, y=1cm, font=\small, >=Stealth,
+  layer/.style={
+    rounded corners=3pt, line width=0.8pt,
+    minimum width=14.4cm, inner sep=0pt
+  },
+  ltitle/.style={
+    anchor=north west, font=\small\bfseries, inner sep=0pt
+  },
+  box/.style={
+    fill=white, draw=black!45, line width=0.55pt, rounded corners=2pt,
+    align=center, inner sep=3.5pt
+  },
+  pbox/.style={box, text width=5.6cm, minimum width=6.1cm, minimum height=1.22cm},
+  abox/.style={box, text width=2.85cm, minimum width=3.10cm, minimum height=0.92cm, font=\scriptsize\bfseries},
+  dbox/.style={box, text width=2.22cm, minimum width=2.44cm, minimum height=0.92cm, font=\scriptsize\bfseries},
+  dep/.style={-{Stealth[length=2.3mm, width=1.7mm]}, line width=0.9pt, draw=blue!65!black},
+  directdep/.style={-{Stealth[length=2.1mm, width=1.6mm]}, line width=0.8pt, dashed, draw=black!65}
+]
+% ============================================================
+% Tier 1: Presentation (y = 4.95 -> 7.05, height = 2.10)
+% ============================================================
+\node[layer, draw=blue!55!black, fill=blue!4, minimum height=2.10cm] (pres) at (0, 6.00) {};
+\node[ltitle, text=blue!55!black] at ([xshift=4mm, yshift=-3mm]pres.north west) {Presentation};
+
+\node[pbox] (wpf) at (-3.45, 5.72) {%
+  \textbf{OsSim.Wpf}\\[2pt]
+  {\scriptsize Windows UI -- View, ViewModel, Playback}};
+\node[pbox] (ava) at ( 3.45, 5.72) {%
+  \textbf{OsSim.Avalonia}\\[2pt]
+  {\scriptsize Linux UI -- View, ViewModel, Playback}};
+
+% ============================================================
+% Tier 2: Application (y = 2.25 -> 4.05, height = 1.80)
+% ============================================================
+\node[layer, draw=teal!60!black, fill=teal!4, minimum height=1.80cm] (app) at (0, 3.15) {};
+\node[ltitle, text=teal!60!black] at ([xshift=4mm, yshift=-3mm]app.north west) {Application};
+
+\node[abox] (a1) at (-5.10, 2.90) {SimulationCatalog};
+\node[abox] (a2) at (-1.70, 2.90) {Module Factory};
+\node[abox] (a3) at ( 1.70, 2.90) {Comparison / Study};
+\node[abox] (a4) at ( 5.10, 2.90) {Export Services};
+
+% ============================================================
+% Tier 3: Domain (y = -0.80 -> 1.35, height = 2.15)
+% ============================================================
+\node[layer, draw=black!60, fill=gray!6, minimum height=2.15cm] (dom) at (0, 0.275) {};
+\node[ltitle, text=black!80] at ([xshift=4mm, yshift=-3mm]dom.north west) {Domain};
+\node[anchor=north west, font=\scriptsize, text=black!65, inner sep=0pt]
+  at ([xshift=2.3cm, yshift=-3.25mm]dom.north west)
+  {Contracts $\cdot$ Modules $\cdot$ Policies $\cdot$ Sessions $\cdot$ Snapshots};
+
+\node[dbox] (d1) at (-5.44, 0.00) {CPU Scheduling};
+\node[dbox] (d2) at (-2.72, 0.00) {Synchronization};
+\node[dbox] (d3) at ( 0.00, 0.00) {Banker};
+\node[dbox] (d4) at ( 2.72, 0.00) {Virtual Memory};
+\node[dbox] (d5) at ( 5.44, 0.00) {CPU--Memory};
+
+% ============================================================
+% Exact 4 ProjectReference Arrows
+% ============================================================
+% 1. OsSim.Wpf -> OsSim.Application
+\draw[dep] (wpf.south) -- (wpf.south |- app.north);
+% 2. OsSim.Avalonia -> OsSim.Application
+\draw[dep] (ava.south) -- (ava.south |- app.north);
+% 3. OsSim.Application -> OsSim.Domain
+\draw[dep] (app.south) -- (dom.north);
+% 4. OsSim.Avalonia -> OsSim.Domain (direct reference along right gutter)
+\draw[directdep] (ava.east) -- (7.95, 5.72) -- (7.95, 0.275) -- (dom.east);
+
+% Compact legend
+\draw[dep] (-4.4, -1.35) -- (-3.6, -1.35);
+\node[anchor=west, font=\scriptsize] at (-3.5, -1.35) {Primary dependency};
+\draw[directdep] (0.2, -1.35) -- (1.0, -1.35);
+\node[anchor=west, font=\scriptsize] at (1.1, -1.35) {Direct reference (Avalonia $\rightarrow$ Domain)};
+\end{tikzpicture}

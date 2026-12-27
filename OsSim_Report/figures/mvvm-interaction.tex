@@ -1,0 +1,56 @@
+% MVVM bidirectional interaction & update flow diagram (Section 3.6.1)
+% Distinct from Figure 3.2 (project references); shows runtime UI <-> core flow.
+\begin{tikzpicture}[
+  x=1cm, y=1cm, font=\scriptsize, >=Stealth,
+  line cap=round, line join=round,
+  mnode/.style={
+    draw=blue!55!black, fill=white, line width=0.65pt, rounded corners=2pt,
+    minimum width=2.45cm, minimum height=1.25cm, align=center, inner sep=3.5pt
+  },
+  user/.style={mnode, draw=gray!65!black, fill=gray!6, minimum width=1.85cm},
+  vm/.style={mnode, draw=teal!60!black, fill=teal!5},
+  app/.style={mnode, draw=blue!55!black, fill=blue!4, minimum width=2.65cm},
+  sess/.style={mnode, draw=purple!55!black, fill=purple!4, minimum width=2.55cm},
+  fwd/.style={-{Stealth[length=1.9mm,width=1.4mm]}, line width=0.7pt, draw=blue!65!black},
+  bwd/.style={-{Stealth[length=1.9mm,width=1.4mm]}, dashed, dash pattern=on 3pt off 2pt, line width=0.65pt, draw=teal!65!black},
+  flbl/.style={font=\tiny, text=blue!70!black, fill=white, inner sep=1pt},
+  blbl/.style={font=\tiny, text=teal!70!black, fill=white, inner sep=1pt}
+]
+
+\node[user]  (u) at (0.0,  0) {\textbf{User}\\[1pt]{\tiny thao tác}};
+\node[mnode] (v) at (2.85, 0) {\textbf{View}\\[1pt]{\tiny XAML / AXAML}\\{\tiny Biểu đồ \& bảng}};
+\node[vm]    (m) at (6.15, 0) {\textbf{ViewModel}\\[1pt]{\tiny State, Command}\\{\tiny PlaybackController}};
+\node[app]   (a) at (9.60, 0) {\textbf{Application / Domain}\\[1pt]{\tiny Catalog, Study}\\{\tiny Modules \& Policies}};
+\node[sess]  (s) at (13.45,0) {\textbf{Session / Snapshot}\\[1pt]{\tiny Bước hiện tại}\\{\tiny Dữ liệu kết quả}};
+
+% Top forward command/request arrows
+\draw[fwd] ([yshift=0.22cm]u.east) -- ([yshift=0.22cm]v.west)
+  node[midway, above=2pt, flbl] {input};
+\draw[fwd] ([yshift=0.22cm]v.east) -- ([yshift=0.22cm]m.west)
+  node[midway, above=2pt, flbl] {Command};
+\draw[fwd] ([yshift=0.22cm]m.east) -- ([yshift=0.22cm]a.west)
+  node[midway, above=2pt, flbl] {request};
+\draw[fwd] ([yshift=0.22cm]a.east) -- ([yshift=0.22cm]s.west)
+  node[midway, above=2pt, flbl] {step};
+
+% Bottom backward notification/binding arrows
+\draw[bwd] ([yshift=-0.22cm]s.west) -- ([yshift=-0.22cm]a.east)
+  node[midway, below=2pt, blbl] {Snapshot};
+\draw[bwd] ([yshift=-0.22cm]a.west) -- ([yshift=-0.22cm]m.east)
+  node[midway, below=2pt, blbl] {result / error};
+\draw[bwd] ([yshift=-0.22cm]m.west) -- ([yshift=-0.22cm]v.east)
+  node[midway, below=2pt, blbl] {Binding};
+\draw[bwd] ([yshift=-0.22cm]v.west) -- ([yshift=-0.22cm]u.east)
+  node[midway, below=2pt, blbl] {display};
+
+% Bottom feedback bus: Session -> Playback/ViewModel (SnapshotUpdated)
+\draw[bwd] (s.south) -- ++(0,-0.65) -| (m.south)
+  node[pos=0.25, below=1.5pt, blbl] {cập nhật bước qua sự kiện thông báo (\texttt{SnapshotUpdated})};
+
+% Legend
+\draw[fwd] (2.8,-1.85) -- (3.6,-1.85);
+\node[anchor=west,font=\tiny] at (3.68,-1.85) {Luồng yêu cầu / điều khiển};
+\draw[bwd] (7.2,-1.85) -- (8.0,-1.85);
+\node[anchor=west,font=\tiny] at (8.08,-1.85) {Luồng phản hồi / cập nhật hiển thị};
+
+\end{tikzpicture}
