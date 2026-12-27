@@ -38,6 +38,7 @@ Read [`docs/00-BASELINE.md`](docs/00-BASELINE.md) before changing code. It is th
 | `src/OsSim.Domain` | Simulation contracts, CPU/synchronization/Banker/memory rules, sessions, and snapshots. |
 | `src/OsSim.Application` | Module catalog and application-facing session creation/use cases. |
 | `src/OsSim.Wpf` | WPF views, MVVM view models, playback timer, and composition root. |
+| `src/OsSim.Avalonia` | Cross-platform Avalonia views, view models, and composition root (Linux/macOS/Windows). |
 | `tests/OsSim.Domain.Tests` | Algorithm, validation, state-transition, and session contract tests. |
 | `tests/OsSim.Application.Tests` | Catalog and module wiring tests. |
 
