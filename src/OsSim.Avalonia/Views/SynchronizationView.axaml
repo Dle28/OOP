@@ -223,28 +223,22 @@
         <!-- Live Animated Node–Edge RAG Canvas -->
         <Border Classes="card">
             <StackPanel Spacing="9">
-                <Grid ColumnDefinitions="*,Auto">
-                    <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
-                        <TextBlock Text="Sơ đồ chờ &amp; cấp phát tài nguyên (RAG Live)" FontSize="13.5" FontWeight="Bold" VerticalAlignment="Center" />
-                        <StackPanel Orientation="Horizontal" Spacing="5" VerticalAlignment="Center">
-                            <Border Background="{DynamicResource SuccessSoftBrush}" CornerRadius="999" Padding="7,2">
-                                <TextBlock Text="GIỮ (R → Tiến trình)" FontSize="9.2" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}" />
-                            </Border>
-                            <Border Background="{DynamicResource WarningSoftBrush}" CornerRadius="999" Padding="7,2">
-                                <TextBlock Text="CHỜ (Tiến trình → R)" FontSize="9.2" FontWeight="Bold" Foreground="{DynamicResource WarningBrush}" />
-                            </Border>
-                            <Border Background="{DynamicResource PillRedBgBrush}" CornerRadius="999" Padding="7,2">
-                                <TextBlock Text="ĐỎ = Vòng Deadlock" FontSize="9.2" FontWeight="Bold" Foreground="{DynamicResource PillRedFgBrush}" />
-                            </Border>
-                        </StackPanel>
-                    </StackPanel>
-                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
-                        <CheckBox IsChecked="{Binding LiveFlowEnabled}" Content="Luồng Live" FontSize="11" FontWeight="Bold"
-                                  Foreground="{DynamicResource PrimaryBrush}" />
-                        <CheckBox IsChecked="{Binding ShowFullLabels}" Content="Tên tiếng Việt" FontSize="11" />
-                        <Button Classes="chip" Content="Đặt lại vị trí" Click="OnResetRagClicked" />
-                    </StackPanel>
-                </Grid>
+                <WrapPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <TextBlock Text="Sơ đồ chờ &amp; cấp phát tài nguyên (RAG Live)" FontSize="13.5" FontWeight="Bold" VerticalAlignment="Center" Margin="0,2,10,2" />
+                    <Border Background="{DynamicResource SuccessSoftBrush}" CornerRadius="999" Padding="7,2" Margin="0,2,5,2" VerticalAlignment="Center">
+                        <TextBlock Text="GIỮ (R → Tiến trình)" FontSize="9.2" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}" />
+                    </Border>
+                    <Border Background="{DynamicResource WarningSoftBrush}" CornerRadius="999" Padding="7,2" Margin="0,2,5,2" VerticalAlignment="Center">
+                        <TextBlock Text="CHỜ (Tiến trình → R)" FontSize="9.2" FontWeight="Bold" Foreground="{DynamicResource WarningBrush}" />
+                    </Border>
+                    <Border Background="{DynamicResource PillRedBgBrush}" CornerRadius="999" Padding="7,2" Margin="0,2,12,2" VerticalAlignment="Center">
+                        <TextBlock Text="ĐỎ = Vòng Deadlock" FontSize="9.2" FontWeight="Bold" Foreground="{DynamicResource PillRedFgBrush}" />
+                    </Border>
+                    <CheckBox IsChecked="{Binding LiveFlowEnabled}" Content="Luồng Live" FontSize="11" FontWeight="Bold"
+                              Foreground="{DynamicResource PrimaryBrush}" Margin="0,2,10,2" VerticalAlignment="Center" />
+                    <CheckBox IsChecked="{Binding ShowFullLabels}" Content="Tên tiếng Việt" FontSize="11" Margin="0,2,10,2" VerticalAlignment="Center" />
+                    <Button Classes="chip" Content="Đặt lại vị trí" Click="OnResetRagClicked" Margin="0,2,0,2" VerticalAlignment="Center" />
+                </WrapPanel>
 
                 <Border Background="{DynamicResource SurfaceSoftBrush}" CornerRadius="12"
                         BorderBrush="{DynamicResource BorderBrushSoft}" BorderThickness="1"

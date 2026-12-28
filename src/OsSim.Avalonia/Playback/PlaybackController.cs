@@ -6,7 +6,7 @@ using OsSim.Domain.Simulation;
 namespace OsSim.Avalonia.Playback;
 
 /// <summary>
-/// Cross-platform playback controller synchronized 1:1 with OsSim.Wpf.Playback.PlaybackController.
+/// Cross-platform playback controller powered by Avalonia's DispatcherTimer.
 /// </summary>
 public partial class PlaybackController<TSnapshot> : ObservableObject, IDisposable
     where TSnapshot : class
