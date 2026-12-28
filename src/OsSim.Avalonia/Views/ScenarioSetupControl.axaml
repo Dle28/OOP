@@ -35,8 +35,6 @@
             </StackPanel>
             <StackPanel Orientation="Horizontal" Spacing="8">
                 <Button Content="Áp dụng &amp; Tạo mô phỏng" Command="{Binding CreateSimulationCommand}" />
-                <Button Classes="secondary" Content="Mở JSON" Click="ImportSyncJson" />
-                <Button Classes="secondary" Content="Xuất JSON" Click="ExportSyncJson" />
                 <views:ConfigurationStatusBadge />
             </StackPanel>
             <TextBlock Text="{Binding ConfigurationWarningText}" FontSize="11" Foreground="{DynamicResource WarningBrush}" TextWrapping="Wrap" />
@@ -133,8 +131,6 @@
             </StackPanel>
             <StackPanel Orientation="Horizontal" Spacing="8">
                 <Button Content="Áp dụng &amp; Tạo mô phỏng" Command="{Binding CreateSimulationCommand}" />
-                <Button Classes="secondary" Content="Mở JSON" Click="ImportSyncJson" />
-                <Button Classes="secondary" Content="Xuất JSON" Click="ExportSyncJson" />
                 <views:ConfigurationStatusBadge />
             </StackPanel>
             <TextBlock Text="{Binding ConfigurationWarningText}" FontSize="11" Foreground="{DynamicResource WarningBrush}" TextWrapping="Wrap" />
@@ -210,8 +206,6 @@
             </StackPanel>
             <StackPanel Orientation="Horizontal" Spacing="8">
                 <Button Content="Áp dụng &amp; Tạo mô phỏng" Command="{Binding CreateSimulationCommand}" />
-                <Button Classes="secondary" Content="Mở JSON" Click="ImportSyncJson" />
-                <Button Classes="secondary" Content="Xuất JSON" Click="ExportSyncJson" />
                 <views:ConfigurationStatusBadge />
             </StackPanel>
             <TextBlock Text="{Binding ConfigurationWarningText}" FontSize="11" Foreground="{DynamicResource WarningBrush}" TextWrapping="Wrap" />

@@ -1,0 +1,222 @@
+\documentclass[11pt,a4paper,oneside]{article}
+\usepackage{fontspec}
+\usepackage{polyglossia}
+\setdefaultlanguage{vietnamese}
+\setotherlanguage{english}
+\setmainfont{TeX Gyre Termes}
+\setsansfont{TeX Gyre Heros}
+\setmonofont{Latin Modern Mono}
+\usepackage[left=1.8cm,right=1.8cm,top=1.6cm,bottom=1.6cm,headheight=14pt]{geometry}
+\usepackage{booktabs,longtable,array,colortbl,xcolor}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{seqsplit}
+\usepackage{hyperref}
+
+\DeclareRobustCommand{\texttt}[1]{{\ttfamily\seqsplit{#1}}}
+\hypersetup{unicode=true,colorlinks=true,linkcolor=black,urlcolor=blue,
+  pdftitle={Tự kiểm chứng Checklist BTL OOP -- OS Simulation Studio}}
+
+\definecolor{OkBg}{HTML}{E6F4EA}
+\definecolor{OkFg}{HTML}{137333}
+\definecolor{PartBg}{HTML}{FEF7E0}
+\definecolor{PartFg}{HTML}{B06000}
+\definecolor{MissBg}{HTML}{FCE8E6}
+\definecolor{MissFg}{HTML}{C5221F}
+\definecolor{HdrBg}{HTML}{EEF2FF}
+\definecolor{LineC}{HTML}{CBD5E1}
+
+\newcommand{\stOk}{\cellcolor{OkBg}\textcolor{OkFg}{\textbf{Đạt (có minh chứng)}}}
+\newcommand{\stPart}{\cellcolor{PartBg}\textcolor{PartFg}{\textbf{Đạt một phần}}}
+\newcommand{\stLive}{\cellcolor{MissBg}\textcolor{MissFg}{\textbf{Cần bổ sung / Live}}}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\textbf{OS Simulation Studio} -- Tự kiểm chứng Checklist MI4090}
+\fancyhead[R]{\small Nhóm 94}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{3pt}
+\renewcommand{\arraystretch}{1.12}
+\setlist{topsep=1.5pt,itemsep=1.5pt}
+
+\begin{document}
+
+\begin{center}
+  {\Large\bfseries BÁO CÁO TỰ KIỂM CHỨNG CHECKLIST VÀ MINH CHỨNG}\\[4pt]
+  {\large\bfseries OS Simulation Studio -- Phần mềm mô phỏng các thuật toán hệ điều hành}\\[6pt]
+  \small
+  \textbf{Học phần:} Lập trình hướng đối tượng (MI4090) \quad|\quad
+  \textbf{Đơn vị:} Khoa Toán - Tin, Đại học Bách Khoa Hà Nội\\
+  \textbf{Giảng viên hướng dẫn:} TS. Trần Ngọc Thăng \quad|\quad
+  \textbf{Nhóm 94:} Lê Hoàng Dũng (202418879), Vũ Xuân Hải (202418891)\\
+  \textbf{Repository:} \url{https://github.com/Dle28/OOP} \quad|\quad
+  \textbf{Nhánh / Commit:} \texttt{main} @ \texttt{575fcc8} \quad|\quad
+  \textbf{Ngày kiểm chứng:} 29/12/2026
+\end{center}
+
+\vspace{4pt}
+\noindent\textbf{Tóm tắt tự kê khai khối lượng (đối chiếu trực tiếp từ repository \texttt{OOP}):}
+\begin{center}
+\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{|l|c|l|c|}
+\hline
+\rowcolor{HdrBg}
+\textbf{Chỉ tiêu} & \textbf{Thực tế / Ngưỡng} & \textbf{Chỉ tiêu} & \textbf{Thực tế / Ngưỡng} \\
+\hline
+Thuật toán / policy tự cài lõi & \textbf{12+ policy} ($\ge 4$) & Use Case đặc tả & \textbf{8 UC} ($\ge 8$) \\
+\hline
+Class Diagram tổng thể & \textbf{29} (23 cls/rec, 6 intf) & Sơ đồ động (Seq/Act/State) & \textbf{10} (8/1/1, $\ge 4$) \\
+\hline
+Mẫu GoF + cầu nối dữ liệu & \textbf{3 GoF} + 1 Adapter & Kịch bản preset JSON & \textbf{6} ($\ge 6$) \\
+\hline
+Mức kích thước Benchmark $N$ & \textbf{4 cỡ} (32--256, $\ge 4$) & Unit Test tự động PASS & \textbf{97/97 PASS} ($\ge 26$) \\
+\hline
+Commit trên \texttt{main} & \textbf{21 commit} ($\ge 24$) & Thời gian phát triển Git & \textbf{19/11--28/12/2026} \\
+\hline
+Báo cáo (\texttt{build/main.pdf}) & \textbf{72 trang A4} & Build \texttt{OsSim.Avalonia} & \textbf{0 lỗi, 0 cảnh báo} \\
+\hline
+\end{tabular}
+\end{center}
+
+\textit{Ghi chú phạm vi:} Với đề tài mô phỏng thuật toán hệ điều hành rời rạc, các tiêu chí
+sai số và hội tụ trong khung KHTT được quy đổi trực tiếp sang trace tham chiếu độc lập,
+bất biến bảo toàn và benchmark thời gian trên nhiều cỡ dữ liệu $N$.
+
+\section*{1. Bảng tổng hợp tự kiểm chứng 20 tiêu chí (1.1--5.3)}
+
+{\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{longtable}{|>{\centering\arraybackslash}p{0.85cm}|>{\raggedright\arraybackslash}p{4.3cm}|>{\raggedright\arraybackslash}p{2.9cm}|>{\raggedright\arraybackslash}p{7.7cm}|}
+\hline
+\rowcolor{HdrBg}
+\textbf{Mã} & \textbf{Tiêu chí tóm tắt} & \textbf{Trạng thái} & \textbf{Minh chứng chính (Tệp / Báo cáo / Chỉ số)} \\
+\hline
+\endfirsthead
+\hline
+\endhead
+\textbf{1.1} & Quy mô 2 phân hệ liên kết, $\ge 4$ phương pháp tự cài, $\ge 8$ UC & \stOk
+  & 5 phân hệ (liên kết thực \texttt{CPU--Memory}), 7 policy CPU + 5 policy thay trang tự cài; UC-01--UC-08. Xem BC Ch.2 (tr.6--17), \texttt{src/OsSim.Domain/}. \\
+\hline
+\textbf{1.2} & $\ge 3$ dạng trực quan hóa, so sánh song song, xuất CSV/PNG/JSON & \stPart
+  & Gantt, bảng trang/TLB, RAG/WFG, chuỗi Banker, KPI; so sánh CPU (6) và CPU--Memory (4). Test tuần tự hóa CSV/JSON PASS; hộp thoại lưu file GUI chưa test tự động. \\
+\hline
+\textbf{1.3} & $\ge 6$ preset JSON, ground truth \& benchmark $\ge 4$ cỡ $N$ & \stOk
+  & 6 preset (\texttt{assets/presets/01--06.json}), \texttt{benchmark.json}; 4 cỡ $N \in \{32,64,128,256\}$, seed 4090, 7 lần đo; 16 dòng CSV. Xem BC Ch.5 (tr.54--58), PL A (tr.62--64). \\
+\hline
+\textbf{1.4} & Clean-room build/run, gói bàn giao, Git $\ge 24$ commits (40--60\%) & \stPart
+  & Có README đầy đủ, \texttt{.gitignore}, 72 trang PDF, \textbf{đã có Video Demo}, Avalonia build 0 lỗi, \texttt{global.json} chạy được trực tiếp trên Linux (\texttt{10.0.100}). Còn thiếu commit (\textbf{21/24}) và kiểm thử WPF trực tiếp trên Windows. \\
+\hline
+\textbf{2.1} & Giao diện đồng bộ, điều khiển mượt, đồ thị rõ nhãn & \stOk
+  & Shell 4 khu vực dùng chung; Playback \textit{Đầu/Lùi/Phát/Tiến/Timeline}; Light/Dark theme. Ảnh thực tế Avalonia tại BC Ch.4 (tr.47--53). \\
+\hline
+\textbf{2.2} & Vận hành E2E, dùng chung schema cấu hình ngoài & \stOk
+  & Dùng chung \texttt{SimulationConfigurationState}, \texttt{assets/presets/*.json}, \texttt{benchmark.json}. Không crash trong test; đã gỡ 6 nút \texttt{Import/ExportSyncJson} lặp ở các khung CPU/VM/Banker trong \texttt{ScenarioSetupControl.axaml} (build Release 0 lỗi, 0 cảnh báo). \\
+\hline
+\textbf{2.3} & Tuân thủ quy ước mã nguồn \& phân tầng sạch & \stOk
+  & \texttt{OsSim.Domain} không phụ thuộc UI; quy ước \texttt{AGENTS.md}; \texttt{OsSim.Wpf} chỉ tham chiếu \texttt{Application}. (Avalonia có tham chiếu thêm \texttt{Domain} trực tiếp.) \\
+\hline
+\textbf{2.4} & Xử lý lỗi đầu vào, không phá vỡ phiên đang chạy & \stOk
+  & Trả về lỗi có kiểu \texttt{SimulationError}/\texttt{InvalidInput}; không tạo/đổi session khi input sai. Đã kiểm chứng qua \texttt{CpuSchedulingTests}, \texttt{BankerTests}. \\
+\hline
+\textbf{3.1} & Ánh xạ mô hình/giả thiết/điều kiện biên vào code & \stOk
+  & Ánh xạ thời gian ảo rời rạc, tham số thuật toán, ràng buộc miền và điều kiện biên sang các record/module kèm validation có kiểu (\texttt{SimulationError}). \\
+\hline
+\textbf{3.2} & Đặc tả UC, tác nhân, luồng chính/thay thế/ngoại lệ & \stOk
+  & Đặc tả đầy đủ UC-01--UC-08 (tác nhân, kích hoạt, tiền/hậu điều kiện, luồng chính/thay thế/ngoại lệ) + Use Case Diagram. Xem BC Ch.2 (tr.11--17). \\
+\hline
+\textbf{3.3} & Cài đặt $\ge 4$ phương pháp vào lớp thực thi lõi & \stOk
+  & 7 lớp \texttt{CpuSchedulingPolicy} + 5 lớp \texttt{IPageReplacementPolicy} + \texttt{SynchronizationModule} + \texttt{BankerModule} + \texttt{CpuMemoryModule}; không bọc thư viện ngoài thay lõi. \\
+\hline
+\textbf{4.1} & 01 Sơ đồ lớp UML tổng thể $\ge 20$ lớp thực tế & \stOk
+  & 01 Class Diagram tổng thể (\textbf{29 thành phần}: 23 class/record + 6 interface) + 4 Class Diagram chi tiết (Nhóm A--D). Xem BC Ch.3 (tr.28--38). \\
+\hline
+\textbf{4.2} & $\ge 4$ sơ đồ động xuyên phân hệ (Sequence, Activity, State) & \stOk
+  & \textbf{10 sơ đồ động}: 8 Sequence Diagram (UC-01--UC-08), 1 Activity Diagram (UC-06), 1 State Diagram (\texttt{VirtualActorState}). Xem BC Ch.3 (tr.19--27). \\
+\hline
+\textbf{4.3} & Bốn đặc trưng OOP thể hiện rõ trong mã nguồn & \stOk
+  & Đóng gói (Session/Snapshot), Trừu tượng hóa (Interface module/policy), Kế thừa (\texttt{CpuSchedulingPolicy}, Session base), Đa hình (hoán đổi policy/session qua hợp đồng chung). BC Ch.3.5. \\
+\hline
+\textbf{4.4} & Tuân thủ hướng phụ thuộc \& DIP giữa các tầng & \stOk
+  & \texttt{CpuMemoryModule} nhận CPU/VM qua \texttt{ISimulationModule<TInput,TSnapshot>}; \texttt{SimulationCatalog} nhận \texttt{ISimulationModuleFactory}. \\
+\hline
+\textbf{4.5} & Phân tách trách nhiệm SOLID (SRP/OCP/LSP/ISP/DIP) & \stPart
+  & Đánh giá trung thực 5 nguyên lý tại BC Bảng 3.3 (tr.39): OCP/DIP rõ ở tầng Domain; một số ViewModel còn nhiều thao tác và UI vẫn cần cập nhật khi thêm thuật toán mới. \\
+\hline
+\textbf{4.6} & $\ge 3$ mẫu GoF (tối thiểu 2 nhóm) & \stOk
+  & 3 GoF: \textbf{Strategy} (policy CPU/VM), \textbf{Factory / Abstract Factory} (\texttt{ISimulationModuleFactory}), \textbf{Observer} (\texttt{PlaybackController} $\rightarrow$ ViewModel) + cầu nối nội bộ \texttt{CpuPageTraceAdapter}. \\
+\hline
+\textbf{5.1} & Automated Tests $\ge 26$ ca, phân công TV1/TV2 & \stPart
+  & \textbf{97/97 PASS} (52 Domain, 45 Application; 0 FAIL, 0 SKIP) — vượt ngưỡng tổng; cần xác nhận thêm phân công viết test/mock theo từng thành viên khi vấn đáp. \\
+\hline
+\textbf{5.2} & Kiểm chứng sâu ($\ge 6$ ca đối chiếu, biên, benchmark) & \stOk
+  & 12 ca TC-01--TC-12 + kiểm chứng độc lập FCFS, FIFO/LRU, Banker (PL A) + benchmark 16 điểm trên 4 cỡ $N$ (Ch.5). Khớp 100\% với kết quả tính tay và \texttt{OsSim.Domain}. \\
+\hline
+\textbf{5.3} & Test 100\% PASS, Live Fault-Injection, Debug, hỏi chéo & \stLive
+  & Test hiện chạy \textbf{97/97 PASS} (0 lỗi). Cần thực hiện trực tiếp Live Fault-Injection, Debug Call Stack xuyên phân hệ và hỏi chéo TV1$\leftrightarrow$TV2 trong buổi bảo vệ. \\
+\hline
+\end{longtable}}
+
+\section*{2. Chi tiết minh chứng kiểm chứng thực tế tại repository \texttt{OOP}}
+
+\subsection*{2.1. Kết quả chạy kiểm thử tự động (mục 5.1, 5.2, 5.3)}
+Thực thi trực tiếp trên {\ttfamily .NET SDK 10.0.116} (Linux, ngày 28/12/2026) — giữ nguyên mã nguồn C\#:
+\begin{itemize}
+  \item \texttt{tests/OsSim.Domain.Tests/OsSim.Domain.Tests.csproj}: \textbf{52/52 PASS}, 0 FAIL, 0 SKIP (125 ms).
+  \item \texttt{tests/OsSim.Application.Tests/OsSim.Application.Tests.csproj}: \textbf{45/45 PASS}, 0 FAIL, 0 SKIP (509 ms).
+  \item \textbf{Tổng cộng:} \textbf{97/97 PASS} (tệp TRX lưu tại \texttt{OsSim\_Report/evidence/chapter05/test-results/}).
+\end{itemize}
+
+\subsection*{2.2. Kiểm chứng thuật toán độc lập (mục 1.3, 5.2 -- xem Phụ lục A báo cáo)}
+Đã chạy chương trình kiểm chứng độc lập gọi trực tiếp \texttt{OsSim.Domain.dll} và so sánh với kết quả tính tay:
+\begin{itemize}
+  \item \textbf{FCFS} (\texttt{P0(0,3), P1(1,2), P2(2,1), CS=0}): Gantt \texttt{P0[0,3], P1[3,5], P2[5,6]}; \texttt{CT=(3,5,6)}, \texttt{TAT=(3,4,4)}, \texttt{WT=(0,2,3)}; $WT_{\mathrm{avg}}=5/3\approx 1{,}667$, $TAT_{\mathrm{avg}}=11/3\approx 3{,}667$ — \textbf{Khớp}.
+  \item \textbf{FIFO \& LRU} ($f=3$, chuỗi \texttt{1,2,3,1,4,2}, \texttt{TLB=0}, \texttt{PageSize=1}): FIFO = \textbf{4 Fault / 2 Hit}; LRU = \textbf{5 Fault / 1 Hit} — \textbf{Khớp}.
+  \item \textbf{Banker} (\texttt{ClassicSafeState} trong \texttt{BankerTests.cs}, \texttt{Available=(3,3,2)}): chuỗi an toàn \texttt{P1 $\rightarrow$ P3 $\rightarrow$ P0 $\rightarrow$ P2 $\rightarrow$ P4}, \texttt{Work=(10,5,7)}. Thử nghiệm yêu cầu: \texttt{P1(1,0,2)} $\rightarrow$ \texttt{Granted} (\texttt{Available=(2,3,0)}); \texttt{P4(3,3,0)} $\rightarrow$ \texttt{WouldBeUnsafe} (\texttt{Available=(0,0,2)}, dữ liệu gốc không đổi) — \textbf{Khớp}.
+\end{itemize}
+
+\subsection*{2.3. Kiểm chứng Benchmark CPU--Memory (mục 1.3, 5.2)}
+Cấu hình đọc từ \texttt{assets/config/benchmark.json}: \texttt{sizes=[32, 64, 128, 256]}, \texttt{seed=4090}, \texttt{repetitions=7}, \texttt{frames=4}, \texttt{quantum=2}, \texttt{contextSwitchOverhead=0.25}, \texttt{PageFaultPenalty=0}.
+\begin{center}
+\small
+\begin{tabular}{|r|r|r|r|r|}
+\hline
+\rowcolor{HdrBg}
+\textbf{N} & \textbf{FCFS/FIFO (ms)} & \textbf{FCFS/LRU (ms)} & \textbf{RR/FIFO (ms)} & \textbf{RR/LRU (ms)} \\
+\hline
+32  & 0,3159 & 0,3193 & 0,3713 & 0,4003 \\ \hline
+64  & 0,8117 & 0,8082 & 1,0138 & 1,0616 \\ \hline
+128 & 1,6514 & 1,6199 & 2,1296 & 2,1586 \\ \hline
+256 & 3,7985 & 3,9126 & 5,9379 & 4,9784 \\ \hline
+\end{tabular}
+\end{center}
+Nguồn dữ liệu gốc: \texttt{OsSim\_Report/evidence/chapter05/cpu-memory-benchmark.csv} (16 hàng).
+
+\subsection*{2.4. Kiểm chứng các chính sách tự cài lõi \& thiết kế OOP (mục 1.1, 3.3, 4.1--4.6)}
+\begin{itemize}
+  \item \textbf{CPU Scheduling} (\texttt{src/OsSim.Domain/Cpu/CpuSchedulingPolicies.cs}): lớp trừu tượng \texttt{CpuSchedulingPolicy} và 7 lớp con (\texttt{Fcfs}, \texttt{Sjf}, \texttt{Srtf}, \texttt{Priority}, \texttt{AgingPriority}, \texttt{RoundRobin}, \texttt{Mlfq}).
+  \item \textbf{Virtual Memory} (\texttt{src/OsSim.Domain/Memory/PageReplacementPolicies.cs}): 5 lớp hiện thực \texttt{IPageReplacementPolicy} (\texttt{Fifo}, \texttt{Lru}, \texttt{Optimal}, \texttt{Clock}, \texttt{EnhancedClock}).
+  \item \textbf{Đồng bộ, Banker \& Tích hợp}: \texttt{SynchronizationModule}, \texttt{BankerModule}, \texttt{CpuMemoryModule} (nhận CPU/VM qua \texttt{ISimulationModule<TInput,TSnapshot>}).
+  \item \textbf{Báo cáo thiết kế}: 01 Class Diagram tổng thể (29 thành phần), 4 Class Diagram chi tiết, 8 Sequence Diagram (UC-01--UC-08), 1 Activity Diagram, 1 State Diagram tại \texttt{OsSim\_Report/build/main.pdf} (Ch.3, tr.18--46).
+\end{itemize}
+
+\subsection*{2.5. Kiểm chứng lịch sử Git và đóng góp (mục 1.4)}
+Thống kê từ {\ttfamily git log} và {\ttfamily git shortlog -sn --all} trên nhánh {\ttfamily main} (19/11/2026 -- 28/12/2026):
+\begin{itemize}
+  \item \textbf{Tổng số commit trên \texttt{main}:} \textbf{21 commit} (ngưỡng checklist: $\ge 24$).
+  \item \textbf{Phân bổ tác giả (theo Git metadata):} \texttt{HaiVX-47} (10 commits) + \texttt{Hai-VX47} (2 commits); \texttt{Laxurie} (7 commits); \texttt{DungLee28} (3 commits). (Gồm cả commit trên nhánh backup.)
+  \item \textbf{Biên dịch thực tế trên Linux:} \texttt{OsSim.Avalonia} Release build thành công (\textbf{0 lỗi, 0 cảnh báo}).
+  \item \textbf{Chưa chạy trực tiếp trên Windows:} \texttt{OsSim.Wpf} (\texttt{net10.0-windows}) chỉ kiểm tra được cấu hình project (\texttt{EnableWindowsTargeting=true}).
+\end{itemize}
+
+\section*{3. Các hạng mục còn thiếu / cần lưu ý trước khi bảo vệ}
+\begin{enumerate}
+  \item \textbf{Git commits:} Hiện có \textbf{21/24 commit} trên \texttt{main} và tên tác giả Git gồm hai cặp bí danh; cần thống nhất giải trình phân công thực tế của TV1 và TV2.
+  \item \textbf{Kiểm thử WPF/Windows \& hộp thoại xuất tệp:} Nên chạy kiểm tra trực tiếp \texttt{OsSim.Wpf} trên Windows và xác nhận các hộp thoại lưu CSV/JSON/PNG.
+  \item \textbf{Đã khắc phục ở giao diện Avalonia:} Đã gỡ bỏ 6 nút \texttt{ImportSyncJson}/\texttt{ExportSyncJson} bị gắn lặp trên các khung CPU, Virtual Memory và Banker tại \texttt{src/OsSim.Avalonia/Views/ScenarioSetupControl.axaml}; kiểm tra lại chỉ còn trên khung Synchronization (dòng 94--95) và build Release đạt \textbf{0 lỗi, 0 cảnh báo}.
+  \item \textbf{Đã khắc phục cấu hình SDK \& script:} {\ttfamily global.json} đã hạ xuống {\ttfamily 10.0.100} ({\ttfamily rollForward: latestFeature}), chạy trực tiếp \texttt{dotnet test} tại thư mục \texttt{OOP/} đạt \textbf{97/97 PASS}; đã cấp quyền thực thi cho \texttt{scripts/run-avalonia.sh}.
+  \item \textbf{Hoạt động vấn đáp \& bàn giao:} \textbf{Đã hoàn thành Video Demo}; cần chuẩn bị Slide, Live Fault-Injection, Debug Call Stack xuyên phân hệ và hỏi chéo TV1$\leftrightarrow$TV2.
+\end{enumerate}
+
+\end{document}
