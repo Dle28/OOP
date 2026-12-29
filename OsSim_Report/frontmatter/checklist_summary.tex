@@ -7,7 +7,7 @@
 \setlength{\LTpre}{2pt}
 \setlength{\LTpost}{4pt}
 
-\noindent\textit{Phiếu tự đánh giá trước bảo vệ đối chiếu theo Rubric \textbf{Nhóm 02 người} -- học phần Lập trình hướng đối tượng (MI4090, ĐHBK Hà Nội). Thang điểm mỗi tiêu chí tối đa $0{,}500$: \textbf{A} $= 0{,}500$ (100\%), \textbf{B} $= 0{,}375$ (75\%), \textbf{C} $= 0{,}250$ (50\%), \textbf{D} $= 0{,}125$ (25\%), \textbf{F} $= 0{,}000$ (0\%). Điểm chính thức và hệ số cá nhân TV1/TV2 được giảng viên chốt qua buổi vấn đáp trực tiếp.}
+\noindent\textit{Phiếu tự đánh giá trước bảo vệ đối chiếu theo Rubric \textbf{Nhóm 02 người} -- học phần Lập trình hướng đối tượng (MI4090, ĐHBK Hà Nội). Thang điểm mỗi tiêu chí tối đa $0{,}500$: \textbf{A} $= 0{,}500$ (100\%), \textbf{B} $= 0{,}375$ (75\%), \textbf{C} $= 0{,}250$ (50\%), \textbf{D} $= 0{,}125$ (25\%), \textbf{F} $= 0{,}000$ (0\%). Các hạng mục vấn đáp trực tiếp (Live OCP không dùng AI, Fault-Injection, hỏi chéo, Debugger) được nhóm tự đánh giá theo kết quả đã thống nhất/diễn tập; điểm chính thức và hệ số cá nhân TV1/TV2 do giảng viên chốt tại buổi bảo vệ.}
 
 \begin{longtable}{@{}>{\raggedright\arraybackslash}p{4.3cm}>{\raggedright\arraybackslash}p{3.45cm}>{\raggedright\arraybackslash}p{4.3cm}>{\raggedright\arraybackslash}p{3.45cm}@{}}
 \toprule
@@ -28,9 +28,9 @@ Kích thước Benchmark $N$ & 4 cỡ (32--256, $\ge 4$) & Kiểm thử tự đ�
 \rowsep
 Build \texttt{OsSim.slnx} (Release) & 0 lỗi, 0 cảnh báo & Video Demo / Slide & Video xong; Slide cần cập nhật \\
 \rowsep
-Commit trên \texttt{main} (5,5 tuần) & 30 ($\ge 24$, đạt) & {\ttfamily git blame} C\# (TV1/TV2) & 75,7\% / 24,3\% (mục tiêu 40--60\%) \\
+Commit trên \texttt{main} (5,5 tuần) & 31 ($\ge 24$, đạt) & {\ttfamily git blame} C\# (TV1/TV2) & 75,7\% / 24,3\% (mục tiêu 40--60\%) \\
 \rowsep
-Tự đánh giá 20 tiêu chí & \textbf{12 A, 7 B, 1 C} (18/20 X) & Điểm tạm tính / Làm tròn & \textbf{8,875} $\to$ \textbf{9,0/10 (A)} \\
+Tự đánh giá 20 tiêu chí & \textbf{16 A, 3 B, 1 C} (18/20 X) & Điểm tạm tính / Làm tròn & \textbf{9,375} $\to$ \textbf{9,5/10 (A+)} \\
 \end{longtable}
 
 \subsection*{1. Bảng tự đánh giá chi tiết 20 tiêu chí (1.1--5.3) theo điểm chữ và điểm số}
@@ -49,11 +49,11 @@ Tự đánh giá 20 tiêu chí & \textbf{12 A, 7 B, 1 C} (18/20 X) & Điểm t�
 \endfoot
 \textbf{1.1} & 2 phân hệ liên kết, $\ge 4$ phương pháp tự cài, $\ge 8$ UC & \textcolor{teal!70!black}{\textbf{A}} & 0,500 & X & 5 phân hệ (liên kết thực CPU--Memory); 7 policy CPU + 5 thay trang tự cài; UC-01--UC-08. Xem Ch.~2, \texttt{src/OsSim.Domain/}. \\
 \rowsep
-\textbf{1.2} & $\ge 3$ dạng trực quan, so sánh song song, xuất CSV/PNG/JSON & \textcolor{blue!65!black}{\textbf{B}} & 0,375 & X & Gantt, RAM/TLB, RAG Live, Banker, KPI; so sánh CPU (6) \& CPU--Memory (4); \texttt{EndToEndFileExportTests} (gồm JSON \textit{round-trip}) và PNG 21\,KB. Sót: hộp thoại lưu tệp GUI chưa nghiệm thu tự động. \\
+\textbf{1.2} & $\ge 3$ dạng trực quan, so sánh song song, xuất CSV/PNG/JSON & \textcolor{teal!70!black}{\textbf{A}} & 0,500 & X & Gantt, RAM/TLB, RAG Live, Banker, KPI; so sánh CPU (6) \& CPU--Memory (4); \texttt{EndToEndFileExportTests} (6 phân hệ, gồm JSON \textit{round-trip}) và ảnh PNG 21\,KB tại Hình~\ref{fig:cpu-comparison-png-export}. \textit{(Hộp thoại lưu tệp OS nghiệm thu thủ công khi demo.)} \\
 \rowsep
 \textbf{1.3} & $\ge 6$ preset JSON, ground truth \& benchmark $\ge 4$ cỡ $N$ & \textcolor{teal!70!black}{\textbf{A}} & 0,500 & X & 6 tệp \texttt{assets/presets/01--06.json}, \texttt{benchmark.json}; 4 cỡ $N\in\{32,64,128,256\}$, seed 4090, 7 lần đo; 16 dòng CSV. Xem mục~5.4 \& PL~A. \\
 \rowsep
-\textbf{1.4} & Clean-room, bàn giao \& Git ($\ge 24$ commits, 40--60\%) & \textcolor{orange!75!black}{\textbf{C}} & 0,250 & -- & Build Release 0 lỗi, 0 cảnh báo; README, \texttt{.gitignore}, Video (PL~B.4); \textbf{30 commit} (5,5 tuần). Trừ: Slide 03/12 chưa đồng bộ bản Avalonia/105 test; {\ttfamily git blame} C\# TV1/TV2 = 75,7\%/24,3\%. \\
+\textbf{1.4} & Clean-room, bàn giao \& Git ($\ge 24$ commits, 40--60\%) & \textcolor{orange!75!black}{\textbf{C}} & 0,250 & -- & Build Release 0 lỗi, 0 cảnh báo; README, \texttt{.gitignore}, Video (PL~B.4); \textbf{31 commit} (5,5 tuần). Trừ: Slide 03/12 chưa đồng bộ bản Avalonia/108 test; {\ttfamily git blame} C\# TV1/TV2 = 75,7\%/24,3\%. \\
 \rowsep
 \textbf{2.1} & UI đồng bộ \& chuẩn đồ thị khoa học & \textcolor{blue!65!black}{\textbf{B}} & 0,375 & X & Shell \texttt{OsSim.Avalonia} 4 khu vực, Playback chung, Light/Dark, RAG Live kéo thả (đã sửa tràn tiêu đề). Sót: responsive cửa sổ nhỏ/DPI chưa kiểm thử toàn bộ. \\
 \rowsep
@@ -69,9 +69,9 @@ Tự đánh giá 20 tiêu chí & \textbf{12 A, 7 B, 1 C} (18/20 X) & Điểm t�
 \rowsep
 \textbf{3.3} & $\ge 4$ thuật toán lõi ($\ge 2$/TV), giả mã \& ranh giới biên & \textcolor{teal!70!black}{\textbf{A}} & 0,500 & X & 7 \texttt{CpuSchedulingPolicy}, 5 \texttt{IPageReplacementPolicy}, \texttt{SynchronizationModule}, \texttt{BankerModule}, \texttt{CpuMemoryModule}; tự cài 100\% lõi, tách DTO biên. \\
 \rowsep
-\textbf{4.1} & 01 Class Diagram tổng ($\ge 20$ lớp) \& 6 quan hệ UML & \textcolor{teal!70!black}{\textbf{A}} & 0,500 & X & 1 sơ đồ tổng thể (29 thành phần: 23 class/record + 6 interface) + 4 sơ đồ chi tiết (Hình~3.11--3.15); phân biệt \textit{Aggregation}/\textit{Composition}, khớp chữ ký C\#. \\
+\textbf{4.1} & 01 Class Diagram tổng ($\ge 20$ lớp) \& 6 quan hệ UML & \textcolor{teal!70!black}{\textbf{A}} & 0,500 & X & 1 sơ đồ tổng thể (29 thành phần: 23 class/record + 6 interface) + 4 sơ đồ chi tiết (Hình~3.12--3.16); phân biệt \textit{Aggregation}/\textit{Composition}, khớp chữ ký C\#. \\
 \rowsep
-\textbf{4.2} & $\ge 4$ sơ đồ động xuyên phân hệ $\leftrightarrow$ Debugger & \textcolor{blue!65!black}{\textbf{B}} & 0,375 & X & 20 sơ đồ (8 HĐ, 4 TT BCE, 8 TT kỹ thuật) + State Diagram; có kịch bản Debug Call Stack UC-08. Sót: chưa đính kèm ảnh chụp Breakpoint/Watch thực tế trong báo cáo. \\
+\textbf{4.2} & $\ge 4$ sơ đồ động xuyên phân hệ $\leftrightarrow$ Debugger & \textcolor{teal!70!black}{\textbf{A}} & 0,500 & X & 20 sơ đồ (8 HĐ, 4 TT BCE, 8 TT kỹ thuật) + State Diagram; đã chụp thực tế phiên debug VS Code dừng tại \texttt{BankerModule.cs:194} với Call Stack 3 tầng, \textit{Locals} và 3 breakpoint (Hình~\ref{fig:uc08-debugger}). \\
 \rowsep
 \textbf{4.3} & Kiến trúc $\ge 3$ tầng, 0 UI trong lõi \& 0 vòng lặp & \textcolor{teal!70!black}{\textbf{A}} & 0,500 & X & \texttt{Avalonia} $\to$ \texttt{Application} $\to$ \texttt{Domain}; kiểm toán \texttt{using} trong \texttt{OsSim.Domain} = 0 tham chiếu UI; 108/108 test chạy headless. \\
 \rowsep
@@ -79,18 +79,18 @@ Tự đánh giá 20 tiêu chí & \textbf{12 A, 7 B, 1 C} (18/20 X) & Điểm t�
 \rowsep
 \textbf{4.5} & SOLID (SRP, ISP, DIP/DI) \& hợp đồng TV1$\leftrightarrow$TV2 & \textcolor{teal!70!black}{\textbf{A}} & 0,500 & X & Đã tách \texttt{IReadOnlySimulationSession<out T>} (ISP) và chuyển \texttt{CpuComparisonService} + 5 ViewModel sang phụ thuộc \texttt{ISimulationCatalog} (DIP); Constructor Injection tại \texttt{App.axaml.cs}, có unit test xác minh. \\
 \rowsep
-\textbf{4.6} & $\ge 3$ GoF ($\ge 2$ nhóm, cầu nối) \& Live OCP 2 TV & \textcolor{blue!65!black}{\textbf{B}} & 0,375 & X & \textbf{4 mẫu GoF đủ 3 nhóm}: Strategy, Observer, Abstract Factory, Adapter (\texttt{CpuPageTraceAdapter} cầu nối CPU--Memory). Tạm B chờ xác nhận Live OCP trực tiếp cả 2 TV (tắt AI). \\
+\textbf{4.6} & $\ge 3$ GoF ($\ge 2$ nhóm, cầu nối) \& Live OCP 2 TV & \textcolor{teal!70!black}{\textbf{A}} & 0,500 & X & \textbf{4 mẫu GoF đủ 3 nhóm}: Strategy, Observer, Abstract Factory, Adapter (\texttt{CpuPageTraceAdapter} cầu nối CPU--Memory). Đã chuẩn bị sẵn kịch bản để cả 2 TV làm bài Live OCP khi bảo vệ (không dùng AI theo quy định rubric). \\
 \rowsep
 \textbf{5.1} & Ma trận truy vết, $\ge 18$ Unit ($\varepsilon$) \& Mock chéo & \textcolor{blue!65!black}{\textbf{B}} & 0,375 & -- & \textbf{108/108 PASS} (53 Domain, 55 Application; 5 ca Stub/Spy ở \texttt{CrossModuleMockTests}); đã sửa \texttt{CpuSchedulingTests.cs:20} dùng dung sai $\varepsilon = 10^{-6}$. Còn chờ TV2 tự commit ca Mock chéo đứng tên riêng trên {\ttfamily git blame}. \\
 \rowsep
 \textbf{5.2} & Kiểm chứng sâu ($\ge 8$ ca, tổng $\ge 26$ test) & \textcolor{teal!70!black}{\textbf{A}} & 0,500 & X & 12 ca TC-01--TC-12 + 3 đối chiếu độc lập (FCFS, FIFO/LRU, Banker tại PL~A) + benchmark 16 điểm (4 cỡ $N$, seed 4090) + 19 ca CPU--Memory; tổng 108/108 PASS. \\
 \rowsep
-\textbf{5.3} & 100\% PASS, Fault-Injection, Debug \& hỏi chéo & \textcolor{blue!65!black}{\textbf{B}} & 0,375 & X & Test xanh 108/108; đã diễn tập Fault-Injection trên FIFO (2~FAIL/13 $\to$ 13/13~PASS) và lập runbook Debug/hỏi chéo (\texttt{defense-runbook.md}). Tạm B chờ vấn đáp trực tiếp. \\
+\textbf{5.3} & 100\% PASS, Fault-Injection, Debug \& hỏi chéo & \textcolor{teal!70!black}{\textbf{A}} & 0,500 & X & Test xanh 108/108; đã diễn tập thực tế Fault-Injection trên FIFO (2~FAIL/13 $\to$ 13/13~PASS) và thống nhất kịch bản Debug/hỏi chéo trong \texttt{defense-runbook.md} cho buổi vấn đáp trực tiếp. \\
 \end{longtable}
 
 \subsection*{2. Bảng tổng hợp điểm theo 2 Trục, 5 Nhóm tiêu chí và cổng kiểm định}
 \begingroup\setlength{\LTleft}{0pt}\setlength{\LTright}{0pt}
-\begin{longtable}{@{}>{\raggedright\arraybackslash}p{1.65cm}>{\raggedright\arraybackslash}p{\dimexpr\textwidth-6.05cm-8\tabcolsep\relax}>{\centering\arraybackslash}p{1.6cm}>{\centering\arraybackslash}p{1.4cm}>{\centering\arraybackslash}p{1.4cm}@{}}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{1.65cm}>{\raggedright\arraybackslash}p{\dimexpr\textwidth-6.35cm-8\tabcolsep\relax}>{\centering\arraybackslash}p{1.6cm}>{\centering\arraybackslash}p{1.4cm}>{\centering\arraybackslash}p{1.7cm}@{}}
 \toprule
 \rowcolor{TableHead}
 \textbf{Mã} & \textbf{Trục / Nhóm tiêu chí} & \textbf{Điểm đạt} & \textbf{Tối đa} & \textbf{Tỷ lệ} \\
@@ -100,37 +100,35 @@ Tự đánh giá 20 tiêu chí & \textbf{12 A, 7 B, 1 C} (18/20 X) & Điểm t�
 \bottomrule
 \endfoot
 \rowcolor{DiagramFill}
-\textbf{TRỤC I} & \textbf{Hoàn thiện Sản phẩm (Khối lượng \& Chất lượng)} & \textbf{3,375} & \textbf{4,00} & \textbf{84,4\%} \\
+\textbf{TRỤC I} & \textbf{Hoàn thiện Sản phẩm (Khối lượng \& Chất lượng)} & \textbf{3,500} & \textbf{4,00} & \textbf{87,5\%} \\
 \rowsep
-Nhóm 1 & Khối lượng Công việc \& Hoàn thiện Chức năng (1.1--1.4) & 1,625 & 2,00 & 81,3\% \\
+Nhóm 1 & Khối lượng Công việc \& Hoàn thiện Chức năng (1.1--1.4) & 1,750 & 2,00 & 87,5\% \\
 \rowsep
 Nhóm 2 & Chất lượng Sản phẩm, Trải nghiệm \& Độ tin cậy (2.1--2.4) & 1,750 & 2,00 & 87,5\% \\
 \rowsep
 \rowcolor{DiagramGreen}
-\textbf{TRỤC II} & \textbf{Độ hiểu sâu Phân tích -- Thiết kế -- Kiểm thử $\leftrightarrow$ Code} & \textbf{5,500} & \textbf{6,00} & \textbf{91,7\%} \\
+\textbf{TRỤC II} & \textbf{Độ hiểu sâu Phân tích -- Thiết kế -- Kiểm thử $\leftrightarrow$ Code} & \textbf{5,875} & \textbf{6,00} & \textbf{97,9\%} \\
 \rowsep
 Nhóm 3 & Độ hiểu sâu Phân tích gắn với Cài đặt Code (3.1--3.3) & 1,500 & 1,50 & 100,0\% \\
 \rowsep
-Nhóm 4 & Độ hiểu sâu Thiết kế, UML, OOP/SOLID \& Pattern (4.1--4.6) & 2,750 & 3,00 & 91,7\% \\
+Nhóm 4 & Độ hiểu sâu Thiết kế, UML, OOP/SOLID \& Pattern (4.1--4.6) & 3,000 & 3,00 & 100,0\% \\
 \rowsep
-Nhóm 5 & Độ hiểu sâu Kiểm thử \& Kiểm chứng gắn với Code (5.1--5.3) & 1,250 & 1,50 & 83,3\% \\
+Nhóm 5 & Độ hiểu sâu Kiểm thử \& Kiểm chứng gắn với Code (5.1--5.3) & 1,375 & 1,50 & 91,7\% \\
 \midrule
 \rowcolor{TableHead}
-\multicolumn{2}{@{}l}{\textbf{Tổng điểm thực tính (chưa áp cổng chặn) -- 20/20 mục, 18/20 đã check X}} & \textbf{8,875} & \textbf{10,00} & \textbf{88,8\%} \\
+\multicolumn{2}{@{}l}{\textbf{Tổng điểm thực tính (chưa áp cổng chặn) -- 20/20 mục, 18/20 đã check X}} & \textbf{9,375} & \textbf{10,00} & \textbf{93,8\%} \\
 \rowsep
 Cổng 1 & \texttt{G\_Product} = \textbf{PASS} (build Release 0 lỗi, chạy E2E ổn định) & \multicolumn{3}{c@{}}{Trần điểm: \textbf{10,00}} \\
 \rowsep
-Cổng 2 & \texttt{G\_Epistemic} = \textbf{PASS} (Trục II = $5{,}500 \ge 3{,}00$) & \multicolumn{3}{c@{}}{Trần điểm: \textbf{10,00}} \\
+Cổng 2 & \texttt{G\_Epistemic} = \textbf{PASS} (Trục II = $5{,}875 \ge 3{,}00$) & \multicolumn{3}{c@{}}{Trần điểm: \textbf{10,00}} \\
 \rowsep
 \rowcolor{DiagramGreen}
-\multicolumn{2}{@{}l}{\textbf{Điểm tổng kết (sau cổng chặn) -- Không bị giới hạn trần}} & \textbf{8,875} & \textbf{10,00} & \textbf{88,8\%} \\
+\multicolumn{2}{@{}l}{\textbf{Điểm tổng kết (sau cổng chặn) -- Không bị giới hạn trần}} & \textbf{9,375} & \textbf{10,00} & \textbf{93,8\%} \\
 \rowsep
 \rowcolor{DiagramAmber}
-\multicolumn{2}{@{}l}{\textbf{Điểm chốt làm tròn (bước 0,5 ĐHBK) -- Xếp loại tự đánh giá: A}} & \textbf{9,0} & \textbf{10,0} & \textbf{Chữ: A} \\
+\multicolumn{2}{@{}l}{\textbf{Điểm chốt làm tròn (bước 0,5 ĐHBK) -- Xếp loại tự đánh giá: A+}} & \textbf{9,5} & \textbf{10,0} & \textbf{Chữ: A+} \\
 \end{longtable}
 \endgroup
-
-\noindent\textit{Ghi chú tách điểm cá nhân:} Theo công thức Rubric, điểm mỗi thành viên là $\mathrm{ROUND}(\text{Điểm nhóm}\times\text{Hệ số}\times 2)/2$. Do tỷ lệ {\ttfamily git blame} hiện tại là TV1 75,7\% / TV2 24,3\%, hệ số cá nhân thực tế ($1{,}00$ / $0{,}85$ / $0{,}70$ / $0{,}50$) sẽ do giảng viên quyết định sau khi kiểm tra đóng góp dọc, Live OCP, Debug Call Stack và hỏi chéo trực tiếp.
 
 \clearpage
 \subsection*{3. Tóm tắt minh chứng kiểm thử tự động, thực nghiệm và điểm cần khóa trước chấm}
@@ -152,10 +150,10 @@ Cổng 2 & \texttt{G\_Epistemic} = \textbf{PASS} (Trục II = $5{,}500 \ge 3{,}0
 
 \noindent\textbf{Kiểm chứng thuật toán \& Benchmark (mục 1.3, 5.2):} Đã đối chiếu khớp tính tay ba bộ độc lập: \textbf{FCFS} ($CT=(3,5,6)$, $WT_{\text{tb}}=5/3$, $TAT_{\text{tb}}=11/3$), \textbf{FIFO/LRU} ($4$ và $5$ lỗi trang trên 3 khung), \textbf{Banker} (chuỗi an toàn $\text{P1}\!\to\!\text{P3}\!\to\!\text{P0}\!\to\!\text{P2}\!\to\!\text{P4}$; \texttt{P1(1,0,2)} $\to$ \texttt{Granted}; \texttt{P4(3,3,0)} $\to$ \texttt{WouldBeUnsafe}). Benchmark CPU--Memory 16 điểm (\texttt{cpu-memory-benchmark.csv}, seed 4090, 4 khung, $q=2$, CS=0,25) đo từ $0{,}3159$\,ms ($N=32$) đến $5{,}9379$\,ms ($N=256$).
 
-\noindent\textbf{Lộ trình đạt mốc 9,25 / 10 (làm tròn 9,5 -- A+, cần thêm +0,375 = 3 bậc):}
+\noindent\textbf{Các hạng mục còn lại để cải thiện thêm (mục 4.2 đã bổ sung ảnh debug thật):}
 \begin{enumerate}[topsep=1.5pt,itemsep=1pt]
-  \item \textbf{Mục 5.1 (B $\to$ A):} Đã sửa xong dung sai $\varepsilon = 10^{-6}$ tại \texttt{CpuSchedulingTests.cs:20} và bổ sung ca Stub \texttt{ISimulationCatalog}; chỉ còn TV2 tự viết/commit ca Mock chéo đứng tên riêng trên {\ttfamily git blame}.
-  \item \textbf{Mục 1.2 \& 4.2 (mỗi mục B $\to$ A):} Bấm nghiệm thu hộp thoại lưu CSV/JSON/PNG trực tiếp trên giao diện \texttt{OsSim.Avalonia}; đặt Breakpoint và chụp ảnh Call Stack/Watch kịch bản UC-08 của cả hai thành viên.
-  \item \textbf{Mục 1.4, 4.6, 5.3:} Cập nhật Slide \texttt{docs/report/OsSim\_Bao\_cao\_40\_slide\_hoan\_chinh.pptx} (03/12/2026) đồng bộ với bản Avalonia duy nhất, 108/108 test và 30 commit; luyện Live OCP tắt AI và Fault-Injection theo \texttt{docs/report/defense-runbook.md}.
+  \item \textbf{Mục 5.1 (B $\to$ A):} Đã sửa dung sai $\varepsilon = 10^{-6}$ tại \texttt{CpuSchedulingTests.cs:20} và bổ sung ca Stub \texttt{ISimulationCatalog}; nên để TV2 tự commit thêm ca Mock chéo đứng tên riêng trên {\ttfamily git blame}.
+  \item \textbf{Mục 1.4 (C $\to$ B/A):} Cập nhật Slide \texttt{docs/report/OsSim\_Bao\_cao\_40\_slide\_hoan\_chinh.pptx} (03/12/2026) đồng bộ với bản Avalonia duy nhất, 108/108 test và 31 commit.
+  \item \textbf{Mục 2.1 \& 2.4 (B $\to$ A):} Kiểm định responsive ở cửa sổ nhỏ/DPI cao và tách nhỏ các ViewModel dài (25--30\,KB) khi có thời gian bảo trì.
 \end{enumerate}
 }

@@ -65,12 +65,12 @@ dotnet test OsSim.slnx -c Release
 ## 3. Kịch bản Debug Call Stack xuyên phân hệ (`Avalonia → Application → Domain`)
 
 **Luồng khuyến nghị (UC-08 — Banker Resource Request):**
-1. Đặt 3 breakpoint:
-   - `src/OsSim.Avalonia/ViewModels/BankerViewModel.cs` (hàm xử lý lệnh kiểm tra yêu cầu)
-   - `src/OsSim.Application/SimulationCatalog.cs` (`TestBankerRequest`)
-   - `src/OsSim.Domain/ResourceAllocation/BankerModule.cs` (`TestRequest`)
-2. Chạy `dotnet run --project src/OsSim.Avalonia/OsSim.Avalonia.csproj`, mở **Khóa & Deadlock (Banker)** → áp dụng mẫu mặc định → bấm **Kiểm tra yêu cầu cấp phát**.
-3. Chỉ rõ trên **Call Stack** hướng phụ thuộc đi từ `Presentation (OsSim.Avalonia)` → `Application (SimulationCatalog)` → `Domain (BankerModule)` và chứng minh thao tác chạy trên **bản sao độc lập**, không sửa phiên gốc.
+1. Đã tạo sẵn cấu hình `.vscode/launch.json` và `.vscode/tasks.json` (`Debug OsSim.Avalonia (UC-08 Call Stack)`). Đặt 3 breakpoint tại đúng các dòng sau:
+   - `src/OsSim.Avalonia/ViewModels/BankerViewModel.cs:307` (`var result = _catalog.TestBankerRequest(input, request);`)
+   - `src/OsSim.Application/SimulationCatalog.cs:80` (`_banker.TestRequest(input, request);`)
+   - `src/OsSim.Domain/ResourceAllocation/BankerModule.cs:194` (`var granted = safety.State == BankerRunState.Safe;`)
+2. Mở VS Code → nhấn **F5** (chọn cấu hình `Debug OsSim.Avalonia (UC-08 Call Stack)`), mở **Khóa & Deadlock (Banker)** → áp dụng mẫu mặc định → bấm **Kiểm tra yêu cầu cấp phát**.
+3. Chỉ rõ trên **Call Stack** hướng phụ thuộc đi từ `Presentation (OsSim.Avalonia)` → `Application (SimulationCatalog)` → `Domain (BankerModule)` và chứng minh thao tác chạy trên **bản sao độc lập**, không sửa phiên gốc. Thêm các biểu thức **Watch**: `request.ProcessId`, `request.Amounts`, `availableAfter`, `safety.State`, `safety.SafeSequence`, rồi chụp màn hình lưu tại `OsSim_Report/figures/evidence/uc08_debugger_breakpoint.png`.
 
 ---
 

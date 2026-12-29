@@ -99,7 +99,7 @@ python3 scripts/demos/banker_safety.py
 - **Video hướng dẫn & minh họa:** [Thư mục Google Drive](https://drive.google.com/drive/folders/1EehD0hLQC8ux9bemZZvIsZWJvsy0zurX?usp=sharing)
 
 Mã nguồn báo cáo và bản PDF nằm trong thư mục [`OsSim_Report/`](OsSim_Report/README.md).
-- Bản PDF: `OsSim_Report/main.pdf` (86 trang, đồng bộ với `OsSim_Report/build/main.pdf`).
+- Bản PDF: `OsSim_Report/main.pdf` (88 trang, đồng bộ với `OsSim_Report/build/main.pdf`).
 - Tài liệu kiến trúc chi tiết: [`docs/00-BASELINE.md`](docs/00-BASELINE.md), [`docs/01-UI-UX.md`](docs/01-UI-UX.md) và kịch bản bảo vệ [`docs/report/defense-runbook.md`](docs/report/defense-runbook.md).
 
 ## Lưu ý hiện trạng

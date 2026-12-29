@@ -163,12 +163,22 @@ UC-08 & Đánh giá Resource Request.
 \end{longtable}}
 \normalsize
 \begin{itemize}\setlength{\itemsep}{3pt}
-  \item \textbf{Giao diện:} Có ảnh minh họa thao tác cho tám Use Case ở
-    Chương~4; riêng Hình~\ref{fig:uc06-dining} ghi lại trạng thái tranh chấp đang diễn
-    ra, chưa phải trạng thái bế tắc cuối.
-  \item \textbf{Xuất tệp:} Dữ liệu CSV/JSON đã được kiểm tra ở bước tuần tự hóa trong bộ
-    nhớ; hộp thoại lưu tệp và chức năng xuất PNG chưa được kiểm thử tự động qua giao diện.
+  \item \textbf{Giao diện:} Có ảnh minh họa thao tác cho tám Use Case ở Chương~4;
+    Hình~\ref{fig:uc06-dining} minh họa tranh chấp đang diễn ra và
+    Hình~\ref{fig:uc06-deadlock} ghi lại trạng thái Deadlock vòng đầy đủ của chế độ
+    \textit{NaiveLeftFirst} tại bước 15.
+  \item \textbf{Xuất tệp:} Đã kiểm chứng ghi/đọc CSV/JSON thực trên đĩa cho 6 phân hệ
+    (kèm kiểm thử tái lập kịch bản JSON) và xuất ảnh PNG thật qua
+    \texttt{CpuComparisonGantt.RenderPng} (Hình~\ref{fig:cpu-comparison-png-export}); hộp
+    thoại lưu tệp gốc của hệ điều hành chưa được tự động bấm bằng bot UI.
 \end{itemize}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=.94\textwidth]{evidence/chapter05/cpu-comparison-gantt.png}
+\caption{Ảnh PNG biểu đồ Gantt so sánh sáu thuật toán lập lịch CPU xuất trực tiếp từ \texttt{CpuComparisonGantt.RenderPng} (\texttt{cpu-comparison-gantt.png}, 21\,KB)}
+\label{fig:cpu-comparison-png-export}
+\end{figure}
 
 \section{Thực nghiệm và Benchmark}
 Thực nghiệm đo thời gian khởi tạo phiên mô phỏng tích hợp CPU--Memory khi kích thước dữ
@@ -270,7 +280,7 @@ Khả năng sử dụng đa nền tảng
   \item \textbf{Kết quả:} Đạt 108/108 ca kiểm thử tự động ở lõi mô phỏng và các
     dịch vụ dùng chung (gồm 5 ca Mock/Stub/Spy chéo phân hệ và kiểm thử tái lập kịch bản
     JSON); xuất tệp CSV/JSON thật cho 6 phân hệ và PNG qua
-    \texttt{CpuComparisonGantt.RenderPng} (\texttt{cpu-comparison-gantt.png}, 21\,KB);
+    \texttt{CpuComparisonGantt.RenderPng} (Hình~\ref{fig:cpu-comparison-png-export});
     diễn tập tiêm lỗi \textit{Fault-Injection} trên FIFO ghi nhận 2~FAIL/13 (117\,ms) rồi
     khôi phục 13/13~PASS (102\,ms); khớp các bộ dữ liệu tham chiếu (FCFS, FIFO/LRU,
     Banker).

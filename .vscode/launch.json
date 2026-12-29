@@ -1,0 +1,17 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Debug OsSim.Avalonia (UC-08 Call Stack)",
+      "type": "coreclr",
+      "request": "launch",
+      "preLaunchTask": "build-avalonia-debug",
+      "program": "${workspaceFolder}/src/OsSim.Avalonia/bin/Debug/net10.0/OsSim.Avalonia.dll",
+      "args": [],
+      "cwd": "${workspaceFolder}",
+      "console": "internalConsole",
+      "stopAtEntry": false,
+      "justMyCode": true
+    }
+  ]
+}

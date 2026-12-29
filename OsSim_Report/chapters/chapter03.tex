@@ -315,6 +315,13 @@ phỏng Banker đang phát lại, gồm các bước chính:
 \label{fig:seq-uc08}
 \end{figure}
 
+\begin{figure}[H]
+\centering
+\includegraphics[width=.96\textwidth]{figures/evidence/uc08_debugger_breakpoint.png}
+\caption{Ảnh chụp phiên gỡ lỗi thực tế trên VS Code tại UC-08: dừng ở \texttt{BankerModule.cs:194} với Call Stack xuyên 3 tầng (\texttt{OsSim.Domain} $\leftarrow$ \texttt{OsSim.Application} $\leftarrow$ \texttt{OsSim.Avalonia}), danh sách \textit{Locals} và 3 breakpoint đã đặt}
+\label{fig:uc08-debugger}
+\end{figure}
+
 \endgroup
 \addtocontents{toc}{\protect\setcounter{tocdepth}{1}}
 \clearpage

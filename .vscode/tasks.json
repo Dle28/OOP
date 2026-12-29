@@ -1,0 +1,18 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "build-avalonia-debug",
+      "command": "dotnet",
+      "type": "process",
+      "args": [
+        "build",
+        "${workspaceFolder}/src/OsSim.Avalonia/OsSim.Avalonia.csproj",
+        "-c",
+        "Debug",
+        "--no-restore"
+      ],
+      "problemMatcher": "$msCompile"
+    }
+  ]
+}

@@ -5,7 +5,7 @@ Mã nguồn LaTeX cho báo cáo bài tập lớn môn **Lập trình hướng đ
 - **Đơn vị:** Đại học Bách Khoa Hà Nội — Khoa Toán - Tin
 - **Giảng viên hướng dẫn:** TS. Trần Ngọc Thăng
 - **Nhóm thực hiện:** Nhóm 94 — Lê Hoàng Dũng (`202418879`), Vũ Xuân Hải (`202418891`)
-- **Bản PDF đầu ra:** `OsSim_Report/main.pdf` (đồng bộ từ `build/main.pdf`, **86 trang**, khổ A4)
+- **Bản PDF đầu ra:** `OsSim_Report/main.pdf` (đồng bộ từ `build/main.pdf`, **88 trang**, khổ A4)
 
 ## Cấu trúc nội dung báo cáo
 
