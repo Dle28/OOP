@@ -1,6 +1,6 @@
 # UI/UX và minh họa chuyển động
 
-Tài liệu này mô tả cách áp dụng baseline v1.4 vào giao diện WPF. `docs/00-BASELINE.md` vẫn là nguồn chuẩn cho hợp đồng mô phỏng và class ownership; thay đổi ở đây không tạo thêm luật Domain.
+Tài liệu này mô tả cách áp dụng baseline v1.4 vào giao diện thống nhất **Avalonia UI (`OsSim.Avalonia`, đa nền tảng Windows / Linux / macOS)**. `docs/00-BASELINE.md` vẫn là nguồn chuẩn cho hợp đồng mô phỏng và class ownership; thay đổi ở đây không tạo thêm luật Domain.
 
 ## Phong cách hiển thị (v1.4)
 

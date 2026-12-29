@@ -2,18 +2,12 @@
 skinparam componentStyle rectangle
 skinparam packageStyle rectangle
 
-package "OsSim.Avalonia — Cross-Platform UI (Linux / Windows / macOS)" {
+package "OsSim.Avalonia — Cross-Platform UI (Windows / Linux / macOS)" {
   [MainWindow / Fixed 3-Tier Shell / Setup Drawer] as AvViews
   [Colors.axaml / Icons.axaml / Controls.axaml] as AvAssets
   [5 Module ViewModels (CommunityToolkit.Mvvm)] as AvViewModels
+  [SyncRagLiveCanvas / BankerRagLiveCanvas] as AvCanvas
   [PlaybackController<T> (Avalonia DispatcherTimer)] as AvPlayback
-}
-package "OsSim.Wpf — Windows UI (EnableWindowsTargeting)" {
-  [MainWindow / Fixed 3-Tier Shell / Setup Drawer] as WpfViews
-  [Icons.xaml / Flat Styles / Calibrated Diagrams] as WpfAssets
-  [5 Module ViewModels / RagProjectors / Narrator] as WpfViewModels
-  [PlaybackController<T> (WPF DispatcherTimer)] as WpfPlayback
-  [Animations (Pulse / EdgeTravel / Progress)] as Animations
 }
 package "OsSim.Application — use cases" {
   [SimulationCatalog] as Catalog
@@ -35,23 +29,14 @@ package "OsSim.Domain — simulation rules" {
 
 AvViews --> AvViewModels
 AvViews ..> AvAssets
+AvViews ..> AvCanvas
 AvViewModels --> AvPlayback
 AvViewModels --> Catalog
 AvViewModels --> CpuCompare
 AvViewModels --> Generators
+AvViewModels --> Files
 AvViewModels --> Study
 AvViewModels --> ConfigState
-
-WpfViews --> WpfViewModels
-WpfViews ..> WpfAssets
-WpfViews ..> Animations
-WpfViewModels --> WpfPlayback
-WpfViewModels --> Catalog
-WpfViewModels --> CpuCompare
-WpfViewModels --> Generators
-WpfViewModels --> Files
-WpfViewModels --> Study
-WpfViewModels --> ConfigState
 
 Catalog --> Factory
 Factory --> CPU
@@ -70,7 +55,7 @@ Memory --> Contracts
 
 note bottom of Contracts
   Domain and Application are pure net10.0.
-  Both UI heads share the same 3-tier fixed UX,
-  color palette, vector icons, and playback semantics.
+  OsSim.Avalonia is the single unified desktop UI
+  running on Windows, Linux, and macOS.
 end note
 @enduml

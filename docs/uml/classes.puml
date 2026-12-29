@@ -212,7 +212,7 @@ class CpuMemoryFiles
 class CpuMemoryScenario
 class CpuMemoryBenchmark
 
-package "WPF presentation" {
+package "Avalonia presentation" {
   class MainWindow
   class MainWindowViewModel {
     +SelectedArea: SimulationArea
@@ -451,7 +451,7 @@ BankerRequestResult ..> BankerRequestDisposition
 SimulationCatalog --> CpuSchedulingModule
 SimulationCatalog --> SynchronizationModule
 SimulationCatalog --> VirtualMemoryModule
-SimulationCatalog --> IBankerModule
+SimulationCatalog o-- IBankerModule : injected / Aggregation
 CreationResult ..> ISimulationSession
 CreationResult ..> SimulationError
 StepResult ..> SimulationEvent
@@ -529,7 +529,7 @@ CpuSimulationSnapshot o-- CpuExecutionTick : zero or one
 CpuMemoryInput --> CpuMemoryWorkload
 CpuMemoryWorkload o-- ProcessWorkload
 ISimulationModule <|.. CpuMemoryModule
-CpuMemoryModule --> ISimulationModule : injected CPU and memory
+CpuMemoryModule o-- ISimulationModule : injected CPU and memory (Aggregation)
 CpuMemoryModule ..> CpuPageTraceAdapter : per creation
 CpuPageTraceAdapter ..> ScheduledPageAccess : translates
 ScheduledPageAccess o-- CpuExecutionTick
