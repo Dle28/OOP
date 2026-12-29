@@ -1,98 +1,81 @@
-% UC-04 UML Sequence Diagram: verified against CpuMemoryViewModel, CpuMemoryStudy.Compare,
-% CpuMemoryModule.CreateSession, CpuPageTraceAdapter.Translate, and VirtualMemoryModule.
+% UC-04 Class-Level Sequence Diagram (6 real C# classes, no repeated legend, compact X-span ~15.4cm)
 \input{figures/sequence-styles.tex}
-\begin{tikzpicture}[seq/base]
-  % Object headers (6 evenly spaced lifelines)
-  \node[seq/obj] (vm)      at (0,0)    {CpuMemory\\ViewModel};
-  \node[seq/obj] (study)   at (2.8,0)  {CpuMemory\\Study};
-  \node[seq/obj] (comb)    at (5.6,0)  {CpuMemory\\Module};
-  \node[seq/obj] (cpu)     at (8.4,0)  {CpuScheduling\\Module};
-  \node[seq/obj] (adapter) at (11.2,0) {CpuPageTrace\\Adapter};
-  \node[seq/obj] (mem)     at (14.0,0) {VirtualMemory\\Module};
+\begin{tikzpicture}[seq/base,y=1.37cm,
+  seq/obj/.append style={minimum width=2.12cm, minimum height=1.45cm, font=\fontsize{9.4}{10.4}\selectfont\bfseries, inner sep=1.6pt}
+]
+  \node[seq/boundary] (vm)      at (0.0,0)  {CpuMemory\\ViewModel};
+  \node[seq/helper]   (study)   at (2.75,0) {CpuMemory\\Study};
+  \node[seq/control]  (comb)    at (5.50,0) {CpuMemory\\Module};
+  \node[seq/control]  (cpu)     at (8.30,0) {CpuScheduling\\Module};
+  \node[seq/helper]   (adapter) at (11.15,0){CpuPageTrace\\Adapter};
+  \node[seq/control]  (mem)     at (14.00,0){VirtualMemory\\Module};
 
-  % Lifelines
-  \foreach \x in {0,2.8,5.6,8.4,11.2,14.0} {
-    \draw[seq/life] (\x,-0.45) -- (\x,-10.85);
+  \foreach \x in {0.0,2.75,5.50,8.30,11.15,14.00} {
+    \draw[seq/life] (\x,-0.52) -- (\x,-12.55);
   }
 
-  % Activation bars
-  \seqact{0}{-1.05}{-10.25}
-  \seqact{2.8}{-1.05}{-9.85}
-  \seqact{5.6}{-2.20}{-9.15}
-  % Branch 1 (Penalty = 0) activations
-  \seqact{8.4}{-3.80}{-4.45}
-  \seqact{11.2}{-4.90}{-6.15}
-  \seqactnested{11.2}{-5.20}{-5.80}
-  \seqact{14.0}{-6.70}{-7.60}
-  % Branch 2 (Penalty > 0) self-activation
-  \seqactnested{5.6}{-8.35}{-8.95}
+  \seqact{0.0}{-1.05}{-12.05}
+  \seqact{2.75}{-1.05}{-11.55}
+  \seqact{5.50}{-2.42}{-10.50}
+  \seqactnested{5.50}{-2.76}{-3.30}
+  \seqact{8.30}{-5.15}{-5.90}
+  \seqact{11.15}{-6.40}{-7.75}
+  \seqactnested{11.15}{-6.78}{-7.35}
+  \seqact{14.00}{-8.30}{-9.30}
+  \seqactnested{5.50}{-9.82}{-10.36}
 
-  % Initial call from ViewModel to Study
-  \draw[seq/msg] (0.12,-1.05) -- (2.68,-1.05)
-    node[midway,above=1.5pt,seq/lbl] {Compare(workload)};
+  \draw[seq/msg] (0.13,-1.08) -- (2.62,-1.08)
+    node[midway,above=2pt,seq/lbltiny] {1. Compare};
 
-  % Loop frame around 4 algorithm combinations
-  \draw[seq/frag] (2.25,-1.45) rectangle (14.95,-9.50);
-  \node[seq/fragtag] at (2.25,-1.45) {loop};
-  \node[seq/guard] at (3.20,-1.65) {[4 combinations: FCFS/RR $\times$ FIFO/LRU]};
+  \draw[seq/frag] (1.72,-1.52) rectangle (15.10,-11.20);
+  \node[seq/fragtag] at (1.72,-1.52) {loop};
+  \node[seq/guard] at (3.23,-1.76) {[4 tổ hợp: FCFS/RR $\times$ FIFO/LRU]};
 
-  \draw[seq/msg] (2.92,-2.20) -- (5.48,-2.20)
-    node[midway,above=1.5pt,seq/lbl] {CreateSession(input)};
+  \draw[seq/msg] (2.88,-2.44) -- (5.37,-2.44)
+    node[midway,above=1.8pt,seq/lbltiny] {2. CreateSession};
 
-  % Self-note: Validate
-  \draw[seq/msg] (5.72,-2.52) -- (6.25,-2.52) -- (6.25,-2.78) -- (5.72,-2.78);
-  \node[anchor=west,font=\tiny] at (6.32,-2.65) {Validate(input)};
+  \draw[seq/msg] (5.71,-2.82) -- (6.25,-2.82) -- (6.25,-3.20) -- (5.71,-3.20);
+  \node[anchor=west,font=\fontsize{9.4}{10.4}\selectfont,fill=white,inner sep=1.2pt] at (6.33,-3.01) {3. Validate(input)};
 
-  % Alt frame: PageFaultPenalty == 0 vs > 0
-  \draw[seq/frag] (4.85,-3.05) rectangle (14.70,-9.02);
-  \node[seq/fragtag] at (4.85,-3.05) {alt};
-  \node[seq/guard] at (5.60,-3.25) {[PageFaultPenalty = 0]};
+  \draw[seq/frag] (4.36,-3.52) rectangle (14.88,-10.52);
+  \node[seq/fragtag] at (4.36,-3.52) {alt};
+  \node[seq/guard] at (5.90,-3.76) {[input invalid]};
+  \draw[seq/ret] (5.37,-4.22) -- (2.88,-4.22)
+    node[midway,above=1.5pt,seq/lbltiny] {4a. Error};
 
-  % 1. Create CPU session
-  \draw[seq/msg] (5.72,-3.80) -- (8.28,-3.80)
-    node[midway,above=1.2pt,seq/lbltiny] {CreateSession(cpuInput)};
-  \draw[seq/ret] (8.28,-4.45) -- (5.72,-4.45)
-    node[midway,above=1.2pt,seq/lbltiny] {cpuSession};
+  \draw[seq/fragsep] (4.36,-4.50) -- (14.88,-4.50);
+  \node[seq/guard] at (5.90,-4.74) {else [PageFaultPenalty = 0]};
 
-  % 2. Translate CPU trace via CpuPageTraceAdapter
-  \draw[seq/msg] (5.72,-4.90) -- (11.08,-4.90)
-    node[midway,above=1.2pt,seq/lbltiny] {Translate(cpuSession, processes)};
-  \draw[seq/msg] (11.32,-5.22) -- (11.88,-5.22) -- (11.88,-5.52) -- (11.32,-5.52);
-  \node[anchor=west,font=\tiny,align=left] at (11.95,-5.38)
-    {loop StepForward();\\encode (PID, VPN)};
-  \draw[seq/ret] (11.08,-6.15) -- (5.72,-6.15)
-    node[midway,above=1.2pt,seq/lbltiny] {trace (addresses + CpuSnapshot)};
+  \draw[seq/msg] (5.63,-5.22) -- (8.17,-5.22)
+    node[midway,above=1.5pt,seq/lbltiny] {4b. Create(cpu)};
+  \draw[seq/ret] (8.17,-5.88) -- (5.63,-5.88)
+    node[midway,above=1.5pt,seq/lbltiny] {5. cpuSession};
 
-  % 3. Create memory session & step forward
-  \draw[seq/msg] (5.72,-6.70) -- (13.88,-6.70)
-    node[midway,above=1.2pt,seq/lbltiny] {CreateSession(memInput)};
-  \draw[seq/ret] (13.88,-7.15) -- (5.72,-7.15)
-    node[midway,above=1.2pt,seq/lbltiny] {memorySession};
-  \draw[seq/msg] (5.72,-7.55) -- (13.88,-7.55)
-    node[midway,above=1.2pt,seq/lbltiny] {loop StepForward() \& Decode(page)};
+  \draw[seq/msg] (5.63,-6.44) -- (11.02,-6.44)
+    node[midway,above=1.5pt,seq/lbltiny] {6. Translate(cpuSession, proc)};
+  \draw[seq/msg] (11.36,-6.82) -- (11.90,-6.82) -- (11.90,-7.22) -- (11.36,-7.22);
+  \node[anchor=west,font=\fontsize{9.4}{10.4}\selectfont,align=left,fill=white,inner sep=1.1pt] at (11.98,-7.02)
+    {StepForward();\\mã hóa (PID,VPN)};
+  \draw[seq/ret] (11.02,-7.74) -- (5.63,-7.74)
+    node[midway,above=1.5pt,seq/lbltiny] {7. trace (addresses + CpuSnap)};
 
-  % Separator for else branch
-  \draw[seq/fragsep] (4.85,-7.90) -- (14.70,-7.90);
-  \node[seq/guard] at (5.00,-8.10) {else [PageFaultPenalty $>$ 0]};
+  \draw[seq/msg] (5.63,-8.34) -- (13.87,-8.34)
+    node[midway,above=1.5pt,seq/lbltiny] {8. CreateSession(mem)};
+  \draw[seq/ret] (13.87,-8.82) -- (5.63,-8.82)
+    node[midway,above=1.5pt,seq/lbltiny] {9. memorySession};
+  \draw[seq/msg] (5.63,-9.28) -- (13.87,-9.28)
+    node[midway,above=1.5pt,seq/lbltiny] {10. loop StepForward() \& Decode};
 
-  % Branch 2: Coupled penalized loop inside CpuMemoryModule only
-  \draw[seq/msg] (5.72,-8.38) -- (6.30,-8.38) -- (6.30,-8.68) -- (5.78,-8.68);
-  \node[anchor=west,font=\tiny,align=left] at (6.38,-8.53)
-    {CreatePenalizedSession(input, processes):\\coupled CPU + paging loop; block faulting PID until wake time};
+  \draw[seq/fragsep] (4.36,-9.56) -- (14.88,-9.56);
+  \node[seq/guard] at (5.90,-9.80) {else [PageFaultPenalty $>$ 0]};
 
-  % Return from CpuMemoryModule to Study
-  \draw[seq/ret] (5.48,-9.28) -- (2.92,-9.28)
-    node[midway,above=1.2pt,seq/lbltiny] {TimelineSimulationSession};
+  \draw[seq/msg] (5.71,-9.94) -- (6.25,-9.94) -- (6.25,-10.30) -- (5.71,-10.30);
+  \node[anchor=west,font=\fontsize{9.4}{10.4}\selectfont,align=left,fill=white,inner sep=1.1pt] at (6.33,-10.24)
+    {4c. CreatePenalizedSession\\ghép CPU + trang; chặn PID lỗi};
 
-  % Return from Study to ViewModel
-  \draw[seq/ret] (2.68,-10.22) -- (0.12,-10.22)
-    node[midway,above=1.5pt,seq/lbl] {CpuMemoryStudyResult};
+  \draw[seq/ret] (5.37,-10.94) -- (2.88,-10.94)
+    node[midway,above=1.5pt,seq/lbltiny] {11. Session};
 
-  % Compact legend
-  \draw[seq/msg] (2.4,-11.20) -- (3.1,-11.20);
-  \node[anchor=west,font=\tiny] at (3.15,-11.20) {Synchronous call};
-  \draw[seq/ret] (6.0,-11.20) -- (6.7,-11.20);
-  \node[anchor=west,font=\tiny] at (6.75,-11.20) {Return message};
-  \filldraw[seq/act] (9.6,-11.30) rectangle (9.8,-11.10);
-  \node[anchor=west,font=\tiny] at (9.88,-11.20) {Activation bar};
+  \draw[seq/ret] (2.62,-12.00) -- (0.13,-12.00)
+    node[midway,above=2pt,seq/lbltiny] {12. StudyResult};
 \end{tikzpicture}

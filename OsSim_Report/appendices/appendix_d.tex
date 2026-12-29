@@ -5,28 +5,27 @@
 
 \section*{D.1. Yêu cầu môi trường}
 \begin{itemize}
-  \item \textbf{Chung:} .NET 10 SDK (tệp \texttt{global.json} của repository khai báo
-    phiên bản \texttt{10.0.404}; đợt kiểm thử Linux trong báo cáo chạy bằng SDK
-    \texttt{10.0.116} và runtime \texttt{10.0.16}).
-  \item \textbf{Windows (WPF -- sản phẩm chính):} Windows cùng .NET Desktop Runtime 10.
-  \item \textbf{Linux / macOS (Avalonia -- phiên bản bổ trợ):} Môi trường đồ họa desktop
-    hỗ trợ chạy \texttt{OsSim.Avalonia} (\texttt{net10.0}).
+  \item \textbf{Chung:} .NET 10 SDK (tệp \texttt{global.json} khai báo
+    \texttt{10.0.100}, \texttt{rollForward: latestFeature}).
+  \item \textbf{Đa nền tảng (Windows / Linux / macOS -- \texttt{OsSim.Avalonia}):} Giao
+    diện desktop duy nhất (\texttt{net10.0}).
 \end{itemize}
 
 \section*{D.2. Lệnh build, chạy và kiểm thử}
 Thực hiện từ thư mục gốc repository OOP:
 {\scriptsize\begin{verbatim}
-# Chạy giao diện Avalonia trên Linux/macOS (đã xác minh runtime)
+# Chạy giao diện Avalonia trên Linux/macOS
 ./scripts/run-avalonia.sh
 dotnet run --project src/OsSim.Avalonia/OsSim.Avalonia.csproj
 
-# Chạy kiểm thử tự động headless (đã xác minh PASS 97/97)
+# Build và chạy Avalonia trên Windows (PowerShell)
+dotnet build OsSim.slnx -c Release
+dotnet run --project src/OsSim.Avalonia/OsSim.Avalonia.csproj -c Release
+# hoặc: .\scripts\run-windows.ps1
+
+# Chạy kiểm thử tự động headless (đã xác minh PASS 101/101)
 dotnet test tests/OsSim.Domain.Tests/OsSim.Domain.Tests.csproj
 dotnet test tests/OsSim.Application.Tests/OsSim.Application.Tests.csproj
-
-# Build và chạy WPF trên Windows (theo README; chưa nghiệm thu runtime)
-dotnet build OsSim.slnx -c Release
-dotnet run --project src/OsSim.Wpf/OsSim.Wpf.csproj -c Release --no-build
 
 # Chạy lại benchmark CPU--Memory từ thư mục báo cáo
 dotnet run --project \

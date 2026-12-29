@@ -1,0 +1,48 @@
+\input{figures/sequence-styles.tex}
+\begin{tikzpicture}[seq/base,y=1.8cm,seq/obj/.append style={minimum height=1.55cm}]
+  % Analysis Sequence Diagram: UC-04 CPU-Memory Integration (compact X-span ~15.0cm -> BIGGER!)
+  \seqactor{0.0}{Người dùng}
+  \node[seq/boundary] (g) at (3.4, 0)  {«boundary»\\Giao diện mô phỏng};
+  \node[seq/control]  (c) at (7.0, 0)  {«control»\\Bộ lập lịch CPU};
+  \node[seq/control]  (m) at (10.7, 0) {«control»\\Quản lý bộ nhớ ảo};
+  \node[seq/entity]   (r) at (14.2, 0) {«entity»\\Kết quả tích hợp};
+
+  \draw[seq/life] (0.0, -0.72) -- (0.0, -11.55);
+  \draw[seq/life] (g.south)    -- (3.4, -11.55);
+  \draw[seq/life] (c.south)    -- (7.0, -11.55);
+  \draw[seq/life] (m.south)    -- (10.7, -11.55);
+  \draw[seq/life] (r.south)    -- (14.2, -11.55);
+
+  \seqact{3.4}{-1.08}{-11.15}
+  \seqact{7.0}{-1.92}{-9.45}
+  \seqact{10.7}{-5.35}{-8.35}
+  \seqact{14.2}{-9.40}{-10.45}
+
+  \draw[seq/msg] (0.0, -1.25) -- node[seq/lbltiny, above=2pt] {1. Chọn cấu hình} (3.27, -1.25);
+  \draw[seq/msg] (3.53, -2.02) -- node[seq/lbltiny, above=2pt] {2. Chạy mô phỏng ghép} (6.87, -2.02);
+
+  \draw[seq/frag] (-0.50, -2.48) rectangle (14.85, -9.12);
+  \node[seq/fragtag] at (-0.50, -2.48) {alt};
+  \node[seq/guard] at (0.6, -2.74) {[Dữ liệu sai]};
+  \draw[seq/ret] (6.87, -3.42) -- node[seq/lbltiny, above=2pt] {3a. Lỗi, giữ kết quả cũ} (3.53, -3.42);
+  \draw[seq/ret] (3.27, -4.05) -- node[seq/lbltiny, above=2pt] {Hiển thị thông báo lỗi} (0.0, -4.05);
+
+  \draw[seq/fragsep] (-0.50, -4.42) -- (14.85, -4.42);
+  \node[seq/guard] at (0.6, -4.68) {[Dữ liệu hợp lệ]};
+
+  \draw[seq/frag] (5.80, -4.96) rectangle (11.95, -8.82);
+  \node[seq/fragtag] at (5.80, -4.96) {loop};
+  \node[seq/guard] at (7.35, -5.20) {[Mỗi nhịp thực thi ảo]};
+
+  \draw[seq/msg] (7.13, -5.92) -- node[seq/lbltiny, above=2pt] {3b. Gửi dữ liệu đầu vào} (10.57, -5.92);
+  \draw[seq/ret] (10.57, -6.68) -- node[seq/lbltiny, above=2pt] {4. Trúng (Hit) / Lỗi trang} (7.13, -6.68);
+
+  \draw[seq/frag] (6.05, -7.12) rectangle (11.70, -8.56);
+  \node[seq/fragtag] at (6.05, -7.12) {opt};
+  \node[seq/guard] at (7.35, -7.36) {[Phạt lỗi trang $>$ 0]};
+  \draw[seq/msg] (7.13, -8.12) -- node[seq/lbltiny, above=2pt] {Chặn và đổi tiến trình} (10.57, -8.12);
+
+  \draw[seq/msg] (7.13, -9.65) -- node[seq/lbltiny, above=2pt] {5. Lưu lịch CPU, khung RAM \& KPI} (14.07, -9.65);
+  \draw[seq/ret] (14.07, -10.38) -- node[seq/lbltiny, above=2pt] {6. So sánh 4 tổ hợp chính sách} (3.53, -10.38);
+  \draw[seq/ret] (3.27, -11.05) -- node[seq/lbltiny, above=2pt] {7. Kết quả và số đo} (0.0, -11.05);
+\end{tikzpicture}

@@ -1,144 +1,107 @@
-% Classic 6-column horizontal tree (rotated 90 deg inside a portrait A4 page).
-\definecolor{fdRootBg}{HTML}{E0E7FF}
-\definecolor{fdRootBd}{HTML}{312E81}
-\definecolor{fdC1Bg}{HTML}{E8EAF6}\definecolor{fdC1Sub}{HTML}{F5F6FD}\definecolor{fdC1Bd}{HTML}{3949AB}
-\definecolor{fdC2Bg}{HTML}{E0F2F1}\definecolor{fdC2Sub}{HTML}{F2FAF9}\definecolor{fdC2Bd}{HTML}{00695C}
-\definecolor{fdC3Bg}{HTML}{FFF3E0}\definecolor{fdC3Sub}{HTML}{FFFBF5}\definecolor{fdC3Bd}{HTML}{D97706}
-\definecolor{fdC4Bg}{HTML}{F3E5F5}\definecolor{fdC4Sub}{HTML}{FAF5FC}\definecolor{fdC4Bd}{HTML}{7B1FA2}
-\definecolor{fdC5Bg}{HTML}{E3F2FD}\definecolor{fdC5Sub}{HTML}{F4F9FE}\definecolor{fdC5Bd}{HTML}{1565C0}
-\definecolor{fdC6Bg}{HTML}{ECEFF1}\definecolor{fdC6Sub}{HTML}{F7F9FA}\definecolor{fdC6Bd}{HTML}{455A64}
-
-\begin{tikzpicture}[
-  x=1cm, y=1cm,
-  root/.style={draw=fdRootBd, fill=fdRootBg, line width=1.1pt, rectangle, rounded corners=2pt,
-    text width=10.6cm, minimum height=1.05cm, inner sep=2.2mm, align=center,
-    text=fdRootBd, font=\bfseries\fontsize{11}{13}\selectfont},
-  major/.style={line width=0.95pt, rectangle, rounded corners=1.5pt,
-    text width=3.35cm, minimum width=3.75cm, minimum height=1.30cm, inner sep=1.8mm,
-    align=center, font=\bfseries\fontsize{8.8}{10.6}\selectfont},
-  minor/.style={line width=0.65pt, rectangle, rounded corners=1pt,
-    text width=3.05cm, minimum width=3.38cm, minimum height=1.06cm, inner sep=1.5mm,
-    align=center, font=\fontsize{7.8}{9.4}\selectfont},
-  bus/.style={draw=black!85, line width=0.9pt},
-  spine/.style={line width=0.75pt}
-]
-% ============================================================
-% Level 0 (Root)
-% ============================================================
-\node[root] (root) at (0, 1.55) {0. Mô phỏng các thuật toán hệ điều hành};
-
-% Bus bar halfway between root.south (~1.02) and major.north (~0.00) -> y = 0.50
-\def\busY{0.50}
-\def\majorY{-0.65}
-\def\subOffsetX{0.18} % Slight right shift so left spine drops cleanly under major's left edge
-
-% ============================================================
-% Level 1: six equal-width, color-coded groups
-% ============================================================
-\node[major, draw=fdC1Bd, fill=fdC1Bg, text=fdC1Bd] (m1) at (-10.25, \majorY)
-  {1.0. Mô phỏng và so sánh thuật toán lập lịch CPU};
-\node[major, draw=fdC2Bd, fill=fdC2Bg, text=fdC2Bd] (m2) at ( -6.15, \majorY)
-  {2.0. Mô phỏng đồng bộ tiến trình};
-\node[major, draw=fdC3Bd, fill=fdC3Bg, text=fdC3Bd] (m3) at ( -2.05, \majorY)
-  {3.0. Kiểm tra an toàn và cấp phát tài nguyên};
-\node[major, draw=fdC4Bd, fill=fdC4Bg, text=fdC4Bd] (m4) at (  2.05, \majorY)
-  {4.0. Mô phỏng quản lý bộ nhớ ảo};
-\node[major, draw=fdC5Bd, fill=fdC5Bg, text=fdC5Bd] (m5) at (  6.15, \majorY)
-  {5.0. Mô phỏng tích hợp CPU và bộ nhớ};
-\node[major, draw=fdC6Bd, fill=fdC6Bg, text=fdC6Bd] (m6) at ( 10.25, \majorY)
-  {6.0. Quản lý cấu hình và kết quả mô phỏng};
-
-% Clean orthogonal connectors: Root -> Horizontal Bus -> m1..m6
-\draw[bus] (root.south) -- (0, \busY);
-\draw[bus] (-10.25, \busY) -- (10.25, \busY);
-\foreach \x/\id in {-10.25/1, -6.15/2, -2.05/3, 2.05/4, 6.15/5, 10.25/6}
-  \draw[bus] (\x, \busY) -- (m\id.north);
-
-% ============================================================
-% Level 2 sub-functions (vertical spine drops straight down near left edge of each m_k)
-% ============================================================
-% Column 1 (1.1 - 1.5)
-\foreach \r/\txt in {
-  1/{1.1. Thiết lập tiến trình và tham số lập lịch},
-  2/{1.2. Lựa chọn thuật toán lập lịch},
-  3/{1.3. Thực hiện mô phỏng lập lịch CPU},
-  4/{1.4. Hiển thị biểu đồ Gantt và các chỉ số},
-  5/{1.5. So sánh kết quả các thuật toán}} {
-  \pgfmathsetmacro{\yy}{-2.20 - 1.28*(\r-1)}
-  \node[minor, draw=fdC1Bd!75, fill=fdC1Sub] (a\r) at ({-10.25+\subOffsetX}, \yy) {\txt};
-}
-\draw[spine, draw=fdC1Bd] ([xshift=1.4mm]m1.south west) -- ([xshift=1.4mm,yshift=0mm]m1.south west |- a5.west);
-\foreach \r in {1,...,5}
-  \draw[spine, draw=fdC1Bd] ([xshift=1.4mm]m1.south west |- a\r.west) -- (a\r.west);
-
-% Column 2 (2.1 - 2.6)
-\foreach \r/\txt in {
-  1/{2.1. Thiết lập cấu hình đồng bộ},
-  2/{2.2. Mô phỏng bài toán người sản xuất – người tiêu dùng},
-  3/{2.3. Mô phỏng bài toán các triết gia ăn tối},
-  4/{2.4. Mô phỏng bài toán người đọc – người ghi},
-  5/{2.5. Mô phỏng bài toán thợ cắt tóc ngủ},
-  6/{2.6. Theo dõi trạng thái và phát hiện chu trình chờ}} {
-  \pgfmathsetmacro{\yy}{-2.20 - 1.28*(\r-1)}
-  \node[minor, draw=fdC2Bd!75, fill=fdC2Sub] (b\r) at ({-6.15+\subOffsetX}, \yy) {\txt};
-}
-\draw[spine, draw=fdC2Bd] ([xshift=1.4mm]m2.south west) -- ([xshift=1.4mm]m2.south west |- b6.west);
-\foreach \r in {1,...,6}
-  \draw[spine, draw=fdC2Bd] ([xshift=1.4mm]m2.south west |- b\r.west) -- (b\r.west);
-
-% Column 3 (3.1 - 3.5)
-\foreach \r/\txt in {
-  1/{3.1. Thiết lập dữ liệu tài nguyên},
-  2/{3.2. Tính toán nhu cầu tài nguyên},
-  3/{3.3. Kiểm tra trạng thái an toàn},
-  4/{3.4. Xác định chuỗi thực thi an toàn},
-  5/{3.5. Đánh giá yêu cầu cấp phát tài nguyên}} {
-  \pgfmathsetmacro{\yy}{-2.20 - 1.28*(\r-1)}
-  \node[minor, draw=fdC3Bd!75, fill=fdC3Sub] (c\r) at ({-2.05+\subOffsetX}, \yy) {\txt};
-}
-\draw[spine, draw=fdC3Bd] ([xshift=1.4mm]m3.south west) -- ([xshift=1.4mm]m3.south west |- c5.west);
-\foreach \r in {1,...,5}
-  \draw[spine, draw=fdC3Bd] ([xshift=1.4mm]m3.south west |- c\r.west) -- (c\r.west);
-
-% Column 4 (4.1 - 4.5)
-\foreach \r/\txt in {
-  1/{4.1. Thiết lập cấu hình truy cập bộ nhớ},
-  2/{4.2. Dịch địa chỉ ảo sang địa chỉ vật lý},
-  3/{4.3. Tra cứu TLB và bảng trang},
-  4/{4.4. Mô phỏng các thuật toán thay thế trang},
-  5/{4.5. Theo dõi lỗi trang và trạng thái bộ nhớ}} {
-  \pgfmathsetmacro{\yy}{-2.20 - 1.28*(\r-1)}
-  \node[minor, draw=fdC4Bd!75, fill=fdC4Sub] (d\r) at ({2.05+\subOffsetX}, \yy) {\txt};
-}
-\draw[spine, draw=fdC4Bd] ([xshift=1.4mm]m4.south west) -- ([xshift=1.4mm]m4.south west |- d5.west);
-\foreach \r in {1,...,5}
-  \draw[spine, draw=fdC4Bd] ([xshift=1.4mm]m4.south west |- d\r.west) -- (d\r.west);
-
-% Column 5 (5.1 - 5.5)
-\foreach \r/\txt in {
-  1/{5.1. Thiết lập dữ liệu mô phỏng tích hợp},
-  2/{5.2. Liên kết lượt thực thi CPU với truy cập trang},
-  3/{5.3. Xử lý lỗi trang và thời gian chờ},
-  4/{5.4. So sánh các tổ hợp thuật toán},
-  5/{5.5. Đánh giá hiệu năng mô phỏng tích hợp}} {
-  \pgfmathsetmacro{\yy}{-2.20 - 1.28*(\r-1)}
-  \node[minor, draw=fdC5Bd!75, fill=fdC5Sub] (e\r) at ({6.15+\subOffsetX}, \yy) {\txt};
-}
-\draw[spine, draw=fdC5Bd] ([xshift=1.4mm]m5.south west) -- ([xshift=1.4mm]m5.south west |- e5.west);
-\foreach \r in {1,...,5}
-  \draw[spine, draw=fdC5Bd] ([xshift=1.4mm]m5.south west |- e\r.west) -- (e\r.west);
-
-% Column 6 (6.1 - 6.5)
-\foreach \r/\txt in {
-  1/{6.1. Lựa chọn và áp dụng cấu hình mẫu},
-  2/{6.2. Nhập và lưu cấu hình mô phỏng},
-  3/{6.3. Điều khiển quá trình mô phỏng},
-  4/{6.4. Theo dõi lịch sử và trạng thái phát lại},
-  5/{6.5. Xuất dữ liệu và hình ảnh kết quả}} {
-  \pgfmathsetmacro{\yy}{-2.20 - 1.28*(\r-1)}
-  \node[minor, draw=fdC6Bd!75, fill=fdC6Sub] (f\r) at ({10.25+\subOffsetX}, \yy) {\txt};
-}
-\draw[spine, draw=fdC6Bd] ([xshift=1.4mm]m6.south west) -- ([xshift=1.4mm]m6.south west |- f5.west);
-\foreach \r in {1,...,5}
-  \draw[spine, draw=fdC6Bd] ([xshift=1.4mm]m6.south west |- f\r.west) -- (f\r.west);
+\begin{tikzpicture}[x=1cm,y=1cm,
+ main/.style={minimum width=3.9cm,minimum height=1.25cm,align=center,
+ rounded corners=3pt,font=\bfseries\fontsize{11}{13}\selectfont},
+ sub/.style={rounded corners=2pt,align=center,minimum height=1.21cm,
+ text width=3.23cm,inner sep=3pt,font=\fontsize{10}{11.5}\selectfont}]
+\node[main,draw=DiagramBlue,fill=DiagramFill,text=DiagramBlue] (root) at (0,1.95)
+ {0. Mô phỏng các thuật toán hệ điều hành};
+\draw[DiagramBlue,thick] (root.south) -- (0,.98) (-10.5,.98) -- (10.5,.98);
+\definecolor{fd1}{HTML}{354B90}
+\begin{scope}[shift={(-10.5,0)}]
+\node[main,fill=fd1!11,draw=fd1,text=fd1] (m1) at (0,0) {1.0. Lập lịch và\\so sánh CPU};
+\draw[DiagramBlue,thick] (0,.98) -- (m1.north);
+\draw[fd1] (-1.78,-.625) -- (-1.78,-7.800000000000001);
+\node[sub,draw=fd1!65,fill=fd1!3] (n) at (.21,-1.56) {\textcolor{fd1}{\bfseries 1.1.} Thiết lập tiến trình \& tham số};
+\draw[fd1] (-1.78,-1.56) -- (n.west);
+\node[sub,draw=fd1!65,fill=fd1!3] (n) at (.21,-3.12) {\textcolor{fd1}{\bfseries 1.2.} Chọn thuật toán lập lịch};
+\draw[fd1] (-1.78,-3.12) -- (n.west);
+\node[sub,draw=fd1!65,fill=fd1!3] (n) at (.21,-4.68) {\textcolor{fd1}{\bfseries 1.3.} Thực thi mô phỏng CPU};
+\draw[fd1] (-1.78,-4.68) -- (n.west);
+\node[sub,draw=fd1!65,fill=fd1!3] (n) at (.21,-6.24) {\textcolor{fd1}{\bfseries 1.4.} Biểu đồ Gantt \& chỉ số KPI};
+\draw[fd1] (-1.78,-6.24) -- (n.west);
+\node[sub,draw=fd1!65,fill=fd1!3] (n) at (.21,-7.800000000000001) {\textcolor{fd1}{\bfseries 1.5.} So sánh 6 thuật toán CPU};
+\draw[fd1] (-1.78,-7.800000000000001) -- (n.west);
+\end{scope}
+\definecolor{fd2}{HTML}{09675F}
+\begin{scope}[shift={(-6.3,0)}]
+\node[main,fill=fd2!11,draw=fd2,text=fd2] (m2) at (0,0) {2.0. Đồng bộ\\tiến trình};
+\draw[DiagramBlue,thick] (0,.98) -- (m2.north);
+\draw[fd2] (-1.78,-.625) -- (-1.78,-9.36);
+\node[sub,draw=fd2!65,fill=fd2!3] (n) at (.21,-1.56) {\textcolor{fd2}{\bfseries 2.1.} Thiết lập cấu hình đồng bộ};
+\draw[fd2] (-1.78,-1.56) -- (n.west);
+\node[sub,draw=fd2!65,fill=fd2!3] (n) at (.21,-3.12) {\textcolor{fd2}{\bfseries 2.2.} Producer--Consumer (đệm)};
+\draw[fd2] (-1.78,-3.12) -- (n.west);
+\node[sub,draw=fd2!65,fill=fd2!3] (n) at (.21,-4.68) {\textcolor{fd2}{\bfseries 2.3.} Dining Philosophers};
+\draw[fd2] (-1.78,-4.68) -- (n.west);
+\node[sub,draw=fd2!65,fill=fd2!3] (n) at (.21,-6.24) {\textcolor{fd2}{\bfseries 2.4.} Readers--Writers (đọc--ghi)};
+\draw[fd2] (-1.78,-6.24) -- (n.west);
+\node[sub,draw=fd2!65,fill=fd2!3] (n) at (.21,-7.800000000000001) {\textcolor{fd2}{\bfseries 2.5.} Sleeping Barber (thợ cắt tóc)};
+\draw[fd2] (-1.78,-7.800000000000001) -- (n.west);
+\node[sub,draw=fd2!65,fill=fd2!3] (n) at (.21,-9.36) {\textcolor{fd2}{\bfseries 2.6.} Theo dõi RAG \& Deadlock};
+\draw[fd2] (-1.78,-9.36) -- (n.west);
+\end{scope}
+\definecolor{fd3}{HTML}{98500E}
+\begin{scope}[shift={(-2.1,0)}]
+\node[main,fill=fd3!11,draw=fd3,text=fd3] (m3) at (0,0) {3.0. An toàn và cấp\\phát tài nguyên};
+\draw[DiagramBlue,thick] (0,.98) -- (m3.north);
+\draw[fd3] (-1.78,-.625) -- (-1.78,-7.800000000000001);
+\node[sub,draw=fd3!65,fill=fd3!3] (n) at (.21,-1.56) {\textcolor{fd3}{\bfseries 3.1.} Nhập dữ liệu tài nguyên};
+\draw[fd3] (-1.78,-1.56) -- (n.west);
+\node[sub,draw=fd3!65,fill=fd3!3] (n) at (.21,-3.12) {\textcolor{fd3}{\bfseries 3.2.} Tính ma trận nhu cầu (Need)};
+\draw[fd3] (-1.78,-3.12) -- (n.west);
+\node[sub,draw=fd3!65,fill=fd3!3] (n) at (.21,-4.68) {\textcolor{fd3}{\bfseries 3.3.} Kiểm tra an toàn Banker};
+\draw[fd3] (-1.78,-4.68) -- (n.west);
+\node[sub,draw=fd3!65,fill=fd3!3] (n) at (.21,-6.24) {\textcolor{fd3}{\bfseries 3.4.} Xác định chuỗi an toàn};
+\draw[fd3] (-1.78,-6.24) -- (n.west);
+\node[sub,draw=fd3!65,fill=fd3!3] (n) at (.21,-7.800000000000001) {\textcolor{fd3}{\bfseries 3.5.} Thử yêu cầu cấp phát};
+\draw[fd3] (-1.78,-7.800000000000001) -- (n.west);
+\end{scope}
+\definecolor{fd4}{HTML}{704288}
+\begin{scope}[shift={(2.1,0)}]
+\node[main,fill=fd4!11,draw=fd4,text=fd4] (m4) at (0,0) {4.0. Quản lý\\bộ nhớ ảo};
+\draw[DiagramBlue,thick] (0,.98) -- (m4.north);
+\draw[fd4] (-1.78,-.625) -- (-1.78,-7.800000000000001);
+\node[sub,draw=fd4!65,fill=fd4!3] (n) at (.21,-1.56) {\textcolor{fd4}{\bfseries 4.1.} Cấu hình bộ nhớ \& TLB};
+\draw[fd4] (-1.78,-1.56) -- (n.west);
+\node[sub,draw=fd4!65,fill=fd4!3] (n) at (.21,-3.12) {\textcolor{fd4}{\bfseries 4.2.} Dịch địa chỉ ảo--vật lý};
+\draw[fd4] (-1.78,-3.12) -- (n.west);
+\node[sub,draw=fd4!65,fill=fd4!3] (n) at (.21,-4.68) {\textcolor{fd4}{\bfseries 4.3.} Tra cứu TLB \& bảng trang};
+\draw[fd4] (-1.78,-4.68) -- (n.west);
+\node[sub,draw=fd4!65,fill=fd4!3] (n) at (.21,-6.24) {\textcolor{fd4}{\bfseries 4.4.} Thay thế trang \& Dirty bit};
+\draw[fd4] (-1.78,-6.24) -- (n.west);
+\node[sub,draw=fd4!65,fill=fd4!3] (n) at (.21,-7.800000000000001) {\textcolor{fd4}{\bfseries 4.5.} Theo dõi Page Fault / Swap};
+\draw[fd4] (-1.78,-7.800000000000001) -- (n.west);
+\end{scope}
+\definecolor{fd5}{HTML}{215F8B}
+\begin{scope}[shift={(6.3,0)}]
+\node[main,fill=fd5!11,draw=fd5,text=fd5] (m5) at (0,0) {5.0. Tích hợp\\CPU--Memory};
+\draw[DiagramBlue,thick] (0,.98) -- (m5.north);
+\draw[fd5] (-1.78,-.625) -- (-1.78,-7.800000000000001);
+\node[sub,draw=fd5!65,fill=fd5!3] (n) at (.21,-1.56) {\textcolor{fd5}{\bfseries 5.1.} Dữ liệu mô phỏng tích hợp};
+\draw[fd5] (-1.78,-1.56) -- (n.west);
+\node[sub,draw=fd5!65,fill=fd5!3] (n) at (.21,-3.12) {\textcolor{fd5}{\bfseries 5.2.} Ghép tick CPU với truy cập trang};
+\draw[fd5] (-1.78,-3.12) -- (n.west);
+\node[sub,draw=fd5!65,fill=fd5!3] (n) at (.21,-4.68) {\textcolor{fd5}{\bfseries 5.3.} Xử lý trễ nạp trang (Penalty)};
+\draw[fd5] (-1.78,-4.68) -- (n.west);
+\node[sub,draw=fd5!65,fill=fd5!3] (n) at (.21,-6.24) {\textcolor{fd5}{\bfseries 5.4.} So sánh 4 tổ hợp chính sách};
+\draw[fd5] (-1.78,-6.24) -- (n.west);
+\node[sub,draw=fd5!65,fill=fd5!3] (n) at (.21,-7.800000000000001) {\textcolor{fd5}{\bfseries 5.5.} Benchmark 4 cỡ dữ liệu N};
+\draw[fd5] (-1.78,-7.800000000000001) -- (n.west);
+\end{scope}
+\definecolor{fd6}{HTML}{405568}
+\begin{scope}[shift={(10.5,0)}]
+\node[main,fill=fd6!11,draw=fd6,text=fd6] (m6) at (0,0) {6.0. Cấu hình và\\kết quả chung};
+\draw[DiagramBlue,thick] (0,.98) -- (m6.north);
+\draw[fd6] (-1.78,-.625) -- (-1.78,-7.800000000000001);
+\node[sub,draw=fd6!65,fill=fd6!3] (n) at (.21,-1.56) {\textcolor{fd6}{\bfseries 6.1.} Nạp cấu hình mẫu (Preset)};
+\draw[fd6] (-1.78,-1.56) -- (n.west);
+\node[sub,draw=fd6!65,fill=fd6!3] (n) at (.21,-3.12) {\textcolor{fd6}{\bfseries 6.2.} Nhập / xuất kịch bản JSON};
+\draw[fd6] (-1.78,-3.12) -- (n.west);
+\node[sub,draw=fd6!65,fill=fd6!3] (n) at (.21,-4.68) {\textcolor{fd6}{\bfseries 6.3.} Điều khiển Playback};
+\draw[fd6] (-1.78,-4.68) -- (n.west);
+\node[sub,draw=fd6!65,fill=fd6!3] (n) at (.21,-6.24) {\textcolor{fd6}{\bfseries 6.4.} Lịch sử \& nhánh phát lại};
+\draw[fd6] (-1.78,-6.24) -- (n.west);
+\node[sub,draw=fd6!65,fill=fd6!3] (n) at (.21,-7.800000000000001) {\textcolor{fd6}{\bfseries 6.5.} Xuất CSV, JSON \& ảnh PNG};
+\draw[fd6] (-1.78,-7.800000000000001) -- (n.west);
+\end{scope}
 \end{tikzpicture}

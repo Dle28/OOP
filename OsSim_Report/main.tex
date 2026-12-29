@@ -10,20 +10,32 @@
 \pagenumbering{Roman}
 % Chưa đưa các trang khung rỗng vào PDF; thêm lại khi có nội dung được xác nhận.
 \tableofcontents
-\listoffigures
+{\small\setstretch{0.93}\listoffigures\clearpage}
 \listoftables
+\input{frontmatter/abbreviations}
+\input{frontmatter/checklist_summary}
+\input{frontmatter/preface}
 \clearpage
 \pagenumbering{arabic}
-\input{chapters/chapter01}
+{\setstretch{1.055}\input{chapters/chapter01}\clearpage}
 \input{chapters/chapter02}
 \input{chapters/chapter03}
-\input{chapters/chapter04}
+{\input{chapters/chapter04}\clearpage}
 \input{chapters/chapter05}
 \input{chapters/chapter06}
 \clearpage
-\chapter*{Tài liệu tham khảo}
+\phantomsection\gdef\ReportMark{Tài liệu tham khảo}\noindent\ReportRibbon{Tài liệu tham khảo}\par\medskip
 \addcontentsline{toc}{chapter}{Tài liệu tham khảo}
-\printbibliography[heading=none]
+\nocite{mi4090-checklist-2026,mi4090-guide-2026,coffman-system-deadlocks-1971}
+\vspace{4pt}
+{\noindent\color{ReportRed}\bfseries\large I.\quad Giáo trình, bài báo khoa học và tài liệu học phần}\par
+\vspace{2pt}{\color{ReportRed!50}\hrule height 0.7pt}\par\vspace{8pt}
+\printbibliography[heading=none,nottype=online]
+\vspace{14pt}
+{\noindent\color{ReportRed}\bfseries\large II.\quad Công cụ mô phỏng và nguồn tham khảo trực tuyến}\par
+\vspace{2pt}{\color{ReportRed!50}\hrule height 0.7pt}\par\vspace{8pt}
+\printbibliography[heading=none,type=online]
+\clearpage
 \appendix
 \input{appendices/appendix_a_verify}
 \input{appendices/appendix_b_guide}

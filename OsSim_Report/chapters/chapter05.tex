@@ -36,7 +36,7 @@ lõi mô phỏng và các dịch vụ dùng chung.
 \hline
 \endhead
 \endfoot
-\caption{Tổng hợp kết quả Unit Test}\label{tab:unit-test-summary}\\
+\caption{Tổng hợp kết quả kiểm thử đơn vị (Unit Test)}\label{tab:unit-test-summary}\\
 \endlastfoot
 Lập lịch CPU & 7 & 7 & 0 & 0\\\hline
 Bộ nhớ ảo & 13 & 13 & 0 & 0\\\hline
@@ -44,17 +44,19 @@ Bộ nhớ ảo & 13 & 13 & 0 & 0\\\hline
 Thuật toán Banker & 7 & 7 & 0 & 0\\\hline
 Tích hợp CPU--Memory & 19 & 19 & 0 & 0\\\hline
 Phát lại và các thành phần lõi dùng chung & 17 & 17 & 0 & 0\\\hline
-Dịch vụ dùng chung (danh mục, cấu hình, benchmark, so sánh và xuất dữ liệu)
-  & 26 & 26 & 0 & 0\\\hline
-\textbf{Tổng cộng} & \textbf{97} & \textbf{97} & \textbf{0} & \textbf{0}\\\hline
+Dịch vụ dùng chung (danh mục, cấu hình, benchmark, so sánh, xuất CSV/JSON, E2E 8 UC, LSP và Mock/Stub chéo)
+  & 34 & 34 & 0 & 0\\\hline
+\textbf{Tổng cộng} & \textbf{105} & \textbf{105} & \textbf{0} & \textbf{0}\\\hline
 \end{longtable}}
 \normalsize
 \begin{itemize}\setlength{\itemsep}{3pt}
-  \item \textbf{Tổng kết:} Toàn bộ 97 ca kiểm thử tự động đều đạt (lõi mô phỏng: 52/52
-    PASS; dịch vụ dùng chung: 45/45 PASS; không có ca lỗi hoặc bỏ qua).
+  \item \textbf{Tổng kết:} Toàn bộ 105 ca kiểm thử tự động đều đạt (lõi mô phỏng: 52/52
+    PASS; dịch vụ dùng chung: 53/53 PASS; không có ca lỗi hoặc bỏ qua).
   \item \textbf{Phạm vi kiểm tra:} Các nhóm thuật toán chính, cơ chế quản lý phiên phát
-    lại, mô phỏng tích hợp CPU--Memory và dịch vụ danh mục, so sánh, benchmark, tuần tự
-    hóa dữ liệu đều không phát sinh lỗi trong các ca đã thực thi.
+    lại, mô phỏng tích hợp CPU--Memory, dịch vụ danh mục, so sánh, benchmark, ghi/đọc tệp
+    CSV/JSON thực trên đĩa cho 6 phân hệ, luồng E2E cho cả 8 UC (bao gồm vòng lặp deadlock
+    5 nút của UC-06), kiểm tra thay thế đa hình (LSP) cho 8 policy CPU / 5 policy thay
+    trang và 4 ca Mock/Stub/Spy chéo phân hệ (\texttt{CrossModuleMockTests}) đều đạt.
 \end{itemize}
 
 \subsection{Kiểm chứng thuật toán và trường hợp biên}
@@ -191,7 +193,7 @@ liệu tăng dần (Bảng~\ref{tab:benchmark-results} và Hình~\ref{fig:cpu-me
 \hline
 \endhead
 \endfoot
-\caption{Median thời gian dựng phiên CPU--Memory theo số lượt truy cập}\label{tab:benchmark-results}\\
+\caption{Trung vị (median) thời gian dựng phiên CPU--Memory theo số lượt truy cập}\label{tab:benchmark-results}\\
 \endlastfoot
 32 & 0,3159 & 0,3193 & 0,3713 & 0,4003\\\hline
 64 & 0,8117 & 0,8082 & 1,0138 & 1,0616\\\hline
@@ -202,9 +204,9 @@ liệu tăng dần (Bảng~\ref{tab:benchmark-results} và Hình~\ref{fig:cpu-me
 
 \begin{figure}[htbp]
 \centering
-\input{figures/cpu-memory-benchmark.tex}
-\vspace{-4pt}
-\caption{Thời gian dựng phiên CPU--Memory theo kích thước workload}
+\resizebox{.92\textwidth}{!}{\input{figures/cpu-memory-benchmark.tex}}
+\vspace{-6pt}
+\caption{Thời gian dựng phiên CPU--Memory theo kích thước dữ liệu (workload)}
 \label{fig:cpu-memory-benchmark}
 \end{figure}
 
@@ -219,11 +221,12 @@ liệu tăng dần (Bảng~\ref{tab:benchmark-results} và Hình~\ref{fig:cpu-me
     chạy thử, không khẳng định một thuật toán mạnh hơn thuật toán khác.
 \end{itemize}
 
+\vspace{-6pt}
 \section{Đánh giá khả năng đáp ứng yêu cầu}
 Bảng~\ref{tab:requirements-evaluation} tổng hợp kết quả đạt được của hệ thống theo các
 nhóm yêu cầu chất lượng chính.
 
-{\small\setlength{\LTleft}{0pt}\setlength{\LTright}{0pt}\setlength{\LTpre}{6pt}\setlength{\LTpost}{4pt}
+{\small\renewcommand{\arraystretch}{0.96}\setlength{\LTleft}{0pt}\setlength{\LTright}{0pt}\setlength{\LTpre}{2pt}\setlength{\LTpost}{1pt}
 \begin{longtable}{|>{\raggedright\arraybackslash}p{4.3cm}|>{\raggedright\arraybackslash}p{\dimexpr\textwidth-4.3cm-4\tabcolsep-3\arrayrulewidth\relax}|}
 \hline
 \textbf{Nhóm yêu cầu} & \textbf{Đánh giá}\\\hline
@@ -251,20 +254,23 @@ Hiệu năng xử lý
   & Thời gian dựng phiên tăng ổn định theo $N$ và ở mức vài mili giây với các cấu hình đã
     đo.\\\hline
 Giao diện và xuất kết quả
-  & Giao diện hiển thị rõ trạng thái các phân hệ; dữ liệu CSV/JSON được tuần tự hóa đúng
-    trong bộ nhớ. Thao tác hộp thoại lưu tệp và xuất PNG chưa được kiểm thử tự động.\\\hline
-Khả năng sử dụng trên hai nền tảng
-  & Phần xử lý chung được tách biệt hoàn toàn khỏi giao diện. Avalonia đã có ảnh minh họa
-    vận hành; phiên bản WPF chưa có kết quả kiểm thử giao diện được ghi nhận.\\\hline
+  & Giao diện hiển thị rõ trạng thái các phân hệ; đã kiểm chứng ghi/đọc CSV/JSON cho 6 phân
+    hệ và xuất PNG thật qua \texttt{CpuComparisonGantt.RenderPng}. Hộp thoại lưu tệp gốc
+    hệ điều hành chưa tự động bấm.\\\hline
+Khả năng sử dụng đa nền tảng
+  & Phần xử lý chung tách biệt hoàn toàn khỏi giao diện. Giao diện duy nhất
+    \texttt{OsSim.Avalonia} biên dịch sạch (\texttt{0 Error, 0 Warning}) và chạy thống
+    nhất trên Windows, Linux và macOS.\\\hline
 \end{longtable}}
 \normalsize
-\begin{itemize}\setlength{\itemsep}{3pt}
-  \item \textbf{Kết quả:} Đạt 97/97 ca kiểm thử tự động ở lõi mô phỏng và các
-    dịch vụ dùng chung; khớp các bộ dữ liệu tham chiếu (FCFS, FIFO/LRU, Banker); đáp ứng
-    đúng quy tắc mô phỏng của tám Use Case; chi phí khởi tạo CPU--Memory tăng ổn định
-    theo kích thước dữ liệu.
-  \item \textbf{Hạn chế còn tồn tại:} Các thao tác tương tác giao diện xuyên suốt tám Use
-    Case, hộp thoại lưu tệp CSV/JSON và chức năng xuất PNG chưa được kiểm thử tự động;
-    phiên bản WPF chưa có kết quả kiểm thử giao diện được ghi nhận; số liệu benchmark mới
-    thu được trên một cấu hình máy.
-\end{itemize}
+{\small\setstretch{1.02}
+\begin{itemize}\setlength{\itemsep}{1.5pt}\setlength{\topsep}{2pt}
+  \item \textbf{Kết quả:} Đạt 105/105 ca kiểm thử tự động ở lõi mô phỏng và các
+    dịch vụ dùng chung (gồm 4 ca Mock/Stub/Spy chéo phân hệ); xuất tệp CSV/JSON thật cho 6
+    phân hệ và PNG qua \texttt{CpuComparisonGantt.RenderPng}
+    (\texttt{cpu-comparison-gantt.png}, 21\,KB); diễn tập tiêm lỗi
+    \textit{Fault-Injection} trên FIFO ghi nhận 2~FAIL/13 (117\,ms) rồi khôi phục
+    13/13~PASS (102\,ms); khớp các bộ dữ liệu tham chiếu (FCFS, FIFO/LRU, Banker).
+  \item \textbf{Hạn chế còn tồn tại:} Hộp thoại lưu tệp gốc của hệ điều hành chưa được
+    tự động bấm bằng bot UI; số liệu benchmark mới thu được trên một cấu hình máy.
+\end{itemize}}

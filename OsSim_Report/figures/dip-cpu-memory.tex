@@ -29,9 +29,9 @@
 
 % Dependencies (CpuMemoryModule -> interfaces)
 \draw[dep] ([xshift=-1.4cm]cm.south) -- ++(0,-0.42) -| (icpu.north)
-  node[pos=0.25, above=1.5pt, font=\tiny, text=blue!70!black] {phụ thuộc abstraction};
+  node[pos=0.25, above=1.5pt, font=\tiny, text=blue!70!black] {phụ thuộc trừu tượng};
 \draw[dep] ([xshift=1.4cm]cm.south) -- ++(0,-0.42) -| (imem.north)
-  node[pos=0.25, above=1.5pt, font=\tiny, text=blue!70!black] {phụ thuộc abstraction};
+  node[pos=0.25, above=1.5pt, font=\tiny, text=blue!70!black] {phụ thuộc trừu tượng};
 
 % Realizations (concrete modules -> interfaces)
 \draw[real] (cpu.north) -- (icpu.south)
@@ -40,9 +40,9 @@
   node[midway, right=3pt, font=\tiny, text=teal!70!black] {hiện thực};
 
 % Legend
-\draw[dep] (-3.1, -1.55) -- (-2.3, -1.55);
-\node[anchor=west, font=\tiny] at (-2.22, -1.55) {Dependency};
+\draw[dep] (-3.6, -1.55) -- (-2.8, -1.55);
+\node[anchor=west, font=\tiny] at (-2.72, -1.55) {Phụ thuộc (Dependency)};
 \draw[real] (0.5, -1.55) -- (1.3, -1.55);
-\node[anchor=west, font=\tiny] at (1.38, -1.55) {Realization};
+\node[anchor=west, font=\tiny] at (1.38, -1.55) {Hiện thực (Realization)};
 
 \end{tikzpicture}

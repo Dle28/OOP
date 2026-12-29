@@ -1,0 +1,26 @@
+% Styles shared by the overview and the four detailed UML diagrams.
+\definecolor{umlInk}{HTML}{193B5B}
+\definecolor{umlEdge}{HTML}{415972}
+\definecolor{umlTeal}{HTML}{07655F}
+\definecolor{umlGold}{HTML}{94550F}
+\definecolor{umlSlate}{HTML}{526477}
+\tikzset{
+ uml/.style={x=1cm,y=1cm,font=\fontsize{9}{10.4}\selectfont,line cap=round,line join=round},
+ umlbox/.style={rectangle split,rectangle split parts=3,rectangle split part align={center,left,left},
+  rectangle split part fill={DiagramFill,white,white},
+  draw=umlInk,line width=.6pt,inner xsep=4pt,inner ysep=3pt,align=left,text=black!90},
+ intf/.style={umlbox,draw=umlTeal,rectangle split part fill={DiagramGreen,white,white}},
+ rec/.style={umlbox,draw=umlSlate,rectangle split part fill={umlSlate!12,white,white}},
+ abstr/.style={umlbox,draw=umlGold,rectangle split part fill={DiagramAmber,white,white}},
+ conc/.style={draw=umlInk,fill=DiagramFill!55,rounded corners=2pt,minimum height=.67cm,
+  minimum width=4.55cm,inner sep=2pt,font=\fontsize{8.7}{10}\selectfont},
+ edge/.style={draw=umlEdge,line width=.72pt},
+ real/.style={edge,draw=umlTeal,dashed,-{Triangle[open,length=2.15mm,width=1.85mm]}},
+ gen/.style={edge,-{Triangle[open,length=2.15mm,width=1.85mm]}},
+ assoc/.style={edge,-{Stealth[length=1.9mm]}},
+ dep/.style={edge,dashed,-{Straight Barb[length=1.95mm,width=1.65mm]}},
+ comp/.style={edge,{Diamond[fill=umlEdge,length=2.7mm,width=1.9mm]}-},
+ agg/.style={edge,{Diamond[open,fill=white,length=2.7mm,width=1.9mm]}-},
+ note/.style={font=\fontsize{8.5}{10}\selectfont,text=umlEdge,inner sep=1.5pt,fill=white},
+ groupname/.style={font=\sffamily\bfseries\fontsize{9}{10.5}\selectfont,text=umlInk,anchor=west,inner sep=0pt}
+}

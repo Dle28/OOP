@@ -1,65 +1,64 @@
-% UC-07 UML Sequence Diagram: BankerViewModel -> SimulationCatalog -> BankerModule
-% -> PlaybackController (Safety Check).
+% UC-07 Class-Level Sequence Diagram (no repeated legend; compact X-span ~14.4cm -> scales UP!)
 \input{figures/sequence-styles.tex}
-\begin{tikzpicture}[seq/base]
-  \node[seq/actor] (user)    at (0,0)    {User};
-  \node[seq/obj]   (vm)      at (3.6,0)  {Banker\\ViewModel};
-  \node[seq/obj]   (catalog) at (7.2,0)  {Simulation\\Catalog};
-  \node[seq/obj]   (module)  at (10.8,0) {Banker\\Module};
-  \node[seq/obj]   (play)    at (14.2,0) {Playback\\Controller};
+\begin{tikzpicture}[seq/base,y=1.75cm,seq/obj/.append style={minimum height=1.85cm}]
+  \node[seq/view]     (view)    at (0.0,0)  {Banker\\View};
+  \node[seq/boundary] (vm)      at (3.2,0)  {Banker\\ViewModel};
+  \node[seq/control]  (catalog) at (6.4,0)  {Simulation\\Catalog};
+  \node[seq/control]  (module)  at (9.7,0)  {Banker\\Module};
+  \node[seq/helper]   (play)    at (13.3,0) {Playback\\Controller\textless T\textgreater};
 
-  \foreach \x in {0,3.6,7.2,10.8,14.2} {
-    \draw[seq/life] (\x,-0.45) -- (\x,-8.85);
+  \foreach \x in {0.0,3.2,6.4,9.7,13.3} {
+    \draw[seq/life] (\x,-0.55) -- (\x,-10.45);
   }
 
-  \seqact{3.6}{-1.05}{-8.35}
-  \seqact{7.2}{-1.65}{-6.35}
-  \seqact{10.8}{-2.25}{-5.85}
-  \seqactnested{10.8}{-2.60}{-3.15}
-  \seqactnested{10.8}{-3.55}{-4.30}
-  \seqact{14.2}{-6.95}{-7.85}
+  \seqact{0.0}{-1.05}{-10.00}
+  \seqact{3.2}{-1.24}{-9.75}
+  \seqact{6.4}{-1.95}{-7.82}
+  \seqact{9.7}{-2.66}{-7.25}
+  \seqactnested{9.7}{-3.00}{-3.56}
+  \seqactnested{9.7}{-3.94}{-4.58}
+  \seqact{13.3}{-8.42}{-9.35}
 
-  \draw[seq/msg] (0,-1.05) -- (3.48,-1.05)
-    node[midway,above=1.5pt,seq/lbl] {Available, Allocation, Max};
+  \draw[seq/msg] (0.13,-1.28) -- (3.07,-1.28)
+    node[midway,above=2pt,seq/lbltiny] {1. CheckSafety};
 
-  \draw[seq/msg] (3.72,-1.65) -- (7.08,-1.65)
-    node[midway,above=1.5pt,seq/lbl] {CreateBankerSession(input)};
+  \draw[seq/msg] (3.33,-1.98) -- (6.27,-1.98)
+    node[midway,above=2pt,seq/lbltiny] {\resizebox{2.73cm}{!}{2. CreateBankerSession}};
 
-  \draw[seq/msg] (7.32,-2.25) -- (10.68,-2.25)
-    node[midway,above=1.5pt,seq/lbl] {CreateSession(input)};
+  \draw[seq/msg] (6.53,-2.68) -- (9.57,-2.68)
+    node[midway,above=2pt,seq/lbltiny] {3. CreateSession};
 
-  \draw[seq/msg] (10.92,-2.62) -- (11.45,-2.62) -- (11.45,-2.92) -- (11.00,-2.92);
-  \node[anchor=west,font=\tiny,fill=white,inner sep=1pt] at (11.52,-2.77) {Validate(input); compute Need};
+  \draw[seq/msg] (9.91,-3.04) -- (10.48,-3.04) -- (10.48,-3.42) -- (9.91,-3.42);
+  \node[anchor=west,font=\fontsize{9.4}{10.4}\selectfont,fill=white,inner sep=1.2pt] at (10.56,-3.23) {4. Validate; Need};
 
-  \draw[seq/msg] (10.92,-3.60) -- (11.45,-3.60) -- (11.45,-3.96) -- (11.00,-3.96);
-  \node[anchor=west,font=\tiny,align=left,fill=white,inner sep=1pt] at (11.52,-3.78)
-    {loop find P with Need $\le$ Work;\\Work += Allocation[P]};
+  \draw[seq/msg] (9.91,-3.98) -- (10.48,-3.98) -- (10.48,-4.42) -- (9.91,-4.42);
+  \node[anchor=west,font=\fontsize{9.4}{10.4}\selectfont,align=left,fill=white,inner sep=1.1pt] at (10.56,-4.20)
+    {5. Need $\le$ Work;\\Work += Alloc[P]};
 
-  \draw[seq/frag] (6.65,-4.45) rectangle (14.85,-6.05);
-  \node[seq/fragtag] at (6.65,-4.45) {alt};
-  \node[seq/guard] at (7.40,-4.65) {[all processes finished]};
-  \draw[seq/ret] (10.68,-5.02) -- (7.32,-5.02)
-    node[midway,above=1.1pt,seq/lbltiny] {Safe + safeSequence};
-  \draw[seq/fragsep] (6.65,-5.26) -- (14.85,-5.26);
-  \node[seq/guard] at (6.80,-5.45) {else [no eligible process]};
-  \draw[seq/ret] (10.68,-5.82) -- (7.32,-5.82)
-    node[midway,above=1.1pt,seq/lbltiny] {Unsafe state};
+  \draw[seq/frag] (5.55,-4.80) rectangle (12.82,-7.55);
+  \node[seq/fragtag] at (5.55,-4.80) {alt};
+  \node[seq/guard] at (6.75,-5.04) {[dữ liệu sai]};
+  \draw[seq/ret] (9.57,-5.50) -- (6.53,-5.50)
+    node[midway,above=1.5pt,seq/lbltiny] {6a. SimulationError};
 
-  \draw[seq/ret] (7.08,-6.35) -- (3.72,-6.35)
-    node[midway,above=1.5pt,seq/lbl] {SimulationCreationResult};
+  \draw[seq/fragsep] (5.55,-5.74) -- (12.82,-5.74);
+  \node[seq/guard] at (6.75,-5.96) {[mọi P hoàn tất]};
+  \draw[seq/ret] (9.57,-6.42) -- (6.53,-6.42)
+    node[midway,above=1.5pt,seq/lbltiny] {6b. Safe + Sequence};
 
-  \draw[seq/msg] (3.72,-6.95) -- (14.08,-6.95)
-    node[midway,above=1.5pt,seq/lbl] {Load(session), StepForward()};
-  \draw[seq/ret] (14.08,-7.75) -- (3.72,-7.75)
-    node[midway,above=1.5pt,seq/lbl] {BankerSnapshot};
+  \draw[seq/fragsep] (5.55,-6.66) -- (12.82,-6.66);
+  \node[seq/guard] at (6.75,-6.88) {else [không còn P]};
+  \draw[seq/ret] (9.57,-7.34) -- (6.53,-7.34)
+    node[midway,above=1.5pt,seq/lbltiny] {6c. Unsafe state};
 
-  \draw[seq/ret] (3.48,-8.35) -- (0,-8.35)
-    node[midway,above=1.5pt,seq/lbl] {display safety state \& sequence};
+  \draw[seq/ret] (6.27,-7.86) -- (3.33,-7.86)
+    node[midway,above=2pt,seq/lbltiny] {7. CreationResult};
 
-  \draw[seq/msg] (2.4,-9.25) -- (3.1,-9.25);
-  \node[anchor=west,font=\tiny] at (3.15,-9.25) {Synchronous call};
-  \draw[seq/ret] (6.0,-9.25) -- (6.7,-9.25);
-  \node[anchor=west,font=\tiny] at (6.75,-9.25) {Return message};
-  \filldraw[seq/act] (9.6,-9.35) rectangle (9.8,-9.15);
-  \node[anchor=west,font=\tiny] at (9.88,-9.25) {Activation bar};
+  \draw[seq/msg] (3.33,-8.48) -- (13.17,-8.48)
+    node[midway,above=2pt,seq/lbl] {8. Attach(session), StepForward()};
+  \draw[seq/ret] (13.17,-9.28) -- (3.33,-9.28)
+    node[midway,above=2pt,seq/lbl] {9. BankerSnapshot};
+
+  \draw[seq/ret] (3.07,-9.92) -- (0.13,-9.92)
+    node[midway,above=2pt,seq/lbltiny] {10. chuỗi \& RAG};
 \end{tikzpicture}

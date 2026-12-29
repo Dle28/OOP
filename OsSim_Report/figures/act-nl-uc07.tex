@@ -1,0 +1,38 @@
+\input{figures/activity-nl-styles.tex}
+\begin{tikzpicture}[act/base]
+  % UC-07 Activity Diagram numbered per UC-07 description (steps 1-5, 2a, 3a, 5a, 5b, 5c)
+  \drawswimlanes{14.8}{4.9}{-15.8}{Người dùng}{Hệ thống}
+
+  % Row 1: Start alone
+  \node[act/start] (st)  at (2.45, -1.45) {};
+  % Row 2: Steps 1-3 & validate
+  \node[act/boxs]  (in)  at (2.45, -3.15) {\textbf{1--3.} Mở Banker, nhập ma trận\\(\textbf{2a}: mẫu) \& kiểm tra an toàn};
+  \node[act/boxs]  (val) at (7.65, -3.15) {\textbf{3.} Kiểm tra không âm \&\\điều kiện Allocation $\le$ Max};
+  % Row 3: Decision & 3a error
+  \node[act/dec]   (d1)  at (7.65, -5.25) {Hợp lệ?};
+  \node[act/boxs]  (err) at (2.45, -5.25) {\textbf{3a.} Xem thông báo lỗi \&\\sửa lại ma trận tài nguyên};
+  % Row 4: Step 4 safety check
+  \node[act/boxs]  (rn)  at (7.65, -7.40) {\textbf{4.} Tính Need; Work = Available;\\lặp tìm tiến trình Need $\le$ Work};
+  % Row 5: Decision & step 5 SAFE
+  \node[act/dec]   (d2)  at (7.65, -9.45) {Xong tất cả?};
+  \node[act/boxs, text width=3.20cm] (ok) at (12.25, -9.45) {\textbf{5.} Kết luận AN TOÀN \&\\xuất chuỗi thực thi an toàn};
+  % Row 6: Step 5c UNSAFE
+  \node[act/boxs, text width=3.20cm] (un) at (12.25, -11.35) {\textbf{5c.} Kết luận KHÔNG AN TOÀN\\(không có chuỗi an toàn)};
+  % Row 7: Step 5 view & 5a/5b
+  \node[act/boxs]  (vw)  at (2.45, -13.15) {\textbf{5.} Xem từng bước (\textbf{5a}), RAG\\3 dải \& xuất kết quả (\textbf{5b})};
+  % Row 8: End alone
+  \node[act/end]   (en)  at (2.45, -14.85) {};
+
+  \draw[act/flow] (st) -- (in);
+  \draw[act/flow] (in) -- (val);
+  \draw[act/flow] (val) -- (d1);
+  \draw[act/flow] (d1) -- node[act/lbl, above=1.5pt] {Không} (err);
+  \draw[act/flow] (err) -- (in);
+  \draw[act/flow] (d1) -- node[act/lbl, right=2pt] {Có} (rn);
+  \draw[act/flow] (rn) -- (d2);
+  \draw[act/flow] (d2) -- node[act/lbl, above=1.5pt] {Có} (ok);
+  \draw[act/flow] (d2.south) |- node[act/lbl, pos=0.70, above=1.5pt] {Không} (un.west);
+  \draw[act/flow] (ok.east) -- (14.35, -9.45) |- (vw.east);
+  \draw[act/line] (un.east) -- (14.35, -11.35);
+  \draw[act/flow] (vw) -- (en);
+\end{tikzpicture}

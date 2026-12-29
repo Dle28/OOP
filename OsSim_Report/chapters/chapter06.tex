@@ -30,14 +30,15 @@ riêng, kết hợp những đặc trưng đóng gói, trừu tượng hóa, k�
 các cơ chế như Strategy, Factory và Observer giúp phân tách thuật toán, quản lý quá trình
 khởi tạo đối tượng và cập nhật trạng thái giao diện.
 
-Phần mềm có hai phiên bản giao diện sử dụng chung lõi xử lý: WPF dành cho Windows và
-Avalonia dành cho Linux. Cách tổ chức này cho phép sử dụng lại các thành phần mô phỏng
-trên những nền tảng khác nhau.
+Phần mềm thống nhất sử dụng một giao diện desktop đa nền tảng duy nhất bằng Avalonia
+UI (\texttt{OsSim.Avalonia}), dùng chung lõi xử lý \texttt{OsSim.Domain} và
+\texttt{OsSim.Application} để chạy đồng nhất trên Windows, Linux và macOS.
 
-Về kiểm thử, hệ thống đã thực hiện 97 ca Unit Test với kết quả 97/97 PASS, bao gồm kiểm
-thử thuật toán, xử lý dữ liệu, quản lý phiên và các chức năng điều phối. Ngoài ra, phần
-thực nghiệm CPU--Memory đã ghi nhận kết quả đo thời gian dựng phiên với nhiều kích thước
-dữ liệu và tổ hợp thuật toán khác nhau.
+Về kiểm thử, hệ thống đã thực hiện 105 ca Unit Test với kết quả 105/105 PASS (52 Domain,
+53 Application), bao gồm kiểm thử thuật toán, xử lý dữ liệu, quản lý phiên, các chức năng
+điều phối, kiểm thử E2E cho cả tám Use Case, ghi/đọc tệp CSV/JSON trên đĩa, kiểm tra
+thay thế đa hình (LSP) và 4 ca Mock/Stub/Spy chéo phân hệ. Ngoài ra, phần thực nghiệm CPU--Memory đã ghi nhận kết quả đo thời
+gian dựng phiên với nhiều kích thước dữ liệu và tổ hợp thuật toán khác nhau.
 
 Nhìn chung, bài tập lớn đã hoàn thành việc xây dựng một ứng dụng mô phỏng các thuật toán
 hệ điều hành, đồng thời vận dụng những kiến thức lập trình hướng đối tượng vào thiết kế và
@@ -46,9 +47,8 @@ tổ chức phần mềm thực tế.
 \section{Hạn chế của hệ thống}
 Bên cạnh những kết quả đạt được, phần mềm vẫn còn một số hạn chế:
 \begin{itemize}\setlength{\itemsep}{4pt}
-  \item \textbf{Giao diện đa nền tảng:} Hai phiên bản WPF và Avalonia sử dụng chung lõi
-    xử lý nhưng chưa hoàn toàn đồng nhất về chức năng. Việc kiểm thử trực tiếp trên
-    Windows cũng cần được hoàn thiện để đánh giá đầy đủ phiên bản WPF.
+  \item \textbf{Kiểm thử giao diện tự động:} Các thao tác tương tác qua giao diện
+    Avalonia và hộp thoại lưu tệp chưa có bộ kiểm thử tự động đầu-cuối (E2E).
   \item \textbf{Chức năng xuất dữ liệu:} Các chức năng xuất CSV, JSON và PNG đã được xây
     dựng ở những thành phần tương ứng, tuy nhiên quá trình xuất tệp thông qua giao diện
     vẫn cần được kiểm tra đầy đủ hơn.
@@ -64,9 +64,9 @@ Bên cạnh những kết quả đạt được, phần mềm vẫn còn một s
 \section{Hướng phát triển}
 Trong thời gian tiếp theo, phần mềm có thể được tiếp tục hoàn thiện theo các hướng sau:
 \begin{itemize}\setlength{\itemsep}{4pt}
-  \item \textbf{Hoàn thiện giao diện:} Đồng bộ các chức năng giữa WPF và Avalonia, cải
-    thiện khả năng nhập cấu hình, điều khiển mô phỏng và xuất kết quả trên cả hai nền
-    tảng.
+  \item \textbf{Hoàn thiện giao diện:} Tối ưu bố cục responsive của \texttt{OsSim.Avalonia}
+    (đặc biệt ở các cửa sổ độ phân giải nhỏ), cải thiện khả năng nhập cấu hình, điều
+    khiển mô phỏng và xuất kết quả.
   \item \textbf{Mở rộng trực quan hóa:} Bổ sung cách hiển thị rõ hơn cho các tình huống
     deadlock, quá trình cấp phát tài nguyên và sự thay đổi trạng thái tiến trình. Đồng
     thời, hỗ trợ so sánh trực tiếp nhiều chính sách mô phỏng.

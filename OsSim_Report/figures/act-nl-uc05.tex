@@ -1,0 +1,39 @@
+\input{figures/activity-nl-styles.tex}
+\begin{tikzpicture}[act/base]
+  % UC-05 Activity Diagram numbered per UC-05 description (steps 1-6, 3a, 4a, 5a, 5b, 6a)
+  \drawswimlanes{15.2}{5.3}{-15.8}{Người dùng}{Hệ thống}
+
+  % Row 1: Start alone
+  \node[act/start] (st)   at (2.85, -1.45) {};
+  % Row 2: Steps 1-3 & 4 (validate/4a & init)
+  \node[act/boxs]  (in)   at (2.85, -3.15) {\textbf{1--3.} Mở P--C; nhập bộ đệm\\\& tham số (\textbf{3a}: mẫu)};
+  \node[act/boxs]  (ini)  at (8.05, -3.15) {\textbf{4.} Kiểm tra (\textbf{4a}: báo lỗi) \&\\khởi tạo semaphore, mutex, đệm};
+  % Row 3: Step 5 select actor, resource check, 5b FIFO wait
+  \node[act/boxs]  (sel)  at (2.85, -5.30) {\textbf{5.} Điều khiển Playback / chọn\\tác nhân Sẵn sàng (\textbf{5a}: từng bước)};
+  \node[act/dec]   (d1)   at (8.05, -5.30) {Tài nguyên rảnh?};
+  \node[act/boxs, text width=3.20cm] (wt) at (12.65, -5.30) {\textbf{5b.} Đưa tác nhân vào hàng\\đợi FIFO của semaphore};
+  % Row 4: Execute step
+  \node[act/boxs]  (ex)   at (8.05, -7.55) {\textbf{5--6.} Sản xuất / tiêu dùng, đánh\\thức FIFO \& cập nhật đồ thị RAG};
+  % Row 5: Step 6 observe
+  \node[act/boxs]  (vw)   at (2.85, -9.45) {\textbf{6.} Quan sát bộ đệm, bảng\\semaphore \& đồ thị chờ};
+  % Row 6: Done check
+  \node[act/dec]   (d2)   at (8.05, -11.30) {Đã xong hết?};
+  % Row 7: Finalize & 6a export
+  \node[act/boxs]  (done) at (8.05, -13.25) {\textbf{6.} Ghi nhận hoàn tất \& mở\\chức năng xuất kết quả (\textbf{6a})};
+  % Row 8: End alone
+  \node[act/end]   (en)   at (8.05, -14.95) {};
+
+  \draw[act/flow] (st) -- (in);
+  \draw[act/flow] (in) -- (ini);
+  \draw[act/flow] (ini.south) -- (8.05, -4.22) -| (sel.north);
+  \draw[act/flow] (sel) -- (d1);
+  \draw[act/flow] (d1) -- node[act/lbl, above=1.5pt] {Không} (wt);
+  \draw[act/flow] (wt.south) |- (ex.east);
+  \draw[act/flow] (d1) -- node[act/lbl, right=2pt] {Có} (ex);
+  \draw[act/flow] (ex.south) -- (8.05, -8.50) -| (vw.north);
+  \draw[act/flow] (vw.south) -- (2.85, -10.38) -| (d2.north);
+  \draw[act/flow] (d2.west) -- (0.28, -11.30) |- (sel.west);
+  \node[act/lbl, above=1.5pt] at (3.95, -11.30) {Chưa};
+  \draw[act/flow] (d2) -- node[act/lbl, right=2pt] {Có} (done);
+  \draw[act/flow] (done) -- (en);
+\end{tikzpicture}

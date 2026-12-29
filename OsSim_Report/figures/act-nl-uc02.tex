@@ -1,0 +1,32 @@
+\input{figures/activity-nl-styles.tex}
+\begin{tikzpicture}[act/base]
+  % UC-02 Activity Diagram numbered per UC-02 description (steps 1-5, 3a, 4a, 5a)
+  \drawswimlanes{13.8}{6.9}{-14.4}{Người dùng}{Hệ thống}
+
+  % Row 1: Start alone
+  \node[act/start] (st)  at (3.45, -1.50) {};
+  % Row 2: Steps 1-3 & 4 (validate)
+  \node[act/box]   (in)  at (3.45, -3.25) {\textbf{1--3.} Mở So sánh đa thuật toán;\\nhập tiến trình chung (\textbf{3a}: mẫu)};
+  \node[act/box]   (val) at (10.35, -3.25) {\textbf{4.} Kiểm tra tính hợp lệ\\của tập tiến trình đầu vào};
+  % Row 3: Decision & 4a error
+  \node[act/dec]   (d1)  at (10.35, -5.40) {Hợp lệ?};
+  \node[act/box]   (err) at (3.45, -5.40) {\textbf{4a.} Nhận thông báo lỗi\\và điều chỉnh đầu vào};
+  % Row 4: Step 4 run 6 algorithms
+  \node[act/box]   (run) at (10.35, -7.65) {\textbf{4.} Chạy 6 thuật toán CPU mặc định\\(FCFS, SJF, SRTF, RR, MLFQ, Aging)};
+  % Row 5: Step 5 aggregate Gantt & KPI
+  \node[act/box]   (res) at (10.35, -9.65) {\textbf{5.} Tổng hợp Gantt song song\\và bảng chỉ số so sánh KPI};
+  % Row 6: Step 5 review & 5a export
+  \node[act/box]   (vw)  at (3.45, -11.50) {\textbf{5.} Đối chiếu kết quả và tùy chọn\\xuất bảng so sánh (\textbf{5a})};
+  % Row 7: End alone
+  \node[act/end]   (en)  at (3.45, -13.40) {};
+
+  \draw[act/flow] (st) -- (in);
+  \draw[act/flow] (in) -- (val);
+  \draw[act/flow] (val) -- (d1);
+  \draw[act/flow] (d1) -- node[act/lbl, above=1.5pt] {Không} (err);
+  \draw[act/flow] (err) -- (in);
+  \draw[act/flow] (d1) -- node[act/lbl, right=2pt] {Có} (run);
+  \draw[act/flow] (run) -- (res);
+  \draw[act/flow] (res.south) -- (10.35, -10.55) -| (vw.north);
+  \draw[act/flow] (vw) -- (en);
+\end{tikzpicture}

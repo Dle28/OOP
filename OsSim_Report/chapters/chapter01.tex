@@ -34,6 +34,7 @@ thức hỗ trợ của hệ thống (Bảng~\ref{tab:ch1-4w1h}).
 {\small\renewcommand{\arraystretch}{1.18}\setlength{\tabcolsep}{5pt}\setlength{\LTleft}{0pt}\setlength{\LTright}{0pt}\setlength{\LTpre}{4pt}\setlength{\LTpost}{4pt}\setlength{\LTcapwidth}{\textwidth}
 \begin{longtable}{@{}>{\raggedright\arraybackslash}p{.15\textwidth}>{\raggedright\arraybackslash}p{.27\textwidth}>{\raggedright\arraybackslash}p{\dimexpr\textwidth-.42\textwidth-4\tabcolsep\relax}@{}}
 \toprule
+\rowcolor{TableHead}
 \textbf{Thành phần} & \textbf{Câu hỏi} & \textbf{Nội dung phân tích} \\
 \midrule
 \endfirsthead
@@ -55,7 +56,7 @@ thức hỗ trợ của hệ thống (Bảng~\ref{tab:ch1-4w1h}).
   \textbf{Where}
   & Hệ thống được sử dụng ở đâu?
   & Môi trường học tập, thực hành và tự học trên máy tính cá nhân dưới dạng ứng dụng
-    desktop, với WPF trên Windows và Avalonia trên Linux. \\
+    desktop đa nền tảng xây dựng bằng Avalonia UI (chạy trên Windows, Linux và macOS). \\
   \rowsep
   \textbf{When}
   & Khi nào cần sử dụng?
@@ -99,6 +100,7 @@ tiếp đến định hướng của đề tài.
 {\small\setlength{\LTleft}{0pt}\setlength{\LTright}{0pt}\setlength{\LTpre}{6pt}\setlength{\LTpost}{4pt}\setlength{\LTcapwidth}{\textwidth}
 \begin{longtable}{@{}>{\raggedright\arraybackslash}p{.21\textwidth}>{\raggedright\arraybackslash}p{.38\textwidth}>{\raggedright\arraybackslash}p{\dimexpr\textwidth-.59\textwidth-4\tabcolsep\relax}@{}}
 \toprule
+\rowcolor{TableHead}
   \textbf{Công cụ}
   & \textbf{Chức năng tiêu biểu}
   & \textbf{Đặc điểm / giới hạn liên quan đề tài} \\
@@ -137,7 +139,37 @@ tiếp đến định hướng của đề tài.
 
 Các công cụ được khảo sát đáp ứng tốt từng bài toán đơn lẻ nhưng phần lớn tách rời giữa
 lập lịch CPU, bộ nhớ ảo, đồng bộ hóa và Banker, đồng thời không dùng chung một cơ chế
-phiên hoặc liên kết dữ liệu giữa CPU và bộ nhớ. Do đó, nhóm lựa chọn xây dựng
+phiên hoặc liên kết dữ liệu giữa CPU và bộ nhớ. Hình~\ref{fig:survey-tools} minh họa
+giao diện thực tế của bốn công cụ được khảo sát.
+
+\begin{figure}[htbp]
+\centering
+{\setlength{\fboxsep}{0pt}\setlength{\fboxrule}{0.45pt}\color{gray!45}%
+\begin{minipage}[t]{.485\textwidth}
+  \centering
+  \fbox{\includegraphics[width=\dimexpr\linewidth-0.9pt\relax]{figures/survey/01_smart_cpu_scheduler.png}}\par
+  \vspace{3pt}{\color{black}\footnotesize (a) Smart CPU Scheduler (\texttt{smartcpuscheduler.com})}
+\end{minipage}\hfill
+\begin{minipage}[t]{.485\textwidth}
+  \centering
+  \fbox{\includegraphics[width=\dimexpr\linewidth-0.9pt\relax]{figures/survey/02_xikai_os_lab.png}}\par
+  \vspace{3pt}{\color{black}\footnotesize (b) Xikai OS Lab (\texttt{oslab.xikai.me})}
+\end{minipage}\par\vspace{8pt}
+\begin{minipage}[t]{.485\textwidth}
+  \centering
+  \fbox{\includegraphics[width=\dimexpr\linewidth-0.9pt\relax]{figures/survey/03_semicolony.png}}\par
+  \vspace{3pt}{\color{black}\footnotesize (c) Semicolony (\texttt{semicolony.dev})}
+\end{minipage}\hfill
+\begin{minipage}[t]{.485\textwidth}
+  \centering
+  \fbox{\includegraphics[width=\dimexpr\linewidth-0.9pt\relax]{figures/survey/04_os_projects_github.png}}\par
+  \vspace{3pt}{\color{black}\footnotesize (d) OS-Projects (\texttt{ashutoshpalhare/OS-Projects})}
+\end{minipage}}
+\caption{Ảnh chụp giao diện các công cụ mô phỏng hệ điều hành được khảo sát}
+\label{fig:survey-tools}
+\end{figure}
+
+Do đó, nhóm lựa chọn xây dựng
 \textit{OS Simulation Studio} như một ứng dụng desktop thống nhất, gom năm nhóm bài toán
 dưới cùng cơ chế phiên (\textit{session}) và điều khiển phát lại theo bước
 (\textit{playback}).
@@ -150,6 +182,7 @@ Bảng~\ref{tab:ch1-survey-outputs}.
 {\small\renewcommand{\arraystretch}{1.18}\setlength{\tabcolsep}{5pt}\setlength{\LTleft}{0pt}\setlength{\LTright}{0pt}\setlength{\LTpre}{4pt}\setlength{\LTpost}{4pt}\setlength{\LTcapwidth}{\textwidth}
 \begin{longtable}{@{}>{\raggedright\arraybackslash}p{.24\textwidth}>{\raggedright\arraybackslash}p{.40\textwidth}>{\raggedright\arraybackslash}p{\dimexpr\textwidth-.64\textwidth-4\tabcolsep\relax}@{}}
 \toprule
+\rowcolor{TableHead}
 \textbf{Nhóm đầu ra} & \textbf{Nội dung} & \textbf{Vai trò trong bước tiếp theo} \\
 \midrule
 \endfirsthead
@@ -160,7 +193,7 @@ Bảng~\ref{tab:ch1-survey-outputs}.
   Đặc tả bài toán và mô hình mô phỏng
   & Năm nhóm bài toán (CPU Scheduling, Virtual Memory, Synchronization, Banker,
     CPU--Memory) cùng đầu vào, trạng thái và kết quả cần quan sát.
-  & Làm cơ sở xác định các yêu cầu chức năng và phân rã phân hệ ở Chương~2. \\
+  & Làm cơ sở xác định các yêu cầu chức năng và phân rã phân hệ. \\
   \rowsep
   Giả định và điều kiện ràng buộc
   & Thời gian ảo rời rạc, tham số thuật toán, điều kiện dữ liệu hợp lệ, trạng thái ban
@@ -184,21 +217,21 @@ thuật. Các đặc tả bài toán và giả định là cơ sở để xây d
 kiểm tra trong tầng Domain, trong khi dữ liệu mẫu và kịch bản điều khiển định hướng trực
 tiếp cho việc kiểm thử và thiết kế giao diện.
 
-Trên cơ sở đó, Chương~2 tiếp tục cụ thể hóa các yêu cầu chức năng, yêu cầu phi chức năng,
-sơ đồ phân rã chức năng và đặc tả chi tiết tám Use Case của hệ thống.
+Những nhóm đầu ra trên là cơ sở để cụ thể hóa yêu cầu chức năng, yêu cầu phi chức năng,
+sơ đồ phân rã chức năng và đặc tả chi tiết tám ca sử dụng (Use Case) của hệ thống.
 
 \section{Mục tiêu và phạm vi}
-\noindent\textbf{Mục tiêu.} Bài tập lớn hướng tới năm mục tiêu chính:
+\noindent\textbf{Mục tiêu:} Bài tập lớn hướng tới năm mục tiêu chính:
 \begin{itemize}
   \item Mô phỏng và trực quan hóa các thuật toán hệ điều hành theo thời gian ảo xác định.
   \item Hỗ trợ điều khiển theo bước và quan sát \textit{snapshot} cùng lịch sử sự kiện.
   \item So sánh nhiều chính sách trên cùng một \textit{workload}.
   \item Mô phỏng tương tác dữ liệu giữa CPU và bộ nhớ ảo.
-  \item Áp dụng thiết kế hướng đối tượng để tổ chức, tái sử dụng lõi mô phỏng trên hai
-    nền tảng giao diện.
+  \item Áp dụng thiết kế hướng đối tượng để tổ chức, tái sử dụng lõi mô phỏng thống nhất
+    trên Windows, Linux và macOS.
 \end{itemize}
 
-\noindent\textbf{Phạm vi.} Hệ thống gồm năm phân hệ được biểu diễn bởi tám Use Case
+\noindent\textbf{Phạm vi:} Hệ thống gồm năm phân hệ được biểu diễn bởi tám Use Case
 (UC-01 đến UC-08):
 \begin{itemize}
   \item \textbf{CPU Scheduling (UC-01, UC-02):} Mô phỏng từng chính sách và so sánh mặc
@@ -213,19 +246,19 @@ sơ đồ phân rã chức năng và đặc tả chi tiết tám Use Case của 
     yêu cầu cấp phát tài nguyên trên bản sao cấu hình.
 \end{itemize}
 
-\noindent\textbf{Giới hạn mô phỏng.} Phần mềm chỉ mô phỏng trạng thái ảo rời rạc, không
+\noindent\textbf{Giới hạn mô phỏng:} Phần mềm chỉ mô phỏng trạng thái ảo rời rạc, không
 tạo hay điều khiển tiến trình thật của hệ điều hành. Các giới hạn chi tiết về xuất tệp,
-benchmark, kiểm thử giao diện và minh chứng deadlock trên giao diện được trình bày ở
-Chương~5 và Chương~6.
+đo hiệu năng (benchmark), kiểm thử giao diện và minh chứng bế tắc (deadlock) trên giao
+diện sẽ được trình bày ở phần kiểm thử và đánh giá kết quả.
 
 \section{Định hướng giải pháp}
-\noindent\textbf{Ứng dụng desktop trực quan.} Sản phẩm được xây dựng dưới dạng ứng dụng
+\noindent\textbf{Ứng dụng desktop trực quan:} Sản phẩm được xây dựng dưới dạng ứng dụng
 desktop gồm bốn khu vực chức năng dùng chung: điều hướng giữa năm phân hệ, cấu hình tham
 số đầu vào hoặc chọn kịch bản mẫu, thanh điều khiển \textit{playback} (phát, tạm dừng,
 tiến/lùi bước và tua mốc thời gian) và vùng hiển thị kết quả trực quan (biểu đồ Gantt,
 bảng trang, đồ thị tài nguyên, chuỗi an toàn).
 
-\noindent\textbf{Thiết kế hướng đối tượng và phân tầng.} Hệ thống tách thành ba tầng
+\noindent\textbf{Thiết kế hướng đối tượng và phân tầng:} Hệ thống tách thành ba tầng
 \texttt{Presentation}, \texttt{Application} và \texttt{Domain}, trong đó phần xử lý mô
 phỏng nằm tại \texttt{Domain} và không phụ thuộc vào giao diện:
 \begin{itemize}
@@ -234,8 +267,9 @@ phỏng nằm tại \texttt{Domain} và không phụ thuộc vào giao diện:
   \item \textbf{Application:} Điều phối tạo phiên, so sánh, benchmark và ánh xạ dữ liệu
     xuất.
   \item \textbf{Presentation:} Đảm nhận ràng buộc giao diện, điều khiển thời gian phát và
-    hiển thị trên hai nền tảng WPF và Avalonia dùng chung lõi \textit{Domain} và
-    \textit{Application}.
+    hiển thị trên nền tảng Avalonia UI (\texttt{OsSim.Avalonia}) dùng chung lõi
+    \textit{Domain} và \textit{Application}.
 \end{itemize}
-Kiến trúc chi tiết, sơ đồ UML và phân tích các mẫu thiết kế được trình bày ở Chương~3.
+Cách phân tách này giúp lõi mô phỏng độc lập với công nghệ giao diện và thuận tiện
+cho việc kiểm thử, bảo trì cũng như mở rộng thuật toán.
 % End of Chapter 1

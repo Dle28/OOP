@@ -1,43 +1,59 @@
-% High-level conceptual Domain Model diagram for Section 3.1
+% Complete conceptual Domain Model diagram for Section 3.1 (Figure 3.1)
 \begin{tikzpicture}[
-  x=1cm, y=1cm, font=\small, >=Stealth,
+  x=1cm, y=1.10cm, font=\small, >=Stealth,
   dbox/.style={
-    rectangle, rounded corners=3pt, line width=0.8pt,
-    text width=3.65cm, minimum width=4.0cm, minimum height=1.65cm,
+    rectangle, rounded corners=3.5pt, line width=0.85pt,
+    text width=4.05cm, minimum width=4.45cm, minimum height=1.65cm,
+    inner sep=5pt, align=center
+  },
+  errbox/.style={
+    rectangle, rounded corners=3.5pt, line width=0.8pt,
+    text width=3.55cm, minimum width=3.95cm, minimum height=1.25cm,
     inner sep=4pt, align=center
   },
-  arr/.style={-{Latex[length=2.2mm, width=1.7mm]}, line width=0.8pt, draw=black!75},
-  lbl/.style={font=\scriptsize, fill=white, inner sep=1.5pt}
+  arr/.style={-{Latex[length=2.3mm, width=1.7mm]}, line width=0.85pt, draw=black!75},
+  errarr/.style={-{Latex[length=2.1mm, width=1.6mm]}, line width=0.8pt, dashed, draw=red!65!black},
+  lbl/.style={font=\scriptsize, fill=white, inner sep=2pt}
 ]
 % Row 1 (Top): Orchestration
-\node[dbox, draw=green!50!black, fill=green!6] (coord) at (0, 2.7)
-  {\textbf{Thành phần điều phối}\\[2pt]{\scriptsize Catalog, Study, Playback, ViewModel}};
+\node[dbox, draw=green!50!black, fill=green!6] (coord) at (0, 3.25)
+  {\textbf{Thành phần điều phối}\\[3pt]{\scriptsize Catalog, Study, Preset, Playback, ViewModel}};
 
 % Row 2 (Middle): Input -> Module <- Policy
-\node[dbox, draw=gray!65!black, fill=gray!7] (input) at (-5.2, 0)
-  {\textbf{Dữ liệu đầu vào}\\[2pt]{\scriptsize Workload CPU, trang, tài nguyên Banker, kịch bản đồng bộ}};
+\node[dbox, draw=gray!65!black, fill=gray!7] (input) at (-5.65, 0)
+  {\textbf{Dữ liệu đầu vào}\\[3pt]{\scriptsize Tác vụ CPU (workload), chuỗi trang, tài nguyên Banker, kịch bản đồng bộ}};
 \node[dbox, draw=blue!60!black, fill=blue!6] (module) at (0, 0)
-  {\textbf{Module mô phỏng}\\[2pt]{\scriptsize Kiểm tra hợp lệ và tạo phiên cho năm phân hệ}};
-\node[dbox, draw=orange!70!black, fill=orange!6] (policy) at (5.2, 0)
-  {\textbf{Thuật toán \& Chính sách}\\[2pt]{\scriptsize Quy tắc lập lịch CPU, thay thế trang và xử lý kịch bản}};
+  {\textbf{Module mô phỏng}\\[3pt]{\scriptsize Kiểm tra hợp lệ và tạo phiên cho năm phân hệ độc lập}};
+\node[dbox, draw=orange!70!black, fill=orange!6] (policy) at (5.65, 0)
+  {\textbf{Thuật toán \& Chính sách}\\[3pt]{\scriptsize Quy tắc lập lịch CPU, thay thế trang và xử lý đồng bộ}};
 
-% Row 3 (Bottom): Session -> Snapshot / Event
-\node[dbox, draw=teal!60!black, fill=teal!6] (session) at (-2.7, -2.9)
-  {\textbf{Phiên mô phỏng}\\[2pt]{\scriptsize Quản lý bước hiện tại, tiến/lùi, tua lịch sử và nhánh}};
-\node[dbox, draw=purple!60!black, fill=purple!6] (state) at (2.7, -2.9)
-  {\textbf{Trạng thái \& Kết quả}\\[2pt]{\scriptsize Snapshot bất biến, Event, Gantt, TLB, Wait-for Graph, KPI}};
+% Row 3 (Bottom): Session -> Snapshot/Event + Validation/Error
+\node[dbox, draw=teal!60!black, fill=teal!6] (session) at (-4.9, -3.45)
+  {\textbf{Phiên mô phỏng}\\[3pt]{\scriptsize Quản lý bước hiện tại, tiến/lùi, tua lịch sử và nhánh}};
+\node[dbox, draw=purple!60!black, fill=purple!6] (state) at (0.6, -3.45)
+  {\textbf{Trạng thái \& Kết quả}\\[3pt]{\scriptsize Ảnh chụp (Snapshot), Sự kiện, Gantt, TLB, Đồ thị chờ, KPI}};
+\node[errbox, draw=red!60!black, fill=red!5] (err) at (5.95, -3.45)
+  {\textbf{Lỗi có kiểu}\\[2pt]{\scriptsize \textit{ValidationResult}, \textit{SimulationError} (không đổi phiên)}};
 
-% Clean non-crossing arrows (outer gutters bypass Input and Policy boxes)
+% Arrows (clean orthogonal paths, zero clipping)
 \draw[arr] (coord.south) -- (module.north) node[lbl, midway] {khởi tạo};
-\draw[arr] (coord.west) -- (-7.75, 2.7) -- (-7.75, -2.9) -- (session.west)
-  node[lbl, pos=0.55] {điều khiển};
-\draw[arr] (coord.east) -- (7.75, 2.7) -- (7.75, -2.9) -- (state.east)
-  node[lbl, pos=0.55] {quan sát / xuất};
-
 \draw[arr] (input.east) -- (module.west) node[lbl, above, midway] {cung cấp};
 \draw[arr] (policy.west) -- (module.east) node[lbl, above, midway] {áp dụng};
 
-\draw[arr] (module.south) -- ++(0,-0.55) -| (session.north)
+% Outer left gutter: Orchestration -> Session
+\draw[arr] (coord.west) -- node[midway,lbl] {điều khiển phát lại} (-8.55, 3.25) -- (-8.55, -3.45) -- (session.west);
+
+% Outer right gutter: Orchestration -> State (bypasses Policy cleanly)
+\draw[arr] (coord.east) -- (8.55, 3.25) -- (8.55, -5.35) -- node[midway,lbl] {quan sát / xuất (CSV, JSON, PNG)} (0.6, -5.35) -- (state.south);
+
+% Module -> Session (creates session)
+\draw[arr] ([xshift=-0.9cm]module.south) -- ++(0, -0.75) -| (session.north)
   node[lbl, pos=0.25] {tạo phiên};
+
+% Module -> Error (if invalid input)
+\draw[errarr] ([xshift=0.9cm]module.south) -- ++(0, -0.75) -| (err.north)
+  node[lbl, text=red!65!black, pos=0.25] {nếu không hợp lệ};
+
+% Session -> State (emits immutable snapshots)
 \draw[arr] (session.east) -- (state.west) node[lbl, above, midway] {ghi nhận};
 \end{tikzpicture}

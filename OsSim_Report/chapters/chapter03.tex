@@ -12,7 +12,7 @@ niệm giữa các nhóm đối tượng này được thể hiện ở Hình~\r
 
 \begin{figure}[H]
 \centering
-\resizebox{.96\textwidth}{!}{\input{figures/domain-model.tex}}
+\resizebox{\textwidth}{!}{\input{figures/domain-model.tex}}
 \caption{Mô hình miền khái niệm của OS Simulation Studio}
 \label{fig:domain-model}
 \end{figure}
@@ -32,6 +32,7 @@ niệm giữa các nhóm đối tượng này được thể hiện ở Hình~\r
 {\small\setlength{\tabcolsep}{4pt}\setlength{\LTleft}{0pt}\setlength{\LTright}{0pt}\setlength{\LTpre}{4pt}\setlength{\LTpost}{4pt}\setlength{\LTcapwidth}{\textwidth}
 \begin{longtable}{@{}>{\raggedright\arraybackslash}p{3.1cm}>{\raggedright\arraybackslash}p{5.5cm}>{\raggedright\arraybackslash}p{\dimexpr\textwidth-8.6cm-4\tabcolsep\relax}@{}}
 \toprule
+\rowcolor{TableHead}
 \textbf{Nhóm đối tượng} & \textbf{Dữ liệu / khái niệm đại diện} & \textbf{Vai trò và trách nhiệm chính}\\
 \midrule
 \endfirsthead
@@ -107,24 +108,21 @@ Hệ thống hiện thực hóa mô hình miền theo kiến trúc phân tầng 
     \mbox{\texttt{SimulationCatalog}} và \mbox{\texttt{ISimulationModuleFactory}}, quản
     lý cấu hình mẫu (\textit{preset}), serializer JSON, so sánh đa thuật toán, benchmark
     và ánh xạ dữ liệu xuất CSV/JSON.
-  \item \textbf{\mbox{\texttt{OsSim.Wpf}} / \mbox{\texttt{OsSim.Avalonia}}:} Đảm nhiệm
-    giao diện người dùng theo mô hình MVVM, điều khiển quá trình mô phỏng, quản lý các
-    thao tác với tệp và trực quan hóa kết quả. Hai phiên bản dùng chung tầng
-    \mbox{\texttt{Application}} và \mbox{\texttt{Domain}}, nhưng khác nhau về quan hệ
-    phụ thuộc: \mbox{\texttt{OsSim.Wpf}} chỉ tham chiếu \mbox{\texttt{OsSim.Application}},
-    trong khi \mbox{\texttt{OsSim.Avalonia}} tham chiếu trực tiếp cả
-    \mbox{\texttt{OsSim.Application}} và \mbox{\texttt{OsSim.Domain}}.
+  \item \textbf{\mbox{\texttt{OsSim.Avalonia}}:} Đảm nhiệm giao diện người dùng đa nền
+    tảng theo mô hình MVVM, điều khiển quá trình mô phỏng, quản lý các thao tác với tệp
+    và trực quan hóa kết quả (bao gồm đồ thị RAG Live tương tác kéo thả). Project này
+    tham chiếu cả \mbox{\texttt{OsSim.Application}} và \mbox{\texttt{OsSim.Domain}}.
 \end{itemize}
 
-Do \mbox{\texttt{OsSim.Domain}} không phụ thuộc framework giao diện, cùng một lõi thuật
-toán và hợp đồng phiên được tái sử dụng trên cả WPF/Windows và Avalonia/Linux.
+Do \mbox{\texttt{OsSim.Domain}} không phụ thuộc framework giao diện, toàn bộ lõi thuật
+toán và hợp đồng phiên được tách biệt hoàn toàn khỏi giao diện \mbox{\texttt{OsSim.Avalonia}}.
 Hình~\ref{fig:architecture-overview} thể hiện đúng hướng tham chiếu giữa các project và
 ranh giới năm phân hệ.
 
 \begin{figure}[H]
 \centering
-\resizebox{.92\textwidth}{!}{\input{figures/architecture-overview.tex}}
-\caption{Kiến trúc project và hướng phụ thuộc thực tế}
+\resizebox{\textwidth}{!}{\input{figures/architecture-overview.tex}}
+\caption{Kiến trúc dự án (project) và hướng phụ thuộc thực tế}
 \label{fig:architecture-overview}
 \end{figure}
 
@@ -145,15 +143,13 @@ Về cách tiếp nhận dữ liệu và phối hợp xử lý, năm phân hệ 
 \end{itemize}
 
 \section{Thiết kế tương tác giữa các đối tượng}
-Mười sơ đồ động dưới đây minh họa toàn bộ luồng tương tác của tám Use Case (tám Sequence
-Diagram từ UC-01 đến UC-08), cùng một Activity Diagram và một State Diagram cho phân hệ
-đồng bộ tiến trình.
-
-\vspace{4pt}
-\noindent\textbf{Sequence Diagram UC-01 (Lập lịch CPU)}\par\nopagebreak
-\vspace{2pt}
+Tám sơ đồ tuần tự mô tả cách các lớp phối hợp để thực hiện từng Use Case. Ký hiệu trong các sơ đồ được giải thích ở mục~2.5.
+\addtocontents{toc}{\protect\setcounter{tocdepth}{2}}
+\begingroup
+\setlength{\intextsep}{6pt}
+\subsection{UC-01 -- Lập lịch CPU}
 \noindent Quá trình khởi tạo phiên lập lịch CPU và hiển thị kết quả gồm ba bước chính:
-\begin{itemize}[topsep=3pt,itemsep=2pt,parsep=0pt]
+\begin{itemize}[topsep=2pt,itemsep=1pt,parsep=0pt]
   \item \textbf{Tiếp nhận cấu hình:} Người dùng nhập danh sách tiến trình, chọn thuật
     toán và tham số. \texttt{CpuSchedulerViewModel} chuyển cấu hình đến
     \texttt{CpuSchedulingModule} thông qua \texttt{SimulationCatalog}.
@@ -163,19 +159,17 @@ Diagram từ UC-01 đến UC-08), cùng một Activity Diagram và một State D
   \item \textbf{Phát lại và hiển thị:} \texttt{PlaybackController} nạp phiên,
     thực hiện từng bước và trả snapshot để giao diện vẽ biểu đồ Gantt cùng các chỉ số.
 \end{itemize}
-\noindent Trình tự tương tác được minh họa trong Hình~\ref{fig:seq-uc01}.\par
 \begin{figure}[H]
 \centering
-\resizebox{.98\textwidth}{!}{\input{figures/sequence-uc01.tex}}
-\caption{Sequence Diagram UC-01 mô phỏng lập lịch CPU}
+\resizebox{\textwidth}{!}{\input{figures/sequence-uc01.tex}}
+\caption{Sơ đồ tuần tự UC-01: mô phỏng lập lịch CPU}
 \label{fig:seq-uc01}
 \end{figure}
 
-\addvspace{0.6\baselineskip}
-\noindent\textbf{Sequence Diagram UC-02 (So sánh thuật toán lập lịch CPU)}\par\nopagebreak
-\vspace{2pt}
+\clearpage
+\subsection{UC-02 -- So sánh thuật toán lập lịch CPU}
 \noindent Chức năng so sánh thực thi nhiều thuật toán trên cùng bảng tiến trình:
-\begin{itemize}[topsep=3pt,itemsep=2pt,parsep=0pt]
+\begin{itemize}[topsep=2pt,itemsep=1pt,parsep=0pt]
   \item \textbf{Điều phối so sánh:} \texttt{CpuSchedulerViewModel} gọi
     \texttt{CpuComparisonService.CompareAll} với danh mục mô phỏng và tập tiến
     trình đầu vào.
@@ -185,19 +179,17 @@ Diagram từ UC-01 đến UC-08), cùng một Activity Diagram và một State D
   \item \textbf{Trả kết quả:} Khi tất cả phiên hoàn tất, dịch vụ trả về
     \texttt{CpuComparisonResult} để hiển thị bảng và biểu đồ đối chiếu.
 \end{itemize}
-\noindent Trình tự tương tác được minh họa trong Hình~\ref{fig:seq-uc02}.\par
 \begin{figure}[H]
 \centering
-\resizebox{.98\textwidth}{!}{\input{figures/sequence-uc02.tex}}
-\caption{Sequence Diagram UC-02 so sánh thuật toán lập lịch CPU}
+\resizebox{\textwidth}{!}{\input{figures/sequence-uc02.tex}}
+\caption{Sơ đồ tuần tự UC-02: so sánh thuật toán lập lịch CPU}
 \label{fig:seq-uc02}
 \end{figure}
 
-\addvspace{0.6\baselineskip}
-\noindent\textbf{Sequence Diagram UC-03 (Quản lý bộ nhớ ảo)}\par\nopagebreak
-\vspace{2pt}
+\clearpage
+\subsection{UC-03 -- Quản lý bộ nhớ ảo}
 \noindent Quá trình mô phỏng dịch địa chỉ và thay thế trang diễn ra theo ba giai đoạn:
-\begin{itemize}[topsep=3pt,itemsep=2pt,parsep=0pt]
+\begin{itemize}[topsep=2pt,itemsep=1pt,parsep=0pt]
   \item \textbf{Tiếp nhận cấu hình:} Người dùng thiết lập số khung trang, cấu hình TLB,
     chính sách thay trang và chuỗi truy cập. \texttt{VirtualMemoryViewModel} gửi
     yêu cầu qua \texttt{SimulationCatalog}.
@@ -207,20 +199,18 @@ Diagram từ UC-01 đến UC-08), cùng một Activity Diagram và một State D
   \item \textbf{Phát lại và hiển thị:} \texttt{PlaybackController} điều khiển
     chuyển bước và cung cấp snapshot để cập nhật khung RAM, trạng thái TLB và lỗi trang.
 \end{itemize}
-\noindent Trình tự tương tác được minh họa trong Hình~\ref{fig:seq-uc03}.\par
 \begin{figure}[H]
 \centering
-\resizebox{.98\textwidth}{!}{\input{figures/sequence-uc03.tex}}
-\caption{Sequence Diagram UC-03 mô phỏng bộ nhớ ảo}
+\resizebox{\textwidth}{!}{\input{figures/sequence-uc03.tex}}
+\caption{Sơ đồ tuần tự UC-03: mô phỏng bộ nhớ ảo}
 \label{fig:seq-uc03}
 \end{figure}
 
-\addvspace{0.6\baselineskip}
-\noindent\textbf{Sequence Diagram UC-04 (CPU--Memory Integration)}\par\nopagebreak
-\vspace{2pt}
+\clearpage
+\subsection{UC-04 -- Tích hợp CPU và bộ nhớ}
 \noindent Phân hệ CPU--Memory kết hợp lập lịch CPU với quản lý bộ nhớ ảo. Quá trình xử lý
 được điều phối bởi \texttt{CpuMemoryModule}, với hai trường hợp:
-\begin{itemize}[topsep=3pt,itemsep=2pt,parsep=0pt]
+\begin{itemize}[topsep=2pt,itemsep=1pt,parsep=0pt]
   \item \textbf{Không có thời gian phạt lỗi trang:} Khi
     \texttt{PageFaultPenalty = 0}, hệ thống tạo phiên lập lịch CPU, sau đó sử
     dụng \texttt{CpuPageTraceAdapter} để chuyển các lượt thực thi thành chuỗi
@@ -234,20 +224,17 @@ Diagram từ UC-01 đến UC-08), cùng một Activity Diagram và một State D
     nhớ để hiển thị kết quả. Chức năng so sánh hỗ trợ bốn tổ hợp thuật toán FCFS/RR kết
     hợp FIFO/LRU trên cùng dữ liệu đầu vào.
 \end{itemize}
-\noindent Hình~\ref{fig:seq-uc04} minh họa tương tác giữa các thành phần và sự khác biệt
-trong luồng xử lý của hai trường hợp trên.\par
 \begin{figure}[H]
 \centering
-\resizebox{.98\textwidth}{!}{\input{figures/sequence-uc04.tex}}
-\caption{Sequence Diagram UC-04 tích hợp CPU và bộ nhớ ảo}
+\resizebox{\textwidth}{!}{\input{figures/sequence-uc04.tex}}
+\caption{Sơ đồ tuần tự UC-04: tích hợp CPU và bộ nhớ ảo}
 \label{fig:seq-uc04}
 \end{figure}
 
-\addvspace{0.6\baselineskip}
-\noindent\textbf{Sequence Diagram UC-05 (Producer--Consumer)}\par\nopagebreak
-\vspace{2pt}
+\clearpage
+\subsection{UC-05 -- Sản xuất và tiêu thụ}
 \noindent Bài toán sản xuất -- tiêu thụ được điều khiển tương tác trên bộ đệm hữu hạn:
-\begin{itemize}[topsep=3pt,itemsep=2pt,parsep=0pt]
+\begin{itemize}[topsep=2pt,itemsep=1pt,parsep=0pt]
   \item \textbf{Khởi tạo phiên:} \texttt{SynchronizationViewModel} gửi cấu hình
     Producer--Consumer qua \texttt{SimulationCatalog} tới
     \texttt{SynchronizationModule} để kiểm tra và tạo phiên với bộ đệm cùng ba
@@ -258,19 +245,17 @@ trong luồng xử lý của hai trường hợp trên.\par
   \item \textbf{Hiển thị kết quả:} Giao diện nhận snapshot mới để cập nhật trực quan các
     ô bộ đệm, giá trị semaphore và hàng đợi chờ.
 \end{itemize}
-\noindent Trình tự tương tác được minh họa trong Hình~\ref{fig:seq-uc05}.\par
 \begin{figure}[H]
 \centering
-\resizebox{.98\textwidth}{!}{\input{figures/sequence-uc05.tex}}
-\caption{Sequence Diagram UC-05 mô phỏng Producer--Consumer}
+\resizebox{\textwidth}{!}{\input{figures/sequence-uc05.tex}}
+\caption{Sơ đồ tuần tự UC-05: mô phỏng Sản xuất -- Tiêu thụ (Producer--Consumer)}
 \label{fig:seq-uc05}
 \end{figure}
 
-\addvspace{0.6\baselineskip}
-\noindent\textbf{Sequence Diagram UC-06 (Dining Philosophers)}\par\nopagebreak
-\vspace{2pt}
+\clearpage
+\subsection{UC-06 -- Các triết gia ăn tối}
 \noindent Bài toán các triết gia ăn tối hỗ trợ hai chế độ lấy tài nguyên:
-\begin{itemize}[topsep=3pt,itemsep=2pt,parsep=0pt]
+\begin{itemize}[topsep=2pt,itemsep=1pt,parsep=0pt]
   \item \textbf{Chọn chế độ và khởi tạo:} \texttt{SynchronizationModule} thiết
     lập phiên theo chế độ \texttt{NaiveLeftFirst} (dễ phát sinh vòng chờ) hoặc
     \texttt{ResourceOrdering} (tránh chờ vòng).
@@ -279,19 +264,17 @@ trong luồng xử lý của hai trường hợp trên.\par
   \item \textbf{Đánh giá kết thúc:} Vòng mô phỏng kết thúc khi toàn bộ triết gia hoàn
     thành hoặc khi không còn tác nhân \texttt{Ready} (\texttt{IsDeadlocked}).
 \end{itemize}
-\noindent Trình tự tương tác được minh họa trong Hình~\ref{fig:seq-uc06}.\par
 \begin{figure}[H]
 \centering
-\resizebox{.98\textwidth}{!}{\input{figures/sequence-uc06.tex}}
-\caption{Sequence Diagram UC-06 mô phỏng Dining Philosophers}
+\resizebox{\textwidth}{!}{\input{figures/sequence-uc06.tex}}
+\caption{Sơ đồ tuần tự UC-06: mô phỏng Các triết gia ăn tối (Dining Philosophers)}
 \label{fig:seq-uc06}
 \end{figure}
 
-\addvspace{0.6\baselineskip}
-\noindent\textbf{Sequence Diagram UC-07 (Banker Safety Check)}\par\nopagebreak
-\vspace{2pt}
+\clearpage
+\subsection{UC-07 -- Kiểm tra trạng thái an toàn Banker}
 \noindent Quá trình kiểm tra trạng thái an toàn của thuật toán Banker gồm ba giai đoạn:
-\begin{itemize}[topsep=3pt,itemsep=2pt,parsep=0pt]
+\begin{itemize}[topsep=2pt,itemsep=1pt,parsep=0pt]
   \item \textbf{Tiếp nhận ma trận:} \texttt{BankerViewModel} chuyển các ma trận
     \texttt{Available}, \texttt{Allocation} và \texttt{Max} đến
     \texttt{BankerModule} thông qua \texttt{SimulationCatalog}.
@@ -301,20 +284,18 @@ trong luồng xử lý của hai trường hợp trên.\par
   \item \textbf{Phát lại từng bước:} \texttt{PlaybackController} nạp phiên để
     người dùng theo dõi từng bước kiểm tra và chuỗi thực thi an toàn.
 \end{itemize}
-\noindent Trình tự tương tác được minh họa trong Hình~\ref{fig:seq-uc07}.\par
 \begin{figure}[H]
 \centering
-\resizebox{.98\textwidth}{!}{\input{figures/sequence-uc07.tex}}
-\caption{Sequence Diagram UC-07 kiểm tra trạng thái an toàn Banker}
+\resizebox{\textwidth}{!}{\input{figures/sequence-uc07.tex}}
+\caption{Sơ đồ tuần tự UC-07: kiểm tra trạng thái an toàn Banker}
 \label{fig:seq-uc07}
 \end{figure}
 
-\addvspace{0.6\baselineskip}
-\noindent\textbf{Sequence Diagram UC-08 (Resource Request)}\par\nopagebreak
-\vspace{2pt}
+\clearpage
+\subsection{UC-08 -- Kiểm tra yêu cầu cấp phát tài nguyên}
 \noindent Quá trình kiểm tra yêu cầu cấp phát tài nguyên được thực hiện độc lập với phiên mô
 phỏng Banker đang phát lại, gồm các bước chính:
-\begin{itemize}[topsep=3pt,itemsep=2pt,parsep=0pt]
+\begin{itemize}[topsep=2pt,itemsep=1pt,parsep=0pt]
   \item \textbf{Tiếp nhận yêu cầu:} Người dùng chọn tiến trình và nhập vector tài nguyên
     cần cấp phát. \texttt{BankerViewModel} tiếp nhận yêu cầu và chuyển cấu hình
     đã áp dụng đến \texttt{BankerModule} thông qua
@@ -327,212 +308,67 @@ phỏng Banker đang phát lại, gồm các bước chính:
     \texttt{WouldBeUnsafe} hoặc \texttt{Granted}. Kết quả được hiển thị
     cùng thông tin liên quan mà không làm thay đổi phiên Banker ban đầu.
 \end{itemize}
-\noindent Trình tự tương tác giữa người dùng, tầng giao diện, thành phần điều phối và
-module xử lý được minh họa trong Hình~\ref{fig:seq-uc08}.\par
 \begin{figure}[H]
 \centering
-\resizebox{.98\textwidth}{!}{\input{figures/sequence-uc08.tex}}
-\caption{Sequence Diagram UC-08 kiểm tra Resource Request}
+\resizebox{\textwidth}{!}{\input{figures/sequence-uc08.tex}}
+\caption{Sơ đồ tuần tự UC-08: kiểm tra yêu cầu cấp phát tài nguyên (Resource Request)}
 \label{fig:seq-uc08}
 \end{figure}
 
-\addvspace{0.8\baselineskip}
-\noindent\textbf{Activity Diagram UC-06 (Dining Philosophers)}\par\nopagebreak
-\vspace{2pt}
-\noindent Sơ đồ hoạt động mô tả quá trình mô phỏng bài toán các triết gia ăn tối, từ việc
-khởi tạo phiên đến khi hoàn tất hoặc không thể tiếp tục thực thi. Quá trình gồm ba giai
-đoạn chính:
-\begin{itemize}[topsep=3pt,itemsep=2pt,parsep=0pt]
-  \item \textbf{Khởi tạo mô phỏng:} Hệ thống kiểm tra cấu hình, thiết lập trạng thái ban
-    đầu của các triết gia và tài nguyên, sau đó tạo phiên mô phỏng.
-  \item \textbf{Thực hiện từng bước:} Hệ thống lựa chọn tác nhân hợp lệ, xử lý yêu cầu
-    sử dụng tài nguyên và cập nhật trạng thái các triết gia, tài nguyên cùng đồ thị chờ
-    (\textit{Wait-for Graph}).
-  \item \textbf{Đánh giá trạng thái:} Nếu tất cả triết gia hoàn thành, phiên kết thúc
-    thành công. Nếu chưa hoàn thành nhưng không còn tác nhân ở trạng thái
-    \texttt{Ready}, phiên được đánh dấu không thể tiếp tục
-    (\texttt{IsDeadlocked}). Việc phát hiện chu trình trong đồ thị chờ được xem
-    xét riêng để đánh giá tình trạng bế tắc.
-\end{itemize}
-\noindent Hình~\ref{fig:activity-sync} minh họa các bước xử lý và những điều kiện quyết
-định việc tiếp tục hoặc kết thúc phiên mô phỏng.\par
-\begin{figure}[H]
-\centering
-\resizebox{.88\textwidth}{!}{\input{figures/activity-sync.tex}}
-\caption{Activity Diagram UC-06 với nhánh hoàn tất và không thể tiến triển}
-\label{fig:activity-sync}
-\end{figure}
-
-\addvspace{0.8\baselineskip}
-\noindent\textbf{State Diagram -- Vòng đời actor đồng bộ}\par\nopagebreak
-\vspace{2pt}
-\noindent Trong phân hệ đồng bộ tiến trình, mỗi tác nhân được quản lý thông qua ba trạng
-thái \texttt{Ready}, \texttt{Blocked} và \texttt{Terminated}, tương
-ứng với các giá trị của \texttt{VirtualActorState}. Quá trình chuyển đổi trạng
-thái diễn ra như sau:
-\begin{itemize}[topsep=3pt,itemsep=2pt,parsep=0pt]
-  \item \textbf{Ready $\rightarrow$ Blocked:} Tác nhân không thể tiếp tục do tài nguyên
-    cần sử dụng chưa sẵn có hoặc phải chờ tín hiệu từ cơ chế đồng bộ.
-  \item \textbf{Blocked $\rightarrow$ Ready:} Khi tài nguyên được giải phóng hoặc nhận
-    được tín hiệu đánh thức, tác nhân trở lại trạng thái sẵn sàng.
-  \item \textbf{Ready $\rightarrow$ Terminated:} Tác nhân hoàn thành công việc và kết
-    thúc quá trình thực thi.
-\end{itemize}
-\noindent Hình~\ref{fig:state-sync} thể hiện các trạng thái và điều kiện chuyển đổi tương
-ứng. Mô hình không sử dụng trạng thái \texttt{Running} riêng biệt.\par
-\begin{figure}[H]
-\centering
-\resizebox{.84\textwidth}{!}{\input{figures/state-sync-actor.tex}}
-\caption{State Diagram vòng đời actor đồng bộ}
-\label{fig:state-sync}
-\end{figure}
-
+\endgroup
+\addtocontents{toc}{\protect\setcounter{tocdepth}{1}}
+\clearpage
 \section{Thiết kế lớp và quan hệ UML}
-
+\addtocontents{toc}{\protect\setcounter{tocdepth}{3}}
 \subsection{Sơ đồ lớp tổng thể}
-Sơ đồ lớp tổng thể thể hiện cấu trúc hướng đối tượng của hệ thống, tập trung vào các
-lớp quan trọng và mối quan hệ giữa chúng. Nội dung được tổ chức như sau:
-\begin{itemize}[topsep=3pt,itemsep=2pt,parsep=0pt]
-  \item \textbf{Thành phần hệ thống:} Sơ đồ gồm 23 class/record (16 lớp cụ thể, 1 lớp
-    trừu tượng và 6 record) cùng 6 interface, tương ứng 29 thành phần được biểu diễn.
-  \item \textbf{Tổ chức các nhóm lớp:} Các lớp được sắp xếp theo bốn nhóm chính:
-    Application, Core Contracts \& Sessions, Domain Modules và CPU--Memory Integration.
-    Trong đó, Domain Modules bao gồm các phân hệ CPU Scheduling, Synchronization,
-    Virtual Memory và Banker.
-  \item \textbf{Quan hệ giữa các lớp:} Sơ đồ thể hiện các quan hệ UML gồm kế thừa
-    (generalization), hiện thực interface (realization), liên kết (association), phụ
-    thuộc (dependency) và hợp thành (composition). Các quan hệ này phản ánh cách tổ chức
-    và phối hợp giữa những thành phần trong hệ thống.
-\end{itemize}
-\noindent Hình~\ref{fig:class-overview} minh họa cấu trúc lớp tổng thể và các quan hệ
-hướng đối tượng chính của OS Simulation Studio.\par
+\noindent Lớp cụ thể có nền xanh lam, giao diện màu xanh lục, lớp trừu tượng màu cam và bản ghi màu xám. Mũi tên tam giác rỗng biểu thị kế thừa (nét liền) hoặc hiện thực giao diện (nét đứt). Mũi tên thường chỉ liên kết (nét liền) hoặc phụ thuộc (nét đứt). Hình thoi đặc nằm ở phía lớp sở hữu thành phần.
 
 \begin{figure}[H]
-\centering
-\resizebox{.96\textwidth}{!}{\input{figures/class-overview.tex}}
-\caption{Class Diagram tổng thể các lớp và quan hệ cốt lõi}
+\centering\setstretch{1}
+\makebox[\linewidth][c]{\resizebox{1.05\linewidth}{!}{\input{figures/class-overview.tex}}}
+\caption{Các lớp và quan hệ cốt lõi của hệ thống}
 \label{fig:class-overview}
 \end{figure}
 
+\clearpage
 \subsection{Thiết kế chi tiết các nhóm lớp}
-Để làm rõ thuộc tính, phương thức và quan hệ giữa các lớp, hệ thống được tách thành bốn
-sơ đồ lớp chi tiết tương ứng bốn nhóm trách nhiệm chính.
-
-\noindent\textbf{Nhóm A -- Core Simulation và Playback}\par\nopagebreak
-\vspace{2pt}
-\noindent Nhóm lớp này xây dựng cơ chế chung để tạo, quản lý và điều khiển các phiên mô
-phỏng. Thiết kế tập trung vào ba thành phần:
-\begin{itemize}[topsep=3pt,itemsep=2pt,parsep=0pt]
-  \item \textbf{Hợp đồng mô phỏng:} \mbox{\texttt{ISimulationModule}} định nghĩa các
-    thao tác kiểm tra dữ liệu và khởi tạo phiên, trong khi
-    \mbox{\texttt{ISimulationSession<T>}} cung cấp các thao tác điều khiển phiên theo
-    từng bước.
-  \item \textbf{Quản lý phiên:} \mbox{\texttt{TimelineSimulationSession<T>}} phục vụ mô
-    phỏng có trình tự xác định trước. \mbox{\texttt{ReplayableSimulationSession<T>}} hỗ
-    trợ mô phỏng tương tác, sở hữu danh sách \mbox{\texttt{SimulationTransition<T>}} nội
-    bộ (composition) để lưu lịch sử và tạo nhánh khi tiếp tục từ một bước trong quá khứ.
-  \item \textbf{Điều khiển phát lại:} \mbox{\texttt{PlaybackController<T>}} (được cài
-    đặt thành hai lớp riêng tương đương tại \mbox{\texttt{OsSim.Wpf}} và
-    \mbox{\texttt{OsSim.Avalonia}}) liên kết giao diện với phiên qua hợp đồng chung và
-    phát sự kiện khi trạng thái hiển thị thay đổi.
-\end{itemize}
-\noindent Hình~\ref{fig:class-core} thể hiện các lớp cốt lõi, những hợp đồng chung và
-quan hệ giữa thành phần quản lý phiên với bộ điều khiển phát lại.\par
-
+\subsubsection{Nhóm A -- Lõi mô phỏng và phát lại}
+\noindent Bộ điều khiển phát lại truy cập phiên qua giao diện ISimulationSession. Khi người dùng tua lại, TimelineSimulationSession đọc các khung đã lưu. Với ReplayableSimulationSession, thao tác mới tại một bước cũ sẽ tạo nhánh lịch sử.
 \begin{figure}[H]
-\centering
-\resizebox{\textwidth}{!}{\input{figures/class-core-simulation.tex}}
-\caption{Class Diagram chi tiết Nhóm A -- Core Simulation và Playback}
+\centering\setstretch{1}
+\makebox[\linewidth][c]{\resizebox{1.04\linewidth}{!}{\input{figures/class-core-simulation.tex}}}
+\caption{Sơ đồ lớp nhóm A -- Lõi mô phỏng và phát lại}
 \label{fig:class-core}
 \end{figure}
-
-\addvspace{0.8\baselineskip}
-\noindent\textbf{Nhóm B -- CPU Scheduling và Virtual Memory Policies}\par\nopagebreak
-\vspace{2pt}
-\noindent Nhóm lớp này tổ chức các thuật toán dưới dạng những chính sách xử lý riêng
-biệt, cho phép lựa chọn thuật toán mà không phải thay đổi toàn bộ cơ chế mô phỏng:
-\begin{itemize}[topsep=3pt,itemsep=2pt,parsep=0pt]
-  \item \textbf{Chính sách lập lịch CPU:} \mbox{\texttt{ICpuSchedulingPolicy}} định
-    nghĩa hợp đồng chung, còn lớp trừu tượng \mbox{\texttt{CpuSchedulingPolicy}} cung
-    cấp khung cơ sở với \mbox{\texttt{SelectNext}} (abstract) và
-    \mbox{\texttt{ShouldPreempt}} (virtual). Bảy lớp con cụ thể đáp ứng tám khóa
-    \mbox{\texttt{CpuAlgorithm}} (riêng \mbox{\texttt{PrioritySchedulingPolicy}} dùng
-    cờ boolean cho hai chế độ).
-  \item \textbf{Chính sách thay thế trang:} \mbox{\texttt{IPageReplacementPolicy}} quy
-    định cách lựa chọn trang thay thế. Năm lớp cụ thể FIFO, LRU, Optimal, Clock và
-    Enhanced Clock hiện thực trực tiếp interface này theo những quy tắc khác nhau.
-  \item \textbf{Tổ chức và sử dụng thuật toán:} \mbox{\texttt{CpuSchedulingModule}} và
-    \mbox{\texttt{VirtualMemoryModule}} lưu dictionary ánh xạ khóa thuật toán tới policy
-    và thực thi qua interface chung, thể hiện tính trừu tượng và đa hình trong thiết kế.
-\end{itemize}
-\noindent Hình~\ref{fig:class-policies} minh họa cấu trúc kế thừa, hiện thực interface
-và mối quan hệ giữa các module với những chính sách thuật toán.\par
-
+\clearpage
+\subsubsection{Nhóm B -- Chính sách lập lịch CPU và thay thế trang}
+\noindent Mỗi mô-đun tra cứu chính sách theo mã thuật toán. Chính sách CPU chọn tiến trình và quyết định khi nào cần ngắt. Chính sách bộ nhớ chọn trang cần thay. Lớp PrioritySchedulingPolicy hỗ trợ cả hai chế độ có ngắt và không ngắt.
 \begin{figure}[H]
-\centering
-\resizebox{\textwidth}{!}{\input{figures/class-policies.tex}}
-\caption{Class Diagram chi tiết Nhóm B -- Họ chính sách CPU và Bộ nhớ ảo}
+\centering\setstretch{1}
+\makebox[\linewidth][c]{\resizebox{1.04\linewidth}{!}{\input{figures/class-policies.tex}}}
+\caption{Sơ đồ lớp nhóm B -- Chính sách lập lịch CPU và thay thế trang}
 \label{fig:class-policies}
 \end{figure}
-
-\addvspace{0.8\baselineskip}
-\noindent\textbf{Nhóm C -- Synchronization và Banker}\par\nopagebreak
-\vspace{2pt}
-\noindent Nhóm lớp này đảm nhiệm mô phỏng đồng bộ tiến trình và kiểm tra khả năng cấp
-phát tài nguyên, tập trung vào quản lý trạng thái và đánh giá kết quả xử lý:
-\begin{itemize}[topsep=3pt,itemsep=2pt,parsep=0pt]
-  \item \textbf{Mô phỏng đồng bộ:} \mbox{\texttt{SynchronizationModule}} xử lý bốn kịch
-    bản đồng bộ tiến trình. Kết quả biểu diễn qua
-    \mbox{\texttt{SynchronizationSnapshot}}, gồm danh sách
-    \mbox{\texttt{VirtualActorSnapshot}}, tài nguyên và các cạnh đồ thị chờ
-    (\mbox{\texttt{WaitForEdge}}).
-  \item \textbf{Kiểm tra an toàn Banker:} \mbox{\texttt{BankerModule}} kiểm tra cấu
-    hình tài nguyên, đánh giá trạng thái và xác định chuỗi thực thi an toàn, lưu kết quả
-    trong các đối tượng snapshot tương ứng.
-  \item \textbf{Đánh giá yêu cầu cấp phát:} \mbox{\texttt{IBankerModule}} mở rộng
-    \mbox{\texttt{ISimulationModule}} với phương thức \mbox{\texttt{TestRequest}}. Kết
-    quả \mbox{\texttt{BankerRequestResult}} được đánh giá trên bản sao giả định, không
-    làm thay đổi phiên Banker ban đầu.
-\end{itemize}
-\noindent Hình~\ref{fig:class-sync-banker} thể hiện các lớp quản lý trạng thái, đối
-tượng kết quả và quan hệ giữa module với dữ liệu mô phỏng của hai phân hệ.\par
-
+\clearpage
+\subsubsection{Nhóm C -- Đồng bộ tiến trình và Banker}
+\noindent SynchronizationModule ghi nhận trạng thái tác nhân, tài nguyên và các cạnh chờ để phát hiện bế tắc. BankerModule kiểm tra chuỗi an toàn và thử cấp phát trên bản sao, nên kết quả thử không làm thay đổi phiên hiện tại.
 \begin{figure}[H]
-\centering
-\resizebox{\textwidth}{!}{\input{figures/class-sync-banker.tex}}
-\caption{Class Diagram chi tiết Nhóm C -- Đồng bộ hóa và Banker}
+\centering\setstretch{1}
+\makebox[\linewidth][c]{\resizebox{1.04\linewidth}{!}{\input{figures/class-sync-banker.tex}}}
+\caption{Sơ đồ lớp nhóm C -- Đồng bộ tiến trình và Banker}
 \label{fig:class-sync-banker}
 \end{figure}
-
-\addvspace{0.8\baselineskip}
-\noindent\textbf{Nhóm D -- CPU--Memory Integration}\par\nopagebreak
-\vspace{2pt}
-\noindent Nhóm lớp này thể hiện cách kết hợp lập lịch CPU với quản lý bộ nhớ ảo bằng
-việc tái sử dụng các module sẵn có và điều phối quá trình mô phỏng tích hợp:
-\begin{itemize}[topsep=3pt,itemsep=2pt,parsep=0pt]
-  \item \textbf{Cấu trúc tích hợp:} \mbox{\texttt{CpuMemoryModule}} nhận hai module CPU
-    và bộ nhớ qua constructor theo interface chung, hạn chế phụ thuộc trực tiếp vào lớp
-    cụ thể.
-  \item \textbf{Xử lý lỗi trang:} Khi \mbox{\texttt{PageFaultPenalty = 0}}, lớp nội bộ
-    \mbox{\texttt{CpuPageTraceAdapter}} chuyển lượt thực thi CPU sang chuỗi truy cập
-    trang cho phân hệ bộ nhớ (đây là bộ chuyển đổi dữ liệu nội bộ, chưa có Target
-    interface của GoF Adapter). Khi thời gian phạt lớn hơn 0,
-    \mbox{\texttt{CreatePenalizedSession}} chạy vòng mô phỏng ghép để quản lý tiến trình
-    chờ và tiếp tục thực thi.
-  \item \textbf{So sánh và đánh giá:} \mbox{\texttt{CpuMemoryStudy}} ở tầng
-    \mbox{\texttt{Application}} điều phối so sánh bốn tổ hợp thuật toán và đo thời gian
-    thực (\textit{wall-clock}, tách biệt với thời gian ảo) cho benchmark.
-\end{itemize}
-\noindent Hình~\ref{fig:class-cpu-memory} minh họa quan hệ giữa các lớp điều phối,
-module thành phần và đối tượng hỗ trợ quá trình tích hợp CPU--Memory.\par
-
+\clearpage
+\subsubsection{Nhóm D -- Tích hợp CPU và bộ nhớ}
+\noindent CpuMemoryModule phối hợp lập lịch CPU và thay thế trang. Khi mức phạt lỗi trang bằng 0, CpuPageTraceAdapter chuyển các nhịp CPU thành lượt truy cập trang. Khi mức phạt dương, mô-đun điều phối cả thời gian chờ. CpuMemoryStudy so sánh bốn tổ hợp thuật toán.
 \begin{figure}[H]
-\centering
-\resizebox{\textwidth}{!}{\input{figures/class-cpu-memory.tex}}
-\caption{Class Diagram chi tiết Nhóm D -- Tích hợp CPU--Memory}
+\centering\setstretch{1}
+\makebox[\linewidth][c]{\resizebox{1.04\linewidth}{!}{\input{figures/class-cpu-memory.tex}}}
+\caption{Sơ đồ lớp nhóm D -- Tích hợp CPU và bộ nhớ}
 \label{fig:class-cpu-memory}
 \end{figure}
-
+\clearpage
+\addtocontents{toc}{\protect\setcounter{tocdepth}{2}}
 \subsection{Phân tích trách nhiệm và quan hệ lớp}
 Các lớp trong OS Simulation Studio được tổ chức theo từng nhóm trách nhiệm, bao gồm
 điều phối chức năng, quản lý phiên mô phỏng, thực hiện thuật toán và xử lý dữ liệu tích
@@ -548,6 +384,7 @@ diện quan trọng trong hệ thống.
 \begin{longtable}{@{}>{\raggedright\arraybackslash}p{4.8cm}>{\raggedright\arraybackslash}p{4.7cm}>{\raggedright\arraybackslash}p{5.5cm}@{}}
 \caption{Trách nhiệm và quan hệ giữa các lớp chủ chốt}\label{tab:class-detail}\\
 \toprule
+\rowcolor{TableHead}
 \textbf{Lớp / Interface} & \textbf{Trách nhiệm chính} & \textbf{Quan hệ và vai trò thiết kế}\\
 \midrule
 \endfirsthead
@@ -586,8 +423,8 @@ diện quan trọng trong hệ thống.
   \rowsep
   \mbox{\texttt{PlaybackController<T>}}
   & Điều khiển phát, tạm dừng và chuyển bước trên giao diện.
-  & Gồm hai lớp riêng tại WPF và Avalonia, cùng làm việc với phiên qua
-    \mbox{\texttt{ISimulationSession<T>}} và thông báo khi trạng thái hiển thị thay
+  & Thuộc \mbox{\texttt{OsSim.Avalonia}}, làm việc với phiên qua
+    \mbox{\texttt{ISimulationSession<T>}} và phát thông báo khi trạng thái hiển thị thay
     đổi. \\
   \rowsep
   \mbox{\texttt{CpuSchedulingModule}}
@@ -619,7 +456,7 @@ diện quan trọng trong hệ thống.
   \rowsep
   \mbox{\texttt{IBankerModule}}
   & Mở rộng hợp đồng mô phỏng với chức năng đánh giá yêu cầu cấp phát tài nguyên.
-  & Kế thừa \mbox{\texttt{ISimulationModule<BankerInput,}}\newline
+  & Kế thừa \texttt{ISimulationModule<BankerInput,}\newline
     \mbox{\texttt{BankerSnapshot>}}, bổ sung thao tác \mbox{\texttt{TestRequest}}. \\
   \rowsep
   \mbox{\texttt{BankerModule}}
@@ -662,6 +499,19 @@ diện quan trọng trong hệ thống.
     được đảm nhiệm bởi \texttt{CpuPageTraceAdapter} trong trường hợp phù hợp, còn
     \texttt{CpuMemoryStudy} tổ chức các phép so sánh và đánh giá kết quả ở tầng ứng
     dụng.
+  \item \textbf{Phân biệt sáu loại quan hệ UML trong mã nguồn:}
+    (1) \textit{Generalization} (\texttt{FcfsPolicy} kế thừa \texttt{CpuSchedulingPolicy});
+    (2) \textit{Realization} (\texttt{FifoPageReplacementPolicy} hiện thực
+    \texttt{IPageReplacementPolicy});
+    (3) \textit{Association} (\texttt{PlaybackController<T>} giữ tham chiếu tới
+    \texttt{ISimulationSession<T>});
+    (4) \textit{Dependency} (\texttt{CpuMemoryModule} gọi \texttt{CpuPageTraceAdapter});
+    (5) \textit{Aggregation} (\texttt{CpuMemoryModule} và \texttt{SimulationCatalog}
+    nhận các \texttt{ISimulationModule} tiêm từ bên ngoài qua hàm khởi tạo, không tự sở
+    hữu vòng đời khi truyền mock/stub);
+    (6) \textit{Composition} (\texttt{DefaultSimulationModuleFactory} tạo các module
+    mặc định và \texttt{TimelineSimulationSession<T>} sở hữu trọn vẹn danh sách
+    \texttt{SimulationFrame<T>} nội bộ).
 \end{itemize}
 
 Thiết kế lớp của hệ thống hướng đến việc phân chia trách nhiệm rõ ràng, thống
@@ -695,7 +545,7 @@ trước, còn \texttt{ReplayableSimulationSession} ghi nhận các bước th�
 nhánh khi tiếp tục từ một trạng thái cũ (Hình~\ref{fig:session-history}).
 \begin{figure}[H]
 \centering
-\resizebox{.96\textwidth}{!}{\input{figures/session-history-design.tex}}
+\resizebox{\textwidth}{!}{\input{figures/session-history-design.tex}}
 \caption{Cơ chế quản lý lịch sử của hai loại phiên mô phỏng}
 \label{fig:session-history}
 \end{figure}
@@ -708,14 +558,15 @@ nhánh khi tiếp tục từ một trạng thái cũ (Hình~\ref{fig:session-his
     bước thông qua \texttt{ISimulationSession<T>}.
   \item Khi bước hiện tại thay đổi, bộ điều khiển phát sự kiện thông báo để giao diện
     cập nhật dữ liệu mới.
-  \item WPF và Avalonia cài đặt lớp Playback riêng phù hợp với bộ hẹn giờ của từng
-    framework (xem Bảng~\ref{tab:playback-roles}).
+  \item \texttt{OsSim.Avalonia} cài đặt \texttt{PlaybackController<T>} sử dụng bộ hẹn
+    giờ \texttt{DispatcherTimer} của Avalonia UI (xem Bảng~\ref{tab:playback-roles}).
 \end{itemize}
 
 \par\medskip
 {\small\renewcommand{\arraystretch}{1.18}\setlength{\tabcolsep}{5pt}\setlength{\LTleft}{0pt}\setlength{\LTright}{0pt}\setlength{\LTpre}{4pt}\setlength{\LTpost}{4pt}\setlength{\LTcapwidth}{\textwidth}
 \begin{longtable}{@{}>{\raggedright\arraybackslash}p{3.6cm}>{\raggedright\arraybackslash}p{5.0cm}>{\raggedright\arraybackslash}p{\dimexpr\textwidth-8.6cm-4\tabcolsep\relax}@{}}
 \toprule
+\rowcolor{TableHead}
 \textbf{Thành phần} & \textbf{Trách nhiệm} & \textbf{Quan hệ phối hợp}\\
 \midrule
 \endfirsthead
@@ -805,6 +656,7 @@ giữa module, chính sách và phiên mô phỏng. Các chức năng điều ph
 và đánh giá được tách thành những lớp riêng theo đúng nhiệm vụ.
 
 \addvspace{1.0\baselineskip}
+\addtocontents{toc}{\protect\setcounter{tocdepth}{1}}
 \section{Áp dụng OOP, SOLID và Design Patterns}
 
 \subsection{Bốn đặc trưng hướng đối tượng}
@@ -842,6 +694,7 @@ nguyên lý SOLID trong thiết kế hiện tại.
 {\small\renewcommand{\arraystretch}{1.22}\setlength{\tabcolsep}{5pt}\setlength{\LTleft}{0pt}\setlength{\LTright}{0pt}\setlength{\LTpre}{4pt}\setlength{\LTpost}{4pt}\setlength{\LTcapwidth}{\textwidth}
 \begin{longtable}{@{}>{\centering\arraybackslash}p{1.8cm}>{\raggedright\arraybackslash}p{\dimexpr(\textwidth-1.8cm-4\tabcolsep)/2\relax}>{\raggedright\arraybackslash}p{\dimexpr(\textwidth-1.8cm-4\tabcolsep)/2\relax}@{}}
 \toprule
+\rowcolor{TableHead}
 \textbf{Nguyên lý} & \textbf{Biểu hiện trong thiết kế} & \textbf{Giới hạn}\\
 \midrule
 \endfirsthead
@@ -873,30 +726,30 @@ nguyên lý SOLID trong thiết kế hiện tại.
 \normalsize
 
 \addvspace{0.7\baselineskip}
-\noindent\textbf{Single Responsibility Principle (SRP):} Các lớp được phân chia theo
+\noindent\textbf{Nguyên lý đơn trách nhiệm (Single Responsibility Principle -- SRP):} Các lớp được phân chia theo
 nhóm nhiệm vụ riêng: thuật toán nằm trong policy, quản lý bước nằm trong session, còn
 tổ chức so sánh và đo thời gian benchmark của CPU--Memory được tách vào
 \texttt{CpuMemoryStudy} thay vì đặt trong \texttt{CpuMemoryModule}. Ở tầng giao diện,
 một số ViewModel vẫn đảm nhiệm đồng thời cả cấu hình, điều khiển Playback và xuất
 tệp.\par\medskip
 
-\noindent\textbf{Open/Closed Principle (OCP):} Hai module CPU và bộ nhớ ảo lưu chính
+\noindent\textbf{Nguyên lý đóng/mở (Open/Closed Principle -- OCP):} Hai module CPU và bộ nhớ ảo lưu chính
 sách trong dictionary và nhận thêm policy qua constructor, cho phép bổ sung thuật toán
 mới mà không sửa vòng điều phối mô phỏng. Tuy nhiên, khi thêm thuật toán dùng trên giao
 diện, các cấu hình mẫu và lựa chọn trên ViewModel vẫn cần được cập nhật.\par\medskip
 
-\noindent\textbf{Liskov Substitution Principle (LSP):} Các lớp chính sách cụ thể đều
+\noindent\textbf{Nguyên lý thay thế Liskov (Liskov Substitution Principle -- LSP):} Các lớp chính sách cụ thể đều
 được sử dụng thay thế cho interface hoặc lớp cơ sở khi khởi tạo phiên. Mỗi lớp duy trì
 đúng hợp đồng đầu vào và trả về quyết định hợp lệ theo quy tắc riêng, giúp module xử lý
 nhất quán khi đổi thuật toán.\par\medskip
 
-\noindent\textbf{Interface Segregation Principle (ISP):} Các interface chính sách chỉ
+\noindent\textbf{Nguyên lý phân tách giao diện (Interface Segregation Principle -- ISP):} Các interface chính sách chỉ
 chứa những thao tác trực tiếp cho từng bài toán, còn \texttt{IBankerModule} tách riêng
 thao tác \texttt{TestRequest} để không ảnh hưởng tới các module khác. Riêng
 \texttt{ISimulationSession<T>} hiện gộp cả phần đọc trạng thái lẫn các lệnh điều hướng
 phiên.\par\medskip
 
-\noindent\textbf{Dependency Inversion Principle (DIP):} \texttt{CpuMemoryModule} và
+\noindent\textbf{Nguyên lý đảo ngược phụ thuộc (Dependency Inversion Principle -- DIP):} \texttt{CpuMemoryModule} và
 \texttt{SimulationCatalog} nhận các phụ thuộc thông qua interface bằng kỹ thuật
 Dependency Injection qua constructor, thay vì tự khởi tạo cứng lớp cụ thể. Ở tầng giao
 diện, một số ViewModel vẫn tham chiếu trực tiếp lớp \texttt{SimulationCatalog}.
@@ -904,8 +757,8 @@ Hình~\ref{fig:dip-cpu-memory} minh họa quan hệ phụ thuộc của \texttt{
 với hai module thành phần thông qua các hợp đồng \texttt{ISimulationModule} tương ứng.
 \begin{figure}[H]
 \centering
-\resizebox{.92\textwidth}{!}{\input{figures/dip-cpu-memory.tex}}
-\caption{Áp dụng Dependency Inversion trong phân hệ CPU--Memory}
+\resizebox{\textwidth}{!}{\input{figures/dip-cpu-memory.tex}}
+\caption{Áp dụng nguyên lý đảo ngược phụ thuộc (Dependency Inversion) trong phân hệ CPU--Memory}
 \label{fig:dip-cpu-memory}
 \end{figure}
 
@@ -916,7 +769,7 @@ phiên.
 \addvspace{1.0\baselineskip}
 \subsection{Các mẫu thiết kế được áp dụng}
 \vspace{3pt}
-\noindent\textbf{Strategy Pattern:} Các thuật toán lập lịch CPU và thay thế trang được
+\noindent\textbf{Mẫu chiến lược (Strategy Pattern):} Các thuật toán lập lịch CPU và thay thế trang được
 tách thành những lớp policy riêng cùng hiện thực một interface. Module tra cứu policy
 tương ứng theo cấu hình và ủy quyền quyết định chọn tiến trình hoặc trang thay thế.
 Bảng~\ref{tab:strategy-roles} trình bày ánh xạ các vai trò trong hệ thống.
@@ -925,6 +778,7 @@ Bảng~\ref{tab:strategy-roles} trình bày ánh xạ các vai trò trong hệ t
 {\small\renewcommand{\arraystretch}{1.18}\setlength{\tabcolsep}{5pt}\setlength{\LTleft}{0pt}\setlength{\LTright}{0pt}\setlength{\LTpre}{4pt}\setlength{\LTpost}{4pt}\setlength{\LTcapwidth}{\textwidth}
 \begin{longtable}{@{}>{\raggedright\arraybackslash}p{3.4cm}>{\raggedright\arraybackslash}p{5.0cm}>{\raggedright\arraybackslash}p{\dimexpr\textwidth-8.4cm-4\tabcolsep\relax}@{}}
 \toprule
+\rowcolor{TableHead}
 \textbf{Vai trò} & \textbf{Phân hệ CPU Scheduling} & \textbf{Phân hệ Virtual Memory}\\
 \midrule
 \endfirsthead
@@ -952,18 +806,18 @@ Bảng~\ref{tab:strategy-roles} trình bày ánh xạ các vai trò trong hệ t
 các thao tác lập lịch thông qua interface chung.
 \begin{figure}[H]
 \centering
-\resizebox{.92\textwidth}{!}{\input{figures/strategy-execution.tex}}
-\caption{Cơ chế lựa chọn và thực thi chính sách lập lịch CPU theo Strategy}
+\resizebox{\textwidth}{!}{\input{figures/strategy-execution.tex}}
+\caption{Cơ chế lựa chọn và thực thi chính sách lập lịch CPU theo mẫu chiến lược (Strategy)}
 \label{fig:strategy-execution}
 \end{figure}
 
 \addvspace{0.7\baselineskip}
-\noindent\textbf{Factory:} \texttt{ISimulationModuleFactory} và lớp mặc định
+\noindent\textbf{Mẫu khởi tạo (Factory):} \texttt{ISimulationModuleFactory} và lớp mặc định
 \texttt{DefaultSimulationModuleFactory} tập trung việc khởi tạo bốn module Domain.
 \texttt{SimulationCatalog} nhận factory qua constructor và cung cấp các module cho tầng
 ứng dụng, giúp gom trách nhiệm khởi tạo vào một điểm thống nhất.\par\medskip
 
-\noindent\textbf{Observer Pattern:} \texttt{PlaybackController<T>} phát sự kiện khi
+\noindent\textbf{Mẫu quan sát (Observer Pattern):} \texttt{PlaybackController<T>} phát sự kiện khi
 bước mô phỏng thay đổi, còn các ViewModel đăng ký nhận thông báo để cập nhật giao diện.
 Ví dụ, khi người dùng nhấn tiến bước ở phân hệ CPU, bộ điều khiển gọi phiên chuyển bước
 rồi phát sự kiện để ViewModel làm mới biểu đồ Gantt và các chỉ số. Cơ chế thông báo
@@ -971,49 +825,51 @@ này được minh họa tại Hình~\ref{fig:observer-update}, giúp ViewModel 
 mà không gắn Session trực tiếp với giao diện.
 \begin{figure}[H]
 \centering
-\resizebox{.96\textwidth}{!}{\input{figures/observer-update.tex}}
+\resizebox{\textwidth}{!}{\input{figures/observer-update.tex}}
 \caption{Cơ chế thông báo và cập nhật giao diện khi trạng thái mô phỏng thay đổi}
 \label{fig:observer-update}
 \end{figure}
 
-\noindent\textbf{Chuyển đổi dữ liệu CPU--Memory:} \texttt{CpuPageTraceAdapter} chuyển
-đổi lượt thực thi CPU thành chuỗi địa chỉ truy cập trang cho phân hệ bộ nhớ ảo ở chế độ
-không có thời gian phạt lỗi trang. Lớp này đóng vai trò cầu nối dữ liệu nội bộ, giúp
-hai module CPU và bộ nhớ giữ nguyên trách nhiệm xử lý riêng.
+\noindent\textbf{Mẫu cầu nối dữ liệu -- Adapter (nhóm Structural):}
+\texttt{CpuPageTraceAdapter} đóng vai trò mẫu thiết kế \textit{Adapter}, chuyển đổi
+lượt thực thi CPU (\texttt{CpuExecutionTick}) thành chuỗi địa chỉ truy cập trang cho
+phân hệ bộ nhớ ảo ở chế độ \texttt{PageFaultPenalty = 0}. Nhờ đó, hai module CPU và bộ
+nhớ giữ nguyên giao diện và trách nhiệm xử lý độc lập.
 
 \par\medskip
 {\small\renewcommand{\arraystretch}{1.18}\setlength{\tabcolsep}{5pt}\setlength{\LTleft}{0pt}\setlength{\LTright}{0pt}\setlength{\LTpre}{4pt}\setlength{\LTpost}{4pt}\setlength{\LTcapwidth}{\textwidth}
 \begin{longtable}{@{}>{\raggedright\arraybackslash}p{4.35cm}>{\raggedright\arraybackslash}p{5.0cm}>{\raggedright\arraybackslash}p{\dimexpr\textwidth-9.35cm-4\tabcolsep\relax}@{}}
 \toprule
+\rowcolor{TableHead}
 \textbf{Mẫu / Cơ chế} & \textbf{Vấn đề giải quyết} & \textbf{Lợi ích thiết kế}\\
 \midrule
 \endfirsthead
 \endhead
 \bottomrule
-\caption{Tổng hợp các mẫu thiết kế và cơ chế phối hợp}\label{tab:pattern-summary}\\
+\caption{Tổng hợp các mẫu thiết kế GoF và cơ chế phối hợp (đủ 3 nhóm)}\label{tab:pattern-summary}\\
 \endlastfoot
-  Strategy
+  Strategy \textit{(Behavioral)}
   & Nhiều thuật toán lập lịch và thay thế trang có quy tắc khác nhau.
   & Tách hành vi thuật toán khỏi module, dễ hoán đổi theo cấu hình. \\
   \rowsep
-  Factory (khởi tạo tập trung)
+  Abstract Factory \textit{(Creational)}
   & Phân tán logic khởi tạo bốn module Domain ở nhiều nơi.
-  & Gom việc tạo đối tượng vào một hợp đồng, dễ thay thế khi cần. \\
+  & Gom việc tạo đối tượng vào một hợp đồng, dễ tiêm stub/mock khi kiểm thử. \\
   \rowsep
-  Observer
+  Observer \textit{(Behavioral)}
   & Giao diện cần đồng bộ ngay khi phiên mô phỏng đổi bước.
   & Giảm phụ thuộc giữa bộ điều khiển phát lại và các ViewModel. \\
   \rowsep
-  Chuyển đổi dữ liệu nội bộ (\texttt{CpuPageTraceAdapter})
+  Adapter \textit{(Structural -- \texttt{CpuPageTraceAdapter})}
   & Lệch định dạng dữ liệu giữa trace CPU và truy cập trang bộ nhớ.
-  & Giữ nguyên thiết kế độc lập của hai module thành phần. \\
+  & Làm cầu nối liên phân hệ CPU--Memory, giữ nguyên hai module thành phần. \\
 \end{longtable}}
 \normalsize
 
 \addvspace{1.0\baselineskip}
 \section{Thiết kế giao diện}
 Phần này trình bày cách tổ chức giao diện theo mô hình MVVM, bố cục các khu vực làm
-việc, điều khiển Playback, tương tác dữ liệu và hai phiên bản nền tảng WPF/Avalonia.
+việc, điều khiển Playback, tương tác dữ liệu và triển khai đa nền tảng bằng Avalonia UI.
 
 \subsection{Tổ chức giao diện theo mô hình MVVM}
 \vspace{3pt}
@@ -1025,7 +881,7 @@ chiều được thể hiện ở Hình~\ref{fig:mvvm-interaction}.
 
 \begin{figure}[H]
 \centering
-\resizebox{.96\textwidth}{!}{\input{figures/mvvm-interaction.tex}}
+\resizebox{\textwidth}{!}{\input{figures/mvvm-interaction.tex}}
 \caption{Luồng tương tác và cập nhật trạng thái hai chiều theo mô hình MVVM}
 \label{fig:mvvm-interaction}
 \end{figure}
@@ -1038,6 +894,7 @@ chiều được thể hiện ở Hình~\ref{fig:mvvm-interaction}.
 {\small\renewcommand{\arraystretch}{1.18}\setlength{\tabcolsep}{5pt}\setlength{\LTleft}{0pt}\setlength{\LTright}{0pt}\setlength{\LTpre}{4pt}\setlength{\LTpost}{4pt}\setlength{\LTcapwidth}{\textwidth}
 \begin{longtable}{@{}>{\raggedright\arraybackslash}p{3.1cm}>{\raggedright\arraybackslash}p{5.2cm}>{\raggedright\arraybackslash}p{\dimexpr\textwidth-8.3cm-4\tabcolsep\relax}@{}}
 \toprule
+\rowcolor{TableHead}
 \textbf{Khu vực} & \textbf{Chức năng chính} & \textbf{Dữ liệu / trạng thái liên quan}\\
 \midrule
 \endfirsthead
@@ -1065,7 +922,7 @@ chiều được thể hiện ở Hình~\ref{fig:mvvm-interaction}.
 
 \begin{figure}[H]
 \centering
-\resizebox{.96\textwidth}{!}{\input{figures/ui-layout-wireframe.tex}}
+\resizebox{\textwidth}{!}{\input{figures/ui-layout-wireframe.tex}}
 \caption{Bố cục tổng thể các khu vực chức năng của giao diện OS Simulation Studio}
 \label{fig:ui-wireframe}
 \end{figure}
@@ -1084,6 +941,7 @@ lên \texttt{ISimulationSession<T>} như mô tả trong Bảng~\ref{tab:playback
 {\small\renewcommand{\arraystretch}{1.18}\setlength{\tabcolsep}{5pt}\setlength{\LTleft}{0pt}\setlength{\LTright}{0pt}\setlength{\LTpre}{4pt}\setlength{\LTpost}{4pt}\setlength{\LTcapwidth}{\textwidth}
 \begin{longtable}{@{}>{\raggedright\arraybackslash}p{2.5cm}>{\raggedright\arraybackslash}p{3.4cm}>{\raggedright\arraybackslash}p{4.3cm}>{\raggedright\arraybackslash}p{\dimexpr\textwidth-10.2cm-6\tabcolsep\relax}@{}}
 \toprule
+\rowcolor{TableHead}
 \textbf{Thao tác} & \textbf{Thành phần tiếp nhận} & \textbf{Xử lý chính} & \textbf{Kết quả hiển thị}\\
 \midrule
 \endfirsthead
@@ -1146,54 +1004,48 @@ ViewModel chuyển dữ liệu qua \texttt{SimulationCatalog} để tạo phiên
 \texttt{PlaybackController<T>}. Mỗi lần tiến bước, biểu đồ Gantt và các chỉ số được cập
 nhật theo snapshot mới.
 
-\subsection{Thiết kế giao diện trên hai nền tảng}
+\subsection{Thiết kế giao diện đa nền tảng với Avalonia UI}
 \vspace{3pt}
-\noindent Hai phiên bản \texttt{OsSim.Wpf} và \texttt{OsSim.Avalonia} dùng chung lõi
-\texttt{Domain} và \texttt{Application}, còn phần giao diện được triển khai riêng theo
-từng framework. Bảng~\ref{tab:platform-comparison} tóm tắt sự phân chia giữa hai nền
-tảng.
+\noindent Hệ thống thống nhất sử dụng duy nhất một phiên bản giao diện
+\texttt{OsSim.Avalonia} (\texttt{net10.0}) chạy trực tiếp trên Windows, Linux và macOS,
+giúp đồng bộ hoàn toàn trải nghiệm người dùng và giảm chi phí bảo trì.
+Bảng~\ref{tab:platform-comparison} tóm tắt phân chia trách nhiệm của tầng giao diện.
 
 \par\medskip
 {\small\renewcommand{\arraystretch}{1.18}\setlength{\tabcolsep}{5pt}\setlength{\LTleft}{0pt}\setlength{\LTright}{0pt}\setlength{\LTpre}{4pt}\setlength{\LTpost}{4pt}\setlength{\LTcapwidth}{\textwidth}
-\begin{longtable}{@{}>{\raggedright\arraybackslash}p{3.6cm}>{\raggedright\arraybackslash}p{5.5cm}>{\raggedright\arraybackslash}p{\dimexpr\textwidth-9.1cm-4\tabcolsep\relax}@{}}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{4.2cm}>{\raggedright\arraybackslash}p{\dimexpr\textwidth-4.2cm-2\tabcolsep\relax}@{}}
 \toprule
-\textbf{Thành phần} & \textbf{WPF} & \textbf{Avalonia}\\
+\rowcolor{TableHead}
+\textbf{Thành phần} & \textbf{Cài đặt trên \texttt{OsSim.Avalonia}}\\
 \midrule
 \endfirsthead
 \endhead
 \bottomrule
-\caption{So sánh tổ chức thiết kế giao diện giữa WPF và Avalonia}\label{tab:platform-comparison}\\
+\caption{Tổ chức thiết kế giao diện thống nhất trên Avalonia UI}\label{tab:platform-comparison}\\
 \endlastfoot
   Vai trò
-  & Giao diện chính dành cho Windows.
-  & Giao diện bổ trợ dành cho Linux và môi trường đa nền tảng. \\
+  & Giao diện desktop chính thức duy nhất cho Windows, Linux và macOS. \\
   \rowsep
   Công nghệ hiển thị
-  & WPF (XAML, đồ họa Windows).
-  & Avalonia UI (AXAML, kết xuất đa nền tảng). \\
+  & Avalonia UI (\texttt{AXAML}, kết xuất đồ họa đa nền tảng). \\
   \rowsep
   Tổ chức MVVM
-  & View, ViewModel riêng gắn với framework WPF.
-  & View, ViewModel riêng gắn với framework Avalonia. \\
+  & View (\texttt{.axaml}) và ViewModel tách biệt, ràng buộc dữ liệu hai chiều. \\
+  \rowsep
+  Trực quan hóa tương tác
+  & Canvas vẽ động \texttt{SyncRagLiveCanvas} (bàn tròn \textit{Bàn ăn}, kéo thả nút, luồng Live) và \texttt{BankerRagLiveCanvas}. \\
   \rowsep
   Playback Controller
-  & Dùng timer của nền tảng Windows.
-  & Dùng timer của nền tảng Avalonia. \\
+  & Sử dụng bộ hẹn giờ \texttt{DispatcherTimer} của Avalonia. \\
   \rowsep
   Xử lý thuật toán
-  & Dùng chung \texttt{Domain} và \texttt{Application}.
-  & Dùng chung \texttt{Domain} và \texttt{Application}. \\
-  \rowsep
-  Tích hợp hệ điều hành
-  & Hộp thoại tệp và dịch vụ riêng của Windows.
-  & Hộp thoại tệp và dịch vụ riêng của Avalonia. \\
+  & Tách biệt hoàn toàn sang \texttt{OsSim.Domain} và \texttt{OsSim.Application}. \\
 \end{longtable}}
 \normalsize
 
 \medskip
-\noindent Cách tổ chức này cho phép dùng chung toàn bộ phần xử lý thuật toán và kiểm
-tra dữ liệu trên cả hai nền tảng, trong khi vẫn giữ các thao tác hiển thị và tệp phù
-hợp với từng hệ điều hành. Hình ảnh vận hành thực tế được trình bày ở Chương~4; kết quả
-kiểm thử và giới hạn được trình bày ở Chương~5.
+\noindent Cách tổ chức thống nhất này bảo đảm mọi tính năng hiển thị, biểu đồ và đồ thị
+động đều giống nhau trên mọi hệ điều hành mà vẫn giữ nguyên tính độc lập của lõi mô
+phỏng. Thiết kế trên là nền tảng thống nhất cho quá trình hiện thực hóa, vận hành và kiểm thử hệ thống.
 
 % End of Chapter 3

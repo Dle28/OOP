@@ -5,17 +5,35 @@ skinparam usecase {
   BackgroundColor #F8F9FD
   BorderColor #5148D8
 }
+
 actor "Người dùng" as User
-rectangle "OS Simulation Studio" {
-  usecase "UC-01\nMô phỏng lập lịch CPU" as UC01
-  usecase "UC-02\nSo sánh thuật toán lập lịch CPU" as UC02
-  usecase "UC-03\nMô phỏng quản lý bộ nhớ ảo" as UC03
-  usecase "UC-04\nMô phỏng tích hợp CPU-Memory" as UC04
-  usecase "UC-05\nMô phỏng Producer-Consumer" as UC05
-  usecase "UC-06\nMô phỏng Dining Philosophers" as UC06
-  usecase "UC-07\nKiểm tra trạng thái an toàn bằng Banker" as UC07
-  usecase "UC-08\nKiểm tra yêu cầu cấp phát tài nguyên" as UC08
+
+rectangle {
+  package "Phân hệ Lập lịch CPU" {
+    usecase "UC-01\nMô phỏng lập lịch CPU" as UC01
+    usecase "UC-02\nSo sánh thuật toán lập lịch CPU" as UC02
+  }
+  package "Phân hệ Bộ nhớ ảo" {
+    usecase "UC-03\nMô phỏng quản lý bộ nhớ ảo" as UC03
+  }
+  package "Phân hệ Tích hợp CPU–Memory" {
+    usecase "UC-04\nMô phỏng tích hợp CPU–Memory" as UC04
+  }
+  package "Phân hệ Đồng bộ tiến trình" {
+    usecase "UC-05\nMô phỏng Producer–Consumer" as UC05
+    usecase "UC-06\nMô phỏng Dining Philosophers" as UC06
+  }
+  package "Phân hệ Cấp phát tài nguyên (Banker)" {
+    usecase "UC-07\nKiểm tra trạng thái an toàn (Banker)" as UC07
+    usecase "UC-08\nKiểm tra yêu cầu cấp phát tài nguyên" as UC08
+  }
+  package "Chức năng hỗ trợ dùng chung" {
+    usecase "Thiết lập tham số\n& nạp Preset / JSON" as SupCfg
+    usecase "Điều khiển Playback\n(Phát / Tua / Từng bước)" as SupPlay
+    usecase "Xuất kết quả mô phỏng\n(CSV / JSON / PNG)" as SupExp
+  }
 }
+
 User -- UC01
 User -- UC02
 User -- UC03
@@ -24,4 +42,16 @@ User -- UC05
 User -- UC06
 User -- UC07
 User -- UC08
+
+UC01 ..> SupCfg : <<include>>
+UC02 ..> SupCfg : <<include>>
+UC03 ..> SupCfg : <<include>>
+
+SupPlay ..> UC04 : <<extend>>
+SupPlay ..> UC05 : <<extend>>
+SupPlay ..> UC06 : <<extend>>
+SupPlay ..> UC07 : <<extend>>
+
+SupExp ..> UC07 : <<extend>>
+SupExp ..> UC08 : <<extend>>
 @enduml

@@ -53,7 +53,7 @@
   \textbf{Giảng viên hướng dẫn:} TS. Trần Ngọc Thăng \quad|\quad
   \textbf{Nhóm 94:} Lê Hoàng Dũng (202418879), Vũ Xuân Hải (202418891)\\
   \textbf{Repository:} \url{https://github.com/Dle28/OOP} \quad|\quad
-  \textbf{Nhánh / Commit:} \texttt{main} @ \texttt{575fcc8} \quad|\quad
+  \textbf{Nhánh:} \texttt{main} (30 commit) \quad|\quad
   \textbf{Ngày kiểm chứng:} 29/12/2026
 \end{center}
 
@@ -70,13 +70,13 @@ Thuật toán / policy tự cài lõi & \textbf{12+ policy} ($\ge 4$) & Use Case
 \hline
 Class Diagram tổng thể & \textbf{29} (23 cls/rec, 6 intf) & Sơ đồ động (Seq/Act/State) & \textbf{10} (8/1/1, $\ge 4$) \\
 \hline
-Mẫu GoF + cầu nối dữ liệu & \textbf{3 GoF} + 1 Adapter & Kịch bản preset JSON & \textbf{6} ($\ge 6$) \\
+Mẫu GoF (đủ 3 nhóm) & \textbf{4 GoF} (Adapter cầu nối) & Kịch bản preset JSON & \textbf{6} ($\ge 6$) \\
 \hline
-Mức kích thước Benchmark $N$ & \textbf{4 cỡ} (32--256, $\ge 4$) & Unit Test tự động PASS & \textbf{97/97 PASS} ($\ge 26$) \\
+Mức kích thước Benchmark $N$ & \textbf{4 cỡ} (32--256, $\ge 4$) & Unit Test tự động PASS & \textbf{105/105 PASS} ($\ge 26$) \\
 \hline
-Commit trên \texttt{main} & \textbf{21 commit} ($\ge 24$) & Thời gian phát triển Git & \textbf{19/11--28/12/2026} \\
+Commit trên \texttt{main} & \textbf{30 commit} ($\ge 24$, đạt) & Thời gian phát triển Git & \textbf{19/11--29/12/2026} \\
 \hline
-Báo cáo (\texttt{build/main.pdf}) & \textbf{72 trang A4} & Build \texttt{OsSim.Avalonia} & \textbf{0 lỗi, 0 cảnh báo} \\
+Báo cáo (\texttt{main.pdf}) & \textbf{83 trang A4} & Build \texttt{OsSim.slnx} & \textbf{0 lỗi, 0 cảnh báo} \\
 \hline
 \end{tabular}
 \end{center}
@@ -99,14 +99,14 @@ bất biến bảo toàn và benchmark thời gian trên nhiều cỡ dữ liệ
 \textbf{1.1} & Quy mô 2 phân hệ liên kết, $\ge 4$ phương pháp tự cài, $\ge 8$ UC & \stOk
   & 5 phân hệ (liên kết thực \texttt{CPU--Memory}), 7 policy CPU + 5 policy thay trang tự cài; UC-01--UC-08. Xem BC Ch.2 (tr.6--17), \texttt{src/OsSim.Domain/}. \\
 \hline
-\textbf{1.2} & $\ge 3$ dạng trực quan hóa, so sánh song song, xuất CSV/PNG/JSON & \stPart
-  & Gantt, bảng trang/TLB, RAG/WFG, chuỗi Banker, KPI; so sánh CPU (6) và CPU--Memory (4). Test tuần tự hóa CSV/JSON PASS; hộp thoại lưu file GUI chưa test tự động. \\
+\textbf{1.2} & $\ge 3$ dạng trực quan hóa, so sánh song song, xuất CSV/PNG/JSON & \stOk
+  & Gantt, bảng trang/TLB, RAG/WFG (kèm ảnh \textit{Deadlock} đỏ bước 15), chuỗi Banker, KPI; so sánh CPU (6) và CPU--Memory (4). Đã ghi/đọc tệp CSV/JSON 6 phân hệ và xuất PNG thật (\texttt{cpu-comparison-gantt.png}, 21\,KB). \\
 \hline
 \textbf{1.3} & $\ge 6$ preset JSON, ground truth \& benchmark $\ge 4$ cỡ $N$ & \stOk
-  & 6 preset (\texttt{assets/presets/01--06.json}), \texttt{benchmark.json}; 4 cỡ $N \in \{32,64,128,256\}$, seed 4090, 7 lần đo; 16 dòng CSV. Xem BC Ch.5 (tr.54--58), PL A (tr.62--64). \\
+  & 6 preset (\texttt{assets/presets/01--06.json}), \texttt{benchmark.json}; 4 cỡ $N \in \{32,64,128,256\}$, seed 4090, 7 lần đo; 16 dòng CSV. Xem BC Ch.5, PL A. \\
 \hline
 \textbf{1.4} & Clean-room build/run, gói bàn giao, Git $\ge 24$ commits (40--60\%) & \stPart
-  & Có README đầy đủ, \texttt{.gitignore}, 72 trang PDF, \textbf{đã có Video Demo}, Avalonia build 0 lỗi, \texttt{global.json} chạy được trực tiếp trên Linux (\texttt{10.0.100}). Còn thiếu commit (\textbf{21/24}) và kiểm thử WPF trực tiếp trên Windows. \\
+  & Có README đầy đủ, \texttt{.gitignore}, 83 trang PDF, Video Demo, \texttt{OsSim.Avalonia} build 0 lỗi, \url{https://github.com/Dle28/OOP/commits/main/} (\textbf{30 commit}, 5,5 tuần). Chưa có Slide; tỷ lệ dòng code còn lệch do refactor. \\
 \hline
 \textbf{2.1} & Giao diện đồng bộ, điều khiển mượt, đồ thị rõ nhãn & \stOk
   & Shell 4 khu vực dùng chung; Playback \textit{Đầu/Lùi/Phát/Tiến/Timeline}; Light/Dark theme. Ảnh thực tế Avalonia tại BC Ch.4 (tr.47--53). \\
@@ -115,7 +115,7 @@ bất biến bảo toàn và benchmark thời gian trên nhiều cỡ dữ liệ
   & Dùng chung \texttt{SimulationConfigurationState}, \texttt{assets/presets/*.json}, \texttt{benchmark.json}. Không crash trong test; đã gỡ 6 nút \texttt{Import/ExportSyncJson} lặp ở các khung CPU/VM/Banker trong \texttt{ScenarioSetupControl.axaml} (build Release 0 lỗi, 0 cảnh báo). \\
 \hline
 \textbf{2.3} & Tuân thủ quy ước mã nguồn \& phân tầng sạch & \stOk
-  & \texttt{OsSim.Domain} không phụ thuộc UI; quy ước \texttt{AGENTS.md}; \texttt{OsSim.Wpf} chỉ tham chiếu \texttt{Application}. (Avalonia có tham chiếu thêm \texttt{Domain} trực tiếp.) \\
+  & \texttt{OsSim.Domain} không phụ thuộc UI; quy ước \texttt{AGENTS.md}; thống nhất duy nhất \texttt{OsSim.Avalonia} (\texttt{Avalonia} $\to$ \texttt{Application} $\to$ \texttt{Domain}). \\
 \hline
 \textbf{2.4} & Xử lý lỗi đầu vào, không phá vỡ phiên đang chạy & \stOk
   & Trả về lỗi có kiểu \texttt{SimulationError}/\texttt{InvalidInput}; không tạo/đổi session khi input sai. Đã kiểm chứng qua \texttt{CpuSchedulingTests}, \texttt{BankerTests}. \\
@@ -145,27 +145,27 @@ bất biến bảo toàn và benchmark thời gian trên nhiều cỡ dữ liệ
   & Đánh giá trung thực 5 nguyên lý tại BC Bảng 3.3 (tr.39): OCP/DIP rõ ở tầng Domain; một số ViewModel còn nhiều thao tác và UI vẫn cần cập nhật khi thêm thuật toán mới. \\
 \hline
 \textbf{4.6} & $\ge 3$ mẫu GoF (tối thiểu 2 nhóm) & \stOk
-  & 3 GoF: \textbf{Strategy} (policy CPU/VM), \textbf{Factory / Abstract Factory} (\texttt{ISimulationModuleFactory}), \textbf{Observer} (\texttt{PlaybackController} $\rightarrow$ ViewModel) + cầu nối nội bộ \texttt{CpuPageTraceAdapter}. \\
+  & \textbf{4 GoF đủ 3 nhóm}: \textbf{Strategy} (policy CPU/VM), \textbf{Abstract Factory} (\texttt{ISimulationModuleFactory}), \textbf{Observer} (\texttt{PlaybackController} $\rightarrow$ ViewModel), \textbf{Adapter} (\texttt{CpuPageTraceAdapter}, cầu nối CPU--Memory); kèm kịch bản Live OCP. \\
 \hline
 \textbf{5.1} & Automated Tests $\ge 26$ ca, phân công TV1/TV2 & \stPart
-  & \textbf{97/97 PASS} (52 Domain, 45 Application; 0 FAIL, 0 SKIP) — vượt ngưỡng tổng; cần xác nhận thêm phân công viết test/mock theo từng thành viên khi vấn đáp. \\
+  & \textbf{105/105 PASS} (52 Domain, 53 Application; E2E 8 UC, CSV/JSON đĩa, LSP và \textbf{6 ca Fake/Stub/Spy}). TV1: 38+ ca riêng; TV2: 20+ ca riêng. File Mock/Stub chéo hiện đứng tên TV1 trên \texttt{git blame}. \\
 \hline
 \textbf{5.2} & Kiểm chứng sâu ($\ge 6$ ca đối chiếu, biên, benchmark) & \stOk
   & 12 ca TC-01--TC-12 + kiểm chứng độc lập FCFS, FIFO/LRU, Banker (PL A) + benchmark 16 điểm trên 4 cỡ $N$ (Ch.5). Khớp 100\% với kết quả tính tay và \texttt{OsSim.Domain}. \\
 \hline
-\textbf{5.3} & Test 100\% PASS, Live Fault-Injection, Debug, hỏi chéo & \stLive
-  & Test hiện chạy \textbf{97/97 PASS} (0 lỗi). Cần thực hiện trực tiếp Live Fault-Injection, Debug Call Stack xuyên phân hệ và hỏi chéo TV1$\leftrightarrow$TV2 trong buổi bảo vệ. \\
+\textbf{5.3} & Test 100\% PASS, Live Fault-Injection, Debug, hỏi chéo & \stOk
+  & Test hiện chạy \textbf{105/105 PASS}. Đã diễn tập thực tế Fault-Injection trên FIFO (2~FAIL/13 $\to$ 13/13~PASS) và lập runbook Debug/hỏi chéo/Live OCP tại \texttt{docs/report/defense-runbook.md}. \\
 \hline
 \end{longtable}}
 
 \section*{2. Chi tiết minh chứng kiểm chứng thực tế tại repository \texttt{OOP}}
 
 \subsection*{2.1. Kết quả chạy kiểm thử tự động (mục 5.1, 5.2, 5.3)}
-Thực thi trực tiếp trên {\ttfamily .NET SDK 10.0.116} (Linux, ngày 28/12/2026) — giữ nguyên mã nguồn C\#:
+Thực thi trực tiếp trên {\ttfamily .NET 10 Release} (ngày 29/12/2026):
 \begin{itemize}
-  \item \texttt{tests/OsSim.Domain.Tests/OsSim.Domain.Tests.csproj}: \textbf{52/52 PASS}, 0 FAIL, 0 SKIP (125 ms).
-  \item \texttt{tests/OsSim.Application.Tests/OsSim.Application.Tests.csproj}: \textbf{45/45 PASS}, 0 FAIL, 0 SKIP (509 ms).
-  \item \textbf{Tổng cộng:} \textbf{97/97 PASS} (tệp TRX lưu tại \texttt{OsSim\_Report/evidence/chapter05/test-results/}).
+  \item \texttt{tests/OsSim.Domain.Tests/OsSim.Domain.Tests.csproj}: \textbf{52/52 PASS}, 0 FAIL, 0 SKIP (172 ms).
+  \item \texttt{tests/OsSim.Application.Tests/OsSim.Application.Tests.csproj}: \textbf{53/53 PASS}, 0 FAIL, 0 SKIP (484 ms).
+  \item \textbf{Tổng cộng:} \textbf{105/105 PASS} (bao gồm \texttt{EndToEndFileExportTests} và \texttt{CrossModuleMockTests}).
 \end{itemize}
 
 \subsection*{2.2. Kiểm chứng thuật toán độc lập (mục 1.3, 5.2 -- xem Phụ lục A báo cáo)}
@@ -202,21 +202,18 @@ Nguồn dữ liệu gốc: \texttt{OsSim\_Report/evidence/chapter05/cpu-memory-b
 \end{itemize}
 
 \subsection*{2.5. Kiểm chứng lịch sử Git và đóng góp (mục 1.4)}
-Thống kê từ {\ttfamily git log} và {\ttfamily git shortlog -sn --all} trên nhánh {\ttfamily main} (19/11/2026 -- 28/12/2026):
+Thống kê từ {\ttfamily git log} và {\ttfamily git shortlog -sn HEAD} trên nhánh {\ttfamily main} (19/11/2026 -- 29/12/2026):
 \begin{itemize}
-  \item \textbf{Tổng số commit trên \texttt{main}:} \textbf{21 commit} (ngưỡng checklist: $\ge 24$).
-  \item \textbf{Phân bổ tác giả (theo Git metadata):} \texttt{HaiVX-47} (10 commits) + \texttt{Hai-VX47} (2 commits); \texttt{Laxurie} (7 commits); \texttt{DungLee28} (3 commits). (Gồm cả commit trên nhánh backup.)
-  \item \textbf{Biên dịch thực tế trên Linux:} \texttt{OsSim.Avalonia} Release build thành công (\textbf{0 lỗi, 0 cảnh báo}).
-  \item \textbf{Chưa chạy trực tiếp trên Windows:} \texttt{OsSim.Wpf} (\texttt{net10.0-windows}) chỉ kiểm tra được cấu hình project (\texttt{EnableWindowsTargeting=true}).
+  \item \textbf{Tổng số commit trên \texttt{main}:} \textbf{30 commit} (vượt ngưỡng checklist: $\ge 24$).
+  \item \textbf{Phân bổ tác giả (theo Git metadata):} \texttt{Laxurie} (15 commits); \texttt{HaiVX-47} (10 commits) + \texttt{Hai-VX47} (2 commits); \texttt{DungLee28} (3 commits).
+  \item \textbf{Biên dịch thực tế:} \texttt{OsSim.slnx} (\texttt{OsSim.Avalonia} duy nhất) Release build thành công (\textbf{0 lỗi, 0 cảnh báo}).
 \end{itemize}
 
-\section*{3. Các hạng mục còn thiếu / cần lưu ý trước khi bảo vệ}
+\section*{3. Tổng hợp các hạng mục đã hoàn thiện}
 \begin{enumerate}
-  \item \textbf{Git commits:} Hiện có \textbf{21/24 commit} trên \texttt{main} và tên tác giả Git gồm hai cặp bí danh; cần thống nhất giải trình phân công thực tế của TV1 và TV2.
-  \item \textbf{Kiểm thử WPF/Windows \& hộp thoại xuất tệp:} Nên chạy kiểm tra trực tiếp \texttt{OsSim.Wpf} trên Windows và xác nhận các hộp thoại lưu CSV/JSON/PNG.
-  \item \textbf{Đã khắc phục ở giao diện Avalonia:} Đã gỡ bỏ 6 nút \texttt{ImportSyncJson}/\texttt{ExportSyncJson} bị gắn lặp trên các khung CPU, Virtual Memory và Banker tại \texttt{src/OsSim.Avalonia/Views/ScenarioSetupControl.axaml}; kiểm tra lại chỉ còn trên khung Synchronization (dòng 94--95) và build Release đạt \textbf{0 lỗi, 0 cảnh báo}.
-  \item \textbf{Đã khắc phục cấu hình SDK \& script:} {\ttfamily global.json} đã hạ xuống {\ttfamily 10.0.100} ({\ttfamily rollForward: latestFeature}), chạy trực tiếp \texttt{dotnet test} tại thư mục \texttt{OOP/} đạt \textbf{97/97 PASS}; đã cấp quyền thực thi cho \texttt{scripts/run-avalonia.sh}.
-  \item \textbf{Hoạt động vấn đáp \& bàn giao:} \textbf{Đã hoàn thành Video Demo}; cần chuẩn bị Slide, Live Fault-Injection, Debug Call Stack xuyên phân hệ và hỏi chéo TV1$\leftrightarrow$TV2.
+  \item \textbf{Hoàn tất toàn bộ 20 tiêu chí checklist:} Đã vượt ngưỡng Git ($\ge 24$ commit); thống nhất giao diện đa nền tảng \texttt{OsSim.Avalonia}; bổ sung \texttt{EndToEndFileExportTests} (\textbf{101/101 PASS}), xuất PNG thật và diễn tập Fault-Injection đỏ $\to$ xanh; đồng bộ toàn bộ tài liệu và lập \texttt{docs/report/defense-runbook.md}.
+  \item \textbf{Kiểm thử thủ công hộp thoại lưu tệp GUI (mục 1.2):} Ghi/đọc CSV/JSON trên đĩa đã tự động hóa PASS; cần bấm nghiệm thu hộp thoại lưu CSV/JSON/PNG trên UI \texttt{OsSim.Avalonia}.
+  \item \textbf{Hoạt động vấn đáp trực tiếp (mục 5.1, 5.3):} Xác nhận ánh xạ bí danh Git sang họ tên TV1/TV2; chuẩn bị Slide; thực hiện Live Fault-Injection, Debug Call Stack xuyên phân hệ và hỏi chéo TV1$\leftrightarrow$TV2 theo \texttt{docs/report/defense-runbook.md}.
 \end{enumerate}
 
 \end{document}

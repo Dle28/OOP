@@ -1,0 +1,38 @@
+\input{figures/activity-nl-styles.tex}
+\begin{tikzpicture}[act/base]
+  % UC-04 Activity Diagram numbered per UC-04 description (steps 1-6, 3a, 4a, 6a, 6b)
+  \drawswimlanes{14.8}{4.9}{-15.2}{Người dùng}{Hệ thống}
+
+  % Row 1: Start alone
+  \node[act/start] (st)  at (2.45, -1.45) {};
+  % Row 2: Steps 1-3 & 4 (validate)
+  \node[act/boxs]  (in)  at (2.45, -3.15) {\textbf{1--3.} Mở CPU--Memory; nhập\\workload \& phạt (\textbf{3a}: Penalty = 0)};
+  \node[act/boxs]  (val) at (7.65, -3.15) {\textbf{4.} Kiểm tra dữ liệu tiến trình,\\bộ nhớ và tham số phạt};
+  % Row 3: Decision & 4a error
+  \node[act/dec]   (d1)  at (7.65, -5.20) {Hợp lệ?};
+  \node[act/boxs]  (err) at (2.45, -5.20) {\textbf{4a.} Nhận lỗi cấu hình \& sửa\\(giữ nguyên kết quả cũ)};
+  % Row 4: Step 5 dispatch CPU & map page
+  \node[act/boxs]  (cpu) at (7.65, -7.30) {\textbf{5.} Điều khiển Playback: chạy CPU\\\& ánh xạ sang truy cập trang};
+  % Row 5: Penalized fault check & block
+  \node[act/dec]   (d2)  at (7.65, -9.35) {Lỗi trang \& phạt $>$ 0?};
+  \node[act/boxs, text width=3.20cm] (blk) at (12.25, -9.35) {\textbf{5.} Tạm chặn tiến trình chờ\\nạp trang \& chuyển CPU};
+  % Row 6: Step 6 aggregate & 6a compare 4 combos
+  \node[act/boxs]  (cmp) at (7.65, -11.40) {\textbf{6.} Tổng hợp \& so sánh 4 tổ hợp\\(FCFS/RR $\times$ FIFO/LRU) (\textbf{6a})};
+  % Row 7: Step 6 observe & 6b export
+  \node[act/boxs]  (vw)  at (2.45, -12.90) {\textbf{6.} Xem kết quả, benchmark\\4 cỡ N \& xuất tệp (\textbf{6b})};
+  % Row 8: End alone
+  \node[act/end]   (en)  at (2.45, -14.40) {};
+
+  \draw[act/flow] (st) -- (in);
+  \draw[act/flow] (in) -- (val);
+  \draw[act/flow] (val) -- (d1);
+  \draw[act/flow] (d1) -- node[act/lbl, above=1.5pt] {Không} (err);
+  \draw[act/flow] (err) -- (in);
+  \draw[act/flow] (d1) -- node[act/lbl, right=2pt] {Có} (cpu);
+  \draw[act/flow] (cpu) -- (d2);
+  \draw[act/flow] (d2) -- node[act/lbl, above=1.5pt] {Có} (blk);
+  \draw[act/flow] (blk.north) |- (cpu.east);
+  \draw[act/flow] (d2) -- node[act/lbl, right=2pt] {Không} (cmp);
+  \draw[act/flow] (cmp.south) |- (vw.east);
+  \draw[act/flow] (vw) -- (en);
+\end{tikzpicture}

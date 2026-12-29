@@ -1,86 +1,65 @@
-% UC-08 UML Sequence Diagram: verified against BankerViewModel.TestRequest,
-% SimulationCatalog.TestBankerRequest, and BankerModule.TestRequest.
+% UC-08 Class-Level Sequence Diagram (no repeated legend; compact X-span ~14.6cm -> scales UP!)
 \input{figures/sequence-styles.tex}
-\begin{tikzpicture}[seq/base]
-  % Object headers (4 evenly spaced lifelines)
-  \node[seq/actor] (user)    at (0,0)    {User};
-  \node[seq/obj]   (vm)      at (4,0)    {Banker\\ViewModel};
-  \node[seq/obj]   (catalog) at (8,0)    {Simulation\\Catalog};
-  \node[seq/obj]   (module)  at (12,0)   {Banker\\Module};
+\begin{tikzpicture}[seq/base,y=1.48cm,seq/obj/.append style={minimum height=1.57cm}]
+  \node[seq/view]     (view)    at (0.0,0)  {Banker\\View};
+  \node[seq/boundary] (vm)      at (3.4,0)  {Banker\\ViewModel};
+  \node[seq/control]  (catalog) at (6.9,0)  {Simulation\\Catalog};
+  \node[seq/control]  (module)  at (10.5,0) {Banker\\Module};
 
-  % Lifelines
-  \foreach \x in {0,4,8,12} {
-    \draw[seq/life] (\x,-0.45) -- (\x,-9.35);
+  \foreach \x in {0.0,3.4,6.9,10.5} {
+    \draw[seq/life] (\x,-0.55) -- (\x,-10.75);
   }
 
-  % Activation bars (bottom-to-top stacking order isn't needed; draw before messages)
-  \seqact{4}{-1.05}{-8.75}
-  \seqact{8}{-1.75}{-8.15}
-  \seqact{12}{-2.45}{-7.55}
-  % Nested self-activation for validation & tentative safety check
-  \seqactnested{12}{-2.85}{-3.55}
-  \seqactnested{12}{-5.55}{-6.30}
+  \seqact{0.0}{-1.05}{-10.30}
+  \seqact{3.4}{-1.24}{-10.02}
+  \seqact{6.9}{-1.95}{-9.38}
+  \seqact{10.5}{-2.66}{-8.72}
+  \seqactnested{10.5}{-3.00}{-3.72}
+  \seqactnested{10.5}{-5.94}{-6.66}
 
-  % Synchronous call chain
-  \draw[seq/msg] (0,-1.05) -- (3.88,-1.05)
-    node[midway,above=1.5pt,seq/lbl] {PID, Request vector};
+  \draw[seq/msg] (0.13,-1.28) -- (3.27,-1.28)
+    node[midway,above=2pt,seq/lbltiny] {1. TestRequestCmd};
 
-  \draw[seq/msg] (4.12,-1.75) -- (7.88,-1.75)
-    node[midway,above=1.5pt,seq/lbl] {TestBankerRequest(input, request)};
+  \draw[seq/msg] (3.53,-1.98) -- (6.77,-1.98)
+    node[midway,above=2pt,seq/lbltiny] {2. TestBankerRequest};
 
-  \draw[seq/msg] (8.12,-2.45) -- (11.88,-2.45)
-    node[midway,above=1.5pt,seq/lbl] {TestRequest(currentState, request)};
+  \draw[seq/msg] (7.03,-2.68) -- (10.37,-2.68)
+    node[midway,above=2pt,seq/lbltiny] {\resizebox{3.06cm}{!}{3. TestRequest(state, req)}};
 
-  % Self-call: Validate input & Need
-  \draw[seq/msg] (12.12,-2.80) -- (12.70,-2.80) -- (12.70,-3.10) -- (12.20,-3.10);
-  \node[anchor=west,font=\tiny,align=left] at (12.78,-3.08)
-    {Validate(currentState),\\PID, Amounts $\ge 0$, Need};
+  \draw[seq/msg] (10.71,-3.04) -- (11.28,-3.04) -- (11.28,-3.46) -- (10.71,-3.46);
+  \node[anchor=west,font=\fontsize{9.4}{10.4}\selectfont,align=left,fill=white,inner sep=1.2pt] at (11.36,-3.25)
+    {4. Validate(state),\\PID, $\ge 0$, Need};
 
-  % Combined fragment: alt (4 dispositions)
-  \draw[seq/frag] (7.45,-3.85) rectangle (15.15,-7.35);
-  \node[seq/fragtag] at (7.45,-3.85) {alt};
+  \draw[seq/frag] (5.60,-4.02) rectangle (14.45,-8.72);
+  \node[seq/fragtag] at (5.60,-4.02) {alt};
 
-  % Branch 1: InvalidInput
-  \node[seq/guard] at (8.25,-4.06) {[input invalid or Request $>$ Need]};
-  \draw[seq/ret] (11.88,-4.52) -- (8.12,-4.52)
-    node[midway,above=1.2pt,seq/lbltiny] {InvalidInput};
+  \node[seq/guard] at (7.17,-4.26) {[sai / Request $>$ Need]};
+  \draw[seq/ret] (10.37,-4.76) -- (7.03,-4.76)
+    node[midway,above=1.6pt,seq/lbltiny] {5a. InvalidInput};
 
-  % Separator 1
-  \draw[seq/fragsep] (7.45,-4.78) -- (15.15,-4.78);
-  \node[seq/guard] at (7.60,-4.98) {else [Request $>$ Available]};
-  \draw[seq/ret] (11.88,-5.36) -- (8.12,-5.36)
-    node[midway,above=1.2pt,seq/lbltiny] {WaitForResources};
+  \draw[seq/fragsep] (5.60,-5.02) -- (14.45,-5.02);
+  \node[seq/guard] at (7.17,-5.26) {[Request $>$ Available]};
+  \draw[seq/ret] (10.37,-5.74) -- (7.03,-5.74)
+    node[midway,above=1.6pt,seq/lbltiny] {5b. WaitForResources};
 
-  % Separator 2
-  \draw[seq/fragsep] (7.45,-5.58) -- (15.15,-5.58);
-  \node[seq/guard] at (7.60,-5.77) {else [fits Need and Available]};
-  % Self-call: copy state & run safety check
-  \draw[seq/msg] (12.12,-5.82) -- (12.70,-5.82) -- (12.70,-6.10) -- (12.20,-6.10);
-  \node[anchor=west,font=\tiny,align=left] at (12.78,-5.96)
-    {clone state;\\FinalSnapshot(tentative)};
+  \draw[seq/fragsep] (5.60,-6.00) -- (14.45,-6.00);
+  \node[seq/guard] at (7.25,-6.22) {[đủ tài nguyên]};
+  \draw[seq/msg] (10.71,-6.22) -- (11.28,-6.22) -- (11.28,-6.58) -- (10.71,-6.58);
+  \node[anchor=west,font=\fontsize{9.4}{10.4}\selectfont,align=left,fill=white,inner sep=1.1pt] at (11.36,-6.40)
+    {sao chép trạng thái;\\FinalSnapshot};
 
-  % Nested alt for Safe vs Unsafe
-  \draw[seq/frag] (7.70,-6.30) rectangle (14.60,-7.22);
-  \node[seq/fragtag,font=\tiny\bfseries] at (7.70,-6.30) {alt};
-  \node[seq/guard] at (8.30,-6.47) {[Safe]};
-  \draw[seq/ret] (11.88,-6.66) -- (8.12,-6.66)
-    node[midway,above=0.8pt,seq/lbltiny] {Granted};
-  \draw[seq/fragsep] (7.70,-6.78) -- (14.60,-6.78);
-  \node[seq/guard] at (7.82,-6.94) {else [Unsafe]};
-  \draw[seq/ret] (11.88,-7.12) -- (8.12,-7.12)
-    node[midway,above=0.8pt,seq/lbltiny] {WouldBeUnsafe};
+  \draw[seq/frag] (5.89,-6.84) rectangle (14.12,-8.56);
+  \node[seq/fragtag] at (5.89,-6.84) {alt};
+  \node[seq/guard] at (7.5,-7.08) {[An toàn -- Safe]};
+  \draw[seq/ret] (10.37,-7.54) -- (7.03,-7.54)
+    node[midway,above=1.6pt,seq/lbltiny] {5c. Granted};
+  \draw[seq/fragsep] (5.89,-7.76) -- (14.12,-7.76);
+  \node[seq/guard] at (7.5,-7.98) {[Không an toàn]};
+  \draw[seq/ret] (10.37,-8.44) -- (7.03,-8.44)
+    node[midway,above=1.6pt,seq/lbltiny] {5d. WouldBeUnsafe};
 
-  % Return chain
-  \draw[seq/ret] (7.88,-8.15) -- (4.12,-8.15)
-    node[midway,above=1.5pt,seq/lbl] {BankerRequestResult};
-  \draw[seq/ret] (3.88,-8.75) -- (0,-8.75)
-    node[midway,above=1.5pt,seq/lbl] {display result};
-
-  % Compact legend
-  \draw[seq/msg] (1.6,-9.75) -- (2.3,-9.75);
-  \node[anchor=west,font=\tiny] at (2.35,-9.75) {Synchronous call};
-  \draw[seq/ret] (5.2,-9.75) -- (5.9,-9.75);
-  \node[anchor=west,font=\tiny] at (5.95,-9.75) {Return message};
-  \filldraw[seq/act] (8.8,-9.85) rectangle (9.0,-9.65);
-  \node[anchor=west,font=\tiny] at (9.08,-9.75) {Activation bar};
+  \draw[seq/ret] (6.77,-9.48) -- (3.53,-9.48)
+    node[midway,above=2pt,seq/lbltiny] {\resizebox{2.99cm}{!}{6. BankerRequestResult}};
+  \draw[seq/ret] (3.27,-10.18) -- (0.13,-10.18)
+    node[midway,above=2pt,seq/lbltiny] {7. hiển thị kết quả};
 \end{tikzpicture}

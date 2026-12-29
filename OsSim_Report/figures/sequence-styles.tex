@@ -1,107 +1,155 @@
-% Shared UML Sequence Diagram styles for Figures 3.3 and 3.4
+% Extra-large, crisp, cohesive UML Sequence Diagram styles (Chapter 2 & Chapter 3)
+\definecolor{seqNavy}{HTML}{244A72}
+\definecolor{seqNavyBg}{HTML}{EEF3F8}
+\definecolor{seqTeal}{HTML}{0F766E}
+\definecolor{seqTealBg}{HTML}{EDF9F7}
+\definecolor{seqViolet}{HTML}{634681}
+\definecolor{seqVioletBg}{HTML}{F5F3FF}
+\definecolor{seqAmber}{HTML}{B45309}
+\definecolor{seqAmberBg}{HTML}{FDF2E3}
+\definecolor{seqSlate}{HTML}{475569}
+
 \tikzset{
   seq/base/.style={
-    x=1cm, y=1cm,
-    font=\scriptsize,
+    x=1cm, y=1.48cm,
+    font=\small,
     >=Stealth,
     line cap=round,
     line join=round
   },
   seq/obj/.style={
-    draw=blue!55!black,
-    fill=blue!4,
-    line width=0.65pt,
-    rounded corners=1.5pt,
-    minimum width=2.25cm,
-    minimum height=0.9cm,
+    draw=seqNavy,
+    fill=seqNavyBg,
+    line width=0.88pt,
+    rounded corners=2.8pt,
+    minimum width=2.35cm,
+    minimum height=1.60cm,
     align=center,
-    inner sep=3pt,
-    font=\scriptsize\bfseries
+    inner sep=2pt,
+    font=\fontsize{10}{11}\selectfont\bfseries,
+    text=seqNavy
   },
-  seq/actor/.style={
-    draw=gray!60!black,
-    fill=gray!6,
-    line width=0.65pt,
-    rounded corners=1.5pt,
-    minimum width=1.9cm,
-    minimum height=0.9cm,
-    align=center,
-    inner sep=3pt,
-    font=\scriptsize\bfseries
+  seq/boundary/.style={
+    seq/obj,
+    draw=seqTeal,
+    fill=seqTealBg,
+    text=seqTeal!90!black
+  },
+  seq/control/.style={
+    seq/obj,
+    draw=seqNavy,
+    fill=seqNavyBg,
+    text=seqNavy
+  },
+  seq/entity/.style={
+    seq/obj,
+    draw=seqViolet,
+    fill=seqVioletBg,
+    text=seqViolet!90!black
+  },
+  seq/helper/.style={
+    seq/obj,
+    draw=seqAmber,
+    fill=seqAmberBg,
+    text=seqAmber!90!black
+  },
+  seq/view/.style={
+    seq/obj,
+    draw=seqSlate,
+    fill=gray!9,
+    text=black!88
   },
   seq/life/.style={
     dashed,
-    dash pattern=on 3pt off 2.5pt,
-    gray!65,
-    line width=0.55pt
+    dash pattern=on 3.2pt off 2.6pt,
+    draw=gray!58,
+    line width=0.68pt
   },
   seq/act/.style={
-    draw=blue!55!black,
-    fill=blue!10,
-    line width=0.55pt
+    draw=seqNavy!78,
+    fill=seqNavy!13,
+    rounded corners=0.6pt,
+    line width=0.68pt
   },
   seq/actnested/.style={
-    draw=blue!55!black,
-    fill=blue!18,
-    line width=0.55pt
+    draw=seqNavy!88,
+    fill=seqNavy!25,
+    rounded corners=0.6pt,
+    line width=0.68pt
   },
   seq/msg/.style={
-    -{Stealth[length=2mm,width=1.4mm]},
-    line width=0.65pt,
-    draw=black!85
+    -{Stealth[length=2.6mm,width=1.85mm]},
+    line width=0.85pt,
+    draw=black!88
   },
   seq/ret/.style={
-    -{Stealth[length=1.8mm,width=1.3mm]},
+    -{Stealth[length=2.4mm,width=1.7mm]},
     dashed,
-    dash pattern=on 3pt off 2pt,
-    line width=0.55pt,
-    draw=black!65
+    dash pattern=on 3.2pt off 2.1pt,
+    line width=0.72pt,
+    draw=seqSlate
   },
   seq/lbl/.style={
-    font=\scriptsize,
+    font=\fontsize{10}{11}\selectfont,
     fill=white,
-    inner sep=1.2pt,
-    text=black!90
+    inner sep=.9pt,
+    text=black!92
   },
   seq/lbltiny/.style={
-    font=\tiny,
+    font=\fontsize{9.7}{10.7}\selectfont,
     fill=white,
-    inner sep=1pt,
-    text=black!85
+    inner sep=.8pt,
+    text=black!92
   },
   seq/frag/.style={
-    draw=blue!45!black,
-    line width=0.6pt
+    draw=seqNavy!72,
+    line width=0.80pt,
+    rounded corners=1.8pt
   },
   seq/fragsep/.style={
     dashed,
     dash pattern=on 4pt off 2.5pt,
-    draw=blue!35!black,
-    line width=0.5pt
+    draw=seqNavy!50,
+    line width=0.65pt
   },
   seq/fragtag/.style={
-    draw=blue!45!black,
-    fill=blue!7,
-    line width=0.55pt,
-    font=\scriptsize\bfseries,
-    inner xsep=4pt,
+    draw=seqNavy,
+    fill=seqNavy,
+    text=white,
+    rounded corners=1pt,
+    line width=0.6pt,
+    font=\fontsize{9.3}{10.3}\selectfont\bfseries,
+    inner xsep=3.2pt,
     inner ysep=1.5pt,
     anchor=north west
   },
   seq/guard/.style={
-    font=\tiny\itshape,
+    font=\fontsize{9.4}{10.4}\selectfont\itshape\bfseries,
     fill=white,
-    inner sep=1.5pt,
+    inner sep=.9pt,
     anchor=west,
-    text=black!85
+    text=seqNavy!90!black
   }
 }
 
-% Helper macro: \seqact{x}{yTop}{yBottom} (width 0.24 cm centered on lifeline)
-\providecommand{\seqact}[3]{%
-  \filldraw[seq/act] (#1-0.12,#2) rectangle (#1+0.12,#3);%
+\pgfkeysifdefined{/tikz/drop shadow/.@cmd}{}{%
+  \tikzset{drop shadow/.style={}}%
 }
-% Helper macro: \seqactnested{x}{yTop}{yBottom} (shifted slightly right for self-calls)
+
+% Helper macro: \seqact{x}{yTop}{yBottom}
+\providecommand{\seqact}[3]{%
+  \filldraw[seq/act] (#1-0.13,#2) rectangle (#1+0.13,#3);%
+}
+% Helper macro: \seqactnested{x}{yTop}{yBottom}
 \providecommand{\seqactnested}[3]{%
-  \filldraw[seq/actnested] (#1-0.02,#2) rectangle (#1+0.20,#3);%
+  \filldraw[seq/actnested] (#1-0.02,#2) rectangle (#1+0.21,#3);%
+}
+% Helper macro: \seqactor{x}{label} (used in Chapter 2 analysis diagrams only)
+\providecommand{\seqactor}[2]{%
+  \draw[draw=seqSlate, line width=0.95pt] (#1,0.50) circle (0.15);%
+  \draw[draw=seqSlate, line width=0.95pt] (#1,0.35) -- (#1,0.00);%
+  \draw[draw=seqSlate, line width=0.95pt] (#1-0.23,0.20) -- (#1+0.23,0.20);%
+  \draw[draw=seqSlate, line width=0.95pt] (#1,0.00) -- (#1-0.19,-0.28);%
+  \draw[draw=seqSlate, line width=0.95pt] (#1,0.00) -- (#1+0.19,-0.28);%
+  \node[font=\fontsize{9.8}{11}\selectfont\bfseries, text=black!85, fill=white, inner sep=1.2pt, anchor=north] at (#1,-0.32) {#2};%
 }

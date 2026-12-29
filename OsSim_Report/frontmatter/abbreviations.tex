@@ -1,3 +1,67 @@
-% Danh mục sẽ được bổ sung khi các thuật ngữ của báo cáo được xác nhận.
-\chapter*{Danh mục từ viết tắt}
-\addcontentsline{toc}{chapter}{Danh mục từ viết tắt}
+\chapter*{Danh mục thuật ngữ và từ viết tắt}\gdef\ReportMark{Danh mục thuật ngữ và từ viết tắt}
+\addcontentsline{toc}{chapter}{Danh mục thuật ngữ và từ viết tắt}
+
+{\small\setstretch{1.0}\setlength{\LTpre}{2pt}\setlength{\LTpost}{2pt}
+\setlength{\tabcolsep}{5pt}
+\renewcommand{\arraystretch}{1.0}
+
+\subsection*{Giao diện và kiến trúc phần mềm}
+\begin{longtable}{>{\raggedright\arraybackslash\bfseries}p{3.0cm} >{\raggedright\arraybackslash}p{12.4cm}}
+\toprule
+\rowcolor{TableHead}
+Thuật ngữ & Ý nghĩa ngắn gọn \\
+\midrule
+\endfirsthead
+\endhead
+\bottomrule
+\endfoot
+Avalonia & Nền tảng UI desktop đa nền tảng (Windows, Linux, macOS) trên .NET. \\
+AXAML & Ngôn ngữ đánh dấu XML dùng khai báo giao diện trong Avalonia UI. \\
+Code-behind & Tệp xử lý sự kiện vòng đời giao diện, không chứa nghiệp vụ mô phỏng. \\
+Data Binding & Cơ chế đồng bộ dữ liệu tự động giữa giao diện và trạng thái hiển thị. \\
+MVVM & Model--View--ViewModel --- tách nghiệp vụ, giao diện và điều phối lệnh/trạng thái. \\
+OOP & Lập trình hướng đối tượng (đóng gói, kế thừa, đa hình, trừu tượng). \\
+SOLID & Năm nguyên lý thiết kế OOP giúp dễ bảo trì và mở rộng. \\
+DIP & Đảo ngược phụ thuộc: tầng cao phụ thuộc trừu tượng thay vì hiện thực cụ thể. \\
+Strategy & Mẫu thiết kế đóng gói và hoán đổi linh hoạt các thuật toán cùng loại. \\
+Abstract Factory & Mẫu thiết kế tạo nhóm thành phần chuẩn hóa không phụ thuộc lớp cụ thể. \\
+Observer & Mẫu thiết kế tự động thông báo để giao diện cập nhật khi trạng thái đổi. \\
+Snapshot & Ảnh chụp trạng thái bất biến tại một bước ảo, phục vụ hiển thị và tua lại. \\
+Playback & Điều khiển mô phỏng: phát, tạm dừng, tiến, lùi và tua dòng thời gian. \\
+JSON / CSV / PNG & Định dạng tệp dùng nhập/xuất kịch bản và kết quả mô phỏng. \\
+\end{longtable}
+
+\vspace{-4pt}
+\subsection*{Hệ điều hành trong mô phỏng}
+\begin{longtable}{>{\raggedright\arraybackslash\bfseries}p{3.0cm} >{\raggedright\arraybackslash}p{12.4cm}}
+\toprule
+\rowcolor{TableHead}
+Thuật ngữ & Ý nghĩa ngắn gọn \\
+\midrule
+\endfirsthead
+\endhead
+\bottomrule
+\endfoot
+FCFS & First-Come, First-Served --- tiến trình đến trước chạy trước. \\
+SJF / SRTF & Ưu tiên thời gian thực thi ngắn nhất (không trưng dụng / có trưng dụng). \\
+RR & Round Robin --- chia thời gian theo lượng tử (\textit{quantum}) cố định. \\
+MLFQ & Hàng đợi phản hồi đa mức với lượng tử tăng dần theo mức ưu tiên. \\
+Aging & Tăng dần độ ưu tiên theo thời gian chờ để tránh đói CPU. \\
+CS & Context Switch --- chuyển ngữ cảnh giữa hai tiến trình trên CPU. \\
+TLB & Translation Lookaside Buffer --- bộ đệm tăng tốc dịch địa chỉ. \\
+VPN / PFN & Số hiệu trang ảo / số hiệu khung trang vật lý. \\
+Page Fault & Lỗi trang khi trang cần dùng chưa có trong RAM. \\
+Swap & Nạp trang từ bộ nhớ phụ vào RAM (swap-in) hoặc đẩy ra (swap-out). \\
+FIFO & First-In, First-Out --- vào trước ra trước. \\
+LRU & Least Recently Used --- thay thế trang lâu chưa được truy cập nhất. \\
+Optimal & Thay thế trang lý tưởng dựa trên chuỗi tương lai (mốc so sánh). \\
+Clock & Thay thế trang bằng bit tham chiếu (\textit{Enhanced Clock} thêm bit bẩn). \\
+Dirty Bit & Cờ đánh dấu trang bộ nhớ đã bị ghi/sửa đổi. \\
+Mutex & Khóa loại trừ tương hỗ bảo vệ vùng găng. \\
+Semaphore & Biến đếm điều phối số lượng tài nguyên khả dụng và tác nhân. \\
+RAG & Resource Allocation Graph --- đồ thị giữ/chờ giữa tác nhân và tài nguyên. \\
+Wait-for Graph & Đồ thị chờ dùng phát hiện chu trình bế tắc. \\
+Deadlock & Trạng thái bế tắc khi các tác nhân chờ vòng tròn lẫn nhau. \\
+Safe Sequence & Chuỗi thực thi an toàn trong thuật toán Banker giúp tránh bế tắc. \\
+\end{longtable}
+}

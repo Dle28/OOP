@@ -1,30 +1,117 @@
+% Wider, balanced, non-overlapping Use Case overview diagram (Figure 2.3)
+\definecolor{ucPriBd}{HTML}{283593}\definecolor{ucPriBg}{HTML}{EEF2FF}
+\definecolor{ucIncBd}{HTML}{0F766E}\definecolor{ucIncBg}{HTML}{F0FDFA}
+\definecolor{ucExtBd}{HTML}{C2410C}\definecolor{ucExtBg}{HTML}{FFF7ED}
+
 \begin{tikzpicture}[
-  font=\small,
-  actor/.style={draw, line width=.7pt},
-  usecase/.style={ellipse, draw=black!70, fill=blue!3, line width=.7pt,
-                  minimum width=9.4cm, minimum height=.72cm, align=center},
-  boundary/.style={draw=black!65, rounded corners=2pt, line width=.8pt}
+  x=1cm, y=1.24cm,
+  font=\fontsize{8.8}{10.0}\selectfont,
+  actor/.style={draw=black!85, line width=0.9pt},
+  usecase/.style={
+    ellipse, draw=ucPriBd, fill=ucPriBg, line width=0.78pt,
+    minimum width=5.95cm, minimum height=0.72cm, align=center, inner sep=1.5pt,
+    text=black!90
+  },
+  supinc/.style={
+    ellipse, draw=ucIncBd, fill=ucIncBg, line width=0.78pt,
+    minimum width=3.90cm, minimum height=0.80cm, align=center, inner sep=1.5pt,
+    text=black!90
+  },
+  supext/.style={
+    ellipse, draw=ucExtBd, fill=ucExtBg, line width=0.78pt,
+    minimum width=3.90cm, minimum height=0.80cm, align=center, inner sep=1.5pt,
+    text=black!90
+  },
+  groupbox/.style={
+    draw=black!38, dashed, rounded corners=4pt, fill=black!1.5, line width=0.6pt
+  },
+  grouplabel/.style={
+    font=\fontsize{8.0}{9.0}\selectfont\bfseries, text=black!75, anchor=north west, inner sep=2pt
+  },
+  boundary/.style={
+    draw=black!78, rounded corners=4pt, line width=0.9pt
+  },
+  assoc/.style={draw=black!68, line width=0.7pt},
+  inc/.style={
+    draw=ucIncBd, dashed, line width=0.88pt,
+    -{Stealth[open,length=5.5pt,width=4.0pt]}
+  },
+  ext/.style={
+    draw=ucExtBd, dashed, line width=0.88pt,
+    -{Stealth[open,length=5.5pt,width=4.0pt]}
+  },
+  lblinc/.style={font=\fontsize{7.8}{9.0}\selectfont\itshape\bfseries, text=ucIncBd, fill=white, inner sep=1.5pt},
+  lblext/.style={font=\fontsize{7.8}{9.0}\selectfont\itshape\bfseries, text=ucExtBd, fill=white, inner sep=1.5pt}
 ]
-% UML system boundary with breathing room around every use-case oval
-\draw[boundary] (2.2,-.48) rectangle (14.4,8.15);
-\node[anchor=north west, fill=white, inner sep=2pt, font=\bfseries] at (2.38,8.15) {OS Simulation Studio};
-% Primary external actor
-\draw[actor] (.85,4.0) circle (.22);
-\draw[actor] (.85,3.78) -- (.85,3.1);
-\draw[actor] (.45,3.55) -- (1.25,3.55);
-\draw[actor] (.85,3.1) -- (.48,2.55);
-\draw[actor] (.85,3.1) -- (1.22,2.55);
-\node[align=center, font=\small] at (.85,2.24) {Người dùng};
-% Each association connects the actor directly to one use case.
-\foreach \y in {7.45,6.42,5.39,4.36,3.33,2.30,1.27,.24} {
-  \draw[line width=.65pt] (1.28,3.55) -- (3.7,\y);
+
+% 8 primary Use Cases centered at x=5.90 (comfortably inside 2.55..9.25)
+\node[usecase] (uc01) at (5.90, 7.65) {\textbf{UC-01} -- Mô phỏng lập lịch CPU};
+\node[usecase] (uc02) at (5.90, 6.72) {\textbf{UC-02} -- So sánh thuật toán CPU};
+\node[usecase] (uc03) at (5.90, 5.26) {\textbf{UC-03} -- Mô phỏng bộ nhớ ảo};
+\node[usecase] (uc04) at (5.90, 3.80) {\textbf{UC-04} -- Tích hợp CPU--Memory};
+\node[usecase] (uc05) at (5.90, 2.32) {\textbf{UC-05} -- Producer--Consumer};
+\node[usecase] (uc06) at (5.90, 1.39) {\textbf{UC-06} -- Dining Philosophers};
+\node[usecase] (uc07) at (5.90,-0.08) {\textbf{UC-07} -- Kiểm tra an toàn (Banker)};
+\node[usecase] (uc08) at (5.90,-1.01) {\textbf{UC-08} -- Thử yêu cầu cấp phát};
+
+% 4 supporting Use Cases centered at x=13.55
+\node[supinc] (supVal)  at (13.55, 7.05) {Kiểm tra hợp lệ\\đầu vào (lỗi có kiểu)};
+\node[supinc] (supCfg)  at (13.55, 5.15) {Thiết lập tham số\\\& nạp Preset / JSON};
+\node[supext] (supPlay) at (13.55, 2.75) {Điều khiển Playback\\(Phát / Tua / Bước)};
+\node[supext] (supExp)  at (13.55, 0.50) {Xuất kết quả mô phỏng\\(CSV / JSON / PNG)};
+
+% Background panels with generous inner padding so zero oval touches a border
+\begin{pgfonlayer}{background}
+  % Outer frame for all 8 primary UCs (referenced by include/extend)
+  \draw[draw=ucPriBd!35, rounded corners=5pt, fill=ucPriBg!35, line width=0.8pt]
+    (2.38, -1.58) rectangle (9.42, 8.48);
+
+  \draw[groupbox] (2.60, 6.24) rectangle (9.20, 8.32);
+  \node[grouplabel] at (2.74, 8.27) {Lập lịch CPU};
+
+  \draw[groupbox] (2.60, 4.78) rectangle (9.20, 6.02);
+  \node[grouplabel] at (2.74, 5.97) {Bộ nhớ ảo};
+
+  \draw[groupbox] (2.60, 3.32) rectangle (9.20, 4.56);
+  \node[grouplabel] at (2.74, 4.51) {Tích hợp CPU--Memory};
+
+  \draw[groupbox] (2.60, 0.90) rectangle (9.20, 3.04);
+  \node[grouplabel] at (2.74, 2.99) {Đồng bộ tiến trình};
+
+  \draw[groupbox] (2.60, -1.46) rectangle (9.20, 0.62);
+  \node[grouplabel] at (2.74, 0.57) {Cấp phát tài nguyên (Banker)};
+
+  \draw[groupbox] (11.20, -0.25) rectangle (15.90, 8.15);
+  \node[grouplabel] at (11.35, 8.10) {Hỗ trợ dùng chung};
+
+  % Outer system boundary (no product title per user request)
+  \draw[boundary] (2.02, -2.25) rectangle (16.22, 8.80);
+\end{pgfonlayer}
+
+% Actor placed with generous horizontal margin
+\draw[actor] (0.58, 4.02) circle (0.22);
+\draw[actor] (0.58, 3.80) -- (0.58, 3.02);
+\draw[actor] (0.20, 3.55) -- (0.96, 3.55);
+\draw[actor] (0.58, 3.02) -- (0.23, 2.38);
+\draw[actor] (0.58, 3.02) -- (0.93, 2.38);
+\node[align=center, font=\footnotesize\bfseries, fill=white, inner sep=1.5pt] at (0.58, 1.94) {Người dùng};
+\coordinate (actorAnchor) at (0.96, 3.55);
+
+\foreach \uc in {uc01,uc02,uc03,uc04,uc05,uc06,uc07,uc08} {
+  \draw[assoc] (actorAnchor) -- (1.86,0 |- \uc.west) -- (\uc.west);
 }
-\node[usecase] at (8.4,7.45) {UC-01\quad Mô phỏng lập lịch CPU};
-\node[usecase] at (8.4,6.42) {UC-02\quad So sánh thuật toán lập lịch CPU};
-\node[usecase] at (8.4,5.39) {UC-03\quad Mô phỏng quản lý bộ nhớ ảo};
-\node[usecase] at (8.4,4.36) {UC-04\quad Mô phỏng tích hợp CPU--Memory};
-\node[usecase] at (8.4,3.33) {UC-05\quad Mô phỏng Producer--Consumer};
-\node[usecase] at (8.4,2.30) {UC-06\quad Mô phỏng Dining Philosophers};
-\node[usecase] at (8.4,1.27) {UC-07\quad Kiểm tra trạng thái an toàn bằng Banker};
-\node[usecase] at (8.4,.24) {UC-08\quad Kiểm tra yêu cầu cấp phát tài nguyên};
+
+% Clean non-crossing include/extend arrows across wide central gutter
+\draw[inc] (9.42, 5.15) -- node[lblinc, above=2.5pt] {«include»} (supCfg.west);
+\draw[inc] (supCfg.north) -- node[lblinc, right=2.5pt] {«include»} (supVal.south);
+\draw[ext] (supPlay.west) -- node[lblext, above=2.5pt] {«extend»} (9.42, 2.75);
+\draw[ext] (supExp.west)  -- node[lblext, above=2.5pt] {«extend»} (9.42, 0.50);
+
+% Balanced horizontal legend strip inside bottom boundary
+\draw[assoc] (3.00, -1.92) -- (3.70, -1.92);
+\node[anchor=west, font=\fontsize{8.1}{9.3}\selectfont] at (3.78, -1.92) {Tương tác trực tiếp};
+\draw[inc] (7.45, -1.92) -- (8.15, -1.92);
+\node[anchor=west, font=\fontsize{8.1}{9.3}\selectfont, text=ucIncBd] at (8.23, -1.92) {\textit{«include»} (bắt buộc)};
+\draw[ext] (11.80, -1.92) -- (12.50, -1.92);
+\node[anchor=west, font=\fontsize{8.1}{9.3}\selectfont, text=ucExtBd] at (12.58, -1.92) {\textit{«extend»} (tùy chọn)};
 \end{tikzpicture}

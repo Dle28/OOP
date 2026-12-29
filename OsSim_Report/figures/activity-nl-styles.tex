@@ -1,0 +1,52 @@
+% Vertical Swimlane Activity Diagram template (styled after Báo cáo PTTKHT Hình 4.8–4.25)
+\definecolor{seqLaneGreen}{HTML}{166861}
+\tikzset{
+  act/base/.style={
+    x=1cm, y=1cm,
+    font=\footnotesize,
+    >=Stealth,
+    line cap=round, line join=round
+  },
+  act/frame/.style={draw=DiagramBlue, line width=0.82pt},
+  act/line/.style={draw=DiagramBlue, line width=0.72pt},
+  act/lane/.style={text=white,font=\small\bfseries, align=center},
+  act/start/.style={
+    circle, draw=black, fill=black, minimum size=5.0mm, inner sep=0pt
+  },
+  act/end/.style={
+    circle, draw=black, fill=white, line width=0.9pt, minimum size=5.6mm, inner sep=0pt,
+    path picture={\fill[black] (path picture bounding box.center) circle (1.65mm);}
+  },
+  act/box/.style={
+    draw=DiagramBlue, fill=DiagramFill, rounded corners=2.2pt, line width=0.72pt,
+    align=center, text width=4.35cm, minimum height=0.98cm, inner sep=4.5pt,
+    font=\scriptsize
+  },
+  act/boxs/.style={
+    draw=DiagramBlue, fill=DiagramFill, rounded corners=2.2pt, line width=0.72pt,
+    align=center, text width=3.65cm, minimum height=0.92cm, inner sep=4pt,
+    font=\scriptsize
+  },
+  act/dec/.style={
+    draw=DiagramBlue, fill=DiagramAmber, diamond, aspect=2.55, line width=0.72pt,
+    align=center, text width=2.48cm, inner sep=1.2pt,
+    font=\fontsize{7.7}{8.8}\selectfont
+  },
+  act/flow/.style={
+    -{Stealth[length=2.25mm, width=1.65mm]}, line width=0.72pt, draw=DiagramBlue
+  },
+  act/lbl/.style={
+    font=\fontsize{7.8}{8.9}\selectfont, fill=white, inner sep=1.3pt, text=DiagramBlue
+  }
+}
+
+% Helper macro: \drawswimlanes{totalWidth}{splitX}{bottomY}{leftHeader}{rightHeader}
+\providecommand{\drawswimlanes}[5]{%
+  \fill[DiagramBlue] (0,0) rectangle (#2,-0.78);
+  \fill[seqLaneGreen] (#2,0) rectangle (#1,-0.78);
+  \draw[act/frame] (0,0) rectangle (#1,#3);
+  \draw[act/frame] (0,-0.78) -- (#1,-0.78);
+  \draw[act/frame] (#2,0) -- (#2,#3);
+  \node[act/lane] at ({#2/2},-0.39) {#4};
+  \node[act/lane] at ({(#2+#1)/2},-0.39) {#5};
+}

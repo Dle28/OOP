@@ -23,11 +23,11 @@
 \node[anchor=north west, font=\scriptsize\bfseries, text=blue!60!black] at (-0.15, 2.92)
   {A. TimelineSimulationSession\textless T\textgreater\ (lịch sử xác định trước)};
 
-\node[frame]    (f0) at (1.15, 1.85) {\textbf{Frame 0}};
-\node[frame]    (f1) at (3.70, 1.85) {\textbf{Frame 1}};
-\node[framecur] (f2) at (6.25, 1.85) {\textbf{Frame 2}};
-\node[frame]    (f3) at (8.80, 1.85) {\textbf{Frame 3}};
-\node[frame]    (f4) at (11.35,1.85) {\textbf{Frame 4}};
+\node[frame]    (f0) at (1.15, 1.85) {\textbf{Khung 0}};
+\node[frame]    (f1) at (3.70, 1.85) {\textbf{Khung 1}};
+\node[framecur] (f2) at (6.25, 1.85) {\textbf{Khung 2}};
+\node[frame]    (f3) at (8.80, 1.85) {\textbf{Khung 3}};
+\node[frame]    (f4) at (11.35,1.85) {\textbf{Khung 4}};
 
 \draw[arr] (f0.east) -- (f1.west);
 \draw[arr] (f1.east) -- (f2.west);
@@ -36,11 +36,11 @@
 
 % Cursor arrow
 \draw[->, line width=0.8pt, draw=blue!70!black] (6.25, 0.92) -- (f2.south);
-\node[font=\tiny\bfseries, text=blue!70!black] at (6.25, 0.72) {Cursor (vị trí hiện tại)};
+\node[font=\fontsize{7.1}{8.25}\selectfont\bfseries, text=blue!70!black] at (6.25, 0.72) {Con trỏ (vị trí hiện tại)};
 
 % Operations note
-\node[anchor=west, font=\tiny, text=black!80] at (0.15, 1.05)
-  {Thao tác: \texttt{StepForward}, \texttt{StepBackward}, \texttt{SeekToStep}, \texttt{Reset}};
+\node[anchor=west, font=\fontsize{7.1}{8.25}\selectfont, text=black!80,align=left] at (8.12, 0.94)
+  {\texttt{StepForward}, \texttt{StepBackward}\\\texttt{SeekToStep}, \texttt{Reset}};
 
 % =========================================================================
 % PANEL B: ReplayableSimulationSession<T>
@@ -53,8 +53,8 @@
 \node[state]     (s0) at (1.15, -1.65) {\textbf{S0}};
 \node[state]     (s1) at (3.60, -1.65) {\textbf{S1}};
 \node[statecur]  (s2) at (6.05, -1.65) {\textbf{S2}};
-\node[statedrop] (s3) at (8.50, -1.65) {S3\\[-1pt]{\tiny (bị loại bỏ)}};
-\node[statedrop] (s4) at (10.95,-1.65) {S4\\[-1pt]{\tiny (bị loại bỏ)}};
+\node[statedrop] (s3) at (8.50, -1.65) {S3\\[-1pt]{\fontsize{7.1}{8.25}\selectfont (bị loại bỏ)}};
+\node[statedrop] (s4) at (10.95,-1.65) {S4\\[-1pt]{\fontsize{7.1}{8.25}\selectfont (bị loại bỏ)}};
 
 \draw[farr] (s0.east) -- (s1.west);
 \draw[farr] (s1.east) -- (s2.west);
@@ -62,15 +62,15 @@
 \draw[darr] (s3.east) -- (s4.west);
 
 % New branch S2 -> S3' -> S4'
-\node[statenew] (s3p) at (8.50, -2.95) {\textbf{S3'}\\[-1pt]{\tiny nhánh mới}};
-\node[statenew] (s4p) at (10.95,-2.95) {\textbf{S4'}\\[-1pt]{\tiny nhánh mới}};
+\node[statenew] (s3p) at (8.50, -2.95) {\textbf{S3'}\\[-1pt]{\fontsize{7.1}{8.25}\selectfont nhánh mới}};
+\node[statenew] (s4p) at (10.95,-2.95) {\textbf{S4'}\\[-1pt]{\fontsize{7.1}{8.25}\selectfont nhánh mới}};
 
 \draw[narr] (s2.south) |- (s3p.west)
-  node[pos=0.65, below=1.5pt, font=\tiny, text=orange!70!black] {chạy tiếp từ S2};
+  node[pos=0.65, below=1.5pt, font=\fontsize{7.1}{8.25}\selectfont, text=orange!70!black] {chạy tiếp từ S2};
 \draw[narr] (s3p.east) -- (s4p.west);
 
 % Note on discarding old branch
 \draw[<-, line width=0.65pt, draw=teal!65!black] (s2.north) -- ++(0, 0.30)
-  node[above=0.5pt, font=\tiny\bfseries, text=teal!70!black] {lùi về S2};
+  node[above=0.5pt, font=\fontsize{7.1}{8.25}\selectfont\bfseries, text=teal!70!black] {lùi về S2};
 
 \end{tikzpicture}

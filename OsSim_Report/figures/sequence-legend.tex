@@ -1,0 +1,18 @@
+% Shared UML Sequence Diagram notation legend (displayed once at top of Section 2.5)
+\input{figures/sequence-styles.tex}
+\setlength{\fboxsep}{6pt}%
+\setlength{\fboxrule}{0.72pt}%
+\fcolorbox{seqNavy!45}{seqNavyBg!65}{%
+  \hspace{6pt}%
+  \footnotesize\bfseries\color{black!88}%
+  \tikz[baseline=-0.5ex, >=Stealth]\draw[seq/msg] (0,0) -- (0.85,0);\hspace{4pt}Lời gọi đồng bộ%
+  \hspace{10pt}%
+  \tikz[baseline=-0.5ex, >=Stealth]\draw[seq/ret] (0,0) -- (0.85,0);\hspace{4pt}Thông điệp trả về%
+  \hspace{10pt}%
+  \tikz[baseline=-0.5ex]\filldraw[seq/act] (0,-0.15) rectangle (0.22,0.15);\hspace{4pt}Thanh kích hoạt%
+  \hspace{10pt}%
+  \tikz[baseline=-0.5ex]\node[draw=seqNavy, fill=seqNavy, text=white, rounded corners=1.2pt,
+    font=\fontsize{9}{10}\selectfont\bfseries, inner xsep=4.5pt, inner ysep=1.8pt]{alt / loop / opt};%
+  \hspace{4pt}Khung điều khiển%
+  \hspace{6pt}%
+}

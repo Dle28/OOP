@@ -3,9 +3,9 @@
 \usepackage{polyglossia}
 \setdefaultlanguage{vietnamese}
 \setotherlanguage{english}
-\setmainfont{TeX Gyre Termes}
-\setsansfont{TeX Gyre Heros}
-\setmonofont{Latin Modern Mono}
+\setmainfont{Times New Roman}
+\setsansfont{Arial}
+\setmonofont{Latin Modern Mono}[BoldFont=Latin Modern Mono,BoldFeatures={FakeBold=1.3}]
 % Improve line fitting without changing the document's font size or content.
 \usepackage[protrusion=true,expansion=false]{microtype}
 % Indent the first paragraph after every chapter/section/subsection heading.
@@ -20,7 +20,9 @@
 \usepackage{tikz}
 \usepackage{pgfplots}
 \pgfplotsset{compat=1.18}
-\usetikzlibrary{arrows.meta,positioning,shapes.geometric,shapes.multipart,calc,fit}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,shapes.multipart,calc,fit,shadows}
+\pgfdeclarelayer{background}
+\pgfsetlayers{background,main}
 \usepackage{float}
 \usepackage{booktabs,tabularx,longtable,array,multirow}
 % Keep tabularx X columns breakable and ragged-right inside their cells.
@@ -29,8 +31,26 @@
 \usepackage{xcolor}
 \usepackage{colortbl}
 \usepackage{listings}
-\usepackage[backend=biber,style=authoryear,sorting=nyt]{biblatex}
+\usepackage[backend=biber,style=authoryear,sorting=nyt,maxbibnames=6,giveninits=false]{biblatex}
 \DeclareLanguageMapping{vietnamese}{english}
+\DefineBibliographyStrings{english}{%
+  and     = {và},
+  in      = {trong},
+  urlseen = {truy cập},
+}
+\DeclareFieldFormat{urldate}{\mkbibparens{truy cập~\thefield{urlday}/\thefield{urlmonth}/\thefield{urlyear}}}
+\DeclareFieldFormat{url}{\textnormal{Liên kết: }\url{#1}}
+\DeclareFieldFormat{doi}{\textnormal{DOI: }\href{https://doi.org/#1}{\nolinkurl{#1}}}
+\DeclareFieldFormat{isbn}{\textnormal{ISBN: }\nolinkurl{#1}}
+\renewcommand*{\bibfont}{\small\setstretch{1.15}}
+\setlength{\bibitemsep}{8pt}
+\setlength{\bibhang}{1.8em}
+\setcounter{biburllcpenalty}{7000}
+\setcounter{biburlucpenalty}{8000}
+\setcounter{biburlnumpenalty}{9000}
 \addbibresource{bibliography/references.bib}
 \usepackage{hyperref}
+\urlstyle{same}
 \usepackage{bookmark}
+
+\usepackage{trimclip}

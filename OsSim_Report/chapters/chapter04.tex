@@ -1,5 +1,5 @@
 \chapter{Hiện thực hóa sản phẩm}
-\setstretch{1.08}
+\setstretch{1.15}
 \setlist[itemize]{leftmargin=*,topsep=3pt,itemsep=2pt,parsep=0pt}
 
 \section{Giao diện tổng quan}
@@ -24,17 +24,16 @@ khi áp dụng mẫu \textit{Cơ bản} của phân hệ lập lịch CPU và ch
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=.98\linewidth]{figures/evidence/uc01_cpu_scheduling.png}
+\includegraphics[width=\linewidth]{figures/evidence/uc01_cpu_scheduling.png}
 \caption{Giao diện tổng quan OS Simulation Studio trên Avalonia/Linux}
 \label{fig:uc01-cpu}
 \end{figure}
 
+\clearpage\setstretch{1.04}\setlist{itemsep=1pt,topsep=2pt}\setlength{\intextsep}{7pt}
 \section{Minh chứng các chức năng}
-Tám Use Case dưới đây được trình bày thống nhất theo cấu trúc \textit{Thiết lập --
-Thực hiện -- Kết quả}.
 
 % ---------------- UC-01 ----------------
-\addvspace{0.9\baselineskip}
+\addvspace{0.5\baselineskip}
 \noindent\textbf{UC-01 -- Mô phỏng lập lịch CPU}\par\nopagebreak
 \vspace{2pt}
 \noindent Chức năng cho phép theo dõi trực quan quá trình phân phối CPU theo từng bước
@@ -50,7 +49,7 @@ trên danh sách tiến trình đã cấu hình.
 \end{itemize}
 
 % ---------------- UC-02 ----------------
-\addvspace{0.9\baselineskip}
+\addvspace{0.5\baselineskip}
 \noindent\textbf{UC-02 -- So sánh thuật toán lập lịch CPU}\par\nopagebreak
 \vspace{2pt}
 \noindent Chức năng đối chiếu nhiều thuật toán lập lịch trên cùng một tập tiến trình để
@@ -66,13 +65,14 @@ so sánh thứ tự thực thi và các chỉ số thời gian.
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=.96\linewidth]{figures/uc-02-cpu-comparison-kpi.png}
+\resizebox{.94\linewidth}{!}{\clipbox{.16\width{} 0pt .215\width{} .148\height{}}{\includegraphics[width=\linewidth]{figures/uc-02-cpu-comparison-kpi.png}}}
 \caption{Gantt tổng hợp và bảng KPI của sáu thuật toán trong chế độ so sánh CPU (UC-02)}
 \label{fig:uc02-cpu}
 \end{figure}
 
+\clearpage
 % ---------------- UC-03 ----------------
-\addvspace{0.9\baselineskip}
+\addvspace{0.5\baselineskip}
 \noindent\textbf{UC-03 -- Mô phỏng bộ nhớ ảo}\par\nopagebreak
 \vspace{2pt}
 \noindent Chức năng mô phỏng cơ chế dịch địa chỉ, tra cứu TLB, bảng trang và thay thế
@@ -88,13 +88,13 @@ trang theo chuỗi truy cập bộ nhớ.
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=.96\linewidth]{figures/evidence/uc03_virtual_memory.png}
+\resizebox{\linewidth}{!}{\clipbox{.16\width{} 0pt 0\width{} 0pt}{\includegraphics[width=\linewidth]{figures/evidence/uc03_virtual_memory.png}}}
 \caption{Giao diện bộ nhớ ảo tại bước 12/12 (UC-03)}
 \label{fig:uc03-vm}
 \end{figure}
 
 % ---------------- UC-04 ----------------
-\addvspace{0.9\baselineskip}
+\addvspace{0.5\baselineskip}
 \noindent\textbf{UC-04 -- Mô phỏng tích hợp CPU--Memory}\par\nopagebreak
 \vspace{2pt}
 \noindent Chức năng kết hợp lập lịch CPU với quản lý bộ nhớ ảo để quan sát đồng thời
@@ -107,15 +107,16 @@ tiến độ thực thi và lỗi trang phát sinh.
     RAM của bốn tổ hợp CPU--thay trang trên cùng workload (Hình~\ref{fig:uc04-cpumem}).
 \end{itemize}
 
+\clearpage
 \begin{figure}[H]
 \centering
-\includegraphics[width=.96\linewidth]{figures/evidence/uc04_cpu_memory.png}
+\resizebox{\linewidth}{!}{\clipbox{.16\width{} 0pt 0\width{} 0pt}{\includegraphics[width=\linewidth]{figures/evidence/uc04_cpu_memory.png}}}
 \caption{Giao diện tích hợp CPU--Memory tại bước 6/6 (UC-04)}
 \label{fig:uc04-cpumem}
 \end{figure}
 
 % ---------------- UC-05 ----------------
-\addvspace{0.9\baselineskip}
+\addvspace{0.5\baselineskip}
 \noindent\textbf{UC-05 -- Mô phỏng Producer--Consumer}\par\nopagebreak
 \vspace{2pt}
 \noindent Chức năng minh họa sự phối hợp giữa tiến trình sản xuất và tiêu thụ trên một
@@ -129,15 +130,10 @@ bộ đệm hữu hạn dùng chung.
     bảng semaphore/mutex thể hiện trạng thái đồng bộ tương ứng (Hình~\ref{fig:uc05-sync}).
 \end{itemize}
 
-\begin{figure}[H]
-\centering
-\includegraphics[width=.96\linewidth]{figures/evidence/uc05_producer_consumer.png}
-\caption{Giao diện Producer--Consumer sau năm bước (UC-05)}
-\label{fig:uc05-sync}
-\end{figure}
+
 
 % ---------------- UC-06 ----------------
-\addvspace{0.9\baselineskip}
+\addvspace{0.5\baselineskip}
 \noindent\textbf{UC-06 -- Mô phỏng Dining Philosophers}\par\nopagebreak
 \vspace{2pt}
 \noindent Chức năng minh họa tình huống cạnh tranh tài nguyên dùng chung giữa các triết
@@ -149,18 +145,34 @@ gia và đồ thị chờ (\textit{Wait-for Graph}).
     nguyên.
   \item \textbf{Kết quả:} Tại bước 23, đũa 4 do triết gia 4 giữ và hai tác nhân vẫn ở
     trạng thái sẵn sàng, thể hiện diễn biến tranh chấp tài nguyên
-    (Hình~\ref{fig:uc06-dining}).
+    (Hình~\ref{fig:uc06-dining}). Khi các triết gia được điều phối luân phiên ở chế độ
+    \textit{NaiveLeftFirst}, hệ thống dừng tại bước 15 với chu trình chờ khép kín năm nút
+    được tô đỏ trên đồ thị \textit{RAG Live} (Hình~\ref{fig:uc06-deadlock}).
 \end{itemize}
 
+\clearpage
 \begin{figure}[H]
 \centering
-\includegraphics[width=.96\linewidth]{figures/evidence/uc06_dining_philosophers.png}
-\caption{Giao diện Dining Philosophers tại bước 23 (UC-06)}
+\resizebox{\linewidth}{!}{\clipbox{.16\width{} 0pt 0\width{} 0pt}{\includegraphics[width=\linewidth]{figures/evidence/uc05_producer_consumer.png}}}
+\caption{Giao diện Sản xuất -- Tiêu thụ (Producer--Consumer) sau năm bước (UC-05)}
+\label{fig:uc05-sync}
+\end{figure}
+\begin{figure}[H]
+\centering
+\resizebox{\linewidth}{!}{\clipbox{.16\width{} 0pt 0\width{} 0pt}{\includegraphics[width=\linewidth]{figures/evidence/uc06_dining_philosophers.png}}}
+\caption{Giao diện Các triết gia ăn tối (Dining Philosophers) tại bước 23 (UC-06)}
 \label{fig:uc06-dining}
 \end{figure}
+\begin{figure}[H]
+\centering
+\includegraphics[width=.96\linewidth]{figures/evidence/uc06_dining_deadlock_full.png}
+\caption{Trạng thái Deadlock chế độ \textit{NaiveLeftFirst} tại bước 15 (UC-06)}
+\label{fig:uc06-deadlock}
+\end{figure}
 
+\clearpage
 % ---------------- UC-07 ----------------
-\addvspace{0.9\baselineskip}
+\addvspace{0.5\baselineskip}
 \noindent\textbf{UC-07 -- Kiểm tra an toàn Banker}\par\nopagebreak
 \vspace{2pt}
 \noindent Chức năng đánh giá trạng thái an toàn của hệ thống tài nguyên và xác định một
@@ -177,13 +189,13 @@ chuỗi thực thi hợp lệ khi tồn tại.
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=.96\linewidth]{figures/evidence/uc07_banker_safety.png}
+\resizebox{\linewidth}{!}{\clipbox{.16\width{} 0pt 0\width{} 0pt}{\includegraphics[width=\linewidth]{figures/evidence/uc07_banker_safety.png}}}
 \caption{Giao diện kiểm tra an toàn Banker sau năm bước (UC-07)}
 \label{fig:uc07-banker}
 \end{figure}
 
 % ---------------- UC-08 ----------------
-\addvspace{0.9\baselineskip}
+\addvspace{0.5\baselineskip}
 \noindent\textbf{UC-08 -- Kiểm tra Resource Request}\par\nopagebreak
 \vspace{2pt}
 \noindent Chức năng đánh giá một yêu cầu cấp phát tài nguyên bổ sung trên bản sao giả
@@ -198,10 +210,11 @@ chuỗi thực thi hợp lệ khi tồn tại.
     (Hình~\ref{fig:uc08-request}).
 \end{itemize}
 
+\clearpage
 \begin{figure}[H]
 \centering
-\includegraphics[width=.96\linewidth]{figures/evidence/uc08_resource_request.png}
-\caption{Kết quả Granted của Resource Request cho P1 (UC-08)}
+\resizebox{\linewidth}{!}{\clipbox{.16\width{} 0pt 0\width{} 0pt}{\includegraphics[width=\linewidth]{figures/evidence/uc08_resource_request.png}}}
+\caption{Kết quả chấp thuận (Granted) của yêu cầu cấp phát tài nguyên cho P1 (UC-08)}
 \label{fig:uc08-request}
 \end{figure}
 

@@ -1,27 +1,52 @@
 \begin{titlepage}
-  \centering
-  \vspace*{0.8cm}
-  {\Large\bfseries\MakeUppercase{\InstitutionName}\par}
-  \vspace{0.25cm}
-  {\large\bfseries \DepartmentName\par}
-  \vspace{1.0cm}
-  \includegraphics[height=4.8cm]{figures/hust_logo.png}\par
-  \vspace{1.2cm}
-  {\Large BÁO CÁO BÀI TẬP LỚN MÔN HỌC\par}
-  \vspace{0.4cm}
-  {\large \CourseName\par}
-  \vspace{1.4cm}
-  {\huge\bfseries \ProjectName\par}
-  \vspace{0.45cm}
-  {\Large Phần mềm mô phỏng các thuật toán hệ điều hành\par}
-  \vfill
-  \renewcommand{\arraystretch}{1.35}
-  \begin{tabular}{rl}
-    \textbf{Giảng viên hướng dẫn:} & \InstructorName \\
-    \textbf{Nhóm thực hiện:}       & \GroupName \\
-    \textbf{Sinh viên thực hiện:}  & \StudentOne \\
-                                   & \StudentTwo \\
-  \end{tabular}
-  \vfill
-  {\large \ReportYear\par}
+  \thispagestyle{empty}
+  \noindent\begin{tikzpicture}[remember picture,overlay]
+    \begin{scope}[shift={(current page.north west)},x=\paperwidth,y=\paperheight]
+      \fill[ReportRed!48] (0,0)--(.90,0)--(0,-.15)--cycle;
+      \fill[ReportRed!74] (0,0)--(.70,0)--(0,-.143)--cycle;
+      \fill[ReportRed] (0,0)--(.45,0)--(0,-.085)--cycle;
+      \fill[ReportRed!54] (.10,-1)--(1,-.85)--(1,-1)--cycle;
+      \fill[ReportRed!76] (.25,-1)--(1,-.878)--(1,-1)--cycle;
+      \fill[ReportRed] (.54,-1)--(1,-.903)--(1,-1)--cycle;
+    \end{scope}
+  \end{tikzpicture}\par
+  \raggedright
+  \setlength{\parindent}{0pt}
+  \setlength{\leftskip}{0.2cm}
+  \vspace*{2.65cm}
+  \noindent\begin{minipage}[c]{0.11\textwidth}
+    \raggedright
+    \includegraphics[height=1.55cm,keepaspectratio]{figures/logo_dhbk.png}
+  \end{minipage}\hspace{0.12cm}
+  \begin{minipage}[c]{0.40\textwidth}
+    \raggedright
+    {\sffamily\bfseries\fontsize{10.5}{12}\selectfont \MakeUppercase{\InstitutionName}}\par
+    {\sffamily\fontsize{6.8}{8}\selectfont HANOI UNIVERSITY OF SCIENCE AND TECHNOLOGY}
+  \end{minipage}\hspace{0.25cm}
+  \begin{minipage}[c]{0.09\textwidth}
+    \centering
+    \includegraphics[height=1.45cm,keepaspectratio]{figures/logo_fami.png}
+  \end{minipage}\hspace{0.12cm}
+  \begin{minipage}[c]{0.29\textwidth}
+    \raggedright
+    {\sffamily\bfseries\color{ReportRed}\fontsize{10.5}{12}\selectfont \MakeUppercase{\DepartmentName}}\par
+    {\sffamily\fontsize{6.8}{8}\selectfont Faculty of Mathematics and Informatics}
+  \end{minipage}\par
+  \par
+
+  \setlength{\leftskip}{-0.95cm}
+  \vspace{1.8cm}
+  {\sffamily\bfseries\color{ReportRed}\fontsize{39}{46}\selectfont
+   \MakeUppercase{\CourseName}\par}
+  \vspace{0.55cm}
+  {\sffamily\bfseries\color{ReportRed}\fontsize{19}{23}\selectfont \ProjectName\par}
+  {\sffamily\fontsize{14}{18}\selectfont \ProjectTopic\par}
+  \vspace{3cm}
+  \begin{tabular}{@{}ll@{}}
+  \textbf{Giảng viên hướng dẫn} & \InstructorName\\[5pt]
+  \textbf{Nhóm thực hiện} & \GroupName\\
+  \textbf{Sinh viên} & \StudentOne\\
+  & \StudentTwo
+  \end{tabular}\par
+  \vspace{8mm}\ReportYear
 \end{titlepage}

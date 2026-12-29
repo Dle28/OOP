@@ -1,0 +1,35 @@
+\input{figures/activity-nl-styles.tex}
+\begin{tikzpicture}[act/base]
+  % UC-01 Activity Diagram numbered per UC-01 description (steps 1-6, 2a, 3a, 5a, 5b, 6a)
+  \drawswimlanes{13.8}{6.9}{-14.8}{Người dùng}{Hệ thống}
+
+  % Row 1: Start alone
+  \node[act/start] (st)  at (3.45, -1.50) {};
+  % Row 2: Steps 1-3 & 4 (validate)
+  \node[act/box]   (in)  at (3.45, -3.25) {\textbf{1--3.} Mở Lập lịch CPU; chọn thuật\\toán, nhập tiến trình (\textbf{2a}: Preset) \& tạo phiên};
+  \node[act/box]   (val) at (10.35, -3.25) {\textbf{4.} Kiểm tra tính hợp lệ\\của cấu hình đầu vào};
+  % Row 3: Decision & 3a error
+  \node[act/dec]   (d1)  at (10.35, -5.40) {Hợp lệ?};
+  \node[act/box]   (err) at (3.45, -5.40) {\textbf{3a.} Xem thông báo lỗi \& sửa lại\\(giữ nguyên phiên cũ)};
+  % Row 4: Step 4 run
+  \node[act/box]   (run) at (10.35, -7.65) {\textbf{4.} Khởi tạo phiên \& lập lịch CPU\\theo từng nhịp ảo (xử lý I/O, CS)};
+  % Row 5: Steps 5-6 observe
+  \node[act/box]   (shw) at (3.45, -9.65) {\textbf{5--6.} Điều khiển Playback (\textbf{5a}: từng\\bước; \textbf{5b}: giới hạn) \& xem Gantt, KPI};
+  % Row 6: Step 6a export decision
+  \node[act/dec]   (d2)  at (10.35, -11.90) {\textbf{6a.} Xuất?};
+  \node[act/boxs]  (exp) at (3.45, -11.90) {\textbf{6a.} Lưu kết quả CSV / JSON / PNG};
+  % Row 7: End alone
+  \node[act/end]   (en)  at (10.35, -13.85) {};
+
+  \draw[act/flow] (st) -- (in);
+  \draw[act/flow] (in) -- (val);
+  \draw[act/flow] (val) -- (d1);
+  \draw[act/flow] (d1) -- node[act/lbl, above=1.5pt] {Không} (err);
+  \draw[act/flow] (err) -- (in);
+  \draw[act/flow] (d1) -- node[act/lbl, right=2pt] {Có} (run);
+  \draw[act/flow] (run) -- (10.35, -9.65) -- (shw.east);
+  \draw[act/flow] (shw.south) -- (3.45, -10.70) -| (d2.north);
+  \draw[act/flow] (d2) -- node[act/lbl, above=1.5pt] {Có} (exp);
+  \draw[act/flow] (exp.south) |- (en.west);
+  \draw[act/flow] (d2) -- node[act/lbl, right=2pt] {Không} (en);
+\end{tikzpicture}

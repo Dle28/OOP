@@ -1,18 +1,16 @@
 % Editable UML state diagram. State names come from VirtualActorState.
 \begin{tikzpicture}[font=\small,>=Stealth,
-  state/.style={draw=blue!60!black,fill=blue!4,rounded corners=4pt,minimum width=3.2cm,minimum height=1.0cm,align=center},
-  flow/.style={-{Stealth[length=2mm]},line width=.7pt}]
-\node[circle,fill=black,minimum size=4mm,label=left:{bắt đầu}] (init) at (-4,0) {};
-\node[state] (ready) at (0,0) {Ready\\VirtualActorState.Ready};
-\node[state] (blocked) at (7,0) {Blocked\\VirtualActorState.Blocked};
-\node[state] (term) at (0,-3.2) {Terminated\\VirtualActorState.Terminated};
-\draw[flow] (init)--node[above,font=\scriptsize]{NewActor}(ready);
-\draw[flow] (ready.north) -- (0,1.2) -| (blocked.north);
-\node[font=\scriptsize,align=center] at (3.5,1.55) {Acquire unavailable /\\semaphore wait};
-\draw[flow] (blocked.south) -- (7,-1.35) -| (ready.south);
-\node[font=\scriptsize,align=center] at (3.5,-1.75) {Release / Signal wakes actor\\from the resource wait queue};
+  state/.style={draw=blue!60!black,fill=blue!4,rounded corners=4pt,minimum width=3.6cm,minimum height=1.10cm,align=center},
+  flow/.style={-{Stealth[length=2mm]},line width=.72pt}]
+\node[circle,fill=black,minimum size=4.2mm,label=left:{Bắt đầu}] (init) at (-4.6,0) {};
+\node[state] (ready) at (0,0) {\textbf{Sẵn sàng (Ready)}\\{\scriptsize\texttt{VirtualActorState.Ready}}};
+\node[state] (blocked) at (7.4,0) {\textbf{Bị chặn (Blocked)}\\{\scriptsize\texttt{VirtualActorState.Blocked}}};
+\node[state] (term) at (0,-3.35) {\textbf{Kết thúc (Terminated)}\\{\scriptsize\texttt{VirtualActorState.Terminated}}};
+\draw[flow] (init)--node[above=2pt,font=\scriptsize,align=center]{Tạo tác nhân\\(\texttt{NewActor})}(ready);
+\draw[flow] (ready.north) -- (0,1.25) -| (blocked.north);
+\node[font=\scriptsize,align=center,fill=white,inner sep=1.5pt] at (3.7,1.58) {Tài nguyên bận / chờ semaphore};
+\draw[flow] (blocked.south) -- (7.4,-1.40) -| ([xshift=13mm]ready.south);
+\node[font=\scriptsize,align=center,fill=white,inner sep=1.5pt] at (4.35,-1.87) {Giải phóng / đánh thức tác nhân\\từ hàng đợi FIFO của tài nguyên};
 \draw[flow] (ready.south) -- (term.north);
-\node[font=\scriptsize,align=right] at (-1.2,-1.6) {FinishUnit\\work complete};
-% Explanatory notes are stated in the surrounding text so they do not cover
-% the Terminated state or its incoming transition.
+\node[font=\scriptsize,align=right,fill=white,inner sep=1.5pt] at (-1.55,-1.68) {Hoàn tất công việc\\(\texttt{FinishUnit})};
 \end{tikzpicture}

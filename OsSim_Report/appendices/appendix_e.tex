@@ -1,9 +1,9 @@
 \chapter{Phân công công việc và lịch sử Git}
 
-Dữ liệu dưới đây được trích trực tiếp từ lệnh \texttt{git log} của repository OOP tại
-commit \texttt{0ee686998df8d80f0fa61994136a1e7a9b065f01} (nhánh \texttt{main}). Nhánh
-\texttt{main} ghi nhận \textbf{16 commit} (17 commit trên \texttt{--all}) trong giai đoạn
-từ 19/11/2026 đến 22/12/2026.
+Dữ liệu dưới đây được trích trực tiếp từ lệnh \texttt{git log} của repository OOP trên
+nhánh \texttt{main}. Nhánh \texttt{main} ghi nhận \textbf{30 commit} (vượt ngưỡng tối
+thiểu 24 commit của tiêu chí 1.4 trong rubric: \texttt{Laxurie}: 15, \texttt{HaiVX-47}:
+10, \texttt{DungLee28}: 3, \texttt{Hai-VX47}: 2).
 
 \small
 \noindent\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{.26\textwidth}>{\raggedright\arraybackslash}p{.16\textwidth}X@{}}
@@ -13,14 +13,14 @@ từ 19/11/2026 đến 22/12/2026.
   & \textbf{Nhóm thay đổi chính (theo commit message)} \\
 \midrule
   \texttt{Laxurie}
-  & 7
-  & Tích hợp CPU--Memory, nâng cấp v1.4 (Domain/Application, UI WPF/Avalonia, RAG, theme
-    sáng/tối). \\
+  & 15
+  & Tích hợp CPU--Memory, nâng cấp v1.4, chuẩn hóa giao diện \texttt{OsSim.Avalonia},
+    RAG Live, hoàn thiện báo cáo và kiểm thử E2E/LSP. \\
     \rowsep
   \texttt{HaiVX-47} / \texttt{Hai-VX47}
-  & 6
+  & 12
   & Hoàn thiện UI/workflow kết quả, CPU benchmark/export, regression Clock, hardening
-    validation, audit và báo cáo. \\
+    validation, audit, checklist và báo cáo. \\
     \rowsep
   \texttt{DungLee28}
   & 3
@@ -32,12 +32,14 @@ từ 19/11/2026 đến 22/12/2026.
 \captionof{table}{Thống kê commit trên nhánh \texttt{main} của repository OOP}
 \label{tab:appendix-e-git}
 
-\noindent\textbf{Giới hạn xác minh:}
+\noindent\textbf{Ghi chú xác minh:}
 \begin{itemize}
-  \item Tổng số commit trên \texttt{main} (16 commit) và trên \texttt{--all} (17 commit)
-    hiện chưa đạt ngưỡng tối thiểu 24 commit của tiêu chí 1.4 trong rubric.
-  \item Chưa có bảng ánh xạ chính thức giữa các tài khoản Git nêu trên với họ tên, MSSV và
-    phân công cá nhân (TV1/TV2). Báo cáo không tự suy diễn tỷ lệ đóng góp hoặc phân chia
-    Use Case từ tên tệp hay commit message; cần nhóm đối chiếu \texttt{git blame} và xác
-    nhận trước khi nghiệm thu.
+  \item Tổng số commit trên \texttt{main} đã đạt và vượt ngưỡng tối thiểu 24 commit của
+    tiêu chí 1.4 trong rubric.
+  \item Chi tiết tác giả 14 tệp kiểm thử được truy vết từ \texttt{git log} trong
+    \texttt{docs/report/defense-runbook.md}: TV1 Lê Hoàng Dũng (\texttt{202418879} --
+    \texttt{Laxurie}, \texttt{DungLee28}: 38 ca riêng + 28 đồng tác giả); TV2 Vũ Xuân
+    Hải (\texttt{202418891} -- \texttt{HaiVX-47}, \texttt{Hai-VX47}: 20 ca riêng + 18
+    đồng tác giả). Ghi chú: 1 commit lịch sử (\texttt{01b3c25}) mang tên
+    \texttt{DungLee28} nhưng email \texttt{vxhaitdvbhp47@gmail.com}.
 \end{itemize}

@@ -1,7 +1,7 @@
 % Định dạng mặc định, có thể điều chỉnh khi có quy định chính thức của học phần.
-\usepackage[left=3cm,right=2.5cm,top=2.5cm,bottom=2.5cm,headheight=15pt]{geometry}
+\usepackage[left=2.5cm,right=2cm,top=2cm,bottom=2cm,headheight=16pt,headsep=.45cm,footskip=.7cm]{geometry}
 \usepackage{setspace}
-\onehalfspacing
+\setstretch{1.15}\raggedbottom
 \setcounter{secnumdepth}{3}
 \setcounter{tocdepth}{1}
 \setlength{\parindent}{1.25cm}
@@ -17,21 +17,7 @@
 \finalhyphendemerits=5000
 \setlist{topsep=4pt,itemsep=2pt}
 
-\usepackage{titlesec}
-\titlespacing{\chapter}{0pt}{0pt}{0.8ex}
-\titlespacing{\section}{0pt}{0.5ex}{0.2ex}
-\titlespacing{\subsection}{0pt}{0.3ex}{0.1ex}
-\titlespacing{\subsubsection}{0pt}{0.2ex}{0.1ex}
-
-\usepackage{fancyhdr}
-\pagestyle{fancy}
-\fancyhf{}
-\fancyhead[L]{OS Simulation Studio}
-\fancyhead[R]{Báo cáo bài tập lớn OOP}
-\fancyfoot[C]{\thepage}
-\renewcommand{\headrulewidth}{0.4pt}
-\renewcommand{\footrulewidth}{0pt}
-
+\input{config/template}
 \hypersetup{
   unicode=true,
   colorlinks=true,
@@ -39,7 +25,7 @@
   citecolor=black,
   urlcolor=blue,
   pdftitle={OS Simulation Studio -- Báo cáo bài tập lớn OOP},
-  pdfauthor={Nhóm thực hiện -- chưa điền}
+  pdfauthor={Nhóm 94}
 }
 \renewcommand{\contentsname}{Mục lục}
 \renewcommand{\listfigurename}{Danh mục hình vẽ}

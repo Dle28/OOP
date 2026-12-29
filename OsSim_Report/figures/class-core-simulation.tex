@@ -1,27 +1,23 @@
-% Detailed Class Diagram - Group A: Core Simulation & Playback
-\begin{tikzpicture}[
-  x=1cm, y=1cm, font=\scriptsize, >=Stealth,
-  umlbox/.style={
-    rectangle split, rectangle split parts=3,
-    draw=blue!55!black, fill=white, line width=0.65pt, rounded corners=1.5pt,
-    rectangle split part align={center,left,left},
-    text width=5.6cm, inner sep=2.2pt, align=left
-  },
-  intf/.style={umlbox, fill=yellow!10, draw=orange!70!black},
-  rec/.style={umlbox, fill=gray!6, draw=black!65, text width=4.8cm},
-  real/.style={-{Triangle[open,length=2mm,width=1.8mm]}, dashed, line width=0.6pt},
-  assoc/.style={-{Latex[length=1.8mm]}, line width=0.6pt},
-  comp/.style={-{Diamond[fill=black,length=2mm,width=1.6mm]}, line width=0.6pt},
-  dep/.style={-{Triangle[open,length=1.7mm,width=1.5mm]}, dashed, line width=0.55pt}
-]
-% Row 1: ISimulationSession & ISimulationModule
-\node[intf] (isession) at (0, 0) {
-  \textit{\textless\textless interface\textgreater\textgreater}\\
+\input{figures/class-styles.tex}
+\begin{tikzpicture}[uml,y=1.065cm,font=\fontsize{10.65}{12.6}\selectfont,
+ umlbox/.append style={inner ysep=3.6pt},
+ note/.append style={font=\fontsize{10.55}{12.3}\selectfont},
+ conc/.append style={font=\fontsize{10.75}{12}\selectfont,minimum height=.85cm}]
+\node[intf,text width=7.64cm] (imod) at (-4.24,0) {
+\textit{«interface»}\\
+  \textbf{ISimulationModule\textless TIn, TSnap\textgreater}
+  \nodepart{second}
+  \textit{(hợp đồng)}
+  \nodepart{third}
+  + Validate(input : TIn) : ValidationResult\\
+  + CreateSession(input : TIn) : CreationResult
+};
+\node[intf,text width=10.7cm] (isession) at (0,-5.4) {
+\textit{«interface»}\\
   \textbf{ISimulationSession\textless TSnapshot\textgreater}
   \nodepart{second}
   + CurrentSnapshot : TSnapshot\\
-  + StepPosition : int\\
-  + StepCount : int?\\
+  + StepPosition : int\\ + StepCount : int?\\
   + HistoryStepCount : int\\
   + CanStepForward / CanStepBackward : bool
   \nodepart{third}
@@ -30,44 +26,9 @@
   + SeekToStep(stepPosition : int) : StepResult\\
   + Reset() : StepResult
 };
-
-\node[intf, text width=4.9cm] (imod) at (7.8, 0) {
-  \textit{\textless\textless interface\textgreater\textgreater}\\
-  \textbf{ISimulationModule\textless TIn, TSnap\textgreater}
-  \nodepart{second}
-  \textit{(contract)}
-  \nodepart{third}
-  + Validate(input : TIn) : ValidationResult\\
-  + CreateSession(input : TIn) : CreationResult
-};
-
-% Row 2: Concrete Sessions & PlaybackController (generous vertical clearance)
-\node[umlbox, text width=5.1cm] (timeline) at (-3.5, -4.4) {
-  \textbf{TimelineSimulationSession\textless T\textgreater}
-  \nodepart{second}
-  - \_initialSnapshot : T\\
-  - \_frames : IReadOnlyList\textless Frame\textless T\textgreater\textgreater\\
-  - \_cursor : int
-  \nodepart{third}
-  + StepForward() / StepBackward()\\
-  + SeekToStep(int) / Reset()
-};
-
-\node[umlbox, text width=5.6cm] (replay) at (3.2, -4.4) {
-  \textbf{ReplayableSimulationSession\textless T\textgreater}
-  \nodepart{second}
-  - \_initialSnapshot : T\\
-  - \_advance : Func\textless T, Cmd?, Trans\textless T\textgreater\textgreater\\
-  - \_history : List\textless SimulationTransition\textless T\textgreater\textgreater\\
-  - \_cursor : int
-  \nodepart{third}
-  + StepForward(command?) / StepBackward()\\
-  + SeekToStep(int) / Reset()
-};
-
-\node[umlbox, fill=green!5, draw=green!45!black, text width=4.7cm] (playback) at (9.2, -4.4) {
-  \textbf{PlaybackController\textless T\textgreater}\\
-  {\tiny (Wpf / Avalonia Presentation)}
+\node[umlbox,text width=7.64cm] (playback) at (4.24,0) {
+\textbf{PlaybackController\textless T\textgreater}\\
+  {\fontsize{9.7}{11}\selectfont (OsSim.Avalonia Presentation)}
   \nodepart{second}
   - \_session : ISimulationSession\textless T\textgreater?\\
   - \_timer : DispatcherTimer\\
@@ -77,41 +38,46 @@
   + Attach(session, commandFactory?)\\
   + event SnapshotUpdated : Action?
 };
-
-% Row 3: Frame & Transition records
-\node[rec] (frame) at (-3.5, -7.7) {
-  \textit{\textless\textless record\textgreater\textgreater} \textbf{SimulationFrame\textless T\textgreater}
+\node[umlbox,text width=7.64cm] (timeline) at (-4.24,-11) {
+\textbf{TimelineSimulationSession\textless T\textgreater}
+  \nodepart{second}
+  - \_initialSnapshot : T\\
+  - \_frames : IReadOnlyList\textless Frame\textless T\textgreater\kern.4pt\textgreater\\
+  - \_cursor : int
+  \nodepart{third}
+  + StepForward() / StepBackward()\\
+  + SeekToStep(int) / Reset()
+};
+\node[rec,rectangle split parts=2,text width=7.64cm] (frame) at (-4.24,-15.6) {
+\textit{«record»} \textbf{SimulationFrame\textless T\textgreater}
   \nodepart{second}
   + Snapshot : T\\
   + Event : SimulationEvent
-  \nodepart{third}
-  \textit{(immutable)}
 };
-
-\node[rec] (trans) at (3.2, -7.7) {
-  \textit{\textless\textless record\textgreater\textgreater} \textbf{SimulationTransition\textless T\textgreater}
+\node[umlbox,text width=7.64cm] (replay) at (4.24,-11) {
+\textbf{ReplayableSimulationSession\textless T\textgreater}
+  \nodepart{second}
+  - \_initialSnapshot : T\\
+  - \_advance : Func\textless T, Cmd?, Trans\textless T\textgreater\kern.4pt\textgreater\\
+  - \_history : List\textless SimulationTransition\textless T\textgreater\kern.4pt\textgreater\\
+  - \_cursor : int
+  \nodepart{third}
+  + StepForward(command?) / StepBackward()\\
+  + SeekToStep(int) / Reset()
+};
+\node[rec,rectangle split parts=2,text width=7.64cm] (trans) at (4.24,-15.6) {
+\textit{«record»} \textbf{SimulationTransition\textless T\textgreater}
   \nodepart{second}
   + Succeeded : bool\\
   + Snapshot : T\\
   + Event : SimulationEvent?\\
   + Error : SimulationError?
-  \nodepart{third}
-  \textit{(immutable)}
 };
 
-% Realization arrows (cleanly below ISimulationSession, separated from association)
-\draw[real] (timeline.north) -- ++(0,0.65) -| ([xshift=-1.4cm]isession.south);
-\draw[real] (replay.north) -- ++(0,0.65) -| ([xshift=1.4cm]isession.south);
-
-% Frame & Transition relations
-\draw[dep]  (timeline.south) -- (frame.north);
-\draw[comp] (replay.south) -- (trans.north);
-
-% Association PlaybackController -> ISimulationSession.east (clear of realization & imod)
-\draw[assoc] (playback.north) -- (9.2, -2.05) -- (3.85, -2.05) -- (3.85, -0.75) -- ([yshift=-0.75cm]isession.east)
-  node[pos=0.5, above, font=\tiny] {0..1};
-
-% Dependency ISimulationModule -> ISimulationSession
-\draw[dep] (imod.west) -- (isession.east)
-  node[midway, above, font=\tiny] {creates};
+\draw[dep] (imod.south) -- (imod.south |- isession.north) node[midway,right=3pt,note]{tạo phiên};
+\draw[assoc] (playback.south) -- (playback.south |- isession.north) node[midway,right=3pt,note]{0..1};
+\draw[real] (timeline.north) -- (timeline.north |- isession.south);
+\draw[real] (replay.north) -- (replay.north |- isession.south);
+\draw[dep] (timeline.south) -- (frame.north) node[midway,right=3pt,note]{đọc khung};
+\draw[comp] (replay.south) -- (trans.north) node[midway,right=3pt,note]{lưu lịch sử};
 \end{tikzpicture}

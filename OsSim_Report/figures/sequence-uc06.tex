@@ -1,71 +1,75 @@
-% UC-06 UML Sequence Diagram: SynchronizationViewModel (Dining Philosophers) ->
-% SimulationCatalog -> SynchronizationModule -> ReplayableSimulationSession.
+% UC-06 Class-Level Sequence Diagram (no repeated legend; compact X-span ~15.2cm -> scales UP!)
 \input{figures/sequence-styles.tex}
-\begin{tikzpicture}[seq/base]
-  \node[seq/actor] (user)    at (0,0)    {User};
-  \node[seq/obj]   (vm)      at (3.6,0)  {Synchronization\\ViewModel};
-  \node[seq/obj]   (catalog) at (7.2,0)  {Simulation\\Catalog};
-  \node[seq/obj]   (module)  at (10.8,0) {Synchronization\\Module};
-  \node[seq/obj]   (session) at (14.2,0) {Replayable\\Session};
+\begin{tikzpicture}[seq/base,y=1.65cm,seq/obj/.append style={minimum height=1.75cm}]
+  \node[seq/view]     (view)    at (0.0,0)  {Synchronization\\View};
+  \node[seq/boundary] (vm)      at (3.2,0)  {Synchronization\\ViewModel};
+  \node[seq/control]  (catalog) at (6.4,0)  {Simulation\\Catalog};
+  \node[seq/control]  (module)  at (9.7,0)  {Synchronization\\Module};
+  \node[seq/entity]   (session) at (13.6,0) {ReplayableSimulation\\Session\textless T\textgreater};
 
-  \foreach \x in {0,3.6,7.2,10.8,14.2} {
-    \draw[seq/life] (\x,-0.45) -- (\x,-9.35);
+  \foreach \x in {0.0,3.2,6.4,9.7,13.6} {
+    \draw[seq/life] (\x,-0.55) -- (\x,-11.65);
   }
 
-  \seqact{3.6}{-1.05}{-8.75}
-  \seqact{7.2}{-1.65}{-5.20}
-  \seqact{10.8}{-2.25}{-4.70}
-  \seqact{14.2}{-6.05}{-8.15}
-  \seqactnested{14.2}{-6.45}{-7.05}
+  \seqact{0.0}{-1.05}{-11.18}
+  \seqact{3.2}{-1.24}{-10.92}
+  \seqact{6.4}{-1.95}{-6.98}
+  \seqact{9.7}{-2.66}{-6.42}
+  \seqactnested{9.7}{-2.98}{-3.50}
+  \seqact{13.6}{-7.82}{-10.48}
+  \seqactnested{13.6}{-8.22}{-8.78}
 
-  \draw[seq/msg] (0,-1.05) -- (3.48,-1.05)
-    node[midway,above=1.5pt,seq/lbl] {Dining Philosophers mode};
+  \draw[seq/msg] (0.13,-1.28) -- (3.07,-1.28)
+    node[midway,above=2pt,seq/lbltiny] {1. StartDining};
 
-  \draw[seq/msg] (3.72,-1.65) -- (7.08,-1.65)
-    node[midway,above=1.5pt,seq/lbl] {CreateSynchronizationSession(input)};
+  \draw[seq/msg] (3.33,-1.98) -- (6.27,-1.98)
+    node[midway,above=2pt,seq/lbltiny] {\resizebox{2.69cm}{!}{2. CreateSyncSession}};
 
-  \draw[seq/msg] (7.32,-2.25) -- (10.68,-2.25)
-    node[midway,above=1.5pt,seq/lbl] {CreateSession(input)};
+  \draw[seq/msg] (6.53,-2.68) -- (9.57,-2.68)
+    node[midway,above=2pt,seq/lbltiny] {3. CreateSession};
 
-  \draw[seq/frag] (9.95,-2.60) rectangle (14.95,-4.35);
-  \node[seq/fragtag,font=\tiny\bfseries] at (9.95,-2.60) {alt};
-  \node[seq/guard] at (10.55,-2.79) {[NaiveLeftFirst]};
-  \node[anchor=west,font=\tiny] at (10.95,-3.18) {init left-then-right fork order};
-  \draw[seq/fragsep] (9.95,-3.48) -- (14.95,-3.48);
-  \node[seq/guard] at (10.08,-3.68) {else [ResourceOrdering]};
-  \node[anchor=west,font=\tiny] at (10.95,-4.06) {init lowest-index fork first};
+  \draw[seq/msg] (9.91,-3.04) -- (10.48,-3.04) -- (10.48,-3.42) -- (9.91,-3.42);
+  \node[anchor=west,font=\fontsize{9.7}{10.7}\selectfont,fill=white,inner sep=1.2pt] at (10.56,-3.23) {4. Validate(in)};
 
-  \draw[seq/ret] (10.68,-4.70) -- (7.32,-4.70)
-    node[midway,above=1.2pt,seq/lbltiny] {ReplayableSimulationSession};
-  \draw[seq/ret] (7.08,-5.20) -- (3.72,-5.20)
-    node[midway,above=1.5pt,seq/lbl] {SimulationCreationResult};
+  \draw[seq/frag] (5.55,-3.76) rectangle (12.92,-6.72);
+  \node[seq/fragtag] at (5.55,-3.76) {alt};
+  \node[seq/guard] at (6.75,-4.00) {[input invalid]};
+  \draw[seq/ret] (9.57,-4.46) -- (6.53,-4.46)
+    node[midway,above=1.5pt,seq/lbltiny] {5a. SimulationError};
 
-  \draw[seq/frag] (3.15,-5.55) rectangle (16.45,-8.30);
-  \node[seq/fragtag] at (3.15,-5.55) {loop};
-  \node[seq/guard] at (4.10,-5.75) {[while CanStepForward]};
-  \draw[seq/msg] (3.72,-6.10) -- (14.08,-6.10)
-    node[midway,above=1.2pt,seq/lbltiny] {StepForward(actorId)};
-  \draw[seq/msg] (14.32,-6.45) -- (14.85,-6.45) -- (14.85,-6.78) -- (14.40,-6.78);
-  \node[anchor=west,font=\tiny,align=left,fill=white,inner sep=1pt] at (14.92,-6.62)
-    {update Wait-for\\Graph \& forks};
+  \draw[seq/fragsep] (5.55,-4.72) -- (12.92,-4.72);
+  \node[seq/guard] at (6.75,-4.94) {[NaiveLeftFirst]};
+  \node[anchor=west,font=\fontsize{9.7}{10.7}\selectfont,fill=white,inner sep=1pt] at (9.95,-5.26) {đũa trái trước};
 
-  \draw[seq/frag] (3.35,-7.15) rectangle (14.85,-8.15);
-  \node[seq/fragtag,font=\tiny\bfseries] at (3.35,-7.15) {alt};
-  \node[seq/guard] at (3.95,-7.33) {[all Terminated]};
-  \draw[seq/ret] (14.08,-7.52) -- (3.72,-7.52)
-    node[midway,above=0.9pt,seq/lbltiny] {completed snapshot};
-  \draw[seq/fragsep] (3.35,-7.66) -- (14.85,-7.66);
-  \node[seq/guard] at (3.50,-7.83) {else [no Ready actor]};
-  \draw[seq/ret] (14.08,-8.02) -- (3.72,-8.02)
-    node[midway,above=0.9pt,seq/lbltiny] {IsDeadlocked = true};
+  \draw[seq/fragsep] (5.55,-5.52) -- (12.92,-5.52);
+  \node[seq/guard] at (6.75,-5.74) {[ResourceOrdering]};
+  \node[anchor=west,font=\fontsize{9.7}{10.7}\selectfont,fill=white,inner sep=1pt] at (9.95,-6.04) {đũa chỉ số nhỏ};
 
-  \draw[seq/ret] (3.48,-8.75) -- (0,-8.75)
-    node[midway,above=1.5pt,seq/lbl] {display philosophers, forks \& RAG};
+  \draw[seq/ret] (9.57,-6.48) -- (6.53,-6.48)
+    node[midway,above=1.5pt,seq/lbltiny] {5b. session};
 
-  \draw[seq/msg] (2.4,-9.75) -- (3.1,-9.75);
-  \node[anchor=west,font=\tiny] at (3.15,-9.75) {Synchronous call};
-  \draw[seq/ret] (6.0,-9.75) -- (6.7,-9.75);
-  \node[anchor=west,font=\tiny] at (6.75,-9.75) {Return message};
-  \filldraw[seq/act] (9.6,-9.85) rectangle (9.8,-9.65);
-  \node[anchor=west,font=\tiny] at (9.88,-9.75) {Activation bar};
+  \draw[seq/ret] (6.27,-7.00) -- (3.33,-7.00)
+    node[midway,above=2pt,seq/lbltiny] {6. CreationResult};
+
+  \draw[seq/frag] (2.15,-7.40) rectangle (15.55,-10.65);
+  \node[seq/fragtag] at (2.15,-7.40) {loop};
+  \node[seq/guard] at (3.72,-7.64) {[khi CanStepForward]};
+  \draw[seq/msg] (3.33,-7.98) -- (13.47,-7.98)
+    node[pos=.67,above=1.6pt,seq/lbl] {7. StepForward(actorId)};
+  \draw[seq/msg] (13.81,-8.30) -- (14.28,-8.30) -- (14.28,-8.68) -- (13.81,-8.68);
+  \node[anchor=west,font=\fontsize{9.7}{10.7}\selectfont,align=left,fill=white,inner sep=1pt] at (14.35,-8.49)
+    {RAG \&\\đũa};
+
+  \draw[seq/frag] (2.33,-8.90) rectangle (14.20,-10.48);
+  \node[seq/fragtag] at (2.33,-8.90) {alt};
+  \node[seq/guard] at (3.88,-9.12) {[tất cả Terminated]};
+  \draw[seq/ret] (13.47,-9.52) -- (3.33,-9.52)
+    node[midway,above=1.5pt,seq/lbltiny] {8a. snapshot hoàn tất};
+  \draw[seq/fragsep] (2.33,-9.72) -- (14.20,-9.72);
+  \node[seq/guard] at (3.88,-9.94) {else [không còn Ready]};
+  \draw[seq/ret] (13.47,-10.32) -- (3.33,-10.32)
+    node[midway,above=1.5pt,seq/lbltiny] {8b. IsDeadlocked = true};
+
+  \draw[seq/ret] (3.07,-11.08) -- (0.13,-11.08)
+    node[midway,above=2pt,seq/lbltiny] {9. vẽ RAG};
 \end{tikzpicture}

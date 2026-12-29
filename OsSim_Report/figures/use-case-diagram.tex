@@ -1,37 +1,129 @@
-\documentclass[tikz,border=5pt]{standalone}
+\documentclass[tikz,border=8pt]{standalone}
 \usepackage{fontspec}
 \setmainfont{TeX Gyre Heros}
 \usepackage{tikz}
-\usetikzlibrary{shapes.geometric}
+\usetikzlibrary{shapes.geometric,arrows.meta,positioning,fit,calc}
+\pgfdeclarelayer{background}
+\pgfsetlayers{background,main}
 \begin{document}
 \begin{tikzpicture}[
-  font=\small,
-  actor/.style={draw, line width=.7pt},
-  usecase/.style={ellipse, draw=black!70, fill=blue!3, line width=.7pt,
-                  minimum width=9.4cm, minimum height=.72cm, align=center},
-  boundary/.style={draw=black!65, rounded corners=2pt, line width=.8pt}
+  font=\footnotesize,
+  actor/.style={draw=black!85, line width=.85pt},
+  usecase/.style={
+    ellipse, draw=blue!55!black, fill=blue!5, line width=.8pt,
+    minimum width=5.6cm, minimum height=0.88cm, align=center, inner sep=1.5pt
+  },
+  supportuc/.style={
+    ellipse, draw=teal!60!black, fill=teal!8, line width=.8pt,
+    minimum width=3.9cm, minimum height=0.88cm, align=center, inner sep=1.5pt
+  },
+  groupbox/.style={
+    draw=black!40, dashed, rounded corners=4pt, fill=black!2,
+    line width=.65pt
+  },
+  supgroupbox/.style={
+    draw=teal!50, dashed, rounded corners=4pt, fill=teal!3,
+    line width=.65pt
+  },
+  grouplabel/.style={
+    font=\scriptsize\bfseries, text=black!70, anchor=north west, inner sep=2pt
+  },
+  boundary/.style={
+    draw=black!75, rounded corners=3pt, line width=.95pt
+  },
+  assoc/.style={draw=black!70, line width=.7pt},
+  rel/.style={
+    draw=teal!65!black, dashed, line width=.72pt,
+    -{Stealth[open,length=5.5pt,width=4.2pt]}
+  },
+  rellabel/.style={
+    font=\tiny\itshape\bfseries, text=teal!55!black, fill=white, inner sep=1.2pt
+  }
 ]
-% UML system boundary with breathing room around every use-case oval
-\draw[boundary] (2.2,-.48) rectangle (14.4,8.15);
-\node[anchor=north west, fill=white, inner sep=2pt, font=\bfseries] at (2.38,8.15) {OS Simulation Studio};
-% Primary external actor
-\draw[actor] (.85,4.0) circle (.22);
-\draw[actor] (.85,3.78) -- (.85,3.1);
-\draw[actor] (.45,3.55) -- (1.25,3.55);
-\draw[actor] (.85,3.1) -- (.48,2.55);
-\draw[actor] (.85,3.1) -- (1.22,2.55);
-\node[align=center, font=\small] at (.85,2.24) {Người dùng};
-% Each association connects the actor directly to one use case.
-\foreach \y in {7.45,6.42,5.39,4.36,3.33,2.30,1.27,.24} {
-  \draw[line width=.65pt] (1.28,3.55) -- (3.7,\y);
+
+% Left column: 8 primary Use Cases (all centered at x = 6.0)
+\node[usecase] (uc01) at (6.0, 10.65) {\textbf{UC-01}\\Mô phỏng lập lịch CPU};
+\node[usecase] (uc02) at (6.0,  9.40) {\textbf{UC-02}\\So sánh thuật toán lập lịch CPU};
+
+\node[usecase] (uc03) at (6.0,  7.45) {\textbf{UC-03}\\Mô phỏng quản lý bộ nhớ ảo};
+
+\node[usecase] (uc04) at (6.0,  5.55) {\textbf{UC-04}\\Mô phỏng tích hợp CPU--Memory};
+
+\node[usecase] (uc05) at (6.0,  3.60) {\textbf{UC-05}\\Mô phỏng Producer--Consumer};
+\node[usecase] (uc06) at (6.0,  2.35) {\textbf{UC-06}\\Mô phỏng Dining Philosophers};
+
+\node[usecase] (uc07) at (6.0,  0.40) {\textbf{UC-07}\\Kiểm tra trạng thái an toàn (Banker)};
+\node[usecase] (uc08) at (6.0, -0.85) {\textbf{UC-08}\\Kiểm tra yêu cầu cấp phát tài nguyên};
+
+% Right column: 3 shared supporting Use Cases (centered at x = 13.55)
+\node[supportuc] (supCfg)  at (13.55, 8.70) {Thiết lập tham số\\\& nạp Preset / JSON};
+\node[supportuc] (supPlay) at (13.55, 4.90) {Điều khiển Playback\\(Phát / Tua / Từng bước)};
+\node[supportuc] (supExp)  at (13.55, 1.10) {Xuất kết quả mô phỏng\\(CSV / JSON / PNG)};
+
+% Background subsystem boxes (uniform left/right margins, guaranteed behind ovals)
+\begin{pgfonlayer}{background}
+  \draw[groupbox] (2.25, 8.78) rectangle (9.75, 11.62);
+  \node[grouplabel] at (2.40, 11.55) {Phân hệ Lập lịch CPU};
+
+  \draw[groupbox] (2.25, 6.82) rectangle (9.75, 8.42);
+  \node[grouplabel] at (2.40, 8.35) {Phân hệ Bộ nhớ ảo};
+
+  \draw[groupbox] (2.25, 4.92) rectangle (9.75, 6.52);
+  \node[grouplabel] at (2.40, 6.45) {Phân hệ Tích hợp CPU--Memory};
+
+  \draw[groupbox] (2.25, 1.72) rectangle (9.75, 4.56);
+  \node[grouplabel] at (2.40, 4.49) {Phân hệ Đồng bộ tiến trình};
+
+  \draw[groupbox] (2.25, -1.48) rectangle (9.75, 1.36);
+  \node[grouplabel] at (2.40, 1.29) {Phân hệ Cấp phát tài nguyên (Banker)};
+
+  \draw[supgroupbox] (11.10, -0.10) rectangle (16.00, 9.95);
+  \node[grouplabel, text=teal!60!black] at (11.24, 9.88) {Chức năng hỗ trợ dùng chung};
+
+  % Clean outer system boundary (no "OS Simulation Studio" title)
+  \draw[boundary] (1.92, -2.10) rectangle (16.32, 11.98);
+\end{pgfonlayer}
+
+% Primary Actor: Người dùng (positioned with clear separation from lines)
+\draw[actor] (0.55, 5.55) circle (0.24);
+\draw[actor] (0.55, 5.31) -- (0.55, 4.52);
+\draw[actor] (0.13, 5.05) -- (0.97, 5.05);
+\draw[actor] (0.55, 4.52) -- (0.17, 3.86);
+\draw[actor] (0.55, 4.52) -- (0.93, 3.86);
+\node[align=center, font=\small\bfseries, fill=white, inner sep=1.5pt] at (0.55, 3.35) {Người dùng};
+\coordinate (actorAnchor) at (1.05, 4.90);
+
+% Direct associations: Actor -> 8 primary Use Cases
+\foreach \uc in {uc01,uc02,uc03,uc04,uc05,uc06,uc07,uc08} {
+  \draw[assoc] (actorAnchor) -- (\uc.west);
 }
-\node[usecase] at (8.4,7.45) {UC-01\quad Mô phỏng lập lịch CPU};
-\node[usecase] at (8.4,6.42) {UC-02\quad So sánh thuật toán lập lịch CPU};
-\node[usecase] at (8.4,5.39) {UC-03\quad Mô phỏng quản lý bộ nhớ ảo};
-\node[usecase] at (8.4,4.36) {UC-04\quad Mô phỏng tích hợp CPU--Memory};
-\node[usecase] at (8.4,3.33) {UC-05\quad Mô phỏng Producer--Consumer};
-\node[usecase] at (8.4,2.30) {UC-06\quad Mô phỏng Dining Philosophers};
-\node[usecase] at (8.4,1.27) {UC-07\quad Kiểm tra trạng thái an toàn bằng Banker};
-\node[usecase] at (8.4,.24) {UC-08\quad Kiểm tra yêu cầu cấp phát tài nguyên};
+
+% Dashed UML relationships in the clean central corridor (x = 9.95 .. 11.00)
+% <<include>>: UC-01, UC-02, UC-03 -> Thiết lập tham số & Preset / JSON
+\coordinate (busInc) at (10.15, 8.70);
+\draw[assoc, dashed, teal!65!black] (uc01.east) -- (10.15, 10.65) -- (busInc);
+\draw[assoc, dashed, teal!65!black] (uc02.east) -- (10.15,  9.40) -- (busInc);
+\draw[assoc, dashed, teal!65!black] (uc03.east) -- (10.15,  7.45) -- (busInc);
+\draw[rel] (busInc) -- node[rellabel, above] {«include»} (supCfg.west);
+
+% <<extend>>: Điều khiển Playback -> UC-04..UC-07
+\coordinate (busPlay) at (10.48, 4.90);
+\draw[assoc, dashed, teal!65!black] (supPlay.west) -- node[rellabel, above] {«extend»} (busPlay);
+\draw[rel] (busPlay) |- (uc04.east);
+\draw[rel] (busPlay) |- (uc05.east);
+\draw[rel] (busPlay) |- (uc06.east);
+\draw[rel] (busPlay) |- (uc07.east);
+
+% <<extend>>: Xuất kết quả -> UC-07, UC-08
+\coordinate (busExp) at (10.05, 1.10);
+\draw[assoc, dashed, teal!65!black] (supExp.west) -- node[rellabel, above] {«extend»} (busExp);
+\draw[rel] (busExp) |- (uc08.east);
+\draw[rel] (busExp) |- (uc07.east);
+
+% Compact legend inside bottom of boundary
+\draw[assoc] (2.40, -1.80) -- (3.05, -1.80);
+\node[anchor=west, font=\scriptsize] at (3.12, -1.80) {Tương tác trực tiếp của tác nhân};
+\draw[rel] (7.80, -1.80) -- (8.45, -1.80);
+\node[anchor=west, font=\scriptsize] at (8.52, -1.80) {Quan hệ \textit{«include»} (bắt buộc) / \textit{«extend»} (tùy chọn)};
 \end{tikzpicture}
 \end{document}

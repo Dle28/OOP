@@ -1,0 +1,44 @@
+\input{figures/activity-nl-styles.tex}
+\begin{tikzpicture}[act/base]
+  % UC-08 Activity Diagram numbered per UC-08 description (steps 1-5, 1a, 4a, 4b, 4c, 5a)
+  \drawswimlanes{14.8}{4.9}{-16.8}{Người dùng}{Hệ thống}
+
+  % Row 1: Start alone
+  \node[act/start] (st) at (2.45, -1.45) {};
+  % Row 2: Steps 1-3 & 4a InvalidInput
+  \node[act/boxs]  (in) at (2.45, -3.15) {\textbf{1--3.} Dùng Banker (\textbf{1a}); chọn\\PID \& nhập vector Request};
+  \node[act/dec]   (d1) at (7.65, -3.15) {\textbf{4.} Req $\le$ Need?};
+  \node[act/boxs, text width=3.20cm] (e1) at (12.25, -3.15) {\textbf{4a.} InvalidInput\\(vượt nhu cầu tối đa Need)};
+  % Row 3: Step 4b WaitForResources
+  \node[act/dec]   (d2) at (7.65, -5.25) {\textbf{4.} Req $\le$ Avail.?};
+  \node[act/boxs, text width=3.20cm] (e2) at (12.25, -5.25) {\textbf{4b.} WaitForResources\\(chưa đủ tài nguyên Available)};
+  % Row 4: Clone state
+  \node[act/boxs]  (cp) at (7.65, -7.30) {\textbf{4.} Tạo bản sao trạng thái \&\\giả lập cấp phát tạm thời};
+  % Row 5: Safety check on clone
+  \node[act/boxs]  (sf) at (7.65, -9.10) {\textbf{4.} Chạy kiểm tra an toàn Banker\\trên bản sao (giữ nguyên gốc)};
+  % Row 6: Safe decision & Granted
+  \node[act/dec]   (d3) at (7.65, -10.90) {An toàn?};
+  \node[act/boxs, text width=3.20cm] (ok) at (12.25, -10.90) {\textbf{5.} Granted: chấp thuận \& gợi\\ý chuỗi an toàn giả định};
+  % Row 7: Step 4c WouldBeUnsafe
+  \node[act/boxs, text width=3.20cm] (rj) at (12.25, -12.65) {\textbf{4c.} WouldBeUnsafe (từ chối\\để tránh nguy cơ bế tắc)};
+  % Row 8: Step 5 read & 5a retry
+  \node[act/boxs]  (vw) at (2.45, -14.30) {\textbf{5.} Đọc kết quả; chỉnh Request\\kiểm tra lại (\textbf{5a}) hoặc xuất};
+  % Row 9: End alone
+  \node[act/end]   (en) at (2.45, -15.95) {};
+
+  \draw[act/flow] (st) -- (in);
+  \draw[act/flow] (in) -- (d1);
+  \draw[act/flow] (d1) -- node[act/lbl, above=1.5pt] {Không} (e1);
+  \draw[act/flow] (d1) -- node[act/lbl, right=2pt] {Có} (d2);
+  \draw[act/flow] (d2) -- node[act/lbl, above=1.5pt] {Không} (e2);
+  \draw[act/flow] (d2) -- node[act/lbl, right=2pt] {Có} (cp);
+  \draw[act/flow] (cp) -- (sf);
+  \draw[act/flow] (sf) -- (d3);
+  \draw[act/flow] (d3) -- node[act/lbl, above=1.5pt] {Có} (ok);
+  \draw[act/flow] (d3.south) |- node[act/lbl, pos=0.70, above=1.5pt] {Không} (rj.west);
+  \draw[act/flow] (e1.east) -- (14.35, -3.15) |- (vw.east);
+  \draw[act/line] (e2.east) -- (14.35, -5.25);
+  \draw[act/line] (ok.east) -- (14.35, -10.90);
+  \draw[act/line] (rj.east) -- (14.35, -12.65);
+  \draw[act/flow] (vw) -- (en);
+\end{tikzpicture}

@@ -1,0 +1,69 @@
+\definecolor{ReportRed}{HTML}{CB102B}
+\definecolor{ReportGray}{HTML}{4A4A4A}
+\definecolor{TableHead}{HTML}{F5E8EA}
+\definecolor{DiagramBlue}{HTML}{244A72}
+\definecolor{DiagramFill}{HTML}{EDF2F8}
+\definecolor{DiagramGreen}{HTML}{ECF4EF}
+\definecolor{DiagramAmber}{HTML}{FDF2E3}
+\usepackage{titlesec}
+\newcommand{\ReportRibbon}[1]{%
+  \tikz[baseline=(title.base)]{%
+    \node[inner xsep=12pt,inner ysep=6pt,font=\bfseries\fontsize{16}{19}\selectfont,text=white] (title) {#1};
+    \begin{pgfonlayer}{background}
+    \fill[ReportRed] ([xshift=-9pt]title.north west) -- (title.north east)
+      -- ([xshift=12pt]title.east) -- (title.south east)
+      -- ([xshift=-9pt]title.south west) -- (title.west) -- cycle;
+    \end{pgfonlayer}%
+  }% 
+}
+\newcommand{\ReportChapterNumber}{%
+  \tikz[baseline=(number.base)]{%
+    \node[font=\bfseries\fontsize{16}{19}\selectfont,text=white,inner sep=0pt] (number) {\thechapter};
+    \begin{pgfonlayer}{background}
+    \fill[ReportRed] (-21pt,0) -- (0,15pt) -- (21pt,0) -- (0,-15pt) -- cycle;
+    \end{pgfonlayer}%
+  }%
+}
+\titleformat{\chapter}[hang]{\normalfont}{\ReportChapterNumber}{-1pt}{\ReportRibbon}
+\titleformat{name=\chapter,numberless}[hang]{\normalfont}{}{0pt}{\ReportRibbon}
+\titlespacing*{\chapter}{0pt}{-5pt}{16pt}
+\titleformat{\section}{\normalfont\bfseries\fontsize{14}{17}\selectfont\color{ReportRed}}{\thesection}{0.75em}{}
+\titleformat{\subsection}{\normalfont\bfseries\fontsize{12.5}{15}\selectfont\color{ReportRed}}{\thesubsection}{0.75em}{}
+\titleformat{\subsubsection}{\normalfont\bfseries\fontsize{11}{14}\selectfont\color{black}}{\thesubsubsection}{0.75em}{}
+\titlespacing*{\section}{0pt}{1.75ex plus 0.3ex}{0.65ex}
+\titlespacing*{\subsection}{0pt}{1.55ex plus 0.25ex}{0.55ex}
+\titlespacing*{\subsubsection}{0pt}{1.5ex plus 0.25ex}{0.5ex}
+
+\makeatletter
+\long\def\@makecaption#1#2{%
+  \vskip 6pt\begingroup\small\centering\textbf{#1:} #2\par\endgroup\vskip 3pt}
+\makeatother
+\usepackage{fancyhdr}
+\newcommand{\ReportRunningFont}{\normalfont\small\color{ReportGray}}
+\newcommand{\ReportPageStyle}{%
+  \fancyhf{}
+  \fancyhead[L]{\ReportRunningFont\ReportShort}
+  \fancyhead[R]{\ReportRunningFont\nouppercase{\ReportMark}}
+  \fancyfoot[L]{\ReportRunningFont\ProjectName}
+  \fancyfoot[R]{\ReportRunningFont Trang \thepage}
+  \renewcommand{\headrulewidth}{0.4pt}
+  \renewcommand{\footrulewidth}{0.4pt}}
+\pagestyle{fancy}\ReportPageStyle
+\fancypagestyle{plain}{\ReportPageStyle}
+\newcommand{\ReportMark}{\leftmark}
+\renewcommand{\chaptermark}[1]{\gdef\ReportMark{\csname @chapapp\endcsname~\thechapter. #1}}
+
+% Wide figures keep their original proportions and a horizontal page number.
+\makeatletter\newcommand{\captionsetupwide}{\def\@captype{figure}}\makeatother
+\newsavebox{\diagramBox}
+\newenvironment{wideplate}{%
+  \begin{landscape}\thispagestyle{empty}\vspace*{\fill}
+  \noindent\begin{minipage}{\linewidth}\centering\captionsetupwide%
+}{\end{minipage}\par\vfill
+  \noindent{\ReportRunningFont\ProjectName\hfill Trang \thepage}\par
+  \end{landscape}}
+\newcommand{\widegraphic}[1]{%
+  \sbox{\diagramBox}{\resizebox{.99\linewidth}{!}{\input{#1}}}%
+  \ifdim\ht\diagramBox>14.15cm
+    \resizebox{!}{14.15cm}{\usebox{\diagramBox}}%
+  \else\usebox{\diagramBox}\fi\par}

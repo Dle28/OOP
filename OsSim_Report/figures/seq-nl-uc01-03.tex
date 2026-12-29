@@ -1,0 +1,36 @@
+\input{figures/sequence-styles.tex}
+\begin{tikzpicture}[seq/base]
+  % Analysis Sequence Diagram: UC-01, UC-02 & UC-03 (compact X-span ~14.2cm -> scales UP cleanly)
+  \seqactor{0.0}{Người dùng}
+  \node[seq/boundary] (g) at (4.1, 0)  {«boundary»\\Giao diện mô phỏng};
+  \node[seq/control]  (p) at (8.5, 0)  {«control»\\Bộ xử lý mô phỏng};
+  \node[seq/entity]   (s) at (12.9, 0) {«entity»\\Phiên \& Kết quả};
+
+  \draw[seq/life] (0.0, -0.72) -- (0.0, -10.55);
+  \draw[seq/life] (g.south)    -- (4.1, -10.55);
+  \draw[seq/life] (p.south)    -- (8.5, -10.55);
+  \draw[seq/life] (s.south)    -- (12.9, -10.55);
+
+  \seqact{4.1}{-1.08}{-10.15}
+  \seqact{8.5}{-1.92}{-6.62}
+  \seqact{12.9}{-5.32}{-9.35}
+
+  \draw[seq/msg] (0.0, -1.25) -- node[seq/lbl, above=2pt] {1. Nhập dữ liệu / chọn mẫu} (3.97, -1.25);
+  \draw[seq/msg] (4.23, -2.02) -- node[seq/lbl, above=2pt] {2. Yêu cầu tạo phiên} (8.37, -2.02);
+
+  \draw[seq/frag] (-0.50, -2.50) rectangle (13.85, -6.92);
+  \node[seq/fragtag] at (-0.50, -2.50) {alt};
+  \node[seq/guard] at (0.60, -2.76) {[Dữ liệu không hợp lệ]};
+  \draw[seq/ret] (8.37, -3.48) -- node[seq/lbl, above=2pt] {3a. Lỗi có kiểu, giữ phiên cũ} (4.23, -3.48);
+  \draw[seq/ret] (3.97, -4.22) -- node[seq/lbl, above=2pt] {4a. Hiển thị thông báo lỗi} (0.0, -4.22);
+
+  \draw[seq/fragsep] (-0.50, -4.62) -- (13.85, -4.62);
+  \node[seq/guard] at (0.60, -4.88) {[Dữ liệu hợp lệ]};
+  \draw[seq/msg] (8.63, -5.62) -- node[seq/lbl, above=2pt] {3b. Chạy 1 hoặc 6 thuật toán} (12.77, -5.62);
+  \draw[seq/ret] (8.37, -6.42) -- node[seq/lbl, above=2pt] {4b. Trả phiên sẵn sàng} (4.23, -6.42);
+
+  \draw[seq/msg] (0.0, -7.65) -- node[seq/lbl, above=2pt] {5. Phát, tiến, lùi, tua, xuất} (3.97, -7.65);
+  \draw[seq/msg] (4.23, -8.42) -- node[seq/lbl, above=2pt] {6. Lấy trạng thái tại bước chọn} (12.77, -8.42);
+  \draw[seq/ret] (12.77, -9.20) -- node[seq/lbl, above=2pt] {7. Trả Gantt / KPI / TLB / RAM} (4.23, -9.20);
+  \draw[seq/ret] (3.97, -10.00) -- node[seq/lbl, above=2pt] {8. Cập nhật trực quan} (0.0, -10.00);
+\end{tikzpicture}

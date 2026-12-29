@@ -1,0 +1,34 @@
+\chapter*{Lời mở đầu}\gdef\ReportMark{Lời mở đầu}
+\addcontentsline{toc}{chapter}{Lời mở đầu}
+
+{\small\setstretch{1.06}
+\noindent Hệ điều hành là một trong những môn học nền tảng quan trọng của ngành Khoa học Máy tính và Toán -- Tin. Tuy nhiên, các cơ chế điều phối cốt lõi như lập lịch CPU, quản lý bộ nhớ ảo, đồng bộ hóa tiến trình hay tránh bế tắc (Banker) thường có nhiều trạng thái chuyển đổi liên tục theo từng sự kiện. Việc chỉ tiếp cận qua lý thuyết tĩnh hoặc hình vẽ minh họa rời rạc khiến người học khó hình dung đầy đủ diễn biến thực thi, cũng như mối liên hệ nhân -- quả giữa các phân hệ khi thay đổi tham số.
+
+Trong khuôn khổ bài tập lớn học phần \textbf{Lập trình hướng đối tượng (MI4090)}, nhóm thực hiện đề tài \textbf{``OS Simulation Studio -- Phần mềm mô phỏng các thuật toán hệ điều hành''} trên nền tảng Avalonia UI. Ứng dụng áp dụng kiến trúc phân tầng và các nguyên lý OOP để mô phỏng năm phân hệ với tám Use Case (\texttt{UC-01}--\texttt{UC-08}): lập lịch CPU, bộ nhớ ảo, tích hợp CPU--Memory, đồng bộ tiến trình và thuật toán Banker.
+
+Báo cáo được tổ chức thành sáu chương nội dung chính cùng phần Tài liệu tham khảo và hai phụ lục:
+\begin{itemize}\setlength{\itemsep}{1.5pt}\setlength{\topsep}{3pt}
+  \item \textbf{Chương 1 -- Khảo sát và xác định bài toán:} trình bày bối cảnh, phân tích bài toán theo 4W+1H, khảo sát kèm minh chứng bốn công cụ hiện có và xác định mục tiêu, phạm vi đề tài.
+  \item \textbf{Chương 2 -- Phân tích yêu cầu và chức năng hệ thống:} đặc tả yêu cầu chức năng/phi chức năng, phân rã chức năng, biểu đồ Use Case, đặc tả tám Use Case, tám sơ đồ hoạt động và bốn sơ đồ tuần tự phân tích BCE.
+  \item \textbf{Chương 3 -- Phân tích đối tượng và thiết kế hệ thống:} xây dựng mô hình miền, kiến trúc ba tầng, tám sơ đồ tuần tự kỹ thuật, sơ đồ lớp tổng thể/chi tiết, áp dụng OOP, SOLID, mẫu thiết kế và thiết kế giao diện.
+  \item \textbf{Chương 4 -- Hiện thực hóa sản phẩm:} giới thiệu giao diện thực tế \texttt{OsSim.Avalonia}, minh họa tám Use Case (bao gồm trạng thái bế tắc vòng của bài toán năm triết gia), điều khiển phát lại và xuất dữ liệu.
+  \item \textbf{Chương 5 -- Kiểm thử và đánh giá hệ thống:} tổng hợp 105/105 ca kiểm thử tự động, kiểm chứng thuật toán đối chiếu, benchmark CPU--Memory bốn cỡ dữ liệu $N$ và đánh giá khả năng đáp ứng yêu cầu.
+  \item \textbf{Chương 6 -- Kết luận và hướng phát triển:} tổng kết các kết quả đạt được, nhìn nhận trung thực các hạn chế hiện tại và đề xuất hướng hoàn thiện tiếp theo.
+  \item \textbf{Phụ lục A và B:} trình bày chi tiết các ví dụ kiểm chứng độc lập (FCFS, FIFO/LRU, Banker) cùng hướng dẫn cài đặt, chạy chương trình và liên kết video hướng dẫn.
+\end{itemize}
+
+Nhóm xin gửi lời cảm ơn chân thành đến \textbf{TS.\ Trần Ngọc Thăng} -- giảng viên hướng dẫn học phần \textit{Lập trình hướng đối tượng (MI4090)}, Khoa Toán -- Tin, Đại học Bách Khoa Hà Nội -- đã tận tình định hướng, góp ý và tạo điều kiện để nhóm hoàn thiện sản phẩm cũng như báo cáo này.
+
+Dù đã cố gắng trong quá trình thiết kế, cài đặt và kiểm thử, báo cáo khó tránh khỏi những thiếu sót nhất định. Nhóm rất mong nhận được ý kiến đóng góp quý báu từ thầy và hội đồng để sản phẩm ngày càng hoàn thiện hơn.
+
+\vspace{0.7cm}
+\begin{flushright}
+\begin{minipage}{0.48\textwidth}
+\centering
+\textit{Hà Nội, tháng 12 năm 2026}\\[5pt]
+\textbf{Nhóm thực hiện -- Nhóm 94}\\[4pt]
+Lê Hoàng Dũng (202418879)\\
+Vũ Xuân Hải (202418891)
+\end{minipage}
+\end{flushright}
+}

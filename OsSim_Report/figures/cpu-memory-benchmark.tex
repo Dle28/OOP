@@ -1,26 +1,26 @@
 \begin{tikzpicture}
 \begin{axis}[
-  width=0.92\linewidth,
-  height=6.2cm,
+  width=0.98\linewidth,
+  height=6.5cm,
   xlabel={Số lượt truy cập trang (N)},
   ylabel={Thời gian dựng phiên (ms)},
   xmin=24, xmax=264,
   ymin=0, ymax=6.5,
   xtick={32,64,128,256},
   ytick={0,1,2,3,4,5,6},
-  grid=major,
+  grid=major, grid style={draw=gray!22}, axis lines=left,
   tick label style={font=\small},
   label style={font=\small},
-  legend style={font=\footnotesize, at={(0.5,-0.25)}, anchor=north, legend columns=2},
+  legend style={font=\footnotesize, draw=none,at={(0.5,-0.27)}, anchor=north, legend columns=4, /tikz/every even column/.append style={column sep=9pt}},
   line width=1pt,
 ]
-\addplot[blue!75!black,mark=*] coordinates {(32,0.3159) (64,0.8117) (128,1.6514) (256,3.7985)};
+\addplot[DiagramBlue,mark=*] coordinates {(32,0.3159) (64,0.8117) (128,1.6514) (256,3.7985)};
 \addlegendentry{FCFS/FIFO}
-\addplot[red!75!black,mark=square*] coordinates {(32,0.3193) (64,0.8082) (128,1.6199) (256,3.9126)};
+\addplot[ReportRed,dashed,mark=square*] coordinates {(32,0.3193) (64,0.8082) (128,1.6199) (256,3.9126)};
 \addlegendentry{FCFS/LRU}
 \addplot[green!55!black,mark=triangle*] coordinates {(32,0.3713) (64,1.0138) (128,2.1296) (256,5.9379)};
 \addlegendentry{RR/FIFO}
-\addplot[orange!85!black,mark=diamond*] coordinates {(32,0.4003) (64,1.0616) (128,2.1586) (256,4.9784)};
+\addplot[orange!85!black,dashed,mark=diamond*] coordinates {(32,0.4003) (64,1.0616) (128,2.1586) (256,4.9784)};
 \addlegendentry{RR/LRU}
 \end{axis}
 \end{tikzpicture}

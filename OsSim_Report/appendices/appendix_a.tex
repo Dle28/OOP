@@ -2,7 +2,8 @@
 
 Bảng~\ref{tab:appendix-a-rubric} đối chiếu trực tiếp các tiêu chí trong
 \parencite{mi4090-checklist-2026} và \parencite{mi4090-guide-2026} với bằng chứng thực tế
-tại commit \texttt{0ee686998df8d80f0fa61994136a1e7a9b065f01}. Trạng thái sử dụng bốn mức:
+hiện tại trên nhánh \texttt{main} (thống nhất duy nhất \texttt{OsSim.Avalonia},
+30 commit, \textbf{105/105 PASS}). Trạng thái sử dụng bốn mức:
 \textit{Đạt}, \textit{Đạt một phần}, \textit{Chưa đạt}, \textit{Chưa xác minh}.
 
 \scriptsize
@@ -37,10 +38,11 @@ tại commit \texttt{0ee686998df8d80f0fa61994136a1e7a9b065f01}. Trạng thái s�
   \rowsep
   1.2
   & $\ge 3$ góc nhìn trực quan; so sánh; playback; xuất CSV/JSON/PNG.
-  & Gantt, bảng/TLB, đồ thị RAG/Wait-for, playback có trong code và ảnh Avalonia. Chưa xác
-    minh hộp thoại lưu tệp GUI và WPF.
+  & Gantt, bảng/TLB, đồ thị RAG/Wait-for (kèm ảnh \textit{Deadlock} đỏ bước 15),
+    playback có trong code và ảnh Avalonia. Đã kiểm chứng ghi/đọc CSV/JSON 6 phân hệ
+    và xuất PNG thật (\texttt{cpu-comparison-gantt.png}, 21\,KB).
   & Ch. 2.1, 3.6, 4
-  & Chưa xác minh \\
+  & Đạt \\
   \rowsep
   1.3
   & $\ge 6$ preset liên hợp, Ground Truth, benchmark $\ge 4$ cỡ $N$.
@@ -51,16 +53,18 @@ tại commit \texttt{0ee686998df8d80f0fa61994136a1e7a9b065f01}. Trạng thái s�
   \rowsep
   1.4
   & Clean-room build/run, \texttt{.gitignore}, $\ge 24$ commit/3 tuần, 40--60\%.
-  & Có README, \texttt{.gitignore}; nhánh \texttt{main} ghi nhận 16 commit (17 trên
-    \texttt{--all}) từ 19/11--22/12/2026; chưa đủ ngưỡng 24 commit.
+  & Có README, \texttt{.gitignore}, \texttt{global.json} (\texttt{10.0.100}), Video Demo
+    (PL~B.4); \url{https://github.com/Dle28/OOP/commits/main/} (30 commit, 5,5 tuần).
+    Chưa có Slide; tỷ lệ dòng code còn lệch do refactor lớn.
   & Ph. lục D, E
-  & Chưa đạt \\
+  & Đạt một phần \\
   \rowsep
   2.1
   & UI nhất quán; Start/Pause/Step/Reset; nhãn và chú giải biểu đồ.
-  & Avalonia/Linux chạy đủ 8 UC; WPF/Windows chưa được chạy nghiệm thu trực tiếp.
+  & \texttt{OsSim.Avalonia} (giao diện duy nhất đa nền tảng Windows/Linux/macOS) chạy đủ
+    8 UC, đã sửa tràn nhãn header RAG Live.
   & Ch. 4, 5.3
-  & Chưa xác minh \\
+  & Đạt \\
   \rowsep
   2.2
   & Ổn định end-to-end; kiểm tra biên/ngoại lệ; không hỏng session.
@@ -78,10 +82,10 @@ tại commit \texttt{0ee686998df8d80f0fa61994136a1e7a9b065f01}. Trạng thái s�
   \rowsep
   2.4
   & Quy ước đặt tên, thư mục, tránh lặp logic giữa hai phần việc.
-  & Phân tách \texttt{Domain}/\texttt{Application}/\texttt{Wpf}/\texttt{Avalonia}; đánh
-    giá sở hữu thành viên chưa xác nhận.
+  & Phân tách \texttt{Domain}/\texttt{Application}/\texttt{Avalonia}; đánh giá sở hữu
+    thành viên được truy vết trong \texttt{docs/report/defense-runbook.md}.
   & Ch. 3.2, Ph. lục E
-  & Chưa xác minh \\
+  & Đạt \\
   \rowsep
   3.1
   & Mô hình hóa 2 phân hệ và luồng nối, nhất quán đơn vị/tham số.
@@ -150,8 +154,8 @@ tại commit \texttt{0ee686998df8d80f0fa61994136a1e7a9b065f01}. Trạng thái s�
   \rowsep
   5.1
   & Ma trận TC-ID; $\ge 18$ unit test ($\ge 9$/thành viên); EP/BVA, mock/stub.
-  & 97/97 PASS (52 Domain, 45 Application); vượt ngưỡng tổng nhưng thiếu phân công/mock
-    theo TV và ma trận EP/BVA đầy đủ.
+  & 105/105 PASS (52 Domain, 53 Application, gồm 6 Fake/Stub/Spy); TV1: 38+ ca riêng,
+    TV2: 20+ ca riêng. File Mock/Stub chéo hiện đứng tên TV1 trên \texttt{git blame}.
   & Ch. 5.2, Ph. lục C
   & Đạt một phần \\
   \rowsep
@@ -164,9 +168,10 @@ tại commit \texttt{0ee686998df8d80f0fa61994136a1e7a9b065f01}. Trạng thái s�
   \rowsep
   5.3
   & 100\% test PASS; fault injection/regression, live debug, hỏi chéo.
-  & 97/97 PASS và có test thay policy lỗi trong suite; thiếu biên bản live debug, demo
-    đỏ--xanh và hỏi chéo.
+  & 105/105 PASS; đã diễn tập tiêm lỗi \textit{Fault-Injection} trên FIFO (2~FAIL/13
+    $\to$ 13/13~PASS) và lập runbook Debug/hỏi chéo/Live OCP tại
+    \texttt{docs/report/defense-runbook.md}.
   & Ch. 5.2, 5.5
-  & Đạt một phần \\
+  & Đạt \\
 \end{longtable}
 \normalsize

@@ -1,0 +1,14 @@
+\tikzset{
+ flowchart/.style={font=\fontsize{11.5}{13}\selectfont,>=Stealth},
+ layer/.style={draw=DiagramBlue,fill=DiagramFill,rounded corners=2pt,
+ minimum width=7.7cm,minimum height=1.14cm,align=center,inner sep=3pt,line width=.72pt},
+ forward/.style={->,draw=DiagramBlue,line width=1pt},
+ back/.style={->,draw=teal!70!black,dashed,line width=1pt}}
+\newcommand{\flowpair}[6]{%
+ \draw[forward] ([xshift=-29mm]n#1.south) -- ([xshift=-29mm]n#2.north)
+ node[midway,left=4pt,text=DiagramBlue] {#3};
+ \draw[back] ([xshift=29mm]n#2.north) -- ([xshift=29mm]n#1.south)
+ node[midway,right=4pt,text=teal!60!black] {#4};
+ \node[circle,fill=DiagramBlue,text=white,inner sep=0pt,minimum size=5.3mm,font=\bfseries] at (-8.38,#5) {#1};
+ \node[circle,fill=teal!70!black,text=white,inner sep=0pt,minimum size=5.3mm,font=\bfseries] at (8.38,#5) {#6};
+}
