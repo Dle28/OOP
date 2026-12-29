@@ -13,7 +13,7 @@ public sealed record VmFrameItem(string Label, string PageText, string BitsText,
 
 public partial class VirtualMemoryViewModel : ObservableObject, ISimulationAreaViewModel, ISimulationExportContext
 {
-    private readonly SimulationCatalog _catalog;
+    private readonly ISimulationCatalog _catalog;
     private readonly SimulationConfigurationPresenter<VirtualMemoryInput> _configuration;
     private IReadOnlyList<ulong> _addresses = [];
     private MemoryAccessOutcome?[] _outcomes = [];
@@ -32,7 +32,7 @@ public partial class VirtualMemoryViewModel : ObservableObject, ISimulationAreaV
     [ObservableProperty] private bool randomLocality = true;
     [ObservableProperty] private string statusText = "Chọn mẫu nhanh hoặc mở Thiết lập kịch bản.";
 
-    public VirtualMemoryViewModel(SimulationCatalog catalog)
+    public VirtualMemoryViewModel(ISimulationCatalog catalog)
     {
         _catalog = catalog;
         _configuration = new(SimulationResultExportService.ConfigurationEquals,

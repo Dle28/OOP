@@ -81,6 +81,49 @@ public sealed class CrossModuleMockTests
         Assert.Equal(BankerRequestDisposition.WouldBeUnsafe, result.Disposition);
     }
 
+    [Fact]
+    public void CpuComparisonService_delegates_through_ISimulationCatalog_stub_and_propagates_errors()
+    {
+        var error = new SimulationError(SimulationErrorCode.InvalidInput, "Lỗi giả lập từ stub catalog");
+        var stubCatalog = new StubSimulationCatalog(error);
+
+        var result = CpuComparisonService.CompareAll(stubCatalog, SimulationPresets.Cpu[0].Input.Processes);
+
+        Assert.False(result.Succeeded);
+        Assert.Equal(1, stubCatalog.CreateCpuSessionCalls);
+        Assert.Contains(result.Errors, e => e.Code == SimulationErrorCode.InvalidInput && e.Message.Contains("stub catalog"));
+    }
+
+    private sealed class StubSimulationCatalog(SimulationError errorToReturn) : ISimulationCatalog
+    {
+        public int CreateCpuSessionCalls { get; private set; }
+
+        public SimulationCreationResult<CpuSimulationSnapshot> CreateCpuSession(CpuSchedulingInput input)
+        {
+            CreateCpuSessionCalls++;
+            return SimulationCreationResult<CpuSimulationSnapshot>.Failed([errorToReturn]);
+        }
+
+        public SimulationCreationResult<CpuMemorySnapshot> CreateCpuMemorySession(CpuMemoryInput input) =>
+            throw new NotSupportedException();
+
+        public CpuMemoryStudy CreateCpuMemoryStudy() => throw new NotSupportedException();
+
+        public SimulationCreationResult<SynchronizationSnapshot> CreateSynchronizationSession(SynchronizationInput input) =>
+            throw new NotSupportedException();
+
+        public SimulationCreationResult<VirtualMemorySnapshot> CreateVirtualMemorySession(VirtualMemoryInput input) =>
+            throw new NotSupportedException();
+
+        public SimulationCreationResult<BankerSnapshot> CreateBankerSession(BankerInput input) =>
+            throw new NotSupportedException();
+
+        public BankerRequestResult TestBankerRequest(BankerInput input, BankerResourceRequest request) =>
+            throw new NotSupportedException();
+
+        public CpuBenchmarkService CreateCpuBenchmarkService() => throw new NotSupportedException();
+    }
+
     private sealed class StubCpuModule(SimulationError errorToReturn)
         : ISimulationModule<CpuSchedulingInput, CpuSimulationSnapshot>
     {

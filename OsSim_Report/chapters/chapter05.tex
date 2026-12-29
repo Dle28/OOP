@@ -43,20 +43,22 @@ Bộ nhớ ảo & 13 & 13 & 0 & 0\\\hline
 Đồng bộ tiến trình & 8 & 8 & 0 & 0\\\hline
 Thuật toán Banker & 7 & 7 & 0 & 0\\\hline
 Tích hợp CPU--Memory & 19 & 19 & 0 & 0\\\hline
-Phát lại và các thành phần lõi dùng chung & 17 & 17 & 0 & 0\\\hline
+Phát lại và các thành phần lõi dùng chung & 18 & 18 & 0 & 0\\\hline
 Dịch vụ dùng chung (danh mục, cấu hình, benchmark, so sánh, xuất CSV/JSON, E2E 8 UC, LSP và Mock/Stub chéo)
-  & 34 & 34 & 0 & 0\\\hline
-\textbf{Tổng cộng} & \textbf{105} & \textbf{105} & \textbf{0} & \textbf{0}\\\hline
+  & 36 & 36 & 0 & 0\\\hline
+\textbf{Tổng cộng} & \textbf{108} & \textbf{108} & \textbf{0} & \textbf{0}\\\hline
 \end{longtable}}
 \normalsize
 \begin{itemize}\setlength{\itemsep}{3pt}
-  \item \textbf{Tổng kết:} Toàn bộ 105 ca kiểm thử tự động đều đạt (lõi mô phỏng: 52/52
-    PASS; dịch vụ dùng chung: 53/53 PASS; không có ca lỗi hoặc bỏ qua).
+  \item \textbf{Tổng kết:} Toàn bộ 108 ca kiểm thử tự động đều đạt (lõi mô phỏng: 53/53
+    PASS; dịch vụ dùng chung: 55/55 PASS; không có ca lỗi hoặc bỏ qua).
   \item \textbf{Phạm vi kiểm tra:} Các nhóm thuật toán chính, cơ chế quản lý phiên phát
-    lại, mô phỏng tích hợp CPU--Memory, dịch vụ danh mục, so sánh, benchmark, ghi/đọc tệp
-    CSV/JSON thực trên đĩa cho 6 phân hệ, luồng E2E cho cả 8 UC (bao gồm vòng lặp deadlock
-    5 nút của UC-06), kiểm tra thay thế đa hình (LSP) cho 8 policy CPU / 5 policy thay
-    trang và 4 ca Mock/Stub/Spy chéo phân hệ (\texttt{CrossModuleMockTests}) đều đạt.
+    lại (gồm hợp đồng chỉ đọc \texttt{IReadOnlySimulationSession<out T>}), mô phỏng tích
+    hợp CPU--Memory, dịch vụ danh mục, so sánh, benchmark, ghi/đọc tệp CSV/JSON thực trên
+    đĩa cho 6 phân hệ kèm tái lập kịch bản JSON (\textit{round-trip}), luồng E2E cho cả
+    8 UC (bao gồm vòng lặp deadlock 5 nút của UC-06), kiểm tra thay thế đa hình (LSP)
+    cho 8 policy CPU / 5 policy thay trang và 5 ca Mock/Stub/Spy chéo phân hệ
+    (\texttt{CrossModuleMockTests}, gồm stub \texttt{ISimulationCatalog}) đều đạt.
 \end{itemize}
 
 \subsection{Kiểm chứng thuật toán và trường hợp biên}
@@ -265,12 +267,13 @@ Khả năng sử dụng đa nền tảng
 \normalsize
 {\small\setstretch{1.02}
 \begin{itemize}\setlength{\itemsep}{1.5pt}\setlength{\topsep}{2pt}
-  \item \textbf{Kết quả:} Đạt 105/105 ca kiểm thử tự động ở lõi mô phỏng và các
-    dịch vụ dùng chung (gồm 4 ca Mock/Stub/Spy chéo phân hệ); xuất tệp CSV/JSON thật cho 6
-    phân hệ và PNG qua \texttt{CpuComparisonGantt.RenderPng}
-    (\texttt{cpu-comparison-gantt.png}, 21\,KB); diễn tập tiêm lỗi
-    \textit{Fault-Injection} trên FIFO ghi nhận 2~FAIL/13 (117\,ms) rồi khôi phục
-    13/13~PASS (102\,ms); khớp các bộ dữ liệu tham chiếu (FCFS, FIFO/LRU, Banker).
+  \item \textbf{Kết quả:} Đạt 108/108 ca kiểm thử tự động ở lõi mô phỏng và các
+    dịch vụ dùng chung (gồm 5 ca Mock/Stub/Spy chéo phân hệ và kiểm thử tái lập kịch bản
+    JSON); xuất tệp CSV/JSON thật cho 6 phân hệ và PNG qua
+    \texttt{CpuComparisonGantt.RenderPng} (\texttt{cpu-comparison-gantt.png}, 21\,KB);
+    diễn tập tiêm lỗi \textit{Fault-Injection} trên FIFO ghi nhận 2~FAIL/13 (117\,ms) rồi
+    khôi phục 13/13~PASS (102\,ms); khớp các bộ dữ liệu tham chiếu (FCFS, FIFO/LRU,
+    Banker).
   \item \textbf{Hạn chế còn tồn tại:} Hộp thoại lưu tệp gốc của hệ điều hành chưa được
     tự động bấm bằng bot UI; số liệu benchmark mới thu được trên một cấu hình máy.
 \end{itemize}}

@@ -198,4 +198,43 @@ public sealed class EndToEndFileExportTests
             Assert.Equal(snap.Metrics.AccessCount, snap.Metrics.PageFaults + snap.Metrics.PageTableHits + snap.Metrics.TlbHits);
         }
     }
+
+    [Fact]
+    public void CpuMemory_scenario_json_round_trip_reproduces_identical_comparison_results()
+    {
+        var tempDir = Path.Combine(Path.GetTempPath(), $"ossim-roundtrip-test-{Guid.NewGuid():N}");
+        Directory.CreateDirectory(tempDir);
+        try
+        {
+            var workload = new CpuMemoryWorkload([new("P1", 0, [0, 1, 0, 2]), new("P2", 1, [1, 2, 3])], 2, 2, 0.25m);
+            var originalScenario = new CpuMemoryScenario(1, "RoundTrip", workload, ViewStep: 4);
+            var jsonPath = Path.Combine(tempDir, "scenario.json");
+
+            File.WriteAllText(jsonPath, CpuMemoryFiles.SerializeScenario(originalScenario), System.Text.Encoding.UTF8);
+            var (loaded, error) = CpuMemoryFiles.ParseScenario(File.ReadAllText(jsonPath, System.Text.Encoding.UTF8));
+
+            Assert.Null(error);
+            Assert.NotNull(loaded);
+            Assert.Equal(4, loaded!.ViewStep);
+
+            var study = new SimulationCatalog().CreateCpuMemoryStudy();
+            var before = study.Compare(originalScenario.Workload).Comparison!;
+            var after = study.Compare(loaded.Workload).Comparison!;
+
+            Assert.Equal(before.StepCount, after.StepCount);
+            for (var i = 0; i < before.Runs.Count; i++)
+            {
+                var b = before.Runs[i].At(loaded.ViewStep);
+                var a = after.Runs[i].At(loaded.ViewStep);
+                Assert.Equal(b.Cpu.Time, a.Cpu.Time);
+                Assert.Equal(b.Memory.PageFaults, a.Memory.PageFaults);
+                Assert.Equal(b.Memory.AccessCount, a.Memory.AccessCount);
+            }
+        }
+        finally
+        {
+            if (Directory.Exists(tempDir))
+                Directory.Delete(tempDir, recursive: true);
+        }
+    }
 }

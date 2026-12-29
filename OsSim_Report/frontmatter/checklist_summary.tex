@@ -1,16 +1,18 @@
 \chapter*{Tự kiểm chứng checklist và minh chứng}\gdef\ReportMark{Tự kiểm chứng checklist và minh chứng}
 \addcontentsline{toc}{chapter}{Tự kiểm chứng checklist và minh chứng}
 
-{\small\setstretch{1.03}
-\setlength{\tabcolsep}{4pt}
-\renewcommand{\arraystretch}{1.07}
-\setlength{\LTpre}{3pt}
+{\small\setstretch{1.02}
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.06}
+\setlength{\LTpre}{2pt}
 \setlength{\LTpost}{4pt}
 
-\begin{longtable}{@{}>{\raggedright\arraybackslash}p{4.3cm}>{\raggedright\arraybackslash}p{3.3cm}>{\raggedright\arraybackslash}p{4.3cm}>{\raggedright\arraybackslash}p{3.3cm}@{}}
+\noindent\textit{Phiếu tự đánh giá trước bảo vệ đối chiếu theo Rubric \textbf{Nhóm 02 người} -- học phần Lập trình hướng đối tượng (MI4090, ĐHBK Hà Nội). Thang điểm mỗi tiêu chí tối đa $0{,}500$: \textbf{A} $= 0{,}500$ (100\%), \textbf{B} $= 0{,}375$ (75\%), \textbf{C} $= 0{,}250$ (50\%), \textbf{D} $= 0{,}125$ (25\%), \textbf{F} $= 0{,}000$ (0\%). Điểm chính thức và hệ số cá nhân TV1/TV2 được giảng viên chốt qua buổi vấn đáp trực tiếp.}
+
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{4.3cm}>{\raggedright\arraybackslash}p{3.45cm}>{\raggedright\arraybackslash}p{4.3cm}>{\raggedright\arraybackslash}p{3.45cm}@{}}
 \toprule
 \rowcolor{TableHead}
-\textbf{Chỉ tiêu kiểm chứng} & \textbf{Thực tế / Ngưỡng} & \textbf{Chỉ tiêu kiểm chứng} & \textbf{Thực tế / Ngưỡng} \\
+\textbf{Chỉ tiêu tự kê khai} & \textbf{Thực tế / Ngưỡng} & \textbf{Chỉ tiêu tự kê khai} & \textbf{Thực tế / Ngưỡng} \\
 \midrule
 \endfirsthead
 \endhead
@@ -22,91 +24,138 @@ Sơ đồ lớp UML tổng thể & 29 (23 lớp/rec, 6 intf) & Sơ đồ động
 \rowsep
 Mẫu GoF (đủ 3 nhóm) & 4 GoF (Adapter cầu nối) & Kịch bản preset JSON & 6 tệp ($\ge 6$) \\
 \rowsep
-Kích thước Benchmark $N$ & 4 cỡ (32--256, $\ge 4$) & Kiểm thử tự động (PASS) & 105/105 PASS ($\ge 26$) \\
+Kích thước Benchmark $N$ & 4 cỡ (32--256, $\ge 4$) & Kiểm thử tự động (PASS) & 108/108 PASS ($\ge 26$) \\
 \rowsep
-Build \texttt{OsSim.slnx} (Release) & 0 lỗi, 0 cảnh báo & Video hướng dẫn / Demo & Đã hoàn thành (PL B.4) \\
+Build \texttt{OsSim.slnx} (Release) & 0 lỗi, 0 cảnh báo & Video Demo / Slide & Video xong; Slide cần cập nhật \\
 \rowsep
-Số commit trên \texttt{main} & 30 ($\ge 24$, đạt) & Tổng kết 20 tiêu chí & 18 Đạt / 2 Một phần \\
+Commit trên \texttt{main} (5,5 tuần) & 30 ($\ge 24$, đạt) & {\ttfamily git blame} C\# (TV1/TV2) & 75,7\% / 24,3\% (mục tiêu 40--60\%) \\
+\rowsep
+Tự đánh giá 20 tiêu chí & \textbf{12 A, 7 B, 1 C} (18/20 X) & Điểm tạm tính / Làm tròn & \textbf{8,875} $\to$ \textbf{9,0/10 (A)} \\
 \end{longtable}
 
-\subsection*{1. Bảng tổng hợp tự kiểm chứng 20 tiêu chí (1.1--5.3)}
-\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.85cm}>{\raggedright\arraybackslash}p{3.75cm}>{\raggedright\arraybackslash}p{2.35cm}>{\raggedright\arraybackslash}p{\dimexpr\textwidth-6.95cm-6\tabcolsep\relax}@{}}
+\subsection*{1. Bảng tự đánh giá chi tiết 20 tiêu chí (1.1--5.3) theo điểm chữ và điểm số}
+\begin{longtable}{@{}>{\centering\arraybackslash}p{0.68cm}>{\raggedright\arraybackslash}p{3.55cm}>{\centering\arraybackslash}p{0.72cm}>{\centering\arraybackslash}p{0.92cm}>{\centering\arraybackslash}p{0.62cm}>{\raggedright\arraybackslash}p{\dimexpr\textwidth-6.49cm-10\tabcolsep\relax}@{}}
 \toprule
 \rowcolor{TableHead}
-\textbf{Mã} & \textbf{Tiêu chí checklist} & \textbf{Trạng thái} & \textbf{Minh chứng chính (Báo cáo $\mid$ Tệp / Lớp $\mid$ Chỉ số)} \\
+\textbf{Mã} & \textbf{Tiêu chí (Rubric Nhóm 02 người)} & \textbf{Chữ} & \textbf{Điểm} & \textbf{Chk} & \textbf{Minh chứng chính (Báo cáo $\mid$ Tệp/Lớp $\mid$ Chỉ số)} \\
 \midrule
 \endfirsthead
 \toprule
 \rowcolor{TableHead}
-\textbf{Mã} & \textbf{Tiêu chí checklist} & \textbf{Trạng thái} & \textbf{Minh chứng chính (Báo cáo $\mid$ Tệp / Lớp $\mid$ Chỉ số)} \\
+\textbf{Mã} & \textbf{Tiêu chí (Rubric Nhóm 02 người)} & \textbf{Chữ} & \textbf{Điểm} & \textbf{Chk} & \textbf{Minh chứng chính (Báo cáo $\mid$ Tệp/Lớp $\mid$ Chỉ số)} \\
 \midrule
 \endhead
 \bottomrule
 \endfoot
-\textbf{1.1} & Quy mô $\ge 2$ phân hệ liên kết, $\ge 4$ thuật toán, $\ge 8$ UC & \textcolor{teal!70!black}{\textbf{Đạt}} & 5 phân hệ (liên kết thực CPU--Memory); 7 policy CPU + 5 thay trang tự cài; UC-01--UC-08. Xem Chương~2, \texttt{src/OsSim.Domain/}. \\
+\textbf{1.1} & 2 phân hệ liên kết, $\ge 4$ phương pháp tự cài, $\ge 8$ UC & \textcolor{teal!70!black}{\textbf{A}} & 0,500 & X & 5 phân hệ (liên kết thực CPU--Memory); 7 policy CPU + 5 thay trang tự cài; UC-01--UC-08. Xem Ch.~2, \texttt{src/OsSim.Domain/}. \\
 \rowsep
-\textbf{1.2} & $\ge 3$ dạng trực quan, so sánh song song, xuất CSV/PNG/JSON & \textcolor{teal!70!black}{\textbf{Đạt}} & Gantt, RAM/TLB, RAG Live, chuỗi Banker, KPI; so sánh CPU (6) \& CPU--Memory (4). Đã kiểm chứng ghi/đọc tệp CSV/JSON 6 phân hệ (\texttt{EndToEndFileExportTests}) và xuất PNG thật qua \texttt{CpuComparisonGantt.RenderPng} (\texttt{cpu-comparison-gantt.png}, 21\,KB). \\
+\textbf{1.2} & $\ge 3$ dạng trực quan, so sánh song song, xuất CSV/PNG/JSON & \textcolor{blue!65!black}{\textbf{B}} & 0,375 & X & Gantt, RAM/TLB, RAG Live, Banker, KPI; so sánh CPU (6) \& CPU--Memory (4); \texttt{EndToEndFileExportTests} (gồm JSON \textit{round-trip}) và PNG 21\,KB. Sót: hộp thoại lưu tệp GUI chưa nghiệm thu tự động. \\
 \rowsep
-\textbf{1.3} & $\ge 6$ preset JSON, ground truth \& benchmark $\ge 4$ cỡ $N$ & \textcolor{teal!70!black}{\textbf{Đạt}} & 6 tệp \texttt{assets/presets/01--06.json}, \texttt{benchmark.json}; 4 cỡ $N \in \{32,64,128,256\}$, seed 4090, 7 lần đo; 16 dòng CSV. Xem mục~5.4 \& Phụ lục~A. \\
+\textbf{1.3} & $\ge 6$ preset JSON, ground truth \& benchmark $\ge 4$ cỡ $N$ & \textcolor{teal!70!black}{\textbf{A}} & 0,500 & X & 6 tệp \texttt{assets/presets/01--06.json}, \texttt{benchmark.json}; 4 cỡ $N\in\{32,64,128,256\}$, seed 4090, 7 lần đo; 16 dòng CSV. Xem mục~5.4 \& PL~A. \\
 \rowsep
-\textbf{1.4} & Clean-room build/run, gói bàn giao, Git $\ge 24$ commits & \textcolor{orange!75!black}{\textbf{Một phần}} & \texttt{README.md}, \texttt{.gitignore}, \texttt{global.json} (\texttt{10.0.100}), \texttt{run-avalonia.sh}; build Release 0 lỗi, 0 cảnh báo; Video Demo (PL~B.4); \href{https://github.com/Dle28/OOP/commits/main/}{\texttt{github.com/Dle28/OOP/commits/main}} (\textbf{30 commit}, 5,5 tuần). Chưa có Slide; tỷ lệ dòng code còn lệch do refactor. \\
+\textbf{1.4} & Clean-room, bàn giao \& Git ($\ge 24$ commits, 40--60\%) & \textcolor{orange!75!black}{\textbf{C}} & 0,250 & -- & Build Release 0 lỗi, 0 cảnh báo; README, \texttt{.gitignore}, Video (PL~B.4); \textbf{30 commit} (5,5 tuần). Trừ: Slide 03/12 chưa đồng bộ bản Avalonia/105 test; {\ttfamily git blame} C\# TV1/TV2 = 75,7\%/24,3\%. \\
 \rowsep
-\textbf{2.1} & Giao diện đồng bộ, điều khiển mượt, đồ thị rõ nhãn & \textcolor{teal!70!black}{\textbf{Đạt}} & Thống nhất 1 giao diện \texttt{OsSim.Avalonia}: bố cục 4 khu vực, thanh Playback cố định, Light/Dark theme, RAG Live (kéo thả, bàn tròn \textit{Bàn ăn}, đã sửa tràn tiêu đề). Ảnh minh chứng tại Chương~4. \\
+\textbf{2.1} & UI đồng bộ \& chuẩn đồ thị khoa học & \textcolor{blue!65!black}{\textbf{B}} & 0,375 & X & Shell \texttt{OsSim.Avalonia} 4 khu vực, Playback chung, Light/Dark, RAG Live kéo thả (đã sửa tràn tiêu đề). Sót: responsive cửa sổ nhỏ/DPI chưa kiểm thử toàn bộ. \\
 \rowsep
-\textbf{2.2} & Vận hành E2E, dùng chung schema cấu hình ngoài & \textcolor{teal!70!black}{\textbf{Đạt}} & Dùng chung \texttt{SimulationConfigurationState}, \texttt{assets/presets/*.json}, \texttt{benchmark.json}; đã gỡ 6 nút JSON lặp trong \texttt{ScenarioSetupControl.axaml}. \\
+\textbf{2.2} & Ổn định số học, xử lý ngoại lệ, 0 {\ttfamily catch\{\}} rỗng/NaN & \textcolor{teal!70!black}{\textbf{A}} & 0,500 & X & Lỗi có kiểu \texttt{SimulationError}/\texttt{InvalidInput} giữ nguyên phiên cũ; 0 {\ttfamily catch\{\}} rỗng (chỉ 4 \texttt{OperationCanceledException}); dùng \texttt{decimal}/\texttt{long}. Giải trình thiết kế typed result thay CustomException. \\
 \rowsep
-\textbf{2.3} & Tuân thủ quy ước mã nguồn \& phân tầng sạch & \textcolor{teal!70!black}{\textbf{Đạt}} & \texttt{OsSim.Domain} không phụ thuộc UI; quy ước \texttt{AGENTS.md}; kiến trúc thống nhất \texttt{Avalonia} $\to$ \texttt{Application} $\to$ \texttt{Domain} (và tham chiếu trực tiếp kiểu snapshot/input từ Domain). \\
+\textbf{2.3} & Hiệu năng, config ngoài \& tái lập Seed xuyên phân hệ & \textcolor{teal!70!black}{\textbf{A}} & 0,500 & X & Schema ngoài \texttt{benchmark.json} và preset JSON; \texttt{WorkloadGenerator} tất định theo Seed (4090); chạy benchmark/so sánh qua \texttt{Task.Run} không treo UI. \\
 \rowsep
-\textbf{2.4} & Xử lý lỗi đầu vào, không phá vỡ phiên đang chạy & \textcolor{teal!70!black}{\textbf{Đạt}} & Trả về lỗi có kiểu (\texttt{SimulationError}/\texttt{InvalidInput}); giữ nguyên phiên cũ khi dữ liệu sai. Kiểm chứng qua Unit Test của CPU, Banker và Bộ nhớ ảo. \\
+\textbf{2.4} & Clean Code, quy ước đặt tên \& đồng nhất nhóm & \textcolor{blue!65!black}{\textbf{B}} & 0,375 & X & \texttt{OsSim.slnx} sạch (đã gỡ WPF), quy ước \texttt{AGENTS.md}, 0 mã chết trong lõi. Sót: 4 ViewModel và \texttt{SimulationResultExportService} còn dài (25--30\,KB). \\
 \rowsep
-\textbf{3.1} & Ánh xạ mô hình, giả thiết, điều kiện biên vào code & \textcolor{teal!70!black}{\textbf{Đạt}} & Record đầu vào có kiểm tra biên rõ ràng: \texttt{CpuSchedulingInput}, \texttt{VirtualMemoryInput}, \texttt{BankerInput}, \texttt{SynchronizationInput}, \texttt{CpuMemoryInput}. \\
+\textbf{3.1} & Đặc tả mô hình 2 phân hệ \& liên kết $\leftrightarrow$ code & \textcolor{teal!70!black}{\textbf{A}} & 0,500 & X & Thời gian ảo \texttt{decimal}, luật CPU/VM/Sync/Banker, \texttt{CpuExecutionTick} $\to$ \texttt{CpuPageTraceAdapter} khớp UC-01--UC-08 và Ch.~2--3. \\
 \rowsep
-\textbf{3.2} & Đặc tả UC, tác nhân, luồng chính/thay thế/ngoại lệ & \textcolor{teal!70!black}{\textbf{Đạt}} & Biểu đồ Use Case tổng quan, 8 bảng đặc tả đầy đủ UC-01--UC-08 và 8 sơ đồ hoạt động đánh số khớp từng bước tại Chương~2. \\
+\textbf{3.2} & Mô hình miền \& $\ge 13$ lớp VO/Domain thực chất & \textcolor{teal!70!black}{\textbf{A}} & 0,500 & X & \texttt{src/OsSim.Domain} có 68 kiểu class/record/interface (Class Diagram tổng thể chọn 29 thành phần thực chất), ưu tiên {\ttfamily sealed record} bất biến và \texttt{IReadOnlyList}. \\
 \rowsep
-\textbf{3.3} & Cài đặt $\ge 4$ phương pháp vào lớp thực thi lõi & \textcolor{teal!70!black}{\textbf{Đạt}} & 7 lớp \texttt{CpuSchedulingPolicy}, 5 lớp \texttt{IPageReplacementPolicy}, \texttt{SynchronizationModule}, \texttt{BankerModule}, \texttt{CpuMemoryModule}; tự cài 100\% lõi thuật toán. \\
+\textbf{3.3} & $\ge 4$ thuật toán lõi ($\ge 2$/TV), giả mã \& ranh giới biên & \textcolor{teal!70!black}{\textbf{A}} & 0,500 & X & 7 \texttt{CpuSchedulingPolicy}, 5 \texttt{IPageReplacementPolicy}, \texttt{SynchronizationModule}, \texttt{BankerModule}, \texttt{CpuMemoryModule}; tự cài 100\% lõi, tách DTO biên. \\
 \rowsep
-\textbf{4.1} & 01 Sơ đồ lớp UML tổng thể $\ge 20$ lớp thực tế & \textcolor{teal!70!black}{\textbf{Đạt}} & 1 sơ đồ tổng thể (29 thành phần: 23 class/record + 6 interface) + 4 sơ đồ chi tiết Nhóm A--D (Hình~3.11--3.15); phân biệt đủ 6 quan hệ UML gồm \textit{Aggregation} vs \textit{Composition} (mục~3.4). \\
+\textbf{4.1} & 01 Class Diagram tổng ($\ge 20$ lớp) \& 6 quan hệ UML & \textcolor{teal!70!black}{\textbf{A}} & 0,500 & X & 1 sơ đồ tổng thể (29 thành phần: 23 class/record + 6 interface) + 4 sơ đồ chi tiết (Hình~3.11--3.15); phân biệt \textit{Aggregation}/\textit{Composition}, khớp chữ ký C\#. \\
 \rowsep
-\textbf{4.2} & $\ge 4$ sơ đồ động xuyên phân hệ & \textcolor{teal!70!black}{\textbf{Đạt}} & 8 sơ đồ hoạt động phân tích (Hình~2.3--2.10), 4 sơ đồ tuần tự BCE (Hình~2.11--2.14) và 8 sơ đồ tuần tự lớp (Hình~3.3--3.10). \\
+\textbf{4.2} & $\ge 4$ sơ đồ động xuyên phân hệ $\leftrightarrow$ Debugger & \textcolor{blue!65!black}{\textbf{B}} & 0,375 & X & 20 sơ đồ (8 HĐ, 4 TT BCE, 8 TT kỹ thuật) + State Diagram; có kịch bản Debug Call Stack UC-08. Sót: chưa đính kèm ảnh chụp Breakpoint/Watch thực tế trong báo cáo. \\
 \rowsep
-\textbf{4.3} & Bốn đặc trưng OOP rõ trong mã nguồn & \textcolor{teal!70!black}{\textbf{Đạt}} & Đóng gói, Trừu tượng hóa, Kế thừa, Đa hình gắn trực tiếp với lớp/interface cụ thể tại mục~3.5.1. \\
+\textbf{4.3} & Kiến trúc $\ge 3$ tầng, 0 UI trong lõi \& 0 vòng lặp & \textcolor{teal!70!black}{\textbf{A}} & 0,500 & X & \texttt{Avalonia} $\to$ \texttt{Application} $\to$ \texttt{Domain}; kiểm toán \texttt{using} trong \texttt{OsSim.Domain} = 0 tham chiếu UI; 108/108 test chạy headless. \\
 \rowsep
-\textbf{4.4} & Tuân thủ hướng phụ thuộc \& DIP giữa các tầng & \textcolor{teal!70!black}{\textbf{Đạt}} & \texttt{CpuMemoryModule} nhận CPU/VM qua \texttt{ISimulationModule<TIn,TSnap>}; \texttt{SimulationCatalog} nhận \texttt{ISimulationModuleFactory}. \\
+\textbf{4.4} & Đóng gói bất biến, đa hình \& Cross-Module LSP & \textcolor{teal!70!black}{\textbf{A}} & 0,500 & X & {\ttfamily sealed record}, \texttt{IReadOnlyList}, \texttt{EventLogSlice}; đa hình policy/module và test LSP qua \texttt{EndToEndFileExportTests}. \\
 \rowsep
-\textbf{4.5} & Phân tách trách nhiệm SOLID (SRP, OCP, LSP, ISP, DIP) & \textcolor{teal!70!black}{\textbf{Đạt}} & Đánh giá trung thực đủ 5 nguyên lý kèm ưu điểm và giới hạn thực tế tại Bảng~3.3 và mục~3.5.2. \\
+\textbf{4.5} & SOLID (SRP, ISP, DIP/DI) \& hợp đồng TV1$\leftrightarrow$TV2 & \textcolor{teal!70!black}{\textbf{A}} & 0,500 & X & Đã tách \texttt{IReadOnlySimulationSession<out T>} (ISP) và chuyển \texttt{CpuComparisonService} + 5 ViewModel sang phụ thuộc \texttt{ISimulationCatalog} (DIP); Constructor Injection tại \texttt{App.axaml.cs}, có unit test xác minh. \\
 \rowsep
-\textbf{4.6} & $\ge 3$ mẫu GoF (tối thiểu 2 nhóm) & \textcolor{teal!70!black}{\textbf{Đạt}} & \textbf{4 mẫu GoF đủ 3 nhóm}: Strategy, Observer \textit{(Behavioral)}, Abstract Factory \textit{(Creational)}, Adapter \textit{(Structural -- \texttt{CpuPageTraceAdapter}, cầu nối CPU--Memory)}; kèm 2 bài luyện Live OCP trong \texttt{defense-runbook.md}. \\
+\textbf{4.6} & $\ge 3$ GoF ($\ge 2$ nhóm, cầu nối) \& Live OCP 2 TV & \textcolor{blue!65!black}{\textbf{B}} & 0,375 & X & \textbf{4 mẫu GoF đủ 3 nhóm}: Strategy, Observer, Abstract Factory, Adapter (\texttt{CpuPageTraceAdapter} cầu nối CPU--Memory). Tạm B chờ xác nhận Live OCP trực tiếp cả 2 TV (tắt AI). \\
 \rowsep
-\textbf{5.1} & Kiểm thử tự động $\ge 26$ ca, tổ chức rõ ràng & \textcolor{orange!75!black}{\textbf{Một phần}} & \textbf{105/105 PASS} (15 tệp: 52 Domain, 53 Application; E2E 8 UC, CSV/JSON đĩa, LSP và \textbf{6 ca Fake/Stub/Spy}). TV1: 38+ ca riêng; TV2: 20+ ca riêng. File Mock/Stub chéo hiện đứng tên TV1 trên \texttt{git blame}. \\
+\textbf{5.1} & Ma trận truy vết, $\ge 18$ Unit ($\varepsilon$) \& Mock chéo & \textcolor{blue!65!black}{\textbf{B}} & 0,375 & -- & \textbf{108/108 PASS} (53 Domain, 55 Application; 5 ca Stub/Spy ở \texttt{CrossModuleMockTests}); đã sửa \texttt{CpuSchedulingTests.cs:20} dùng dung sai $\varepsilon = 10^{-6}$. Còn chờ TV2 tự commit ca Mock chéo đứng tên riêng trên {\ttfamily git blame}. \\
 \rowsep
-\textbf{5.2} & Kiểm chứng sâu ($\ge 6$ ca đối chiếu, biên, benchmark) & \textcolor{teal!70!black}{\textbf{Đạt}} & 12 ca TC-01--TC-12 + 3 ví dụ đối chiếu độc lập (FCFS, FIFO/LRU, Banker tại PL~A) + benchmark 16 điểm (4 cỡ $N$, seed 4090). \\
+\textbf{5.2} & Kiểm chứng sâu ($\ge 8$ ca, tổng $\ge 26$ test) & \textcolor{teal!70!black}{\textbf{A}} & 0,500 & X & 12 ca TC-01--TC-12 + 3 đối chiếu độc lập (FCFS, FIFO/LRU, Banker tại PL~A) + benchmark 16 điểm (4 cỡ $N$, seed 4090) + 19 ca CPU--Memory; tổng 108/108 PASS. \\
 \rowsep
-\textbf{5.3} & Test 100\% PASS, Live Fault-Injection, Debug, hỏi chéo & \textcolor{teal!70!black}{\textbf{Đạt}} & Test xanh 105/105 PASS. Đã diễn tập thực tế \textit{Fault-Injection} trên \texttt{FifoPageReplacementPolicy} (2~FAIL/13 $\to$ khôi phục 13/13~PASS) và chuẩn bị sẵn kịch bản Debug/hỏi chéo/Live OCP tại \texttt{defense-runbook.md}. \\
+\textbf{5.3} & 100\% PASS, Fault-Injection, Debug \& hỏi chéo & \textcolor{blue!65!black}{\textbf{B}} & 0,375 & X & Test xanh 108/108; đã diễn tập Fault-Injection trên FIFO (2~FAIL/13 $\to$ 13/13~PASS) và lập runbook Debug/hỏi chéo (\texttt{defense-runbook.md}). Tạm B chờ vấn đáp trực tiếp. \\
 \end{longtable}
 
-\subsection*{2. Tóm tắt minh chứng kiểm thử tự động và thực nghiệm}
-\begin{longtable}{@{}>{\raggedright\arraybackslash}p{4.8cm}>{\raggedright\arraybackslash}p{7.1cm}>{\raggedleft\arraybackslash}p{3.0cm}@{}}
+\subsection*{2. Bảng tổng hợp điểm theo 2 Trục, 5 Nhóm tiêu chí và cổng kiểm định}
+\begingroup\setlength{\LTleft}{0pt}\setlength{\LTright}{0pt}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{1.65cm}>{\raggedright\arraybackslash}p{\dimexpr\textwidth-6.05cm-8\tabcolsep\relax}>{\centering\arraybackslash}p{1.6cm}>{\centering\arraybackslash}p{1.4cm}>{\centering\arraybackslash}p{1.4cm}@{}}
 \toprule
 \rowcolor{TableHead}
-\textbf{Project kiểm thử} & \textbf{Tệp kiểm thử (15 tệp)} & \textbf{Số ca PASS} \\
+\textbf{Mã} & \textbf{Trục / Nhóm tiêu chí} & \textbf{Điểm đạt} & \textbf{Tối đa} & \textbf{Tỷ lệ} \\
 \midrule
 \endfirsthead
 \endhead
 \bottomrule
 \endfoot
-\texttt{OsSim.Domain.Tests} & {\scriptsize\texttt{BankerTests}, \texttt{CpuSchedulingTests}, \texttt{PlaybackTimelineTests}, \texttt{SynchronizationTests}, \texttt{UpgradedFeaturesTests}, \texttt{VirtualMemoryTests}} & 52 / 52 (0 FAIL) \\
+\rowcolor{DiagramFill}
+\textbf{TRỤC I} & \textbf{Hoàn thiện Sản phẩm (Khối lượng \& Chất lượng)} & \textbf{3,375} & \textbf{4,00} & \textbf{84,4\%} \\
 \rowsep
-\texttt{OsSim.Application.Tests} & {\scriptsize\texttt{ApplicationUpgradesTests}, \texttt{CpuBenchmarkServiceTests}, \texttt{CpuComparisonExportServiceTests}, \texttt{CpuMemoryStudyTests}, \texttt{CrossModuleMockTests}, \texttt{EndToEndFileExportTests}, \texttt{SimulationCatalogTests}, \texttt{SimulationConfigurationStateTests}, \texttt{SimulationResultExportServiceTests}} & 53 / 53 (0 FAIL) \\
+Nhóm 1 & Khối lượng Công việc \& Hoàn thiện Chức năng (1.1--1.4) & 1,625 & 2,00 & 81,3\% \\
 \rowsep
-\textbf{Tổng cộng} & \textbf{Chạy trên .NET 10, chế độ Release} & \textbf{105 / 105 PASS} \\
+Nhóm 2 & Chất lượng Sản phẩm, Trải nghiệm \& Độ tin cậy (2.1--2.4) & 1,750 & 2,00 & 87,5\% \\
+\rowsep
+\rowcolor{DiagramGreen}
+\textbf{TRỤC II} & \textbf{Độ hiểu sâu Phân tích -- Thiết kế -- Kiểm thử $\leftrightarrow$ Code} & \textbf{5,500} & \textbf{6,00} & \textbf{91,7\%} \\
+\rowsep
+Nhóm 3 & Độ hiểu sâu Phân tích gắn với Cài đặt Code (3.1--3.3) & 1,500 & 1,50 & 100,0\% \\
+\rowsep
+Nhóm 4 & Độ hiểu sâu Thiết kế, UML, OOP/SOLID \& Pattern (4.1--4.6) & 2,750 & 3,00 & 91,7\% \\
+\rowsep
+Nhóm 5 & Độ hiểu sâu Kiểm thử \& Kiểm chứng gắn với Code (5.1--5.3) & 1,250 & 1,50 & 83,3\% \\
+\midrule
+\rowcolor{TableHead}
+\multicolumn{2}{@{}l}{\textbf{Tổng điểm thực tính (chưa áp cổng chặn) -- 20/20 mục, 18/20 đã check X}} & \textbf{8,875} & \textbf{10,00} & \textbf{88,8\%} \\
+\rowsep
+Cổng 1 & \texttt{G\_Product} = \textbf{PASS} (build Release 0 lỗi, chạy E2E ổn định) & \multicolumn{3}{c@{}}{Trần điểm: \textbf{10,00}} \\
+\rowsep
+Cổng 2 & \texttt{G\_Epistemic} = \textbf{PASS} (Trục II = $5{,}500 \ge 3{,}00$) & \multicolumn{3}{c@{}}{Trần điểm: \textbf{10,00}} \\
+\rowsep
+\rowcolor{DiagramGreen}
+\multicolumn{2}{@{}l}{\textbf{Điểm tổng kết (sau cổng chặn) -- Không bị giới hạn trần}} & \textbf{8,875} & \textbf{10,00} & \textbf{88,8\%} \\
+\rowsep
+\rowcolor{DiagramAmber}
+\multicolumn{2}{@{}l}{\textbf{Điểm chốt làm tròn (bước 0,5 ĐHBK) -- Xếp loại tự đánh giá: A}} & \textbf{9,0} & \textbf{10,0} & \textbf{Chữ: A} \\
+\end{longtable}
+\endgroup
+
+\noindent\textit{Ghi chú tách điểm cá nhân:} Theo công thức Rubric, điểm mỗi thành viên là $\mathrm{ROUND}(\text{Điểm nhóm}\times\text{Hệ số}\times 2)/2$. Do tỷ lệ {\ttfamily git blame} hiện tại là TV1 75,7\% / TV2 24,3\%, hệ số cá nhân thực tế ($1{,}00$ / $0{,}85$ / $0{,}70$ / $0{,}50$) sẽ do giảng viên quyết định sau khi kiểm tra đóng góp dọc, Live OCP, Debug Call Stack và hỏi chéo trực tiếp.
+
+\clearpage
+\subsection*{3. Tóm tắt minh chứng kiểm thử tự động, thực nghiệm và điểm cần khóa trước chấm}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{4.95cm}>{\raggedright\arraybackslash}p{\dimexpr\textwidth-7.85cm-4\tabcolsep\relax}>{\raggedleft\arraybackslash}p{2.9cm}@{}}
+\toprule
+\rowcolor{TableHead}
+\textbf{Project kiểm thử} & \textbf{Tệp kiểm thử (15 tệp, 93 \texttt{[Fact]}/\texttt{[Theory]})} & \textbf{Số ca PASS} \\
+\midrule
+\endfirsthead
+\endhead
+\bottomrule
+\endfoot
+\texttt{OsSim.Domain.Tests} & {\scriptsize\texttt{BankerTests}, \texttt{CpuSchedulingTests}, \texttt{PlaybackTimelineTests}, \texttt{SynchronizationTests}, \texttt{UpgradedFeaturesTests}, \texttt{VirtualMemoryTests}} & 53 / 53 (0 FAIL) \\
+\rowsep
+\texttt{OsSim.Application.Tests} & {\scriptsize\texttt{ApplicationUpgradesTests}, \texttt{CpuBenchmarkServiceTests}, \texttt{CpuComparisonExportServiceTests}, \texttt{CpuMemoryStudyTests}, \texttt{CrossModuleMockTests}, \texttt{EndToEndFileExportTests}, \texttt{SimulationCatalogTests}, \texttt{SimulationConfigurationStateTests}, \texttt{SimulationResultExportServiceTests}} & 55 / 55 (0 FAIL) \\
+\rowsep
+\textbf{Tổng cộng} & \textbf{Chạy trên .NET 10, chế độ Release} & \textbf{108 / 108 PASS} \\
 \end{longtable}
 
-\noindent\textbf{Kiểm chứng thuật toán \& Benchmark (mục 1.3, 5.2):} Đã đối chiếu khớp tính tay ba bộ độc lập: \textbf{FCFS} ($CT=(3,5,6)$, $WT_{\text{tb}}=5/3$, $TAT_{\text{tb}}=11/3$), \textbf{FIFO/LRU} ($4$ và $5$ lỗi trang trên 3 khung), \textbf{Banker} (chuỗi an toàn $\text{P1}\!\to\!\text{P3}\!\to\!\text{P0}\!\to\!\text{P2}\!\to\!\text{P4}$; \texttt{P1(1,0,2)} $\to$ \texttt{Granted}; \texttt{P4(3,3,0)} $\to$ \texttt{WouldBeUnsafe}). Benchmark CPU--Memory 16 điểm (\texttt{cpu-memory-benchmark.csv}, seed 4090, 4 khung, $q=2$, CS=0,25) đo thời gian dựng phiên từ khoảng $0{,}32$\,ms ($N=32$) đến $5{,}94$\,ms ($N=256$).
+\noindent\textbf{Kiểm chứng thuật toán \& Benchmark (mục 1.3, 5.2):} Đã đối chiếu khớp tính tay ba bộ độc lập: \textbf{FCFS} ($CT=(3,5,6)$, $WT_{\text{tb}}=5/3$, $TAT_{\text{tb}}=11/3$), \textbf{FIFO/LRU} ($4$ và $5$ lỗi trang trên 3 khung), \textbf{Banker} (chuỗi an toàn $\text{P1}\!\to\!\text{P3}\!\to\!\text{P0}\!\to\!\text{P2}\!\to\!\text{P4}$; \texttt{P1(1,0,2)} $\to$ \texttt{Granted}; \texttt{P4(3,3,0)} $\to$ \texttt{WouldBeUnsafe}). Benchmark CPU--Memory 16 điểm (\texttt{cpu-memory-benchmark.csv}, seed 4090, 4 khung, $q=2$, CS=0,25) đo từ $0{,}3159$\,ms ($N=32$) đến $5{,}9379$\,ms ($N=256$).
 
-\subsection*{3. Tổng hợp bằng chứng đã chốt}
-\begin{enumerate}[topsep=2pt,itemsep=1.5pt]
-  \item \textbf{Phân công \& Git (mục 1.4, 5.1):} Xác nhận TV1 Lê Hoàng Dũng (\texttt{Laxurie}, \texttt{DungLee28}: 38+ ca test riêng + 28 đồng tác giả) và TV2 Vũ Xuân Hải (\texttt{HaiVX-47}, \texttt{Hai-VX47}: 20 ca riêng + 18 đồng tác giả); tổng \textbf{30 commit} trên \texttt{main}.
-  \item \textbf{Xuất tệp PNG \& ảnh Deadlock đỏ (mục 1.2, Ch.~4):} Đã xuất PNG thật bằng \texttt{CpuComparisonGantt.RenderPng} (\texttt{cpu-comparison-gantt.png}, 21\,KB) và chụp trực tiếp trạng thái \textit{Deadlock} vòng đỏ tại bước 15 của \texttt{UC-06} (\texttt{uc06\_dining\_deadlock\_full.png}, \textit{Hình~4.7}).
-  \item \textbf{Diễn tập Fault-Injection đỏ $\to$ xanh (mục 5.3):} Đã tiêm lỗi thực tế vào \texttt{FifoPageReplacementPolicy.SelectVictim} (\texttt{MinBy} $\to$ \texttt{MaxBy}): \textbf{2~FAIL / 11~PASS} (117\,ms) $\to$ khôi phục \textbf{13/13~PASS} (102\,ms). Chi tiết xem \texttt{docs/report/defense-runbook.md}.
+\noindent\textbf{Lộ trình đạt mốc 9,25 / 10 (làm tròn 9,5 -- A+, cần thêm +0,375 = 3 bậc):}
+\begin{enumerate}[topsep=1.5pt,itemsep=1pt]
+  \item \textbf{Mục 5.1 (B $\to$ A):} Đã sửa xong dung sai $\varepsilon = 10^{-6}$ tại \texttt{CpuSchedulingTests.cs:20} và bổ sung ca Stub \texttt{ISimulationCatalog}; chỉ còn TV2 tự viết/commit ca Mock chéo đứng tên riêng trên {\ttfamily git blame}.
+  \item \textbf{Mục 1.2 \& 4.2 (mỗi mục B $\to$ A):} Bấm nghiệm thu hộp thoại lưu CSV/JSON/PNG trực tiếp trên giao diện \texttt{OsSim.Avalonia}; đặt Breakpoint và chụp ảnh Call Stack/Watch kịch bản UC-08 của cả hai thành viên.
+  \item \textbf{Mục 1.4, 4.6, 5.3:} Cập nhật Slide \texttt{docs/report/OsSim\_Bao\_cao\_40\_slide\_hoan\_chinh.pptx} (03/12/2026) đồng bộ với bản Avalonia duy nhất, 108/108 test và 30 commit; luyện Live OCP tắt AI và Fault-Injection theo \texttt{docs/report/defense-runbook.md}.
 \end{enumerate}
 }

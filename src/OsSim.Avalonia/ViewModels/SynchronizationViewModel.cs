@@ -47,7 +47,7 @@ public sealed record SyncBufferSlot(
 public partial class SynchronizationViewModel : ObservableObject, ISimulationAreaViewModel, ISimulationExportContext
 {
     private const int MaximumVisibleBufferSlots = 20;
-    private readonly SimulationCatalog _catalog;
+    private readonly ISimulationCatalog _catalog;
     private readonly SimulationConfigurationPresenter<SynchronizationInput> _configuration;
     private int _activeBufferCapacity;
     private QuizPromptVisual? _currentQuiz;
@@ -73,7 +73,7 @@ public partial class SynchronizationViewModel : ObservableObject, ISimulationAre
     [ObservableProperty] private bool showFullLabels = true;
     [ObservableProperty] private string statusText = "Chọn kịch bản rồi tạo mô phỏng.";
 
-    public SynchronizationViewModel(SimulationCatalog catalog)
+    public SynchronizationViewModel(ISimulationCatalog catalog)
     {
         _catalog = catalog;
         _configuration = new(SimulationResultExportService.ConfigurationEquals,

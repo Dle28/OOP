@@ -6,7 +6,7 @@ namespace OsSim.Avalonia.ViewModels;
 
 public partial class MainWindowViewModel : ObservableObject
 {
-    public MainWindowViewModel(SimulationCatalog catalog, CpuMemoryStudy study)
+    public MainWindowViewModel(ISimulationCatalog catalog, CpuMemoryStudy study)
     {
         Cpu = new CpuSchedulerViewModel(catalog);
         Synchronization = new SynchronizationViewModel(catalog);

@@ -39,7 +39,7 @@ public interface ISimulationModule<TInput, TSnapshot>
     SimulationCreationResult<TSnapshot> CreateSession(TInput input);
 }
 
-public interface ISimulationSession<TSnapshot>
+public interface IReadOnlySimulationSession<out TSnapshot>
     where TSnapshot : class
 {
     TSnapshot CurrentSnapshot { get; }
@@ -59,7 +59,11 @@ public interface ISimulationSession<TSnapshot>
     bool CanStepForward { get; }
 
     bool CanStepBackward { get; }
+}
 
+public interface ISimulationSession<TSnapshot> : IReadOnlySimulationSession<TSnapshot>
+    where TSnapshot : class
+{
     SimulationStepResult<TSnapshot> StepForward(SimulationCommand? command = null);
 
     SimulationStepResult<TSnapshot> StepBackward();

@@ -17,7 +17,7 @@ public sealed class CpuSchedulingTests
         Assert.NotNull(result.Metrics);
         Assert.Equal(0, result.Metrics!.Processes.Single(item => item.ProcessId == "P1").WaitingTime);
         Assert.Equal(3, result.Metrics.Processes.Single(item => item.ProcessId == "P2").WaitingTime);
-        Assert.Equal(1.5, result.Metrics.AverageWaitingTime);
+        Assert.Equal(1.5, result.Metrics.AverageWaitingTime, tolerance: 1e-6);
         Assert.Equal(100, result.Metrics.CpuUtilizationPercent);
     }
 

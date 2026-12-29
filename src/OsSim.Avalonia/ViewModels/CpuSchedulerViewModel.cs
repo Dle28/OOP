@@ -38,7 +38,7 @@ public partial class CpuSchedulerViewModel : ObservableObject, ISimulationAreaVi
     private static readonly string[] SoftColorsDark = ["#25264A", "#153038", "#34223B", "#3A2818", "#173324", "#182940"];
     private static readonly string[] SolidColorsLight = ["#4F46E5", "#0E7490", "#9333EA", "#B45309", "#15803D", "#1D4ED8"];
     private static readonly string[] SolidColorsDark = ["#818CF8", "#22D3EE", "#C084FC", "#FBBF24", "#4ADE80", "#60A5FA"];
-    private readonly SimulationCatalog _catalog;
+    private readonly ISimulationCatalog _catalog;
     private readonly SimulationConfigurationPresenter<CpuSchedulingInput> _configuration;
     private QuizPromptVisual? _currentQuiz;
     private CpuSchedulingInput? _comparisonInput;
@@ -55,7 +55,7 @@ public partial class CpuSchedulerViewModel : ObservableObject, ISimulationAreaVi
     [ObservableProperty] private string statusText = "Chọn mẫu nhanh hoặc mở Thiết lập kịch bản.";
     [ObservableProperty] private CpuComparisonResult? comparisonResult;
 
-    public CpuSchedulerViewModel(SimulationCatalog catalog)
+    public CpuSchedulerViewModel(ISimulationCatalog catalog)
     {
         _catalog = catalog;
         _configuration = new(SimulationResultExportService.ConfigurationEquals,

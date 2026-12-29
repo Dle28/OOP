@@ -34,7 +34,7 @@ public static class CpuComparisonService
     ];
 
     public static CpuComparisonResult CompareAll(
-        SimulationCatalog catalog,
+        ISimulationCatalog catalog,
         IReadOnlyList<CpuProcessInput> processes,
         long timeQuantum = 2,
         decimal contextSwitchOverhead = 0.5m,

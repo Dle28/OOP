@@ -166,6 +166,21 @@ public sealed class PlaybackTimelineTests
         AssertFixedTimeline(integrated);
     }
 
+    [Fact]
+    public void Read_only_session_interface_is_covariant_and_exposes_state_without_mutators()
+    {
+        ISimulationSession<CpuSimulationSnapshot> cpu = AssertCreated(new CpuSchedulingModule().CreateSession(
+            new CpuSchedulingInput([new CpuProcessInput("P1", 0, 2)], CpuAlgorithm.Fcfs)));
+
+        IReadOnlySimulationSession<object> readOnly = cpu;
+
+        Assert.Equal(0, readOnly.StepPosition);
+        Assert.True(readOnly.StepCount > 0);
+        Assert.True(readOnly.CanStepForward);
+        Assert.False(readOnly.CanStepBackward);
+        Assert.Same(cpu.CurrentSnapshot, readOnly.CurrentSnapshot);
+    }
+
     private static ISimulationSession<SynchronizationSnapshot> Create(SynchronizationInput input)
     {
         var result = new SynchronizationModule().CreateSession(input);

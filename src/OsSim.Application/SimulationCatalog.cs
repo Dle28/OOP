@@ -7,7 +7,26 @@ using OsSim.Domain.Synchronization;
 
 namespace OsSim.Application;
 
-public sealed class SimulationCatalog
+public interface ISimulationCatalog
+{
+    SimulationCreationResult<CpuSimulationSnapshot> CreateCpuSession(CpuSchedulingInput input);
+
+    SimulationCreationResult<CpuMemorySnapshot> CreateCpuMemorySession(CpuMemoryInput input);
+
+    CpuMemoryStudy CreateCpuMemoryStudy();
+
+    SimulationCreationResult<SynchronizationSnapshot> CreateSynchronizationSession(SynchronizationInput input);
+
+    SimulationCreationResult<VirtualMemorySnapshot> CreateVirtualMemorySession(VirtualMemoryInput input);
+
+    SimulationCreationResult<BankerSnapshot> CreateBankerSession(BankerInput input);
+
+    BankerRequestResult TestBankerRequest(BankerInput input, BankerResourceRequest request);
+
+    CpuBenchmarkService CreateCpuBenchmarkService();
+}
+
+public sealed class SimulationCatalog : ISimulationCatalog
 {
     private readonly ISimulationModule<CpuSchedulingInput, CpuSimulationSnapshot> _cpu;
     private readonly ISimulationModule<SynchronizationInput, SynchronizationSnapshot> _synchronization;

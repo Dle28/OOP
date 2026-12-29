@@ -744,15 +744,21 @@ diện, các cấu hình mẫu và lựa chọn trên ViewModel vẫn cần đư
 nhất quán khi đổi thuật toán.\par\medskip
 
 \noindent\textbf{Nguyên lý phân tách giao diện (Interface Segregation Principle -- ISP):} Các interface chính sách chỉ
-chứa những thao tác trực tiếp cho từng bài toán, còn \texttt{IBankerModule} tách riêng
-thao tác \texttt{TestRequest} để không ảnh hưởng tới các module khác. Riêng
-\texttt{ISimulationSession<T>} hiện gộp cả phần đọc trạng thái lẫn các lệnh điều hướng
-phiên.\par\medskip
+chứa những thao tác trực tiếp cho từng bài toán, \texttt{IBankerModule} tách riêng
+thao tác \texttt{TestRequest} để không ảnh hưởng tới các module khác, và
+\texttt{ISimulationSession<T>} được tách thành giao diện chỉ đọc
+\texttt{IReadOnlySimulationSession<out T>} (cung cấp snapshot, vị trí và cờ điều hướng)
+cùng phần điều khiển chuyển bước trong \texttt{ISimulationSession<T>}.\par\medskip
 
 \noindent\textbf{Nguyên lý đảo ngược phụ thuộc (Dependency Inversion Principle -- DIP):} \texttt{CpuMemoryModule} và
 \texttt{SimulationCatalog} nhận các phụ thuộc thông qua interface bằng kỹ thuật
-Dependency Injection qua constructor, thay vì tự khởi tạo cứng lớp cụ thể. Ở tầng giao
-diện, một số ViewModel vẫn tham chiếu trực tiếp lớp \texttt{SimulationCatalog}.
+Dependency Injection qua constructor, thay vì tự khởi tạo cứng lớp cụ thể. Ở tầng
+Application và giao diện, \texttt{CpuComparisonService} cùng các ViewModel
+(\texttt{MainWindowViewModel}, \texttt{CpuSchedulerViewModel},
+\texttt{SynchronizationViewModel}, \texttt{VirtualMemoryViewModel},
+\texttt{BankerViewModel}) đều phụ thuộc vào hợp đồng \texttt{ISimulationCatalog} thay vì
+lớp cụ thể \texttt{SimulationCatalog}, chỉ lắp ráp đối tượng thật tại điểm khởi tạo
+\texttt{App.OnFrameworkInitializationCompleted}.
 Hình~\ref{fig:dip-cpu-memory} minh họa quan hệ phụ thuộc của \texttt{CpuMemoryModule}
 với hai module thành phần thông qua các hợp đồng \texttt{ISimulationModule} tương ứng.
 \begin{figure}[H]

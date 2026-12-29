@@ -34,11 +34,13 @@ Phần mềm thống nhất sử dụng một giao diện desktop đa nền tả
 UI (\texttt{OsSim.Avalonia}), dùng chung lõi xử lý \texttt{OsSim.Domain} và
 \texttt{OsSim.Application} để chạy đồng nhất trên Windows, Linux và macOS.
 
-Về kiểm thử, hệ thống đã thực hiện 105 ca Unit Test với kết quả 105/105 PASS (52 Domain,
-53 Application), bao gồm kiểm thử thuật toán, xử lý dữ liệu, quản lý phiên, các chức năng
-điều phối, kiểm thử E2E cho cả tám Use Case, ghi/đọc tệp CSV/JSON trên đĩa, kiểm tra
-thay thế đa hình (LSP) và 4 ca Mock/Stub/Spy chéo phân hệ. Ngoài ra, phần thực nghiệm CPU--Memory đã ghi nhận kết quả đo thời
-gian dựng phiên với nhiều kích thước dữ liệu và tổ hợp thuật toán khác nhau.
+Về kiểm thử, hệ thống đã thực hiện 108 ca Unit Test với kết quả 108/108 PASS (53 Domain,
+55 Application), bao gồm kiểm thử thuật toán (có dung sai $\varepsilon$ cho số thực),
+xử lý dữ liệu, quản lý phiên (\texttt{IReadOnlySimulationSession<out T>}), các chức năng
+điều phối, kiểm thử E2E cho cả tám Use Case, ghi/đọc và tái lập tệp CSV/JSON trên đĩa,
+kiểm tra thay thế đa hình (LSP) và 5 ca Mock/Stub/Spy chéo phân hệ (gồm
+\texttt{ISimulationCatalog}). Ngoài ra, phần thực nghiệm CPU--Memory đã ghi nhận kết quả đo
+thời gian dựng phiên với nhiều kích thước dữ liệu và tổ hợp thuật toán khác nhau.
 
 Nhìn chung, bài tập lớn đã hoàn thành việc xây dựng một ứng dụng mô phỏng các thuật toán
 hệ điều hành, đồng thời vận dụng những kiến thức lập trình hướng đối tượng vào thiết kế và

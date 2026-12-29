@@ -5,7 +5,7 @@ Mã nguồn LaTeX cho báo cáo bài tập lớn môn **Lập trình hướng đ
 - **Đơn vị:** Đại học Bách Khoa Hà Nội — Khoa Toán - Tin
 - **Giảng viên hướng dẫn:** TS. Trần Ngọc Thăng
 - **Nhóm thực hiện:** Nhóm 94 — Lê Hoàng Dũng (`202418879`), Vũ Xuân Hải (`202418891`)
-- **Bản PDF đầu ra:** `OsSim_Report/main.pdf` (đồng bộ từ `build/main.pdf`, **83 trang**, khổ A4)
+- **Bản PDF đầu ra:** `OsSim_Report/main.pdf` (đồng bộ từ `build/main.pdf`, **86 trang**, khổ A4)
 
 ## Cấu trúc nội dung báo cáo
 
@@ -14,7 +14,7 @@ Mã nguồn LaTeX cho báo cáo bài tập lớn môn **Lập trình hướng đ
 3. **Chương 2 — Phân tích yêu cầu và chức năng hệ thống:** Yêu cầu `FR`/`NFR`, phân rã chức năng 6 cột ngang, biểu đồ Use Case, đặc tả 8 UC (`UC-01`–`UC-08`), **8 sơ đồ hoạt động dọc đánh số theo đặc tả** (`2.4`) và **4 sơ đồ tuần tự nghiệp vụ BCE** (`2.5`).
 4. **Chương 3 — Phân tích đối tượng và thiết kế hệ thống:** Mô hình miền, kiến trúc 3 tầng thống nhất trên `OsSim.Avalonia`, **8 sơ đồ tuần tự kỹ thuật dùng tên lớp C# thực tế** (`UC-01`–`UC-08`), sơ đồ lớp tổng thể & chi tiết, OOP/SOLID/Design Patterns và thiết kế giao diện Avalonia UI.
 5. **Chương 4 — Hiện thực hóa sản phẩm:** Giao diện tổng quan `OsSim.Avalonia`, minh chứng 8 Use Case, điều khiển Playback và xuất kết quả.
-6. **Chương 5 — Kiểm thử và đánh giá hệ thống:** Unit Test (**105/105 PASS** gồm kiểm thử E2E, LSP và Mock/Stub/Spy chéo phân hệ), kiểm chứng thuật toán, benchmark CPU–Memory 16 điểm và đánh giá.
+6. **Chương 5 — Kiểm thử và đánh giá hệ thống:** Unit Test (**108/108 PASS** gồm kiểm thử E2E, LSP và Mock/Stub/Spy chéo phân hệ), kiểm chứng thuật toán, benchmark CPU–Memory 16 điểm và đánh giá.
 7. **Chương 6 — Kết luận và hướng phát triển:** Kết quả đạt được, hạn chế thực tế và hướng phát triển.
 8. **Tài liệu tham khảo** (trang riêng, BibLaTeX + Biber).
 9. **Phụ lục A — Một số ví dụ kiểm chứng thuật toán:** FCFS, FIFO/LRU và Banker.

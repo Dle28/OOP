@@ -31,8 +31,8 @@ OOP/
 │   ├── OsSim.Application/             # Catalog, so sánh, benchmark, xuất dữ liệu (net10.0)
 │   └── OsSim.Avalonia/                # Giao diện desktop đa nền tảng (net10.0)
 ├── tests/
-│   ├── OsSim.Domain.Tests/            # 52 Unit Test tầng Domain
-│   └── OsSim.Application.Tests/       # 53 Unit Test tầng Application
+│   ├── OsSim.Domain.Tests/            # 53 Unit Test tầng Domain
+│   └── OsSim.Application.Tests/       # 55 Unit Test tầng Application
 ├── assets/
 │   ├── presets/                       # 6 kịch bản JSON cho CPU–Memory (01–06)
 │   └── config/benchmark.json          # Cấu hình benchmark CPU–Memory
@@ -84,7 +84,7 @@ dotnet test tests/OsSim.Domain.Tests/OsSim.Domain.Tests.csproj
 dotnet test tests/OsSim.Application.Tests/OsSim.Application.Tests.csproj
 ```
 
-Kết quả kiểm thử đã chạy xác nhận: **105/105 PASS** (`OsSim.Domain.Tests`: 52/52 PASS; `OsSim.Application.Tests`: 53/53 PASS; 0 FAIL, 0 SKIP).
+Kết quả kiểm thử đã chạy xác nhận: **108/108 PASS** (`OsSim.Domain.Tests`: 53/53 PASS; `OsSim.Application.Tests`: 55/55 PASS; 0 FAIL, 0 SKIP).
 
 ### Chạy script Python kiểm chứng độc lập
 
@@ -99,10 +99,10 @@ python3 scripts/demos/banker_safety.py
 - **Video hướng dẫn & minh họa:** [Thư mục Google Drive](https://drive.google.com/drive/folders/1EehD0hLQC8ux9bemZZvIsZWJvsy0zurX?usp=sharing)
 
 Mã nguồn báo cáo và bản PDF nằm trong thư mục [`OsSim_Report/`](OsSim_Report/README.md).
-- Bản PDF: `OsSim_Report/main.pdf` (83 trang, đồng bộ với `OsSim_Report/build/main.pdf`).
+- Bản PDF: `OsSim_Report/main.pdf` (86 trang, đồng bộ với `OsSim_Report/build/main.pdf`).
 - Tài liệu kiến trúc chi tiết: [`docs/00-BASELINE.md`](docs/00-BASELINE.md), [`docs/01-UI-UX.md`](docs/01-UI-UX.md) và kịch bản bảo vệ [`docs/report/defense-runbook.md`](docs/report/defense-runbook.md).
 
 ## Lưu ý hiện trạng
 
-- Dự án sử dụng duy nhất giao diện đa nền tảng `OsSim.Avalonia`, biên dịch sạch ở chế độ Release (0 lỗi, 0 cảnh báo) và đạt 105/105 Unit Test.
+- Dự án sử dụng duy nhất giao diện đa nền tảng `OsSim.Avalonia`, biên dịch sạch ở chế độ Release (0 lỗi, 0 cảnh báo) và đạt 108/108 Unit Test.
 - Hộp thoại lưu tệp (CSV/JSON/PNG) trên giao diện chưa được kiểm thử tự động (phần ghi/đọc CSV/JSON trên đĩa đã được kiểm chứng qua `EndToEndFileExportTests`).

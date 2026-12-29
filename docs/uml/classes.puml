@@ -6,7 +6,7 @@ interface "ISimulationModule<TInput, TSnapshot>" as ISimulationModule {
   +Validate(input: TInput): ValidationResult
   +CreateSession(input: TInput): SimulationCreationResult<TSnapshot>
 }
-interface "ISimulationSession<TSnapshot>" as ISimulationSession {
+interface "IReadOnlySimulationSession<out TSnapshot>" as IReadOnlySimulationSession {
   +CurrentSnapshot: TSnapshot
   +StepPosition: int
   +StepCount: int?
@@ -14,11 +14,14 @@ interface "ISimulationSession<TSnapshot>" as ISimulationSession {
   +CurrentTerminalError: SimulationError?
   +CanStepForward: bool
   +CanStepBackward: bool
+}
+interface "ISimulationSession<TSnapshot>" as ISimulationSession {
   +StepForward(command?: SimulationCommand): SimulationStepResult<TSnapshot>
   +StepBackward(): SimulationStepResult<TSnapshot>
   +SeekToStep(stepPosition: int): SimulationStepResult<TSnapshot>
   +Reset(): SimulationStepResult<TSnapshot>
 }
+IReadOnlySimulationSession <|-- ISimulationSession
 class "SimulationCreationResult<TSnapshot>" as CreationResult {
   +Session: ISimulationSession<TSnapshot>?
   +Errors: IReadOnlyList<SimulationError>
@@ -133,7 +136,18 @@ interface ISimulationModuleFactory {
   +CreateVirtualMemoryModule(): ISimulationModule<VirtualMemoryInput, VirtualMemorySnapshot>
 }
 class DefaultSimulationModuleFactory
+interface ISimulationCatalog {
+  +CreateCpuSession(input: CpuSchedulingInput): SimulationCreationResult<CpuSimulationSnapshot>
+  +CreateCpuMemorySession(input: CpuMemoryInput): SimulationCreationResult<CpuMemorySnapshot>
+  +CreateCpuMemoryStudy(): CpuMemoryStudy
+  +CreateSynchronizationSession(input: SynchronizationInput): SimulationCreationResult<SynchronizationSnapshot>
+  +CreateVirtualMemorySession(input: VirtualMemoryInput): SimulationCreationResult<VirtualMemorySnapshot>
+  +CreateBankerSession(input: BankerInput): SimulationCreationResult<BankerSnapshot>
+  +TestBankerRequest(input: BankerInput, request: BankerResourceRequest): BankerRequestResult
+  +CreateCpuBenchmarkService(): CpuBenchmarkService
+}
 class SimulationCatalog
+ISimulationCatalog <|.. SimulationCatalog
 class "BankerRequestExportResult" as BankerRequestExportResult {
   +ProcessId: string
   +RequestInputText: string
@@ -463,7 +477,7 @@ MainWindowViewModel *-- SynchronizationViewModel
 MainWindowViewModel *-- VirtualMemoryViewModel
 MainWindowViewModel *-- BankerViewModel
 MainWindowViewModel "1" *-- "5" SimulationNavigationItem : owns
-MainWindowViewModel ..> SimulationCatalog : constructor parameter
+MainWindowViewModel ..> ISimulationCatalog : constructor parameter
 MainWindowViewModel ..> SimulationArea
 SimulationNavigationItem ..> SimulationArea
 ISimulationAreaViewModel <|.. CpuSchedulerViewModel

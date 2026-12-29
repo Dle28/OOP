@@ -23,7 +23,7 @@ public sealed partial class BankerMatrixRowItem : ObservableObject
 
 public partial class BankerViewModel : ObservableObject, ISimulationAreaViewModel, ISimulationExportContext
 {
-    private readonly SimulationCatalog _catalog;
+    private readonly ISimulationCatalog _catalog;
     private readonly SimulationConfigurationPresenter<BankerInput> _configuration;
     private QuizPromptVisual? _currentQuiz;
     private BankerInput? _simulationInput;
@@ -47,7 +47,7 @@ public partial class BankerViewModel : ObservableObject, ISimulationAreaViewMode
     [ObservableProperty] private string statusText = "Chọn mẫu nhanh hoặc sửa ma trận trong Thiết lập kịch bản.";
     [ObservableProperty] private BankerRagGraphVisual resourceGraph = BankerRagProjector.Project(null);
 
-    public BankerViewModel(SimulationCatalog catalog)
+    public BankerViewModel(ISimulationCatalog catalog)
     {
         _catalog = catalog;
         _configuration = new(SimulationResultExportService.ConfigurationEquals,

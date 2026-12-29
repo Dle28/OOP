@@ -120,7 +120,8 @@ Các API bên dưới là hợp đồng nội bộ ổn định của v1. API c�
 | API | Owner | Chữ ký / trách nhiệm chính | Trạng thái |
 |---|---|---|---|
 | `ISimulationModule<TInput, TSnapshot>` | Domain/Simulation | `Validate(TInput)`; `CreateSession(TInput)` | Implemented |
-| `ISimulationSession<TSnapshot>` | Domain/Simulation | Snapshot hiện tại; `StepCount` tổng bước cố định hoặc null, `StepPosition`, `HistoryStepCount`, `CurrentTerminalError`; cờ tiến/lùi; `StepForward`, `StepBackward`, `SeekToStep`, `Reset` | Implemented |
+| `IReadOnlySimulationSession<out TSnapshot>` | Domain/Simulation | Hợp đồng chỉ đọc trạng thái phiên (`CurrentSnapshot`, `StepPosition`, `StepCount`, `HistoryStepCount`, `CurrentTerminalError`, `CanStepForward`, `CanStepBackward`), tách theo ISP | Implemented |
+| `ISimulationSession<TSnapshot>` | Domain/Simulation | Kế thừa `IReadOnlySimulationSession<TSnapshot>` và bổ sung lệnh điều khiển `StepForward`, `StepBackward`, `SeekToStep`, `Reset` | Implemented |
 | `SimulationCreationResult<T>` | Domain/Simulation | Session thành công hoặc danh sách lỗi có kiểu | Implemented |
 | `SimulationStepResult<T>` | Domain/Simulation | Thành công, hoàn tất, snapshot, event và lỗi tùy chọn | Implemented |
 | `SimulationError`, `SimulationErrorCode`, `ValidationResult` | Domain/Simulation | Mã lỗi: InvalidInput, InvalidCommand, BoundaryReached, Deadlocked, InvariantViolation | Implemented |
@@ -134,7 +135,7 @@ Các API bên dưới là hợp đồng nội bộ ổn định của v1. API c�
 | `IBankerModule`, `BankerModule` | Domain/ResourceAllocation | Safety algorithm theo từng bước; kiểm tra request trên bản sao trạng thái | Implemented |
 | `VirtualMemoryModule`, `IPageReplacementPolicy` | Domain/Memory | Validate/tạo trace truy cập; chọn victim trang; theo dõi swap-in/out | Implemented |
 | `MemoryMetrics`, `VirtualMemorySnapshot` | Domain/Memory | Đếm swap-in/out và công khai danh sách trang hiện đang ở swap disk | Implemented |
-| `SimulationCatalog` | Application | Tạo session theo module và gọi Banker request test; constructor cho composition/injection | Implemented |
+| `ISimulationCatalog`, `SimulationCatalog` | Application | Hợp đồng tạo session theo module, gọi Banker request test và tạo benchmark/study; constructor cho composition/injection | Implemented |
 | `BankerRequestExportResult`, `BankerRequestVectorSnapshot` | Application | Kết quả xuất UC-08 gồm cấu hình đã áp dụng, request gốc, disposition/lý do/safe sequence cùng vector trước và vector cấp phát giả định sau nếu có | Implemented |
 | `SimulationResultExportService` | Application | Dùng chung mapping kết quả sang CSV/JSON/visual model; UC-08 có target riêng, dùng chung renderer PNG của từng framework; không thay schema JSON cấu hình | Implemented |
 | `SimulationConfigurationStatus`, `SimulationConfigurationApplyTicket<T>`, `SimulationConfigurationState<T>`, `SimulationConfigurationPresenter<T>`, `SimulationConfigurationText` | Application | Theo dõi draft, cấu hình gắn với session, lỗi và revision khi bất đồng bộ; cung cấp nhãn/màu/cảnh báo/tóm tắt dùng chung, không phụ thuộc UI | Implemented |
