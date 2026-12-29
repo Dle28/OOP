@@ -22,8 +22,9 @@
 \textit{«record»} \textbf{SynchronizationSnapshot}
   \nodepart{second}
   + Actors : IReadOnlyList\textless VirtualActorSnapshot\textgreater\\
-  + Resources : IReadOnlyList\textless SyncResource\textgreater\\
-  + WaitForEdges : IReadOnlyList\textless WaitForEdge\textgreater\\
+  + Resources : IReadOnlyList\textless\\
+  \quad SynchronizationResourceSnapshot\textgreater\\
+  + WaitForGraph : IReadOnlyList\textless WaitForEdge\textgreater\\
   + DeadlockCycles / IsDeadlocked / IsCompleted
 };
 \node[rec,rectangle split parts=2,text width=7.38cm] (actor) at (-4.1,-15.5) {
@@ -43,7 +44,7 @@
 \node[umlbox,text width=7.38cm] (bankermod) at (4.1,-4.7) {
 \textbf{BankerModule}
   \nodepart{second}
-  - MaxResources = 8, MaxProcesses = 20
+  - MaximumResources = 8, MaximumProcesses = 20
   \nodepart{third}
   + Validate(BankerInput) : ValidationResult\\
   + CreateSession(BankerInput)\\
@@ -53,16 +54,19 @@
 \textit{«record»} \textbf{BankerSnapshot}
   \nodepart{second}
   + ResourceNames : IReadOnlyList\textless string\textgreater\\
-  + Available / Work : IReadOnlyList\textless long\textgreater\\
+  + Available / Work : IReadOnlyList\textless int\textgreater\\
   + SafeSequence : IReadOnlyList\textless string\textgreater\\
-  + IsSafe / IsCompleted : bool
+  + State : BankerRunState\\
+  + IsCompleted : bool
 };
 \node[rec,rectangle split parts=2,text width=7.38cm] (bresult) at (4.1,-15.5) {
 \textit{«record»} \textbf{BankerRequestResult}
   \nodepart{second}
-  + Disposition (Granted / Wait / Unsafe / Invalid)\\
+  + Disposition : BankerRequestDisposition?\\
+  {\fontsize{9.2}{10.5}\selectfont (Granted / WaitForResources / WouldBeUnsafe)}\\
   + SafeSequence : IReadOnlyList\textless string\textgreater\\
-  + TentativeState : BankerSnapshot?
+  + AvailableAfterEvaluation : IReadOnlyList\textless int\textgreater\\
+  + Errors / Message
 };
 
 \draw[dep] (syncmod.north) -- (syncin.south) node[midway,right=3pt,note]{kiểm tra};
